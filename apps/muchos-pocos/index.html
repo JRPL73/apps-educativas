@@ -1,0 +1,1659 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Muchos y pocos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&family=Playwrite+ES:wght@400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#F7FBFF;
+  --card:#FFFFFF;
+  --text:#2E3A4A;
+  --muted:#7A8AA0;
+  --pink:#FFD6E8;
+  --pink-strong:#FF8FBF;
+  --blue:#CDEBFF;
+  --blue-strong:#4D96FF;
+  --yellow:#FFE9A8;
+  --yellow-strong:#FFC93C;
+  --mint:#C8F2DC;
+  --mint-strong:#3ECF7A;
+  --purple:#E6DFFF;
+  --red-soft:#FFD1D1;
+  --shadow:0 12px 32px rgba(70,110,180,.12);
+  --font-display:"Fredoka",sans-serif;
+}
+body.font-playwrite{--font-display:"Playwrite ES","Segoe Print","Comic Sans MS",cursive}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Nunito",system-ui,sans-serif;min-height:100dvh}
+body{
+  background:
+    radial-gradient(420px 420px at 8% -5%, #E3F1FF 0%, transparent 60%),
+    radial-gradient(520px 520px at 100% 0%, #FFEAF3 0%, transparent 60%),
+    radial-gradient(500px 500px at 50% 110%, #FFF3C4 0%, transparent 60%),
+    #F8FCFF;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid rgba(77,150,255,.45);outline-offset:3px}
+body.text-upper .caseable{text-transform:uppercase}
+.app{max-width:680px;margin:0 auto;padding:18px 16px 28px;min-height:100dvh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 14px}
+.logo{font-family:var(--font-display);font-weight:700;font-size:22px;letter-spacing:.02em;display:flex;align-items:center;gap:10px;min-width:0}
+.logo-badge{width:44px;height:44px;border-radius:14px;background:var(--yellow);display:grid;place-items:center;font-size:25px;line-height:1;box-shadow:0 6px 14px rgba(255,201,60,.35);flex:none}
+.top-right{display:flex;align-items:center;gap:10px;flex:none}
+.stars-pill{background:white;border:2px solid #FFF0A6;border-radius:999px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.06);min-height:48px}
+.stars-pill span{font-size:20px}
+.icon-btn{width:48px;height:48px;border-radius:50%;border:2px solid #EDE6FF;background:white;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.06);color:#5A7290;transition:transform .15s;flex:none}
+.icon-btn:active{transform:scale(.92)}
+.fs-btn .icon-compress{display:none}
+.fs-btn.is-fullscreen .icon-expand{display:none}
+.fs-btn.is-fullscreen .icon-compress{display:block}
+.progress{display:flex;gap:6px;justify-content:center;margin:4px 0 16px;flex-wrap:wrap;min-height:10px}
+.dot{width:10px;height:10px;border-radius:999px;background:#DCE9F7;transition:all .4s}
+.dot.active{background:var(--blue-strong);transform:scale(1.35)}
+.dot.done{background:var(--mint-strong)}
+
+/* SCREENS */
+.screen{display:none}
+.screen.active{display:block;animation:fadeIn .45s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* START */
+.start-card{background:white;border-radius:36px;padding:28px 24px;text-align:center;box-shadow:var(--shadow);border:3px solid #EAF4FF}
+.start-visual{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px;margin:0 auto}
+.start-group{border-radius:28px;padding:16px 10px 14px;min-height:176px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.start-group.many{background:#FFF1F7;border:3px solid #FFD6E8}
+.start-group.few{background:#EAF6FF;border:3px solid #CDEBFF}
+.start-items{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:3px;min-height:96px;max-width:190px}
+.start-items .item{font-size:38px}
+.start-group.few .start-items .item{font-size:52px}
+.start-label{font-family:var(--font-display);font-weight:700;font-size:21px;background:white;border-radius:999px;padding:6px 18px;box-shadow:0 4px 10px rgba(46,58,74,.08)}
+.start-card h1{font-family:var(--font-display);font-size:44px;line-height:1.05;margin:22px 0 10px;font-weight:700}
+.start-card h1 i{font-style:normal;color:var(--blue-strong)}
+.start-card p{font-size:18px;line-height:1.45;color:#5A6B84;margin:0 auto;max-width:430px;font-weight:700}
+.btn-primary{
+  width:100%;border:none;background:var(--blue-strong);color:white;margin-top:22px;
+  font-family:var(--font-display);font-weight:700;font-size:22px;letter-spacing:.02em;
+  padding:18px 20px;border-radius:999px;box-shadow:0 10px 0 #2F6FD0, 0 16px 24px rgba(77,150,255,.35);
+  transition:transform .12s, box-shadow .12s;min-height:64px
+}
+.btn-primary:active{transform:translateY(6px) scale(.98);box-shadow:0 4px 0 #2F6FD0}
+.btn-primary:disabled{opacity:.65;cursor:wait}
+.btn-secondary{
+  width:100%;border:3px solid #EDE6FF;background:white;color:var(--text);
+  font-family:var(--font-display);font-weight:600;font-size:18px;padding:14px;border-radius:999px;min-height:56px
+}
+.start-card p.volume-hint{margin:34px auto 0;font-size:14px;color:var(--muted);font-weight:800}
+
+/* GAME */
+.game-card{background:white;border-radius:36px;padding:22px 18px 20px;box-shadow:var(--shadow);border:3px solid #EAF4FF;text-align:center;position:relative;overflow:hidden}
+.question{font-family:var(--font-display);font-size:27px;font-weight:600;color:var(--text);margin:2px 0 10px;line-height:1.25}
+.listen-btn{
+  display:inline-flex;align-items:center;gap:8px;background:#EAF6FF;border:2px solid #CDEBFF;color:#1A6FB8;
+  font-weight:900;font-size:15px;padding:10px 16px;border-radius:999px;min-height:44px
+}
+.listen-btn:active{transform:scale(.96)}
+.scene-wrap{margin-top:16px}
+.tray{
+  position:relative;border-radius:30px;min-height:252px;padding:24px 18px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border:3px solid rgba(255,255,255,.75);
+  box-shadow:inset 0 -18px 0 rgba(255,255,255,.38), inset 0 0 0 2px rgba(46,58,74,.03)
+}
+.tray::after{
+  content:"";position:absolute;left:18px;right:18px;bottom:14px;height:10px;border-radius:999px;
+  background:rgba(255,255,255,.55)
+}
+.items{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:7px;max-width:460px;position:relative;z-index:1}
+.item{
+  display:grid;place-items:center;font-size:54px;line-height:1;
+  animation:bob 2.7s ease-in-out infinite alternate;
+  filter:drop-shadow(0 5px 5px rgba(46,58,74,.13))
+}
+.item img.pic{width:56px;height:56px;object-fit:contain}
+.tray.few .item{font-size:72px}
+.tray.few .item img.pic{width:76px;height:76px}
+@keyframes bob{from{transform:translateY(0) rotate(var(--rot,0deg))}to{transform:translateY(-6px) rotate(var(--rot,0deg))}}
+.object-label{
+  display:inline-block;margin-top:12px;background:#F2F9FF;border:2px solid #E3EEF9;color:#41546E;
+  border-radius:999px;padding:7px 18px;font-family:var(--font-display);font-size:19px;font-weight:600
+}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.group-card{
+  border:3px solid rgba(255,255,255,.8);border-radius:30px;min-height:238px;padding:20px 10px;
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;color:var(--text);
+  box-shadow:inset 0 -16px 0 rgba(255,255,255,.38), 0 8px 18px rgba(70,110,180,.08);
+  transition:transform .15s, box-shadow .15s, opacity .2s;touch-action:none;user-select:none;-webkit-user-select:none
+}
+.group-card::after{content:"";position:absolute;left:16px;right:16px;bottom:13px;height:9px;border-radius:999px;background:rgba(255,255,255,.55)}
+.group-card:active{transform:scale(.98)}
+.group-card .items{gap:4px;max-width:250px}
+.group-card .item{font-size:37px}
+.group-card .item img.pic{width:39px;height:39px}
+.group-card.few .item{font-size:58px}
+.group-card.few .item img.pic{width:62px;height:62px}
+.group-card.pulse{animation:pulse .45s ease}
+.group-card.correct{background:var(--mint)!important;border-color:var(--mint-strong);box-shadow:0 0 0 6px rgba(62,207,122,.22)}
+.group-card.wrong{background:var(--red-soft)!important;border-color:#FF9D9D;animation:shake .45s ease}
+.group-card.dim{opacity:.35;pointer-events:none}
+.group-card.drag-src{opacity:.3}
+.slot-wrap{margin:16px auto 4px;max-width:390px}
+.slot-lbl{font-size:13px;font-weight:900;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.answer-slot{
+  min-height:76px;border:3px dashed var(--blue-strong);border-radius:22px;background:#F2F9FF;
+  display:grid;place-items:center;font-family:var(--font-display);font-size:30px;font-weight:700;color:#B9CFEA;
+  transition:transform .15s, background .15s, box-shadow .15s;padding:8px
+}
+.answer-slot.drop-hover{background:#E1F0FF;transform:scale(1.05);box-shadow:0 0 0 7px rgba(77,150,255,.25)}
+.answer-slot.filled{background:var(--mint);border-color:var(--mint-strong);border-style:solid;color:#137A3E;animation:pop .45s ease}
+.slot-answer{display:flex;align-items:center;justify-content:center;gap:10px;font-size:25px;line-height:1.15;flex-wrap:wrap}
+.slot-answer img.pic{width:42px;height:42px;object-fit:contain}
+.slot-answer .slot-emoji{font-size:36px;line-height:1}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.options{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+.options:empty{display:none}
+.opt{
+  border:3px solid #E3EEF9;background:#F8FCFF;border-radius:24px;flex:1 1 170px;min-width:0;max-width:250px;min-height:96px;padding:12px 16px;
+  font-family:var(--font-display);font-size:31px;font-weight:700;color:var(--text);
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  box-shadow:0 6px 0 #DCE9F7;transition:transform .12s, box-shadow .12s, opacity .2s;touch-action:none;user-select:none;-webkit-user-select:none
+}
+.opt:active{transform:translateY(4px) scale(.97);box-shadow:0 2px 0 #DCE9F7}
+.opt.pulse{animation:pulse .45s ease}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.09)}100%{transform:scale(1)}}
+.opt.correct{background:var(--mint);border-color:var(--mint-strong);color:#137A3E;box-shadow:0 6px 0 #9FE3BB}
+.opt.wrong{background:var(--red-soft);border-color:#FF9D9D;animation:shake .45s ease}
+.opt.dim{opacity:.35;pointer-events:none}
+.opt.drag-src{opacity:.3}
+.opt-icon{display:grid;place-items:center;min-width:48px;min-height:48px}
+.opt-icon img.pic{width:52px;height:52px;object-fit:contain}
+.dot-cluster{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px;width:48px}
+.dot-cluster i{display:block;width:11px;height:11px;border-radius:50%;background:var(--pink-strong)}
+.opt[data-value="few"] .dot-cluster i{background:var(--blue-strong);width:14px;height:14px}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.drag-ghost{
+  position:fixed;z-index:120;min-width:104px;min-height:82px;max-width:190px;padding:10px 14px;border-radius:22px;
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  font-family:var(--font-display);font-weight:700;font-size:27px;color:var(--text);pointer-events:none;background:#F8FCFF;border:3px solid #E3EEF9;
+  box-shadow:0 16px 30px rgba(46,58,74,.28);transform:translate(-50%,-55%) scale(1.05) rotate(-3deg)
+}
+.drag-ghost img.pic{width:42px;height:42px;object-fit:contain}
+.drag-ghost .ghost-item{font-size:34px;line-height:1}
+.feedback{min-height:32px;font-family:var(--font-display);font-size:21px;font-weight:600;margin:14px 0 0;line-height:1.3}
+.feedback.good{color:#1F9D55}
+.feedback.try{color:#E08A00}
+.hint{margin:10px 0 0;font-size:13.5px;color:var(--muted);font-weight:800;line-height:1.4}
+.burst{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.star-fly{position:absolute;font-size:24px;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--tx),var(--ty)) scale(1.3) rotate(40deg);opacity:0}}
+
+/* END */
+.end-card{background:white;border-radius:36px;padding:34px 24px 28px;text-align:center;box-shadow:var(--shadow);border:3px solid #FFF6D8}
+.end-emoji{font-size:88px;line-height:1;display:block;animation:float 2.8s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.end-card h2{font-family:var(--font-display);font-size:34px;margin:16px 0 6px;font-weight:700}
+.end-stars{font-size:24px;font-weight:900;color:#B8860B;margin:6px 0}
+.end-card p{font-size:18px;color:#5A6B84;font-weight:700;line-height:1.45;margin:8px auto 20px;max-width:400px}
+.end-btns{display:flex;flex-direction:column;gap:12px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(560deg)}}
+
+/* MODALS */
+.modal{position:fixed;inset:0;background:rgba(46,58,74,.45);display:none;place-items:center;z-index:100;padding:16px}
+.modal.open{display:grid}
+.modal-card{background:white;border-radius:28px;max-width:500px;width:100%;max-height:88dvh;overflow:auto;padding:24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-head h3{font-family:var(--font-display);font-size:22px;margin:0;font-weight:700}
+.close-btn{width:44px;height:44px;border-radius:50%;border:2px solid #EDE6FF;background:#FBF9FF;font-size:18px;color:#5A7290;flex:none}
+.set-label{font-weight:900;font-size:15px;margin:20px 0 8px;color:#41546E}
+.set-note{font-size:12.5px;color:var(--muted);font-weight:700;line-height:1.4;margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid #E3EEF9;background:#F8FCFF;border-radius:999px;padding:9px 14px;font-weight:900;font-size:14.5px;color:var(--text);min-height:44px}
+.chip.sel{background:var(--blue-strong);border-color:var(--blue-strong);color:white}
+.btn-sheet{width:100%;margin-top:10px}
+
+/* PRINT SHEET */
+.sheet-overlay{position:fixed;inset:0;background:rgba(46,58,74,.55);display:none;z-index:110;overflow:auto;padding:18px 10px}
+.sheet-overlay.open{display:block}
+.sheet-tools{max-width:794px;margin:0 auto 12px;display:flex;gap:10px;flex-wrap:wrap}
+.sheet-tools .btn-primary{margin-top:0;flex:1;min-width:200px}
+.sheet-tools .btn-secondary{flex:0 0 auto;width:auto;padding:14px 22px}
+.sheet-hint{max-width:794px;margin:0 auto 12px;color:white;font-weight:800;font-size:14.5px;text-align:center}
+.sheet-wrap{max-width:794px;margin:0 auto;overflow:hidden}
+/* Ficha A4 exacta: 210×297 mm fijos (nunca min-height). El interior es
+   una columna flexible y la rejilla absorbe el espacio sobrante, así el
+   contenido cabe siempre en una sola página, sea cual sea el idioma,
+   la tipografía o el modo de imágenes. */
+.print-sheet{background:white;width:210mm;height:297mm;margin:0 auto;padding:11mm 12mm 8mm;color:#222;font-family:"Nunito",sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.3);transform-origin:top left;display:flex;flex-direction:column;overflow:hidden;flex:none}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:3px solid #4D96FF;padding-bottom:7px;flex:none}
+.sheet-head h2{font-family:var(--font-display);font-size:26px;margin:0;color:#2E3A4A;line-height:1.15;min-width:0}
+/* Playwrite tiene ascendentes y descendentes muy altos: a 26px con
+   interlineado justo el título de la ficha se hacía enorme y se
+   superponía a las instrucciones de debajo. En ese modo el título va
+   más pequeño, con más interlineado y más aire bajo la cabecera. */
+body.font-playwrite .sheet-head{padding-bottom:11px}
+body.font-playwrite .sheet-head h2{font-size:20px;line-height:1.65;padding:2px 0}
+body.font-playwrite .sheet-sub{margin-top:11px}
+.sheet-name{font-weight:900;font-size:14px;color:#41546E;white-space:nowrap}
+.sheet-name .line{display:inline-block;width:150px;border-bottom:2px solid #9db8d6;margin-left:6px}
+.sheet-sub{font-size:13.5px;color:#41546E;font-weight:700;margin:8px 0 10px;line-height:1.4;flex:none}
+.ws-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:12px}
+.ws-card{border:2.5px solid #DCE9F7;border-radius:20px;padding:10px 12px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px;background:#FCFEFF;overflow:hidden}
+.ws-tray{width:100%;flex:1 1 auto;min-height:0;border-radius:18px;display:flex;align-items:center;justify-content:center;padding:8px 6px}
+.ws-items{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:3px;max-width:260px}
+/* Imágenes de las tarjetas un 20% más pequeñas (40→32, 56→45;
+   pictogramas 42→34, 58→46) para que la ficha respire mejor. */
+.ws-item{display:grid;place-items:center;font-size:32px;line-height:1}
+.ws-item img{width:34px;height:34px;object-fit:contain}
+.ws-tray.few .ws-item{font-size:45px}
+.ws-tray.few .ws-item img{width:46px;height:46px}
+.ws-answer-row{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;flex:none}
+.ws-object{font-weight:900;color:#41546E;font-size:15px}
+.ws-blank{display:inline-block;width:114px;height:35px;border:2.5px dashed #4D96FF;border-radius:11px;background:#F2F9FF;flex:none}
+.cut-zone{margin-top:14px;border-top:3px dashed #999;padding-top:8px;position:relative;flex:none}
+.cut-line{position:absolute;top:-14px;left:0;font-size:16px;background:white;padding-right:6px}
+.cut-title{font-weight:900;font-size:14.5px;color:#41546E;margin:0 0 8px}
+.cut-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cut-tile{border:2.5px dashed #7A8AA0;border-radius:14px;padding:6px 10px;font-family:var(--font-display);font-size:19px;font-weight:700;color:#2E3A4A;display:flex;align-items:center;gap:7px;min-width:0;min-height:48px;justify-content:center}
+.cut-tile .opt-icon{min-width:38px;min-height:38px}
+.cut-tile .opt-icon img.pic{width:36px;height:36px}
+.cut-tile img{width:30px;height:30px;object-fit:contain}
+.cut-tile .dot-cluster{width:38px}
+.cut-tile .dot-cluster i{width:9px;height:9px}
+.sheet-credit{font-size:10px;color:#7A8AA0;margin:8px 0 0;line-height:1.35;flex:none}
+
+@media (max-width:560px){
+  .app{padding:14px 12px 24px}
+  .logo{font-size:18px;gap:8px}
+  .logo-badge{width:40px;height:40px;font-size:22px}
+  .stars-pill{padding:7px 10px;min-height:44px}
+  .icon-btn{width:44px;height:44px}
+  .top-right{gap:7px}
+  .start-card{padding:22px 16px}
+  .start-card h1{font-size:36px}
+  .start-group{min-height:154px;padding:12px 6px}
+  .start-items{min-height:82px}
+  .start-items .item{font-size:31px}
+  .start-group.few .start-items .item{font-size:44px}
+  .game-card{padding:20px 13px 18px}
+  .question{font-size:23px}
+  .tray{min-height:224px;padding:20px 10px}
+  .item{font-size:43px}
+  .item img.pic{width:45px;height:45px}
+  .tray.few .item{font-size:60px}
+  .tray.few .item img.pic{width:64px;height:64px}
+  .compare-grid{gap:9px}
+  .group-card{min-height:208px;padding:16px 5px;border-radius:24px}
+  .group-card .item{font-size:29px}
+  .group-card .item img.pic{width:31px;height:31px}
+  .group-card.few .item{font-size:48px}
+  .group-card.few .item img.pic{width:52px;height:52px}
+  .opt{flex-basis:140px;min-height:88px;font-size:24px;gap:7px;padding:9px 7px}
+  .opt-icon{min-width:40px;min-height:40px}
+  .opt-icon img.pic{width:44px;height:44px}
+  .dot-cluster{width:40px}
+  .slot-answer{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body{background:white;padding:0}
+  .app,.modal,.sheet-tools,.sheet-hint,.confetti{display:none!important}
+  .sheet-overlay{position:static;display:block;background:white;padding:0;overflow:visible}
+  .sheet-wrap{max-width:none;overflow:visible;height:auto!important}
+  .print-sheet{transform:none!important;box-shadow:none;margin:0;width:210mm;height:297mm;page-break-after:avoid;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="confetti" id="confetti"></div>
+<div class="app">
+  <header class="topbar">
+    <div class="logo"><span class="logo-badge" aria-hidden="true">🧺</span><span class="caseable" id="logoTitle">Muchos y pocos</span></div>
+    <div class="top-right">
+      <div class="stars-pill" aria-live="polite"><span aria-hidden="true">⭐</span><b id="score">0</b></div>
+      <button type="button" class="icon-btn" id="btnSettings" aria-label="Configuración">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button type="button" class="icon-btn fs-btn" id="btnFullscreen" aria-label="Pantalla completa" aria-pressed="false">
+        <svg class="icon-expand" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <svg class="icon-compress" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <!-- START -->
+  <section class="screen active" id="screen-start">
+    <div class="start-card">
+      <div class="start-visual" id="startVisual" aria-hidden="true"></div>
+      <h1 class="caseable" id="startTitle">Muchos y <i>pocos</i></h1>
+      <p class="caseable" id="startDesc">Mira cada grupo y descubre si hay muchos o pocos. ¡Toca la respuesta o arrástrala a su sitio!</p>
+      <button type="button" class="btn-primary caseable" id="btnStart">▶ &nbsp;¡A jugar!</button>
+      <p class="volume-hint caseable" id="volumeHint">🔊 Sube el volumen para escuchar las preguntas</p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="screen-game">
+    <div class="game-card">
+      <div class="burst" id="burst"></div>
+      <p class="question caseable" id="questionText"></p>
+      <button type="button" class="listen-btn" id="btnListen">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+        <span class="caseable" id="listenLabel">Escuchar</span>
+      </button>
+      <div class="scene-wrap" id="sceneWrap"></div>
+      <div class="slot-wrap">
+        <div class="slot-lbl caseable" id="slotLbl">Tu respuesta</div>
+        <div class="answer-slot" id="answerSlot">?</div>
+      </div>
+      <div class="options" id="options"></div>
+      <p class="feedback caseable" id="feedback" aria-live="polite"></p>
+      <p class="hint caseable" id="hintText">Toca una respuesta o arrástrala hasta el hueco • Si te equivocas, puedes volver a intentarlo</p>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section class="screen" id="screen-end">
+    <div class="end-card">
+      <span class="end-emoji" aria-hidden="true">🏆</span>
+      <h2 class="caseable" id="endTitle">¡Lo has hecho genial!</h2>
+      <div class="end-stars" id="endStars"></div>
+      <p class="caseable" id="endText"></p>
+      <div class="end-btns">
+        <button type="button" class="btn-primary caseable" id="btnAgain" style="margin-top:0">↻ &nbsp;Jugar otra vez</button>
+        <button type="button" class="btn-secondary caseable" id="btnHome">Volver al inicio</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- SETTINGS -->
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="lblSettings">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 class="caseable" id="lblSettings">⚙️ Configuración</h3>
+      <button type="button" class="close-btn" id="btnCloseSettings" aria-label="Cerrar">✕</button>
+    </div>
+    <p class="set-label caseable" id="lblLang">🌍 Idioma</p>
+    <div class="chips" id="chipsLang">
+      <button type="button" class="chip caseable" data-lang="es">Castellano</button>
+      <button type="button" class="chip caseable" data-lang="gl">Galego</button>
+      <button type="button" class="chip caseable" data-lang="en">English</button>
+      <button type="button" class="chip caseable" data-lang="ca">Català</button>
+      <button type="button" class="chip caseable" data-lang="eu">Euskera</button>
+      <button type="button" class="chip caseable" data-lang="pt">Português</button>
+      <button type="button" class="chip caseable" data-lang="fr">Français</button>
+    </div>
+    <p class="set-label caseable" id="lblImages">🖼️ Imágenes</p>
+    <div class="chips" id="chipsImages">
+      <button type="button" class="chip caseable" data-images="emoji" id="chipImgDefault">🍎 Las de siempre</button>
+      <button type="button" class="chip caseable" data-images="arasaac" id="chipImgArasaac">Pictogramas ARASAAC</button>
+    </div>
+    <p class="set-note caseable" id="arasaacNote">Los pictogramas se buscan en ARASAAC siempre en castellano, sea cual sea el idioma elegido. Pictogramas: ARASAAC · Gobierno de Aragón · CC BY-NC-SA.</p>
+    <p class="set-label caseable" id="lblCase">🔤 Texto</p>
+    <div class="chips" id="chipsCase">
+      <button type="button" class="chip caseable" data-case="normal" id="chipCaseNormal">Normal</button>
+      <button type="button" class="chip caseable" data-case="upper" id="chipCaseUpper">MAYÚSCULAS</button>
+    </div>
+    <p class="set-label caseable" id="lblFont">✒️ Tipografía</p>
+    <div class="chips" id="chipsFont">
+      <button type="button" class="chip caseable" data-font="current" id="chipFontCurrent">La actual</button>
+      <button type="button" class="chip caseable" data-font="playwrite" id="chipFontPlay">Playwrite</button>
+    </div>
+    <p class="set-label caseable" id="lblPrint">🖨️ Ficha para imprimir</p>
+    <button type="button" class="btn-secondary btn-sheet caseable" id="btnOpenSheet">Ver la ficha</button>
+    <p class="set-note caseable" id="printNote">Ficha A4 para lápiz y papel, con recortables en la parte inferior para pegar en el hueco correspondiente.</p>
+  </div>
+</div>
+
+<!-- SHEET -->
+<div class="sheet-overlay" id="sheetOverlay" role="dialog" aria-modal="true" aria-label="Ficha para imprimir">
+  <p class="sheet-hint caseable" id="sheetHint">Pulsa «Descargar PDF» y la ficha se guardará en tu dispositivo, lista para imprimir en A4.</p>
+  <div class="sheet-tools">
+    <button type="button" class="btn-primary caseable" id="btnDownloadPdf">Descargar PDF</button>
+    <button type="button" class="btn-secondary caseable" id="btnCloseSheet">Cerrar</button>
+  </div>
+  <div class="sheet-wrap" id="sheetWrap">
+    <div class="print-sheet" id="printSheet"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* ============ DATA ============ */
+/* Objetos: la búsqueda en ARASAAC se hace SIEMPRE con el término en
+   castellano (term), sea cual sea el idioma de la actividad.
+   Los verbos, cuando los haya, deben ir en infinitivo en ese término. */
+var THEMES = [
+  { term:"manzana", emoji:"🍎", bg:"#FFF1F7", gender:"f",
+    n:{es:"manzanas", gl:"mazás", en:"apples", ca:"pomes", eu:"sagarrak", pt:"maçãs", fr:"pommes"},
+    sentence:{eu:"sagar"} },
+  { term:"estrella", emoji:"⭐", bg:"#FFF8DC", gender:"f",
+    n:{es:"estrellas", gl:"estrelas", en:"stars", ca:"estrelles", eu:"izarrak", pt:"estrelas", fr:"étoiles"},
+    sentence:{eu:"izar"} },
+  { term:"pez", emoji:"🐟", bg:"#EAF6FF", gender:"m",
+    n:{es:"peces", gl:"peixes", en:"fish", ca:"peixos", eu:"arrainak", pt:"peixes", fr:"poissons"},
+    sentence:{eu:"arrain"} },
+  { term:"flor", emoji:"🌸", bg:"#FFF0F6", gender:"f",
+    n:{es:"flores", gl:"flores", en:"flowers", ca:"flors", eu:"loreak", pt:"flores", fr:"fleurs"},
+    sentence:{eu:"lore"} },
+  { term:"globo", emoji:"🎈", bg:"#F1EFFF", gender:"m",
+    n:{es:"globos", gl:"globos", en:"balloons", ca:"globus", eu:"puxikak", pt:"balões", fr:"ballons"},
+    sentence:{eu:"puxika"} },
+  { term:"galleta", emoji:"🍪", bg:"#FFF4E5", gender:"f",
+    n:{es:"galletas", gl:"galletas", en:"cookies", ca:"galetes", eu:"gailetak", pt:"bolachas", fr:"biscuits"},
+    sentence:{eu:"gaileta"} },
+  { term:"mariposa", emoji:"🦋", bg:"#EAFBF2", gender:"f",
+    n:{es:"mariposas", gl:"bolboretas", en:"butterflies", ca:"papallones", eu:"tximeletak", pt:"borboletas", fr:"papillons"},
+    sentence:{eu:"tximeleta"} },
+  { term:"pelota", emoji:"⚽", bg:"#EEF7FF", gender:"f",
+    n:{es:"pelotas", gl:"pelotas", en:"balls", ca:"pilotes", eu:"pilotak", pt:"bolas", fr:"balles"},
+    sentence:{eu:"pilota"} }
+];
+
+var QUANTIFIERS = {
+  es:{ many:{m:"muchos", f:"muchas"}, few:{m:"pocos", f:"pocas"} },
+  gl:{ many:{m:"moitos", f:"moitas"}, few:{m:"poucos", f:"poucas"} },
+  en:{ many:{m:"many", f:"many"}, few:{m:"few", f:"few"} },
+  ca:{ many:{m:"molts", f:"moltes"}, few:{m:"pocs", f:"poques"} },
+  eu:{ many:{m:"asko", f:"asko"}, few:{m:"gutxi", f:"gutxi"} },
+  pt:{ many:{m:"muitos", f:"muitas"}, few:{m:"poucos", f:"poucas"} },
+  fr:{ many:{m:"beaucoup", f:"beaucoup"}, few:{m:"peu", f:"peu"} }
+};
+
+var SPEECH_LANG = { es:"es-ES", gl:"gl-ES", en:"en-US", ca:"ca-ES", eu:"eu-ES", pt:"pt-PT", fr:"fr-FR" };
+var FS_LABELS = {
+  es:["Pantalla completa","Salir de pantalla completa"],
+  gl:["Pantalla completa","Saír da pantalla completa"],
+  en:["Full screen","Exit full screen"],
+  ca:["Pantalla completa","Sortir de la pantalla completa"],
+  eu:["Pantalla osoa","Pantalla osotik irten"],
+  pt:["Ecrã inteiro","Sair do ecrã inteiro"],
+  fr:["Plein écran","Quitter le plein écran"]
+};
+
+var UI = {
+es:{ appTitle:"Muchos y pocos", startTitleA:"Muchos y", startTitleB:"pocos",
+  startDesc:"Mira cada grupo y descubre si hay muchos o pocos. ¡Toca la respuesta o arrástrala a su sitio!",
+  play:"¡A jugar!", volume:"Sube el volumen para escuchar las preguntas",
+  hint:"Toca una respuesta o arrástrala hasta el hueco • Si te equivocas, puedes volver a intentarlo",
+  hello:"¡Hola! ¿Muchos o pocos?",
+  listen:"Escuchar", slotLbl:"Tu respuesta", manyGeneric:"Muchos", fewGeneric:"Pocos",
+  qLabel:"¿Hay {many} o {few}?", qWhere:"¿Dónde hay {q} {objects}?",
+  answer:"Hay {q} {objects}.",
+  groupLeft:"Grupo de la izquierda", groupRight:"Grupo de la derecha",
+  praises:["¡Muy bien!","¡Genial!","¡Fantástico!","¡Bravo!"],
+  tries:["Casi… ¡prueba otra vez!","Inténtalo de nuevo, tú puedes"],
+  playAgain:"Jugar otra vez", home:"Volver al inicio", endTitle:"¡Lo has hecho genial!",
+  congrats:"¡Enhorabuena!",
+  endPerfect:"¡Has acertado todos los grupos! Ya sabes distinguir muchos y pocos.",
+  endGood:"Has acertado {s} de {t}. ¡Muy buen trabajo!",
+  endLow:"Has acertado {s} de {t}. ¡Sigue practicando y lo conseguirás!",
+  settings:"Configuración", close:"Cerrar", language:"Idioma", images:"Imágenes",
+  imgDefault:"Las de siempre", imgArasaac:"Pictogramas ARASAAC",
+  arasaacNote:"Los pictogramas se buscan en ARASAAC siempre en castellano, sea cual sea el idioma elegido. Pictogramas: ARASAAC · Gobierno de Aragón · CC BY-NC-SA.",
+  textCase:"Texto", caseNormal:"Normal", caseUpper:"MAYÚSCULAS",
+  fontLbl:"Tipografía", fontCurrent:"La actual", fontPlaywrite:"Playwrite",
+  printLbl:"Ficha para imprimir", printBtn:"Ver la ficha",
+  printNote:"Ficha A4 para lápiz y papel, con recortables en la parte inferior para pegar en el hueco correspondiente.",
+  printHint:"Pulsa «Descargar PDF» y la ficha se guardará en tu dispositivo, lista para imprimir en A4.",
+  downloadBtn:"Descargar PDF",
+  pdfError:"No se pudo crear el PDF. Comprueba la conexión e inténtalo otra vez.",
+  sheetTitle:"Muchos y pocos", nameLbl:"Nombre:",
+  sheetSub:"Mira cada grupo. Recorta las palabras de la parte inferior y pega cada una en su hueco.",
+  cutLbl:"Recorta y pega cada palabra en su hueco",
+  credit:"Pictogramas: ARASAAC (arasaac.org) · Gobierno de Aragón · Licencia CC BY-NC-SA. Autor de los pictogramas: Sergio Palao."
+},
+gl:{ appTitle:"Moitos e poucos", startTitleA:"Moitos e", startTitleB:"poucos",
+  startDesc:"Mira cada grupo e descobre se hai moitos ou poucos. Toca a resposta ou arrastrala ao seu sitio!",
+  play:"A xogar!", volume:"Sube o volume para escoitar as preguntas",
+  hint:"Toca unha resposta ou arrastrala ata o oco • Se te equivocas, podes volver tentalo",
+  hello:"Ola! Moitos ou poucos?",
+  listen:"Escoitar", slotLbl:"A túa resposta", manyGeneric:"Moitos", fewGeneric:"Poucos",
+  qLabel:"Hai {many} ou {few}?", qWhere:"Onde hai {q} {objects}?",
+  answer:"Hai {q} {objects}.",
+  groupLeft:"Grupo da esquerda", groupRight:"Grupo da dereita",
+  praises:["Parabéns!","Estupendo!","Perfecto!","Xenial!"],
+  tries:["Case… proba outra vez!","Inténtao de novo, ti podes"],
+  playAgain:"Xogar outra vez", home:"Volver ao inicio", endTitle:"Fixéchelo xenial!",
+  congrats:"Parabéns polo traballo!",
+  endPerfect:"Acertaches todos os grupos! Xa sabes distinguir moitos e poucos.",
+  endGood:"Acertaches {s} de {t}. Parabéns polo traballo!",
+  endLow:"Acertaches {s} de {t}. Segue practicando e conseguiralo!",
+  settings:"Configuración", close:"Pechar", language:"Idioma", images:"Imaxes",
+  imgDefault:"As de sempre", imgArasaac:"Pictogramas ARASAAC",
+  arasaacNote:"Os pictogramas búscanse en ARASAAC sempre en castelán, sexa cal sexa o idioma elixido. Pictogramas: ARASAAC · Goberno de Aragón · CC BY-NC-SA.",
+  textCase:"Texto", caseNormal:"Normal", caseUpper:"MAIÚSCULAS",
+  fontLbl:"Tipografía", fontCurrent:"A actual", fontPlaywrite:"Playwrite",
+  printLbl:"Ficha para imprimir", printBtn:"Ver a ficha",
+  printNote:"Ficha A4 para lapis e papel, con recortables na parte inferior para pegar no oco correspondente.",
+  printHint:"Preme «Descargar PDF» e a ficha gardarase no teu dispositivo, lista para imprimir en A4.",
+  downloadBtn:"Descargar PDF",
+  pdfError:"Non se puido crear o PDF. Comproba a conexión e téntao outra vez.",
+  sheetTitle:"Moitos e poucos", nameLbl:"Nome:",
+  sheetSub:"Mira cada grupo. Recorta as palabras da parte inferior e pega cada unha no seu oco.",
+  cutLbl:"Recorta e pega cada palabra no seu oco",
+  credit:"Pictogramas: ARASAAC (arasaac.org) · Goberno de Aragón · Licenza CC BY-NC-SA. Autor dos pictogramas: Sergio Palao."
+},
+en:{ appTitle:"Many and few", startTitleA:"Many and", startTitleB:"few",
+  startDesc:"Look at each group and find out if there are many or few. Tap the answer or drag it into place!",
+  play:"Let's play!", volume:"Turn the volume up to hear the questions",
+  hint:"Tap an answer or drag it to the gap • If you get it wrong, you can try again",
+  hello:"Hello! Many or few?",
+  listen:"Listen", slotLbl:"Your answer", manyGeneric:"Many", fewGeneric:"Few",
+  qLabel:"Are there {many} or {few}?", qWhere:"Where are there {q} {objects}?",
+  answer:"There are {q} {objects}.",
+  groupLeft:"Group on the left", groupRight:"Group on the right",
+  praises:["Great job!","Well done!","Fantastic!","Bravo!"],
+  tries:["Almost… try again!","Try again, you can do it"],
+  playAgain:"Play again", home:"Back to start", endTitle:"You did great!",
+  congrats:"Well done!",
+  endPerfect:"You got every group right! You can tell many from few.",
+  endGood:"You got {s} out of {t}. Great work!",
+  endLow:"You got {s} out of {t}. Keep practising and you'll get it!",
+  settings:"Settings", close:"Close", language:"Language", images:"Pictures",
+  imgDefault:"The usual ones", imgArasaac:"ARASAAC pictograms",
+  arasaacNote:"Pictograms are always searched in ARASAAC in Spanish, whichever language you choose. Pictograms: ARASAAC · Government of Aragon · CC BY-NC-SA.",
+  textCase:"Text", caseNormal:"Normal", caseUpper:"UPPERCASE",
+  fontLbl:"Font", fontCurrent:"Current one", fontPlaywrite:"Playwrite",
+  printLbl:"Printable worksheet", printBtn:"View worksheet",
+  printNote:"A4 worksheet for pencil and paper, with cut-out words at the bottom to glue into the right gap.",
+  printHint:"Press “Download PDF” and the worksheet will be saved to your device, ready to print on A4.",
+  downloadBtn:"Download PDF",
+  pdfError:"The PDF could not be created. Check your connection and try again.",
+  sheetTitle:"Many and few", nameLbl:"Name:",
+  sheetSub:"Look at each group. Cut out the words at the bottom and glue each one into its gap.",
+  cutLbl:"Cut out and glue each word into its gap",
+  credit:"Pictograms: ARASAAC (arasaac.org) · Government of Aragon · CC BY-NC-SA licence. Pictogram author: Sergio Palao."
+},
+ca:{ appTitle:"Molts i pocs", startTitleA:"Molts i", startTitleB:"pocs",
+  startDesc:"Mira cada grup i descobreix si n'hi ha molts o pocs. Toca la resposta o arrossega-la al seu lloc!",
+  play:"A jugar!", volume:"Puja el volum per escoltar les preguntes",
+  hint:"Toca una resposta o arrossega-la fins al buit • Si t'equivoques, pots tornar-ho a provar",
+  hello:"Hola! Molts o pocs?",
+  listen:"Escoltar", slotLbl:"La teva resposta", manyGeneric:"Molts", fewGeneric:"Pocs",
+  qLabel:"Hi ha {many} o {few}?", qWhere:"On hi ha {q} {objects}?",
+  answer:"Hi ha {q} {objects}.",
+  groupLeft:"Grup de l'esquerra", groupRight:"Grup de la dreta",
+  praises:["Molt bé!","Genial!","Fantàstic!","Bravo!"],
+  tries:["Gairebé… prova-ho una altra vegada!","Torna-ho a provar, tu pots"],
+  playAgain:"Torna a jugar", home:"Torna a l'inici", endTitle:"Ho has fet genial!",
+  congrats:"Enhorabona!",
+  endPerfect:"Has encertat tots els grups! Ja saps distingir molts i pocs.",
+  endGood:"N'has encertat {s} de {t}. Molt bona feina!",
+  endLow:"N'has encertat {s} de {t}. Continua practicant i ho aconseguiràs!",
+  settings:"Configuració", close:"Tancar", language:"Idioma", images:"Imatges",
+  imgDefault:"Les de sempre", imgArasaac:"Pictogrames ARASAAC",
+  arasaacNote:"Els pictogrames es busquen a ARASAAC sempre en castellà, sigui quin sigui l'idioma triat. Pictogrames: ARASAAC · Govern d'Aragó · CC BY-NC-SA.",
+  textCase:"Text", caseNormal:"Normal", caseUpper:"MAJÚSCULES",
+  fontLbl:"Tipografia", fontCurrent:"L'actual", fontPlaywrite:"Playwrite",
+  printLbl:"Fitxa per imprimir", printBtn:"Veure la fitxa",
+  printNote:"Fitxa A4 per a llapis i paper, amb retallables a la part inferior per enganxar al buit corresponent.",
+  printHint:"Prem «Descarregar PDF» i la fitxa es desarà al teu dispositiu, llesta per imprimir en A4.",
+  downloadBtn:"Descarregar PDF",
+  pdfError:"No s'ha pogut crear el PDF. Comprova la connexió i torna-ho a provar.",
+  sheetTitle:"Molts i pocs", nameLbl:"Nom:",
+  sheetSub:"Mira cada grup. Retalla les paraules de la part inferior i enganxa cadascuna al seu buit.",
+  cutLbl:"Retalla i enganxa cada paraula al seu buit",
+  credit:"Pictogrames: ARASAAC (arasaac.org) · Govern d'Aragó · Llicència CC BY-NC-SA. Autor dels pictogrames: Sergio Palao."
+},
+eu:{ appTitle:"Asko eta gutxi", startTitleA:"Asko eta", startTitleB:"gutxi",
+  startDesc:"Begiratu talde bakoitzari eta aurkitu asko ala gutxi dauden. Sakatu erantzuna edo arrastatu bere lekura!",
+  play:"Jolastera!", volume:"Igo bolumena galderak entzuteko",
+  hint:"Sakatu erantzun bat edo arrastatu hutsunera • Oker egiten baduzu, berriro saia zaitezke",
+  hello:"Kaixo! Asko ala gutxi?",
+  listen:"Entzun", slotLbl:"Zure erantzuna", manyGeneric:"Asko", fewGeneric:"Gutxi",
+  qLabel:"Asko ala gutxi daude?", qWhere:"Zein taldetan daude {objects} {q}?",
+  answer:"{objects} {q} daude.",
+  groupLeft:"Ezkerreko taldea", groupRight:"Eskuineko taldea",
+  praises:["Oso ondo!","Bikain!","Zorionak!","Primeran!"],
+  tries:["Ia-ia… saiatu berriro!","Saiatu berriro, zuk ahal duzu"],
+  playAgain:"Berriro jokatu", home:"Hasierara itzuli", endTitle:"Oso ondo egin duzu!",
+  congrats:"Zorionak!",
+  endPerfect:"Talde guztiak asmatu dituzu! Badakizu asko eta gutxi bereizten.",
+  endGood:"{t}tik {s} asmatu dituzu. Lan bikaina!",
+  endLow:"{t}tik {s} asmatu dituzu. Jarraitu praktikatzen eta lortuko duzu!",
+  settings:"Ezarpenak", close:"Itxi", language:"Hizkuntza", images:"Irudiak",
+  imgDefault:"Ohikoak", imgArasaac:"ARASAAC piktogramak",
+  arasaacNote:"Piktogramak ARASAACen beti gaztelaniaz bilatzen dira, aukeratutako hizkuntza edozein dela ere. Piktogramak: ARASAAC · Aragoiko Gobernua · CC BY-NC-SA.",
+  textCase:"Testua", caseNormal:"Normala", caseUpper:"LETRA LARRIAK",
+  fontLbl:"Tipografia", fontCurrent:"Oraingoa", fontPlaywrite:"Playwrite",
+  printLbl:"Inprimatzeko fitxa", printBtn:"Fitxa ikusi",
+  printNote:"A4 fitxa arkatz eta papererako, behealdean mozteko hitzekin, dagokion hutsunean itsasteko.",
+  printHint:"Sakatu «Deskargatu PDF» eta fitxa zure gailuan gordeko da, A4an inprimatzeko prest.",
+  downloadBtn:"Deskargatu PDF",
+  pdfError:"Ezin izan da PDFa sortu. Egiaztatu konexioa eta saiatu berriro.",
+  sheetTitle:"Asko eta gutxi", nameLbl:"Izena:",
+  sheetSub:"Begiratu talde bakoitzari. Moztu behealdeko hitzak eta itsatsi bakoitza bere hutsunean.",
+  cutLbl:"Moztu eta itsatsi hitz bakoitza bere hutsunean",
+  credit:"Piktogramak: ARASAAC (arasaac.org) · Aragoiko Gobernua · CC BY-NC-SA lizentzia. Piktogramen egilea: Sergio Palao."
+},
+pt:{ appTitle:"Muitos e poucos", startTitleA:"Muitos e", startTitleB:"poucos",
+  startDesc:"Olha para cada grupo e descobre se há muitos ou poucos. Toca na resposta ou arrasta-a para o seu lugar!",
+  play:"A jogar!", volume:"Aumenta o volume para ouvires as perguntas",
+  hint:"Toca numa resposta ou arrasta-a até ao espaço • Se te enganares, podes tentar outra vez",
+  hello:"Olá! Muitos ou poucos?",
+  listen:"Ouvir", slotLbl:"A tua resposta", manyGeneric:"Muitos", fewGeneric:"Poucos",
+  qLabel:"Há {many} ou {few}?", qWhere:"Onde há {q} {objects}?",
+  answer:"Há {q} {objects}.",
+  groupLeft:"Grupo da esquerda", groupRight:"Grupo da direita",
+  praises:["Parabéns!","Muito bem!","Fantástico!","Bravo!"],
+  tries:["Quase… tenta outra vez!","Tenta outra vez, tu consegues"],
+  playAgain:"Jogar outra vez", home:"Voltar ao início", endTitle:"Fizeste um ótimo trabalho!",
+  congrats:"Parabéns pelo trabalho!",
+  endPerfect:"Acertaste em todos os grupos! Já sabes distinguir muitos e poucos.",
+  endGood:"Acertaste {s} de {t}. Ótimo trabalho!",
+  endLow:"Acertaste {s} de {t}. Continua a praticar e vais conseguir!",
+  settings:"Definições", close:"Fechar", language:"Idioma", images:"Imagens",
+  imgDefault:"As de sempre", imgArasaac:"Pictogramas ARASAAC",
+  arasaacNote:"Os pictogramas são sempre procurados no ARASAAC em espanhol, seja qual for o idioma escolhido. Pictogramas: ARASAAC · Governo de Aragão · CC BY-NC-SA.",
+  textCase:"Texto", caseNormal:"Normal", caseUpper:"MAIÚSCULAS",
+  fontLbl:"Tipo de letra", fontCurrent:"O atual", fontPlaywrite:"Playwrite",
+  printLbl:"Ficha para imprimir", printBtn:"Ver a ficha",
+  printNote:"Ficha A4 para lápis e papel, com recortáveis na parte inferior para colar no espaço correspondente.",
+  printHint:"Prime «Descarregar PDF» e a ficha será guardada no teu dispositivo, pronta a imprimir em A4.",
+  downloadBtn:"Descarregar PDF",
+  pdfError:"Não foi possível criar o PDF. Verifica a ligação e tenta outra vez.",
+  sheetTitle:"Muitos e poucos", nameLbl:"Nome:",
+  sheetSub:"Olha para cada grupo. Recorta as palavras da parte inferior e cola cada uma no seu espaço.",
+  cutLbl:"Recorta e cola cada palavra no seu espaço",
+  credit:"Pictogramas: ARASAAC (arasaac.org) · Governo de Aragão · Licença CC BY-NC-SA. Autor dos pictogramas: Sergio Palao."
+},
+fr:{ appTitle:"Beaucoup et peu", startTitleA:"Beaucoup et", startTitleB:"peu",
+  startDesc:"Regarde chaque groupe et découvre s'il y en a beaucoup ou peu. Touche la réponse ou fais-la glisser à sa place !",
+  play:"À jouer !", volume:"Monte le volume pour écouter les questions",
+  hint:"Touche une réponse ou fais-la glisser jusqu'à l'emplacement • Si tu te trompes, tu peux réessayer",
+  hello:"Bonjour ! Beaucoup ou peu ?",
+  listen:"Écouter", slotLbl:"Ta réponse", manyGeneric:"Beaucoup", fewGeneric:"Peu",
+  qLabel:"Il y en a {many} ou {few} ?", qWhere:"Où y a-t-il {q} de {objects} ?",
+  answer:"Il y a {q} de {objects}.",
+  groupLeft:"Groupe de gauche", groupRight:"Groupe de droite",
+  praises:["Bravo !","Très bien !","Fantastique !","Super !"],
+  tries:["Presque… essaie encore !","Réessaie, tu peux le faire"],
+  playAgain:"Rejouer", home:"Retour au début", endTitle:"Tu as très bien travaillé !",
+  congrats:"Bravo pour ton travail !",
+  endPerfect:"Tu as réussi tous les groupes ! Tu sais distinguer beaucoup et peu.",
+  endGood:"Tu en as réussi {s} sur {t}. Beau travail !",
+  endLow:"Tu en as réussi {s} sur {t}. Continue à t'entraîner et tu y arriveras !",
+  settings:"Réglages", close:"Fermer", language:"Langue", images:"Images",
+  imgDefault:"Celles de toujours", imgArasaac:"Pictogrammes ARASAAC",
+  arasaacNote:"Les pictogrammes sont toujours recherchés dans ARASAAC en espagnol, quelle que soit la langue choisie. Pictogrammes : ARASAAC · Gouvernement d'Aragon · CC BY-NC-SA.",
+  textCase:"Texte", caseNormal:"Normal", caseUpper:"MAJUSCULES",
+  fontLbl:"Police", fontCurrent:"Actuelle", fontPlaywrite:"Playwrite",
+  printLbl:"Fiche à imprimer", printBtn:"Voir la fiche",
+  printNote:"Fiche A4 pour crayon et papier, avec des mots à découper en bas pour les coller dans le bon emplacement.",
+  printHint:"Appuie sur « Télécharger le PDF » et la fiche sera enregistrée sur ton appareil, prête à imprimer en A4.",
+  downloadBtn:"Télécharger le PDF",
+  pdfError:"Le PDF n'a pas pu être créé. Vérifie ta connexion et réessaie.",
+  sheetTitle:"Beaucoup et peu", nameLbl:"Prénom :",
+  sheetSub:"Regarde chaque groupe. Découpe les mots du bas et colle chacun dans son emplacement.",
+  cutLbl:"Découpe et colle chaque mot dans son emplacement",
+  credit:"Pictogrammes : ARASAAC (arasaac.org) · Gouvernement d'Aragon · Licence CC BY-NC-SA. Auteur des pictogrammes : Sergio Palao."
+}
+};
+
+/* ============ STATE ============ */
+var settings = { lang:"es", images:"emoji", textCase:"normal", font:"current" };
+var state = { rounds:[], idx:0, score:0, locked:false, attempts:0, wrongKeys:[], lastPraise:"" };
+var dragState = null;
+var suppressClickUntil = 0;
+var picCache = {}; /* término en castellano -> URL del pictograma ARASAAC */
+var picPending = {};
+
+function t(key){ return UI[settings.lang][key]; }
+function tpl(str, map){ var out=str; for(var k in map){ out=out.split("{"+k+"}").join(map[k]); } return out; }
+function shuffle(a){
+  var arr=a.slice();
+  for(var i=arr.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=arr[i]; arr[i]=arr[j]; arr[j]=tmp; }
+  return arr;
+}
+function randInt(min, max){ return min + Math.floor(Math.random()*(max-min+1)); }
+function capitalize(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+function fmtText(s){ return settings.textCase==="upper" ? String(s).toUpperCase() : s; }
+function objectName(theme){ return theme.n[settings.lang]; }
+function objectSentenceName(theme){
+  if(theme.sentence && theme.sentence[settings.lang]) return theme.sentence[settings.lang];
+  return objectName(theme);
+}
+function qWord(theme, value){ return QUANTIFIERS[settings.lang][value][theme.gender]; }
+function currentRound(){ return state.rounds[state.idx] || null; }
+function questionText(r){
+  if(r.mode==="compare"){
+    return tpl(t("qWhere"), { q:qWord(r.theme, r.target), objects:objectSentenceName(r.theme) });
+  }
+  return tpl(t("qLabel"), { many:qWord(r.theme,"many"), few:qWord(r.theme,"few") });
+}
+function answerSpeech(r){
+  return capitalize(tpl(t("answer"), {
+    q:qWord(r.theme, r.target),
+    objects:objectSentenceName(r.theme)
+  }));
+}
+
+/* ============ SPEECH ============ */
+/* Motor de voz en COLA, sin cortes (misma pauta que en las demás apps):
+   1. Las locuciones se encadenan en una cola (speechChain): una locución
+      NUNCA empieza —ni cancela— a la anterior; espera a que esta acabe.
+   2. Una locución no se da por terminada antes de su duración mínima
+      estimada, aunque onend llegue demasiado pronto.
+   3. Tampoco se da por terminada mientras el navegador diga que sigue
+      sonando, con un tope duro por si onend nunca llega.
+   4. Solo una acción expresa del usuario (Escuchar, Jugar, Otra vez,
+      Inicio, cambiar ajustes) puede interrumpir la voz, con stopSpeech(). */
+var speechGen=0;
+var speechChain=Promise.resolve();
+var lastSpeechPromise=speechChain;
+function estimateSpeechMs(text, rate){
+  var r=rate||0.92;
+  var s=text||"";
+  var pauses=(s.match(/[.!?,;:]/g)||[]).length;
+  var ms=600 + (s.length*74)/r + pauses*240;
+  if(ms<1100) ms=1100;
+  if(ms>10000) ms=10000;
+  return ms;
+}
+function runUtterance(text, rate, gen){
+  return new Promise(function(resolve){
+    if(gen!==speechGen){ resolve(); return; }
+    if(!("speechSynthesis" in window)){
+      setTimeout(resolve, Math.min(estimateSpeechMs(text, rate), 3500));
+      return;
+    }
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=SPEECH_LANG[settings.lang];
+    u.rate=rate||0.92;
+    u.pitch=1.08;
+    var prefix=settings.lang;
+    try{
+      var voices=window.speechSynthesis.getVoices();
+      for(var i=0;i<voices.length;i++){ if(voices[i].lang && voices[i].lang.toLowerCase().indexOf(prefix)===0){ u.voice=voices[i]; break; } }
+    }catch(e){}
+    var startedAt=Date.now();
+    var minMs=estimateSpeechMs(text, rate);
+    var hardCapMs=minMs+6000;
+    var ended=false, done=false, ticker=null;
+    function finish(){
+      if(done) return; done=true;
+      if(ticker) clearInterval(ticker);
+      resolve();
+    }
+    function maybeFinish(){
+      if(done) return;
+      if(gen!==speechGen){ finish(); return; }
+      var elapsed=Date.now()-startedAt;
+      if(elapsed<minMs) return;
+      if(!ended && elapsed<hardCapMs && speechIsActive()) return;
+      if(ended || elapsed>=hardCapMs || !speechIsActive()) finish();
+    }
+    u.onend=function(){ ended=true; maybeFinish(); };
+    u.onerror=function(){ ended=true; maybeFinish(); };
+    ticker=setInterval(function(){
+      try{ if(window.speechSynthesis.paused) window.speechSynthesis.resume(); }catch(e){}
+      maybeFinish();
+    },200);
+    setTimeout(maybeFinish, minMs);
+    setTimeout(finish, hardCapMs+5000);
+    try{ window.speechSynthesis.speak(u); }catch(e){ ended=true; maybeFinish(); }
+  });
+}
+function speak(text, rate){
+  var gen=speechGen;
+  var p=speechChain.then(function(){ return runUtterance(text, rate, gen); });
+  speechChain=p.then(function(){}, function(){});
+  lastSpeechPromise=p;
+  return p;
+}
+function stopSpeech(){
+  speechGen++;
+  try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
+  speechChain=Promise.resolve();
+  lastSpeechPromise=speechChain;
+}
+function speechIsActive(){
+  try{ return ("speechSynthesis" in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending); }
+  catch(e){ return false; }
+}
+function waitForSpeechToFinish(pauseMs){
+  return new Promise(function(resolve){
+    var pause=pauseMs||0;
+    var freeSince=null;
+    var startedAt=Date.now();
+    (function poll(){
+      /* Red de seguridad: si el navegador deja la síntesis «sonando»
+         para siempre (p. ej. sin dispositivo de audio), la espera no
+         puede bloquear el juego indefinidamente. En un navegador normal
+         la voz termina mucho antes de este tope y nunca se corta. */
+      if(Date.now()-startedAt>15000){ resolve(); return; }
+      if(!speechIsActive()){
+        if(freeSince===null) freeSince=Date.now();
+        if(Date.now()-freeSince>=pause){ resolve(); return; }
+      } else { freeSince=null; }
+      setTimeout(poll,150);
+    })();
+  });
+}
+if("speechSynthesis" in window){ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged=function(){ window.speechSynthesis.getVoices(); }; }
+
+/* ============ ARASAAC ============ */
+/* La importación se realiza SIEMPRE en castellano (term),
+   independientemente del idioma seleccionado en la actividad. */
+function picUrl(term){ return picCache[term] || null; }
+function resolvePic(term){
+  if(picCache[term] || picPending[term]) return;
+  picPending[term]=true;
+  try{
+    fetch("https://api.arasaac.org/api/pictograms/es/search/"+encodeURIComponent(term))
+      .then(function(r){ return r.json(); })
+      .then(function(list){
+        picPending[term]=false;
+        if(list && list.length && list[0]._id){
+          picCache[term]="https://static.arasaac.org/pictograms/"+list[0]._id+"/"+list[0]._id+"_500.png";
+          if(settings.images==="arasaac"){
+            buildStartVisual();
+            if(activeScreen()==="game" && currentRound()) renderRound(true, true);
+            if(document.getElementById("sheetOverlay").classList.contains("open")) buildSheet();
+          }
+        }
+      })
+      .catch(function(){ picPending[term]=false; });
+  }catch(e){ picPending[term]=false; }
+}
+function resolveAllPics(){
+  THEMES.forEach(function(theme){ resolvePic(theme.term); });
+  resolvePic("mucho");
+  resolvePic("poco");
+}
+function fillObjectIcon(el, theme, altText){
+  el.innerHTML="";
+  if(settings.images==="arasaac" && picUrl(theme.term)){
+    var img=document.createElement("img");
+    img.className="pic"; img.crossOrigin="anonymous"; img.src=picUrl(theme.term); img.alt=altText || "";
+    img.onerror=function(){ el.textContent=theme.emoji; };
+    el.appendChild(img);
+  } else {
+    el.textContent=theme.emoji;
+  }
+}
+function makeDotCluster(value){
+  var wrap=document.createElement("span");
+  wrap.className="dot-cluster";
+  wrap.setAttribute("aria-hidden","true");
+  var n=value==="many" ? 7 : 2;
+  for(var i=0;i<n;i++) wrap.appendChild(document.createElement("i"));
+  return wrap;
+}
+function fillWordIcon(el, value){
+  el.innerHTML="";
+  var term=value==="many" ? "mucho" : "poco";
+  if(settings.images==="arasaac" && picUrl(term)){
+    var img=document.createElement("img");
+    img.className="pic"; img.crossOrigin="anonymous"; img.src=picUrl(term); img.alt="";
+    img.onerror=function(){ el.innerHTML=""; el.appendChild(makeDotCluster(value)); };
+    el.appendChild(img);
+  } else {
+    el.appendChild(makeDotCluster(value));
+  }
+}
+</script>
+<script>
+/* ============ GAME ============ */
+function showScreen(id){
+  var screens=document.querySelectorAll(".screen");
+  for(var i=0;i<screens.length;i++) screens[i].classList.remove("active");
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function activeScreen(){
+  if(document.getElementById("screen-game").classList.contains("active")) return "game";
+  if(document.getElementById("screen-end").classList.contains("active")) return "end";
+  return "start";
+}
+function renderProgress(){
+  var wrap=document.getElementById("progress");
+  wrap.innerHTML="";
+  for(var i=0;i<state.rounds.length;i++){
+    var d=document.createElement("span");
+    d.className="dot"+(i<state.idx?" done":"")+(i===state.idx?" active":"");
+    wrap.appendChild(d);
+  }
+}
+function makeRotations(){
+  var out=[];
+  for(var i=0;i<12;i++) out.push(randInt(-9,9));
+  return out;
+}
+function makeRounds(){
+  var modes=["label","compare","label","compare","compare","label","compare","label"];
+  var targets=shuffle(["many","few","many","few","many","few","many","few"]);
+  var themes=shuffle(THEMES);
+  var rounds=[];
+  for(var i=0;i<8;i++){
+    var mode=modes[i];
+    var target=targets[i];
+    var round={
+      theme:themes[i],
+      mode:mode,
+      target:target,
+      rotations:makeRotations()
+    };
+    if(mode==="label"){
+      round.count=target==="many" ? randInt(9,12) : randInt(1,3);
+    } else {
+      var manyCount=randInt(8,11);
+      var fewCount=randInt(2,3);
+      var manySide=Math.random()<0.5 ? 0 : 1;
+      round.counts=manySide===0 ? [manyCount,fewCount] : [fewCount,manyCount];
+      round.values=manySide===0 ? ["many","few"] : ["few","many"];
+    }
+    rounds.push(round);
+  }
+  return rounds;
+}
+function buildItems(theme, count, rotations, itemClass){
+  var wrap=document.createElement("div");
+  wrap.className="items";
+  wrap.setAttribute("aria-hidden","true");
+  for(var i=0;i<count;i++){
+    var item=document.createElement("span");
+    item.className=itemClass || "item";
+    item.style.setProperty("--rot", rotations[i % rotations.length]+"deg");
+    item.style.animationDelay=((i%5)*0.18)+"s";
+    fillObjectIcon(item, theme, "");
+    wrap.appendChild(item);
+  }
+  return wrap;
+}
+function buildStartVisual(){
+  var wrap=document.getElementById("startVisual");
+  if(!wrap) return;
+  wrap.innerHTML="";
+  var theme=THEMES[0];
+  [["many",10,capitalize(qWord(theme,"many"))],["few",2,capitalize(qWord(theme,"few"))]].forEach(function(data){
+    var group=document.createElement("div");
+    group.className="start-group "+data[0];
+    group.appendChild(buildItems(theme, data[1], [-5,4,-2,7,-7,3,0,6,-4,2]));
+    var label=document.createElement("span");
+    label.className="start-label caseable";
+    label.textContent=data[2];
+    group.appendChild(label);
+    wrap.appendChild(group);
+  });
+}
+function optKey(opt){ return opt.kind+":"+(opt.kind==="group" ? opt.side : opt.value); }
+function attachPick(el, opt){
+  el.setAttribute("data-opt-key", optKey(opt));
+  el.addEventListener("click", function(){
+    if(Date.now()<suppressClickUntil) return;
+    onPick(el, opt);
+  });
+  makeDraggable(el, opt);
+}
+function renderScene(r){
+  var wrap=document.getElementById("sceneWrap");
+  wrap.innerHTML="";
+  var options=document.getElementById("options");
+  options.innerHTML="";
+
+  if(r.mode==="label"){
+    var tray=document.createElement("div");
+    tray.className="tray "+r.target;
+    tray.style.background=r.theme.bg;
+    tray.setAttribute("role","img");
+    tray.setAttribute("aria-label", capitalize(objectName(r.theme)));
+    tray.appendChild(buildItems(r.theme, r.count, r.rotations));
+    wrap.appendChild(tray);
+
+    var label=document.createElement("div");
+    label.className="object-label caseable";
+    label.textContent=capitalize(objectName(r.theme));
+    wrap.appendChild(label);
+
+    ["many","few"].forEach(function(value){
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="opt";
+      b.setAttribute("data-value", value);
+      b.setAttribute("aria-label", capitalize(qWord(r.theme, value)));
+      var icon=document.createElement("span");
+      icon.className="opt-icon";
+      fillWordIcon(icon, value);
+      var word=document.createElement("span");
+      word.className="caseable";
+      word.textContent=capitalize(qWord(r.theme, value));
+      b.appendChild(icon);
+      b.appendChild(word);
+      attachPick(b, {kind:"word", value:value});
+      options.appendChild(b);
+    });
+  } else {
+    var grid=document.createElement("div");
+    grid.className="compare-grid";
+    r.counts.forEach(function(count, side){
+      var value=r.values[side];
+      var card=document.createElement("button");
+      card.type="button";
+      card.className="group-card "+value;
+      card.style.background=r.theme.bg;
+      card.setAttribute("aria-label", side===0 ? t("groupLeft") : t("groupRight"));
+      card.appendChild(buildItems(r.theme, count, r.rotations.slice(side*3)));
+      attachPick(card, {kind:"group", side:side, value:value});
+      grid.appendChild(card);
+    });
+    wrap.appendChild(grid);
+
+    var label2=document.createElement("div");
+    label2.className="object-label caseable";
+    label2.textContent=capitalize(objectName(r.theme));
+    wrap.appendChild(label2);
+  }
+}
+function renderRound(silent, preserve){
+  if(!preserve){
+    state.locked=false;
+    state.attempts=0;
+    state.wrongKeys=[];
+    state.lastPraise="";
+  }
+  var r=currentRound();
+  if(!r) return;
+  document.getElementById("score").textContent=state.score;
+  renderProgress();
+  document.getElementById("questionText").textContent=questionText(r);
+  renderScene(r);
+
+  var slot=document.getElementById("answerSlot");
+  slot.className="answer-slot";
+  slot.textContent="?";
+  var fb=document.getElementById("feedback");
+  fb.textContent="";
+  fb.className="feedback caseable";
+
+  if(preserve){
+    state.wrongKeys.forEach(function(key){
+      var wrong=document.querySelector('[data-opt-key="'+key+'"]');
+      if(wrong) wrong.classList.add("wrong","dim");
+    });
+    if(state.locked){
+      var correct=document.querySelector('[data-opt-key="'+correctKey(r)+'"]');
+      if(correct){
+        correct.classList.add("correct");
+        var all=document.querySelectorAll("[data-opt-key]");
+        for(var i=0;i<all.length;i++){ if(all[i]!==correct) all[i].classList.add("dim"); }
+      }
+      fillSlot(r);
+      fb.textContent=(state.lastPraise || UI[settings.lang].praises[0])+" "+answerSpeech(r);
+      fb.className="feedback good caseable";
+    }
+  }
+
+  if(!silent){
+    setTimeout(function(){
+      waitForSpeechToFinish(200).then(function(){
+        if(activeScreen()==="game" && !state.locked && currentRound()===r){
+          speak(questionText(r));
+        }
+      });
+    }, 350);
+  }
+}
+function correctKey(r){
+  if(r.mode==="label") return "word:"+r.target;
+  return "group:"+r.values.indexOf(r.target);
+}
+
+/* ============ DRAG & DROP ============ */
+/* Además de tocar la respuesta, se puede arrastrar hasta el hueco.
+   Funciona con ratón y con pantalla táctil (Pointer Events). */
+function makeDraggable(b, opt){
+  b.addEventListener("pointerdown", function(e){
+    if(state.locked || b.classList.contains("dim")) return;
+    dragState={ btn:b, opt:opt, x0:e.clientX, y0:e.clientY, active:false, over:false, ghost:null };
+    try{ b.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  b.addEventListener("pointermove", function(e){
+    if(!dragState || dragState.btn!==b) return;
+    if(!dragState.active){
+      var dx=e.clientX-dragState.x0, dy=e.clientY-dragState.y0;
+      if(Math.sqrt(dx*dx+dy*dy)<12) return;
+      dragState.active=true;
+      var g=document.createElement("div");
+      g.className="drag-ghost";
+      var r=currentRound();
+      if(opt.kind==="word"){
+        var icon=document.createElement("span");
+        icon.className="opt-icon";
+        fillWordIcon(icon, opt.value);
+        var word=document.createElement("span");
+        word.className="caseable";
+        word.textContent=capitalize(qWord(r.theme, opt.value));
+        g.appendChild(icon);
+        g.appendChild(word);
+      } else {
+        var n=opt.value==="many" ? 6 : 2;
+        for(var i=0;i<n;i++){
+          var item=document.createElement("span");
+          item.className="ghost-item";
+          fillObjectIcon(item, r.theme, "");
+          g.appendChild(item);
+        }
+      }
+      g.style.left=e.clientX+"px";
+      g.style.top=e.clientY+"px";
+      document.body.appendChild(g);
+      dragState.ghost=g;
+      b.classList.add("drag-src");
+    }
+    dragState.ghost.style.left=e.clientX+"px";
+    dragState.ghost.style.top=e.clientY+"px";
+    var slot=document.getElementById("answerSlot");
+    if(slot){
+      var rc=slot.getBoundingClientRect();
+      var over=e.clientX>=rc.left-18 && e.clientX<=rc.right+18 && e.clientY>=rc.top-18 && e.clientY<=rc.bottom+18;
+      dragState.over=over;
+      slot.classList.toggle("drop-hover", over);
+    }
+  });
+  function endDrag(){
+    if(!dragState || dragState.btn!==b) return;
+    var wasActive=dragState.active, over=dragState.over;
+    if(dragState.ghost && dragState.ghost.parentNode) dragState.ghost.parentNode.removeChild(dragState.ghost);
+    b.classList.remove("drag-src");
+    var slot=document.getElementById("answerSlot");
+    if(slot) slot.classList.remove("drop-hover");
+    dragState=null;
+    if(wasActive){
+      suppressClickUntil=Date.now()+500;
+      if(over) onPick(b, opt);
+    }
+  }
+  b.addEventListener("pointerup", endDrag);
+  b.addEventListener("pointercancel", endDrag);
+}
+function burstStars(){
+  var burst=document.getElementById("burst");
+  burst.innerHTML="";
+  var icons=["⭐","✨","🎉","💛"];
+  for(var i=0;i<14;i++){
+    var s=document.createElement("span");
+    s.className="star-fly"; s.textContent=icons[Math.floor(Math.random()*icons.length)];
+    s.style.left=(35+Math.random()*30)+"%";
+    s.style.top="38%";
+    s.style.setProperty("--tx",(Math.random()*220-110)+"px");
+    s.style.setProperty("--ty",(Math.random()*-140-20)+"px");
+    s.style.animationDelay=(Math.random()*0.15)+"s";
+    burst.appendChild(s);
+  }
+  setTimeout(function(){ burst.innerHTML=""; },1100);
+}
+function confetti(){
+  var box=document.getElementById("confetti"); box.innerHTML="";
+  var colors=["#FF8FBF","#6EC1FF","#FFC93C","#3ECF7A","#B79CFF","#FF9F68"];
+  for(var i=0;i<48;i++){
+    var el=document.createElement("i");
+    el.style.left=(Math.random()*100)+"vw";
+    el.style.background=colors[i%colors.length];
+    el.style.animationDuration=(1.4+Math.random()*1.2)+"s";
+    el.style.animationDelay=(Math.random()*0.4)+"s";
+    el.style.transform="rotate("+(Math.random()*360)+"deg)";
+    box.appendChild(el);
+  }
+  setTimeout(function(){ box.innerHTML=""; },3200);
+}
+/* Avance automático tras un acierto: pasa al siguiente grupo SOLO
+   cuando la locución de felicitación ha terminado de oírse entera.
+   También respeta un tiempo mínimo de celebración en pantalla y una
+   breve pausa de silencio tras la voz. Sin temporizador fijo que corte
+   el audio. */
+function advanceWhenSpeechEnds(speechPromise){
+  var myIdx=state.idx;
+  var celebration=new Promise(function(resolve){ setTimeout(resolve, 1800); });
+  Promise.all([speechPromise, celebration]).then(function(){
+    return waitForSpeechToFinish(450);
+  }).then(function advance(){
+    if(state.idx!==myIdx || activeScreen()!=="game") return;
+    if(document.getElementById("settingsModal").classList.contains("open") ||
+       document.getElementById("sheetOverlay").classList.contains("open")){
+      setTimeout(advance, 500);
+      return;
+    }
+    state.idx++;
+    if(state.idx>=state.rounds.length){ finish(); } else { renderRound(); }
+  });
+}
+function fillSlot(r){
+  var slot=document.getElementById("answerSlot");
+  slot.innerHTML="";
+  slot.classList.add("filled");
+  var wrap=document.createElement("span");
+  wrap.className="slot-answer";
+  var icon=document.createElement("span");
+  if(settings.images==="arasaac" && picUrl(r.theme.term)){
+    fillObjectIcon(icon, r.theme, capitalize(objectName(r.theme)));
+  } else {
+    icon.className="slot-emoji";
+    icon.textContent=r.theme.emoji;
+  }
+  var text=document.createElement("span");
+  text.className="caseable";
+  text.textContent=capitalize(qWord(r.theme, r.target))+" "+objectName(r.theme);
+  wrap.appendChild(icon);
+  wrap.appendChild(text);
+  slot.appendChild(wrap);
+}
+function onPick(btn, opt){
+  if(state.locked || btn.classList.contains("dim")) return;
+  var r=currentRound();
+  btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
+  if(opt.value===r.target){
+    state.locked=true;
+    if(state.attempts===0) state.score++;
+    document.getElementById("score").textContent=state.score;
+    btn.classList.add("correct");
+    var all=document.querySelectorAll("[data-opt-key]");
+    for(var i=0;i<all.length;i++){ if(all[i]!==btn) all[i].classList.add("dim"); }
+    fillSlot(r);
+    var praise=UI[settings.lang].praises[Math.floor(Math.random()*UI[settings.lang].praises.length)];
+    state.lastPraise=praise;
+    var fb=document.getElementById("feedback");
+    fb.textContent=praise+" "+answerSpeech(r);
+    fb.className="feedback good caseable";
+    burstStars();
+    var praiseSpeech=speak(praise+" "+answerSpeech(r));
+    advanceWhenSpeechEnds(praiseSpeech);
+  } else {
+    state.attempts++;
+    var key=optKey(opt);
+    if(state.wrongKeys.indexOf(key)<0) state.wrongKeys.push(key);
+    btn.classList.add("wrong");
+    setTimeout(function(){ btn.classList.add("dim"); },500);
+    var msg=UI[settings.lang].tries[Math.floor(Math.random()*UI[settings.lang].tries.length)];
+    var fb2=document.getElementById("feedback");
+    fb2.textContent=msg;
+    fb2.className="feedback try caseable";
+    speak(msg+". "+questionText(r));
+    if(navigator.vibrate){ try{ navigator.vibrate(60); }catch(e){} }
+  }
+}
+function startGame(){
+  state.rounds=makeRounds();
+  state.idx=0; state.score=0;
+  showScreen("screen-game");
+  renderRound();
+}
+function endText(){
+  var total=state.rounds.length;
+  if(state.score===total) return t("endPerfect");
+  if(state.score>=5) return tpl(t("endGood"), {s: state.score, t: total});
+  return tpl(t("endLow"), {s: state.score, t: total});
+}
+function updateEndTexts(){
+  var total=state.rounds.length;
+  var stars=state.score>=7 ? "⭐⭐⭐" : (state.score>=4 ? "⭐⭐" : "⭐");
+  document.getElementById("endStars").textContent=stars+"  "+state.score+" / "+total;
+  document.getElementById("endText").textContent=endText();
+}
+function finish(){
+  showScreen("screen-end");
+  var wrap=document.getElementById("progress");
+  wrap.innerHTML="";
+  for(var i=0;i<state.rounds.length;i++){ var d=document.createElement("span"); d.className="dot done"; wrap.appendChild(d); }
+  updateEndTexts();
+  confetti();
+  speak(t("congrats")+" "+endText());
+}
+
+/* ============ PRINT SHEET ============ */
+var SHEET_DATA=[
+  { theme:0, value:"many", count:10 },
+  { theme:2, value:"few", count:2 },
+  { theme:3, value:"many", count:9 },
+  { theme:4, value:"few", count:3 },
+  { theme:6, value:"many", count:11 },
+  { theme:5, value:"few", count:1 }
+];
+function buildSheet(){
+  var sheet=document.getElementById("printSheet");
+  sheet.innerHTML="";
+
+  var head=document.createElement("div"); head.className="sheet-head";
+  var h2=document.createElement("h2"); h2.className="caseable"; h2.textContent=t("sheetTitle");
+  var name=document.createElement("div"); name.className="sheet-name caseable";
+  name.textContent=t("nameLbl");
+  var line=document.createElement("span"); line.className="line"; name.appendChild(line);
+  head.appendChild(h2); head.appendChild(name);
+  sheet.appendChild(head);
+
+  var sub=document.createElement("p"); sub.className="sheet-sub caseable"; sub.textContent=t("sheetSub");
+  sheet.appendChild(sub);
+
+  var grid=document.createElement("div"); grid.className="ws-grid";
+  SHEET_DATA.forEach(function(data){
+    var theme=THEMES[data.theme];
+    var card=document.createElement("div"); card.className="ws-card";
+    var tray=document.createElement("div");
+    tray.className="ws-tray "+data.value;
+    tray.style.background=theme.bg;
+    var items=document.createElement("div"); items.className="ws-items";
+    for(var i=0;i<data.count;i++){
+      var item=document.createElement("span");
+      item.className="ws-item";
+      fillObjectIcon(item, theme, "");
+      items.appendChild(item);
+    }
+    tray.appendChild(items);
+    card.appendChild(tray);
+
+    var row=document.createElement("div"); row.className="ws-answer-row";
+    var object=document.createElement("span");
+    object.className="ws-object caseable";
+    object.textContent=capitalize(objectName(theme));
+    var blank=document.createElement("span"); blank.className="ws-blank";
+    row.appendChild(object);
+    row.appendChild(blank);
+    card.appendChild(row);
+    grid.appendChild(card);
+  });
+  sheet.appendChild(grid);
+
+  var cut=document.createElement("div"); cut.className="cut-zone";
+  var cline=document.createElement("div"); cline.className="cut-line"; cline.textContent="✂";
+  cut.appendChild(cline);
+  var ctitle=document.createElement("p"); ctitle.className="cut-title caseable"; ctitle.textContent="✂ "+t("cutLbl");
+  cut.appendChild(ctitle);
+  var tiles=document.createElement("div"); tiles.className="cut-tiles";
+  shuffle(SHEET_DATA).forEach(function(data){
+    var theme=THEMES[data.theme];
+    var tile=document.createElement("div"); tile.className="cut-tile";
+    var icon=document.createElement("span");
+    icon.className="opt-icon";
+    fillWordIcon(icon, data.value);
+    var tx=document.createElement("span");
+    tx.className="caseable";
+    tx.textContent=capitalize(qWord(theme, data.value));
+    tile.appendChild(icon);
+    tile.appendChild(tx);
+    tiles.appendChild(tile);
+  });
+  cut.appendChild(tiles);
+  sheet.appendChild(cut);
+
+  if(settings.images==="arasaac"){
+    var credit=document.createElement("p"); credit.className="sheet-credit caseable"; credit.textContent=t("credit");
+    sheet.appendChild(credit);
+  }
+  fitSheetPreview();
+}
+function fitSheetPreview(){
+  var overlay=document.getElementById("sheetOverlay");
+  var wrap=document.getElementById("sheetWrap");
+  var sheet=document.getElementById("printSheet");
+  if(!overlay.classList.contains("open")) return;
+  var available=Math.max(280, overlay.clientWidth-20);
+  var sheetW=sheet.offsetWidth||794;
+  var sheetH=sheet.offsetHeight||1123;
+  var scale=Math.min(1, available/sheetW);
+  sheet.style.transform="scale("+scale+")";
+  wrap.style.height=(sheetH*scale)+"px";
+}
+function openSheet(){
+  buildSheet();
+  document.getElementById("settingsModal").classList.remove("open");
+  document.getElementById("sheetOverlay").classList.add("open");
+  fitSheetPreview();
+}
+function closeSheet(){ document.getElementById("sheetOverlay").classList.remove("open"); }
+/* Descarga directa del PDF de la ficha, sin pasar por el diálogo de
+   impresión del navegador. La ficha mide exactamente 210×297 mm y se
+   captura un clon a tamaño completo (la vista previa en móvil va
+   escalada y recortada, y capturar eso deformaba la exportación).
+   La imagen capturada se coloca sobre UNA sola página A4 a página
+   completa (0,0 → 210×297 mm), sin paginación automática que pueda
+   partirla o dejar una segunda página en blanco. */
+function downloadPdf(){
+  var btn=document.getElementById("btnDownloadPdf");
+  var sheet=document.getElementById("printSheet");
+  if(typeof html2canvas==="undefined" || !window.jspdf || !window.jspdf.jsPDF){
+    document.getElementById("sheetHint").textContent=t("pdfError");
+    return;
+  }
+  btn.disabled=true;
+
+  var holder=document.createElement("div");
+  holder.setAttribute("aria-hidden","true");
+  holder.style.cssText="position:fixed;left:0;top:0;width:794px;height:1123px;overflow:hidden;z-index:-1;pointer-events:none;background:#ffffff";
+  var clone=sheet.cloneNode(true);
+  clone.removeAttribute("id");
+  clone.style.transform="none";
+  clone.style.margin="0";
+  clone.style.boxShadow="none";
+  holder.appendChild(clone);
+  document.body.appendChild(holder);
+
+  function cleanup(){
+    if(holder.parentNode) holder.parentNode.removeChild(holder);
+    btn.disabled=false;
+  }
+  function fail(){
+    cleanup();
+    document.getElementById("sheetHint").textContent=t("pdfError");
+  }
+
+  /* Esperar a las fuentes y a los pictogramas antes de capturar,
+     para que nada salga a medio cargar ni con otra tipografía. */
+  var waits=[];
+  if(document.fonts && document.fonts.ready) waits.push(document.fonts.ready);
+  var imgs=clone.querySelectorAll("img");
+  for(var i=0;i<imgs.length;i++){
+    (function(img){
+      if(img.complete) return;
+      waits.push(new Promise(function(resolve){
+        var timer=setTimeout(resolve, 4000);
+        img.onload=img.onerror=function(){ clearTimeout(timer); resolve(); };
+      }));
+    })(imgs[i]);
+  }
+
+  Promise.all(waits).then(function(){
+    return html2canvas(clone, {
+      scale:2,
+      useCORS:true,
+      backgroundColor:"#ffffff",
+      logging:false,
+      width:clone.offsetWidth,
+      height:clone.offsetHeight,
+      windowWidth:900,
+      windowHeight:1200
+    });
+  }).then(function(canvas){
+    var imgData=canvas.toDataURL("image/jpeg", 0.95);
+    var pdf=new window.jspdf.jsPDF({ unit:"mm", format:"a4", orientation:"portrait", compress:true });
+    pdf.addImage(imgData, "JPEG", 0, 0, 210, 297);
+    pdf.save("ficha-muchos-y-pocos.pdf");
+    cleanup();
+  }).catch(fail);
+}
+
+/* ============ SETTINGS / I18N ============ */
+function setText(id, value){ var el=document.getElementById(id); if(el) el.textContent=value; }
+function applyI18n(){
+  document.documentElement.lang=settings.lang;
+  document.title=t("appTitle");
+  setText("logoTitle", t("appTitle"));
+  var title=document.getElementById("startTitle");
+  title.innerHTML="";
+  var a=document.createElement("span"); a.textContent=t("startTitleA")+" ";
+  var b=document.createElement("i"); b.textContent=t("startTitleB");
+  title.appendChild(a);
+  title.appendChild(b);
+  setText("startDesc", t("startDesc"));
+  document.getElementById("btnStart").innerHTML="▶ &nbsp;"+t("play");
+  setText("volumeHint", "🔊 "+t("volume"));
+  setText("listenLabel", t("listen"));
+  setText("slotLbl", t("slotLbl"));
+  setText("hintText", t("hint"));
+  setText("endTitle", t("endTitle"));
+  document.getElementById("btnAgain").innerHTML="↻ &nbsp;"+t("playAgain");
+  setText("btnHome", t("home"));
+  setText("lblSettings", "⚙️ "+t("settings"));
+  setText("lblLang", "🌍 "+t("language"));
+  setText("lblImages", "🖼️ "+t("images"));
+  setText("chipImgDefault", "🍎 "+t("imgDefault"));
+  setText("chipImgArasaac", t("imgArasaac"));
+  setText("arasaacNote", t("arasaacNote"));
+  setText("lblCase", "🔤 "+t("textCase"));
+  setText("chipCaseNormal", t("caseNormal"));
+  setText("chipCaseUpper", t("caseUpper"));
+  setText("lblFont", "✒️ "+t("fontLbl"));
+  setText("chipFontCurrent", t("fontCurrent"));
+  setText("chipFontPlay", t("fontPlaywrite"));
+  setText("lblPrint", "🖨️ "+t("printLbl"));
+  setText("btnOpenSheet", t("printBtn"));
+  setText("printNote", t("printNote"));
+  setText("sheetHint", t("printHint"));
+  setText("btnDownloadPdf", t("downloadBtn"));
+  setText("btnCloseSheet", t("close"));
+  document.getElementById("btnSettings").setAttribute("aria-label", t("settings"));
+  updateFullscreenBtn();
+  document.getElementById("btnCloseSettings").setAttribute("aria-label", t("close"));
+  document.getElementById("btnCloseSheet").setAttribute("aria-label", t("close"));
+  document.getElementById("sheetOverlay").setAttribute("aria-label", t("printLbl"));
+}
+function refreshChips(){
+  var groups=[
+    { id:"chipsLang", attr:"lang", val:settings.lang },
+    { id:"chipsImages", attr:"images", val:settings.images },
+    { id:"chipsCase", attr:"case", val:settings.textCase },
+    { id:"chipsFont", attr:"font", val:settings.font }
+  ];
+  groups.forEach(function(g){
+    var chips=document.getElementById(g.id).querySelectorAll(".chip");
+    for(var i=0;i<chips.length;i++){
+      chips[i].classList.toggle("sel", chips[i].getAttribute("data-"+g.attr)===g.val);
+    }
+  });
+}
+function applySettings(rerender){
+  if(rerender) stopSpeech();
+  if(state.locked) state.lastPraise=UI[settings.lang].praises[0];
+  document.body.classList.toggle("font-playwrite", settings.font==="playwrite");
+  document.body.classList.toggle("text-upper", settings.textCase==="upper");
+  applyI18n();
+  refreshChips();
+  buildStartVisual();
+  if(settings.images==="arasaac") resolveAllPics();
+  if(rerender){
+    var scr=activeScreen();
+    if(scr==="game" && currentRound()) renderRound(true, true);
+    else if(scr==="end") updateEndTexts();
+    if(document.getElementById("sheetOverlay").classList.contains("open")) buildSheet();
+  }
+}
+function bindChips(id, dataAttr, settingsKey, apply){
+  var chips=document.getElementById(id).querySelectorAll(".chip");
+  for(var i=0;i<chips.length;i++){
+    (function(chip){
+      chip.addEventListener("click", function(){
+        settings[settingsKey]=chip.getAttribute("data-"+dataAttr);
+        apply();
+      });
+    })(chips[i]);
+  }
+}
+
+/* ============ FULLSCREEN ============ */
+function isFullscreen(){
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function updateFullscreenBtn(){
+  var btn=document.getElementById("btnFullscreen");
+  if(!btn) return;
+  var full=isFullscreen();
+  btn.classList.toggle("is-fullscreen", full);
+  var labels=FS_LABELS[settings.lang]||FS_LABELS.es;
+  var label=full?labels[1]:labels[0];
+  btn.setAttribute("aria-label", label);
+  btn.setAttribute("title", label);
+  btn.setAttribute("aria-pressed", full?"true":"false");
+}
+function toggleFullscreen(){
+  try{
+    if(isFullscreen()){
+      var exitFn=document.exitFullscreen||document.webkitExitFullscreen;
+      if(exitFn){ var p=exitFn.call(document); if(p&&p.catch) p.catch(function(){}); }
+    }else{
+      var el=document.documentElement;
+      var req=el.requestFullscreen||el.webkitRequestFullscreen;
+      if(req){ var r=req.call(el); if(r&&r.catch) r.catch(function(){}); }
+    }
+  }catch(e){}
+}
+
+/* ============ WIRING ============ */
+document.getElementById("btnStart").addEventListener("click", function(){
+  stopSpeech();
+  speak(t("hello"));
+  startGame();
+});
+document.getElementById("btnAgain").addEventListener("click", function(){
+  stopSpeech();
+  startGame();
+});
+document.getElementById("btnHome").addEventListener("click", function(){
+  stopSpeech();
+  showScreen("screen-start");
+  document.getElementById("progress").innerHTML="";
+  document.getElementById("score").textContent="0";
+  state.score=0;
+});
+document.getElementById("btnListen").addEventListener("click", function(){
+  var r=currentRound(); if(!r) return;
+  stopSpeech();
+  speak(questionText(r));
+});
+document.getElementById("btnFullscreen").addEventListener("click", function(){
+  toggleFullscreen();
+});
+document.addEventListener("fullscreenchange", updateFullscreenBtn);
+document.addEventListener("webkitfullscreenchange", updateFullscreenBtn);
+document.getElementById("btnSettings").addEventListener("click", function(){
+  refreshChips();
+  document.getElementById("settingsModal").classList.add("open");
+});
+document.getElementById("btnCloseSettings").addEventListener("click", function(){
+  document.getElementById("settingsModal").classList.remove("open");
+});
+document.getElementById("settingsModal").addEventListener("click", function(e){
+  if(e.target===this) this.classList.remove("open");
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape"){
+    document.getElementById("settingsModal").classList.remove("open");
+    closeSheet();
+  }
+});
+bindChips("chipsLang", "lang", "lang", function(){ applySettings(true); });
+bindChips("chipsImages", "images", "images", function(){ applySettings(true); });
+bindChips("chipsCase", "case", "textCase", function(){ applySettings(true); });
+bindChips("chipsFont", "font", "font", function(){ applySettings(true); });
+document.getElementById("btnOpenSheet").addEventListener("click", openSheet);
+document.getElementById("btnCloseSheet").addEventListener("click", closeSheet);
+document.getElementById("btnDownloadPdf").addEventListener("click", downloadPdf);
+window.addEventListener("resize", fitSheetPreview);
+
+applySettings(false);
+</script>
+</body>
+</html>

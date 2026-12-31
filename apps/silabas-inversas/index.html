@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Sílabas inversas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Playwrite+ES:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Fredoka",system-ui,sans-serif;color:#334155;min-height:100dvh;
+    background:linear-gradient(160deg,#fef9e7 0%,#e8f8f0 45%,#e3f2fd 100%);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  body.playwrite{font-family:"Playwrite ES","Fredoka",cursive}
+  body.upper .caseable{text-transform:uppercase}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  button:active{transform:scale(.94)}
+  .pulse{animation:pulse .35s ease}
+  @keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  header{
+    display:flex;align-items:center;gap:8px;padding:10px 12px;max-width:980px;margin:0 auto;width:100%;
+  }
+  #actSelect{
+    flex:1;min-width:0;height:52px;font-family:inherit;font-size:1.05rem;font-weight:600;color:#1e3a5f;
+    background:#fff;border:3px solid #93c5fd;border-radius:16px;padding:0 10px;box-shadow:0 3px 0 #bfdbfe;
+  }
+  body.playwrite #actSelect{font-size:.98rem}
+  #actCount{
+    font-weight:700;font-size:1rem;background:#fff;border-radius:999px;padding:8px 12px;
+    border:3px solid #fcd34d;white-space:nowrap;color:#92400e;
+  }
+  .iconBtn{
+    width:52px;height:52px;flex:0 0 52px;font-size:1.5rem;background:#fff;border-radius:16px;
+    border:3px solid #c4b5fd;box-shadow:0 3px 0 #ddd6fe;display:grid;place-items:center;
+  }
+  #fsBtn{border-color:#6ee7b7;box-shadow:0 3px 0 #a7f3d0}
+
+  main{max-width:980px;margin:0 auto;padding:2px 14px 18px;width:100%}
+  #prompt{text-align:center;font-size:1.15rem;font-weight:600;color:#475569;margin:2px 0 6px;min-height:1.4em}
+  body.playwrite #prompt{font-size:1.28rem}
+  #dots{display:flex;justify-content:center;gap:7px;margin:4px 0 10px;flex-wrap:wrap}
+  .dot{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #cbd5e1}
+  .dot.done{background:#4ade80;border-color:#22c55e}
+  .dot.now{background:#fbbf24;border-color:#f59e0b;transform:scale(1.25)}
+  .dot.fail{background:#fca5a5;border-color:#ef4444}
+
+  #stage{
+    background:rgba(255,255,255,.78);border:4px solid #fff;border-radius:28px;
+    box-shadow:0 10px 30px rgba(100,116,139,.18);padding:16px 14px 20px;text-align:center;
+  }
+  #imgRow{display:flex;align-items:center;justify-content:center;gap:14px;min-height:150px}
+  #imgBox{
+    width:clamp(130px,34vw,190px);height:clamp(130px,34vw,190px);display:grid;place-items:center;
+    background:linear-gradient(150deg,#fff7ed,#fef3c7);border-radius:26px;border:3px dashed #fbbf24;overflow:hidden;
+  }
+  #emoji{font-size:clamp(76px,20vw,112px);line-height:1}
+  #picto{max-width:92%;max-height:92%;display:none}
+  #speakBtn{
+    width:74px;height:74px;flex:0 0 74px;font-size:2.1rem;background:#3b82f6;color:#fff;border-radius:50%;
+    box-shadow:0 5px 0 #1d4ed8;display:grid;place-items:center;
+  }
+  #speakBtn.big{width:130px;height:130px;flex-basis:130px;font-size:3.6rem}
+  #speakBtn.guide{animation:guidePulse 1.15s ease-in-out infinite}
+  @keyframes guidePulse{0%,100%{box-shadow:0 5px 0 #1d4ed8,0 0 0 0 rgba(59,130,246,.55)}50%{box-shadow:0 5px 0 #1d4ed8,0 0 0 16px rgba(59,130,246,0);transform:scale(1.07)}}
+  #speakBtn:focus-visible,.iconBtn:focus-visible,.bigBtn:focus-visible,.revChip:focus-visible{outline:4px solid #f59e0b;outline-offset:3px}
+  #starsBar{font-size:1.25rem;min-height:1.5em;margin-top:6px;letter-spacing:2px}
+
+  #wordLine{
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px;
+    font-size:clamp(2.1rem,9vw,3.4rem);font-weight:700;color:#1e3a5f;margin:8px 0 4px;line-height:1.25;
+    min-height:1.35em;
+  }
+  body.playwrite #wordLine{font-size:clamp(2.35rem,10vw,3.8rem)}
+  #slot{
+    display:inline-grid;place-items:center;min-width:2.1em;height:1.25em;padding:0 .18em;margin:0 .06em;
+    border:4px dashed #f59e0b;border-radius:16px;background:#fffbeb;color:#b45309;vertical-align:middle;
+  }
+  #slot.filled{border-style:solid;border-color:#22c55e;background:#dcfce7;color:#15803d}
+  #slot.over{border-color:#3b82f6;background:#dbeafe;transform:scale(1.07)}
+  #slot.emptySlot{min-width:2.6em}
+  #hint{
+    min-height:1.6em;font-size:1.08rem;font-weight:600;color:#b45309;margin:2px 0 6px;
+  }
+  body.playwrite #hint{font-size:1.2rem}
+  #hint.praiseTxt{color:#15803d;font-size:1.4rem}
+  body.playwrite #hint.praiseTxt{font-size:1.55rem}
+
+  #options{display:flex;flex-direction:row;gap:12px;justify-content:center;margin-top:8px}
+  .opt{
+    flex:1 1 0;max-width:230px;min-height:84px;font-size:clamp(1.9rem,8vw,2.7rem);font-weight:700;color:#1e3a5f;
+    background:#fff;border:4px solid #93c5fd;border-radius:22px;box-shadow:0 6px 0 #bfdbfe;
+    display:grid;place-items:center;padding:8px 4px;touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  body.playwrite .opt{font-size:clamp(2.1rem,9vw,3rem);min-height:96px}
+  .opt:nth-child(2){border-color:#f9a8d4;box-shadow:0 6px 0 #fbcfe8}
+  .opt:nth-child(3){border-color:#6ee7b7;box-shadow:0 6px 0 #a7f3d0}
+  .opt.disabled{opacity:.32;pointer-events:none;box-shadow:none}
+  .opt:focus-visible{outline:4px solid #f59e0b;outline-offset:3px}
+  .opt.correct{background:#dcfce7;border-color:#22c55e;box-shadow:0 6px 0 #86efac}
+  .opt.shake{animation:shake .45s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+  .dragClone{
+    position:fixed;z-index:60;pointer-events:none;display:grid;place-items:center;font-weight:700;color:#1e3a5f;
+    background:#fff;border:4px solid #3b82f6;border-radius:22px;box-shadow:0 14px 28px rgba(30,58,95,.3);
+    transform:translate(-50%,-50%) scale(1.06);
+  }
+  .burst{position:fixed;z-index:55;pointer-events:none;font-size:1.7rem;animation:burst 1s ease-out forwards}
+  @keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(1.5) rotate(40deg);opacity:0}}
+
+  /* Summary */
+  #summary{display:none;text-align:center}
+  #summary.show{display:block}
+  #sumEmoji{font-size:4.6rem;line-height:1.1}
+  #sumTitle{font-size:clamp(1.7rem,7vw,2.4rem);font-weight:700;color:#1e3a5f;margin:4px 0}
+  body.playwrite #sumTitle{font-size:clamp(1.9rem,8vw,2.7rem)}
+  #sumStars{font-size:1.5rem;font-weight:700;color:#b45309;margin:4px 0 10px}
+  #review{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 14px}
+  .revChip{
+    display:flex;align-items:center;gap:8px;background:#fff;border:3px solid #fca5a5;border-radius:16px;
+    padding:8px 14px;font-size:1.25rem;font-weight:600;color:#1e3a5f;min-height:52px;
+  }
+  body.playwrite .revChip{font-size:1.4rem}
+  .revChip .rEmoji{font-size:1.6rem}
+  .revChip b{color:#15803d}
+  #countWrap{max-width:420px;margin:6px auto 12px}
+  #countText{font-weight:600;color:#64748b;min-height:1.4em}
+  #countBarBg{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+  #countBar{height:100%;width:100%;background:#4ade80;border-radius:999px}
+  .sumBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .bigBtn{
+    min-height:62px;padding:10px 26px;font-size:1.25rem;font-weight:700;border-radius:18px;color:#fff;
+    background:#22c55e;box-shadow:0 5px 0 #15803d;
+  }
+  .bigBtn.secondary{background:#3b82f6;box-shadow:0 5px 0 #1d4ed8}
+  body.playwrite .bigBtn{font-size:1.4rem}
+
+  /* Settings */
+  #overlay{
+    display:none;position:fixed;inset:0;background:rgba(51,65,85,.45);z-index:80;
+    align-items:flex-end;justify-content:center;padding:0;
+  }
+  #overlay.show{display:flex}
+  #panel{
+    background:#fffdf5;width:min(560px,100%);max-height:92dvh;overflow:auto;border-radius:26px 26px 0 0;
+    padding:18px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  @media(min-width:640px){#overlay{align-items:center;padding:18px}#panel{border-radius:26px}}
+  #panel h2{margin:0 0 12px;font-size:1.5rem;color:#1e3a5f;display:flex;justify-content:space-between;align-items:center}
+  #closeBtn{width:46px;height:46px;font-size:1.3rem;background:#fee2e2;border-radius:14px}
+  .setGroup{margin:14px 0}
+  .setGroup .lbl{font-weight:700;color:#475569;margin-bottom:7px;font-size:1.02rem}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{
+    flex:1 1 auto;min-height:52px;padding:8px 12px;font-size:1.05rem;font-weight:600;border-radius:15px;
+    background:#f1f5f9;border:3px solid #e2e8f0;color:#334155;
+  }
+  .seg button.on{background:#dbeafe;border-color:#3b82f6;color:#1e3a5f}
+  body.playwrite .seg button{font-size:1.16rem}
+  #pdfBtn,#restartBtn{width:100%;margin-top:10px}
+  #toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(80px);background:#334155;color:#fff;font-weight:600;
+    padding:12px 20px;border-radius:16px;z-index:90;transition:transform .3s;max-width:92vw;text-align:center;
+  }
+  #toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <select id="actSelect" aria-label="Actividad"></select>
+  <span id="actCount">1/9</span>
+  <button class="iconBtn" id="settingsBtn" aria-label="Ajustes">⚙️</button>
+  <button class="iconBtn" id="fsBtn" aria-label="Pantalla completa">⛶</button>
+</header>
+
+<main>
+  <div id="prompt" class="caseable"></div>
+  <div id="dots" aria-hidden="true"></div>
+
+  <section id="stage">
+    <div id="playArea">
+      <div id="imgRow">
+        <div id="imgBox"><span id="emoji">⭐</span><img id="picto" alt=""></div>
+        <button id="speakBtn" class="guide" aria-label="Escuchar">🔊</button>
+      </div>
+      <div id="starsBar" aria-hidden="true"></div>
+      <div id="wordLine"><span id="preTxt"></span><span id="slot">?</span><span id="postTxt"></span></div>
+      <div id="hint" class="caseable" role="status"></div>
+      <div id="options"></div>
+    </div>
+
+    <div id="summary">
+      <div id="sumEmoji">🏆</div>
+      <div id="sumTitle" class="caseable"></div>
+      <div id="sumStars" class="caseable"></div>
+      <div id="review"></div>
+      <div id="countWrap">
+        <div id="countText" class="caseable"></div>
+        <div id="countBarBg"><div id="countBar"></div></div>
+      </div>
+      <div class="sumBtns">
+        <button class="bigBtn secondary caseable" id="repeatBtn">↻</button>
+        <button class="bigBtn caseable" id="nextBtn">▶</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="overlay" role="dialog" aria-modal="true">
+  <div id="panel">
+    <h2><span class="caseable" id="setTitle">⚙️</span><button id="closeBtn" aria-label="Cerrar">✕</button></h2>
+    <div class="setGroup"><div class="lbl caseable" id="lblLang"></div><div class="seg" id="segLang"></div></div>
+    <div class="setGroup"><div class="lbl caseable" id="lblLevel"></div><div class="seg" id="segLevel"></div></div>
+    <div class="setGroup"><div class="lbl caseable" id="lblCase"></div><div class="seg" id="segCase"></div></div>
+    <div class="setGroup"><div class="lbl caseable" id="lblFont"></div><div class="seg" id="segFont"></div></div>
+    <div class="setGroup"><div class="lbl caseable" id="lblImg"></div><div class="seg" id="segImg"></div></div>
+    <div class="setGroup"><div class="lbl caseable" id="lblVoice"></div><div class="seg" id="segVoice"></div></div>
+    <button class="bigBtn caseable" id="pdfBtn">📄 PDF A4</button>
+    <button class="bigBtn secondary caseable" id="restartBtn">↻</button>
+  </div>
+</div>
+<div id="toast" class="caseable" role="status"></div>
+
+<script>
+"use strict";
+/* ============ DATA ============
+   Entry: "pre|target|post|emoji|arasaacTerm(es)"  word = pre+target+post
+   Target is a real coda syllable (vowel+consonant closing the syllable),
+   except activity 7 which contrasts direct (CV) and inverse (VC). */
+var ACTS=[
+{name:{es:"As Es Is Os Us",gl:"As Es Is Os Us"},sylList:["as","es","is","os","us"],
+ es:["|as|no|🫏|asno","p|as|ta|🍝|pasta","c|as|co|⛑️|casco","c|as|tillo|🏰|castillo",
+     "|es|cuela|🏫|escuela","|es|trella|⭐|estrella","|es|coba|🧹|escoba","|es|pejo|🪞|espejo","|es|calera|🪜|escalera",
+     "|is|la|🏝️|isla","p|is|ta|🏟️|pista","l|is|ta|📝|lista","ch|is|pa|✨|chispa","d|is|co|💿|disco",
+     "m|os|ca|🪰|mosca","b|os|que|🌳|bosque","|os|tra|🦪|ostra","c|os|ta|🏖️|costa","t|os|tada|🍞|tostada",
+     "s|us|to|😱|susto","g|us|to|😋|gusto","arb|us|to|🌿|arbusto","b|us|car|🔍|buscar","autob|ús||🚌|autobús",
+     "|as|pirina|💊|aspirina","|as|censor|🛗|ascensor","|as|teroide|☄️|asteroide","|is|raelí|🇮🇱|israelí","|ós|car|👦|niño","|os|curo|🌑|oscuro"],
+ gl:["|as|no|🫏|asno","p|as|ta|🍝|pasta","c|as|co|⛑️|casco","c|as|telo|🏰|castillo",
+     "|es|cola|🏫|escuela","|es|trela|⭐|estrella","|es|pello|🪞|espejo","|es|cada|🪜|escalera","|es|ponxa|🧽|esponja",
+     "p|is|ta|🏟️|pista","l|is|ta|📝|lista","d|is|co|💿|disco","|is|co|🪱|cebo","b|is|coito|🍪|galleta",
+     "m|os|ca|🪰|mosca","b|os|que|🌳|bosque","|os|tra|🦪|ostra","c|os|ta|🏖️|costa","m|os|quito|🦟|mosquito",
+     "s|us|to|😱|susto","g|us|to|😋|gusto","arb|us|to|🌿|arbusto","b|us|car|🔍|buscar","autob|ús||🚌|autobús",
+     "|as|pirina|💊|aspirina","|as|censor|🛗|ascensor","|as|teroide|☄️|asteroide","|es|caleira|🪜|escalera","|is|raelí|🇮🇱|israelí","|ós|car|👦|niño","|es|curo|🌑|oscuro"]},
+{name:{es:"Al El Il Ol Ul",gl:"Al El Il Ol Ul"},sylList:["al","el","il","ol","ul"],
+ es:["|al|to|⬆️|alto","s|al||🧂|sal","p|al|mera|🌴|palmera","|al|bañil|👷|albañil","c|al|do|🍲|caldo",
+     "cart|el||🪧|cartel","pap|el||📄|papel","past|el||🎂|pastel","pinc|el||🖌️|pincel","hot|el||🏨|hotel",
+     "m|il||🔢|mil","barr|il||🛢️|barril","perej|il||🌿|perejil","abr|il||📅|abril","s|il|bar|😙|silbar",
+     "s|ol||☀️|sol","carac|ol||🐌|caracol","g|ol||⚽|gol","b|ol|sa|👜|bolsa","c|ol||🥬|col",
+     "az|ul||🔵|azul","p|ul|po|🐙|pulpo","|úl|timo|🏁|último","ba|úl||🧳|baúl","d|ul|ce|🍬|dulce",
+     "|al|ba|🌅|amanecer","|al|caldesa|👩‍💼|alcaldesa","|al|fombra|🟪|alfombra","|ul|tramarinos|🏪|tienda","|el|fo|🧝|elfo","|ol|mo|🌳|olmo","|ol|er|👃|oler"],
+ gl:["|al|to|⬆️|alto","s|al||🧂|sal","p|al|meira|🌴|palmera","|al|calde|👨‍💼|alcalde","c|al|do|🍲|caldo",
+     "m|el||🍯|miel","pap|el||📄|papel","past|el||🎂|pastel","pinc|el||🖌️|pincel","hot|el||🏨|hotel",
+     "m|il||🔢|mil","barr|il||🛢️|barril","perex|il||🌿|perejil","abr|il||📅|abril","cand|il||🪔|candil",
+     "s|ol||☀️|sol","carac|ol||🐌|caracol","g|ol||⚽|gol","p|ol|bo|🐙|pulpo","b|ol|sa|👜|bolsa",
+     "az|ul||🔵|azul","p|ul|so|💓|pulso","|úl|timo|🏁|último","ba|úl||🧳|baúl","v|ul|to|📦|paquete",
+     "|al|ba|🌅|amanecer","|al|caldesa|👩‍💼|alcaldesa","|al|fombra|🟪|alfombra","|ul|tramarinos|🏪|tienda","|el|fo|🧝|elfo","|ol|mo|🌳|olmo","|ul|ir|👃|oler"]},
+{name:{es:"Ar Er Ir Or Ur",gl:"Ar Er Ir Or Ur"},sylList:["ar","er","ir","or","ur"],
+ es:["|ár|bol|🌳|árbol","|ar|co|🏹|arco","m|ar||🌊|mar","cant|ar||🎤|cantar","b|ar|co|⛵|barco",
+     "c|er|do|🐷|cerdo","muj|er||👩|mujer","com|er||🍽️|comer","v|er|de|🟢|verde","s|er|piente|🐍|serpiente",
+     "c|ir|co|🎪|circo","dorm|ir||😴|dormir","sal|ir||🚪|salir","f|ir|ma|✍️|firma","part|ir||✈️|partir",
+     "fl|or||🌸|flor","doct|or||🩺|doctor","t|or|tuga|🐢|tortuga","c|or|bata|👔|corbata","col|or||🎨|color",
+     "c|ur|va|🛣️|curva","b|ur|ro|🫏|burro","yog|ur||🥣|yogur","m|ur|ciélago|🦇|murciélago","s|ur||🧭|sur",
+     "|ar|der|🔥|arder","|ar|ma|⚔️|arma","|er|guir|🏋️|levantar","|ir||🚶|ir","|or|den|📋|orden","|ór|gano|🫀|órgano","|or|quídea|🌺|orquídea","|or|la|🖼️|orla","|ur|gente|🚨|urgente","|ur|bano|🏙️|urbano"],
+ gl:["|ár|bore|🌳|árbol","|ar|co|🏹|arco","m|ar||🌊|mar","cant|ar||🎤|cantar","b|ar|co|⛵|barco",
+     "mull|er||👩|mujer","com|er||🍽️|comer","p|er|na|🦵|pierna","v|er|de|🟢|verde","s|er|pe|🐍|serpiente",
+     "c|ir|co|🎪|circo","durm|ir||😴|dormir","sa|ír||🚪|salir","f|ir|ma|✍️|firma","part|ir||✈️|partir",
+     "fl|or||🌸|flor","dout|or||🩺|doctor","x|or|nal|📰|periódico","p|or|co|🐷|cerdo","c|or||🎨|color",
+     "c|ur|va|🛣️|curva","b|ur|ro|🫏|burro","iog|ur||🥣|yogur","s|ur||🧭|sur","|ur|bano|🏙️|urbano",
+     "|ar|der|🔥|arder","|ar|ma|⚔️|arma","|er|guer|🏋️|levantar","|ir||🚶|ir","|or|de|📋|orden","|ór|gano|🫀|órgano","|or|quídea|🌺|orquídea","|or|la|🖼️|orla","|ur|xente|🚨|urgente"]},
+{name:{es:"An En In On Un",gl:"An En In On Un"},sylList:["an","en","in","on","un"],
+ es:["p|an||🍞|pan","b|an|co|🏦|banco","|án|gel|👼|ángel","m|an|ta|🛏️|manta","s|an|día|🍉|sandía",
+     "tr|en||🚂|tren","g|en|te|👥|gente","l|en|te|👓|lente","|en|salada|🥗|ensalada","v|en|tana|🪟|ventana",
+     "pat|ín||⛸️|patín","p|in|güino|🐧|pingüino","c|in|ta|🎀|cinta","|in|vierno|❄️|invierno","jard|ín||🌷|jardín",
+     "rat|ón||🐭|ratón","|on|ce|🔢|once","m|on|te|⛰️|monte","jab|ón||🧼|jabón","le|ón||🦁|león",
+     "p|un|to|⚫|punto","at|ún||🐟|atún","m|un|do|🌍|mundo","j|un|tos|👫|juntos","seg|un|do|⏱️|segundo",
+     "|en|cina|🌳|encina","|an|dar|🚶|andar","|en|trada|🚪|entrada","|un|ción|🕯️|unción","|án|cora|⚓|ancla","|an|tena|📡|antena","|un|tar|🧈|untar","|on|za|🍫|onza","|en|fadado|😠|enfadado","|in|dio|🪶|indio","|en|vío|📦|envío","|in|flar|🎈|inflar"],
+ gl:["p|an||🍞|pan","b|an|co|🏦|banco","|án|xo|👼|ángel","m|an|ta|🛏️|manta","s|an|día|🍉|sandía",
+     "tr|en||🚂|tren","d|en|te|🦷|diente","|en|salada|🥗|ensalada","v|en|tá|🪟|ventana","x|en|te|👥|gente",
+     "pat|ín||⛸️|patín","p|in|güín|🐧|pingüino","c|in|ta|🎀|cinta","|in|verno|❄️|invierno","xard|ín||🌷|jardín",
+     "p|on|te|🌉|puente","m|on|te|⛰️|monte","|on|ce|🔢|once","xab|ón||🧼|jabón","le|ón||🦁|león",
+     "p|un|to|⚫|punto","x|un|to|👫|juntos","at|ún||🐟|atún","m|un|do|🌍|mundo","seg|un|do|⏱️|segundo",
+     "|en|ciña|🌳|encina","|an|dar|🚶|andar","|en|trada|🚪|entrada","|un|ción|🕯️|unción","|án|cora|⚓|ancla","|an|tena|📡|antena","|un|tar|🧈|untar","|on|za|🍫|onza","|en|fadado|😠|enfadado","|in|dio|🪶|indio","|en|vío|📦|envío","|in|flar|🎈|inflar"]},
+{name:{es:"Am Em Im Om Um",gl:"Am Em Im Om Um"},sylList:["am","em","im","om","um"],
+ es:["c|am|po|🌾|campo","t|am|bor|🥁|tambor","l|ám|para|💡|lámpara","|am|bulancia|🚑|ambulancia","c|am|pana|🔔|campana",
+     "|em|presa|🏢|empresa","t|em|plo|🏛️|templo","|em|panada|🥟|empanada","ej|em|plo|📌|ejemplo","s|em|brar|🌱|sembrar",
+     "l|im|piar|🧹|limpiar","l|im|pio|✨|limpio","t|im|bre|🔔|timbre","|im|portante|⭐|importante","|im|primir|🖨️|imprimir",
+     "b|om|bero|👨‍🚒|bombero","s|om|bra|🌑|sombra","tr|om|peta|🎺|trompeta","n|om|bre|🏷️|nombre","h|om|bre|👨|hombre",
+     "r|um|bo|🧭|rumbo","c|um|pleaños|🎂|cumpleaños","al|um|no|🎒|alumno","col|um|na|🏛️|columna","c|um|bre|⛰️|cumbre",
+     "|am|polla|🩹|ampolla","|em|pujar|🤲|empujar","|im|presora|🖨️|impresora","|im|pacto|💥|impacto","|om|bligo|🧍|ombligo","|óm|nibus|🚌|autobús","|um|bral|🚪|umbral"],
+ gl:["c|am|po|🌾|campo","t|am|bor|🥁|tambor","l|ám|pada|💡|lámpara","|am|bulancia|🚑|ambulancia","c|am|pá|🔔|campana",
+     "t|em|po|⏰|tiempo","ex|em|plo|📌|ejemplo","t|em|plo|🏛️|templo","s|em|pre|♾️|siempre","l|em|brar|💭|recordar",
+     "l|im|par|🧹|limpiar","l|im|po|✨|limpio","t|im|bre|🔔|timbre","|im|portante|⭐|importante","|im|primir|🖨️|imprimir",
+     "b|om|beiro|👨‍🚒|bombero","s|om|bra|🌑|sombra","tr|om|peta|🎺|trompeta","b|om|ba|💣|bomba","p|om|pa|🫧|burbuja",
+     "r|um|bo|🧭|rumbo","c|um|preanos|🎂|cumpleaños","al|um|no|🎒|alumno","col|um|na|🏛️|columna","c|um|prir|✅|cumplir",
+     "|am|pola|💉|inyección","|em|puxar|🤲|empujar","|im|presora|🖨️|impresora","|im|pacto|💥|impacto","|em|bigo|🧍|ombligo","|óm|nibus|🚌|autobús","|um|bral|🚪|umbral"]},
+{name:{es:"Remates -D / -Z",gl:"Remate -Z"},
+ es:["ciud|ad||🏙️|ciudad","mit|ad||🌓|mitad","verd|ad||✅|verdad","amist|ad||🤝|amistad",
+     "par|ed||🧱|pared","r|ed||🥅|red","césp|ed||🌱|césped","s|ed||🥤|sed",
+     "Madr|id||🏙️|Madrid","v|id||🍇|vid",
+     "sal|ud||❤️|salud","juvent|ud||🧑|juventud",
+     "p|az||🕊️|paz","cap|az||💪|capaz","antif|az||🎭|antifaz",
+     "p|ez||🐠|pez","ajedr|ez||♟️|ajedrez","v|ez||🔁|vez","niñ|ez||👧|niñez",
+     "nar|iz||👃|nariz","láp|iz||✏️|lápiz","fel|iz||😊|feliz","ra|íz||🌱|raíz",
+     "v|oz||🗣️|voz","arr|oz||🍚|arroz","fer|oz||🦁|feroz",
+     "l|uz||💡|luz","cr|uz||✝️|cruz"],
+ gl:["p|az||🕊️|paz","cap|az||💪|capaz","rap|az||👦|niño","cart|az||📄|cartel",
+     "v|ez||🔁|vez","d|ez||🔟|diez","xadr|ez||♟️|ajedrez","vell|ez||👵|vejez",
+     "nar|iz||👃|nariz","fel|iz||😊|feliz","ra|íz||🌱|raíz","perd|iz||🐦|perdiz","actr|iz||🎭|actriz",
+     "v|oz||🗣️|voz","arr|oz||🍚|arroz","fer|oz||🦁|feroz","vel|oz||🏃|veloz",
+     "l|uz||💡|luz","cr|uz||✝️|cruz","andal|uz||🕺|andaluz","arcab|uz||🔫|arcabuz"]},
+{name:{es:"Directa o inversa",gl:"Directa ou inversa"},
+ es:["|ra|ta|🐀|rata","|ra|mo|💐|ramo","|ra|queta|🎾|raqueta","|ar|co|🏹|arco","m|ar||🌊|mar","b|ar|co|⛵|barco",
+     "|la|ta|🥫|lata","|la|na|🧶|lana","|la|go|🏞️|lago","|al|to|⬆️|alto","s|al||🧂|sal","p|al|mera|🌴|palmera",
+     "|sa|lamandra|🦎|salamandra","|sa|la|🛋️|sala","|sa|bueso|🐕|sabueso","|as|no|🫏|asno","p|as|ta|🍝|pasta","c|as|co|⛑️|casco",
+     "|na|riz|👃|nariz","|na|tillas|🍮|natillas","|na|ranja|🍊|naranja","p|an||🍞|pan","b|an|co|🏦|banco","m|an|ta|🛏️|manta",
+     "|ma|no|✋|mano","|ma|pa|🗺️|mapa","|ma|má|👩|mamá","c|am|po|🌾|campo","t|am|bor|🥁|tambor","c|am|pana|🔔|campana",
+     "|re|no|🦌|reno","|rí|o|🏞️|río","|ru|ta|🛣️|ruta","|ro|sa|🌹|rosa","|ra|tón|🐭|ratón","|ra|yo|⚡|rayo","|re|ja|🚧|reja","|re|mar|🚣|remar","|re|ír|😂|reír","|ri|zo|🌀|rizo","|ro|pa|👕|ropa","|li|ma|🍈|lima","|li|bro|📖|libro","|li|món|🍋|limón","|lá|piz|✏️|lápiz","|la|vadora|🫧|lavadora","l|en|gua|👅|lengua","l|ám|para|💡|lámpara","|le|che|🥛|leche","|si|lla|🪑|silla","|su|cio|🗑️|sucio","|so|fá|🛋️|sofá","|su|bir|⬆️|subir","|se|cador|💨|secador","|se|máforo|🚦|semáforo","s|an|dalia|🩴|sandalia","s|an|día|🍉|sandía","s|ol||☀️|sol","me|le|na|💇|melena","|so|nido|🔊|sonido","|ni|ño|👦|niño","a|ma|rillo|🟡|amarillo","equi|po||👥|equipo"],
+ gl:["|ra|ta|🐀|rata","|ra|mo|💐|ramo","|ra|queta|🎾|raqueta","|ar|co|🏹|arco","m|ar||🌊|mar","b|ar|co|⛵|barco",
+     "|la|ta|🥫|lata","|la|pis|✏️|lápiz","|la|go|🏞️|lago","|al|to|⬆️|alto","s|al||🧂|sal","p|al|meira|🌴|palmera",
+     "|sa|lamandra|🦎|salamandra","|sa|la|🛋️|sala","c|as|telo|🏰|castillo","p|as|ta|🍝|pasta","c|as|co|⛑️|casco","|sa|buxo|🐕|sabueso",
+     "|na|riz|👃|nariz","|na|tillas|🍮|natillas","|na|cer|🌱|nacer","p|an||🍞|pan","b|an|co|🏦|banco","m|an|ta|🛏️|manta",
+     "|ma|n|✋|mano","|ma|pa|🗺️|mapa","|ma|má|👩|mamá","c|am|po|🌾|campo","t|am|bor|🥁|tambor","c|am|pá|🔔|campana",
+     "|re|no|🦌|reno","|rí|o|🏞️|río","|ru|ta|🛣️|ruta","|ro|sa|🌹|rosa","|ra|to|🐭|ratón","|ra|io|⚡|rayo","rei|xa||🚧|reja","|re|mar|🚣|remar","|ri|r|😂|reír","|ri|zo|🌀|rizo","rou|pa||👕|ropa","|li|ma|🍈|lima","|li|bro|📖|libro","|li|món|🍋|limón","|la|vadora|🫧|lavadora","l|in|gua|👅|lengua","l|ám|pada|💡|lámpara","lei|te||🥛|leche","|ca|deira|🪑|silla","|su|cio|🗑️|sucio","|so|fá|🛋️|sofá","|su|bir|⬆️|subir","|se|cador|💨|secador","|se|máforo|🚦|semáforo","s|an|dalia|🩴|sandalia","s|an|día|🍉|sandía","s|ol||☀️|sol","me|le|na|💇|melena","|so|n|🔊|sonido","|ne|no|👦|niño","a|ma|relo|🟡|amarillo","equi|po||👥|equipo"]},
+{name:{es:"Inversas avanzadas",gl:"Inversas avanzadas"},
+ es:["|ap|to|✅|apto","c|ap|turar|📸|capturar","|at|las|🗺️|atlas","|at|leta|🏃|atleta",
+     "r|it|mo|🎵|ritmo","ecl|ip|se|🌒|eclipse","|ob|jeto|🧸|objeto","|ob|servar|👀|observar","cl|ub||🏟️|club",
+     "|ac|to|🎭|acto","|ac|tor|🎬|actor","ef|ec|to|✨|efecto","r|ec|ta|📏|recta",
+     "v|ic|toria|🏆|victoria","d|ic|cionario|📖|diccionario","s|ig|no|➕|más","m|ag|ma|🌋|magma",
+     "fr|ag|mento|🧩|fragmento","rob|ot||🤖|robot","f|út|bol|⚽|fútbol","g|olf||⛳|golf",
+     "s|urf||🏄|surf","ch|ef||👨‍🍳|chef"],
+ gl:["|ap|to|✅|apto","c|ap|turar|📸|capturar","|at|las|🗺️|atlas","|at|leta|🏃|atleta",
+     "r|it|mo|🎵|ritmo","ecl|ip|se|🌒|eclipse","|ob|xecto|🧸|objeto","|ob|servar|👀|observar","cl|ub||🏟️|club",
+     "|ac|to|🎭|acto","|ac|tor|🎬|actor","ef|ec|to|✨|efecto","r|ec|ta|📏|recta",
+     "f|ic|ción|📚|ficción","ex|ac|to|🎯|exacto","s|ig|no|➕|más","m|ag|ma|🌋|magma",
+     "fr|ag|mento|🧩|fragmento","rob|ot||🤖|robot","f|út|bol|⚽|fútbol","g|olf||⛳|golf",
+     "s|urf||🏄|surf","ch|ef||👨‍🍳|chef"]},
+{name:{es:"Repaso mixto",gl:"Repaso mixto"},derived:true}
+];
+
+var I18N={
+ es:{prompt:"Escucha y elige la sílaba que falta",prompt3:"Escucha y elige la sílaba que falta",
+   settings:"Ajustes",lang:"Idioma",level:"Nivel",caseT:"Texto",font:"Letra",img:"Imágenes",voice:"Voz",
+   normal:"Normal",upper:"MAYÚSCULAS",fontNormal:"Normal",playwrite:"Playwrite",
+   emoji:"Emoji",picto:"ARASAAC",on:"Sí",off:"No",
+   level1:"1 · Imagen + palabra",level2:"2 · Imagen + audio",level3:"3 · Solo audio",
+   pdf:"📄 Ficha A4 en PDF",restart:"↻ Reiniciar actividad",repeat:"↻ Repetir",next:"Siguiente ▶",
+   done:"¡Actividad completada!",finalDone:"¡Has terminado todas las actividades!",
+   stars:function(n){return "⭐ "+n+" de 10 estrellas";},
+   review:"Repasa tocando:",countdown:function(s){return "Siguiente actividad en "+s+"… (toca para quedarte)";},
+   praise:["¡Muy bien!","¡Genial!","¡Perfecto!","¡Estupendo!"],
+   carries:function(w,syl,letter){return w+" lleva la sílaba "+syl+", con la letra "+letter+".";},
+   hint:function(directa,letters,vowel){return "Pista: la vocal es «"+vowel+"» y la sílaba "+(directa?"empieza":"termina")+" con "+(letters.indexOf(" y ")>=0?"las letras ":"la letra ")+letters;},
+   hintSpeak:function(stretched,directa,letterNames,vowel){return "Casi. Escucha otra vez: "+stretched+". La vocal es «"+vowel+"» y la sílaba "+(directa?"empieza":"termina")+" con "+(letterNames.indexOf(" y ")>=0?"las letras ":"la letra ")+letterNames+".";},
+   voiceLevel3:"El nivel 3 necesita la voz activada 🔊",
+   sumSpeak:function(n,fails,last){var t=(last?"Has terminado todas las actividades. ¡Enhorabuena! ":"Actividad completada. ")+n+(n===1?" estrella":" estrellas")+" de 10.";if(fails.length)t+=" Repasa: "+fails.join(", ")+".";return t;},
+   pdfTitle:"Sílabas inversas",pdfInstr:"Recorta las sílabas de abajo y pégalas en su hueco.",
+   pdfName:"Nombre:",pdfDate:"Fecha:",pdfCut:"✂ Recorta y pega",
+   pdfErr:"No se pudo crear el PDF. Inténtalo otra vez.",pdfOk:"📄 Ficha descargada",
+   listen:"Escuchar la palabra"},
+ gl:{prompt:"Escoita e escolle a sílaba que falta",prompt3:"Escoita e escolle a sílaba que falta",
+   settings:"Axustes",lang:"Idioma",level:"Nivel",caseT:"Texto",font:"Letra",img:"Imaxes",voice:"Voz",
+   normal:"Normal",upper:"MAIÚSCULAS",fontNormal:"Normal",playwrite:"Playwrite",
+   emoji:"Emoji",picto:"ARASAAC",on:"Si",off:"Non",
+   level1:"1 · Imaxe + palabra",level2:"2 · Imaxe + audio",level3:"3 · Só audio",
+   pdf:"📄 Ficha A4 en PDF",restart:"↻ Reiniciar actividade",repeat:"↻ Repetir",next:"Seguinte ▶",
+   done:"Actividade completada!",finalDone:"Remataches todas as actividades!",
+   stars:function(n){return "⭐ "+n+" de 10 estrelas";},
+   review:"Repasa tocando:",countdown:function(s){return "Seguinte actividade en "+s+"… (toca para quedares)";},
+   praise:["Parabéns!","Excelente!","Fantástico!","Que ben!"],
+   carries:function(w,syl,letter){return w+" leva a sílaba "+syl+", coa letra "+letter+".";},
+   hint:function(directa,letters,vowel){return "Pista: a vogal é «"+vowel+"» e a sílaba "+(directa?"comeza":"remata")+" "+(letters.indexOf(" e ")>=0?"coas letras ":"coa letra ")+letters;},
+   hintSpeak:function(stretched,directa,letterNames,vowel){return "Case. Escoita outra vez: "+stretched+". A vogal é «"+vowel+"» e a sílaba "+(directa?"comeza":"remata")+" "+(letterNames.indexOf(" e ")>=0?"coas letras ":"coa letra ")+letterNames+".";},
+   voiceLevel3:"O nivel 3 precisa a voz activada 🔊",
+   sumSpeak:function(n,fails,last){var t=(last?"Remataches todas as actividades. Parabéns! ":"Actividade completada. ")+n+(n===1?" estrela":" estrelas")+" de 10.";if(fails.length)t+=" Repasa: "+fails.join(", ")+".";return t;},
+   pdfTitle:"Sílabas inversas",pdfInstr:"Recorta as sílabas de abaixo e pégaas no seu oco.",
+   pdfName:"Nome:",pdfDate:"Data:",pdfCut:"✂ Recorta e pega",
+   pdfErr:"Non se puido crear o PDF. Inténtao outra vez.",pdfOk:"📄 Ficha descargada",
+   listen:"Escoitar a palabra"}
+};
+/* Respelled letter names so TTS says the full name, never a bare grapheme. */
+var LETTER_NAMES={
+ es:{b:"bé",c:"cé",d:"dé",f:"éfe",g:"jé",l:"éle",m:"éme",n:"éne",p:"pé",r:"érre",s:"ése",t:"té",x:"équis",z:"zéta"},
+ gl:{b:"bé",c:"cé",d:"dé",f:"éfe",g:"gué",l:"éle",m:"éme",n:"éne",p:"pé",r:"érre",s:"ése",t:"té",x:"xé",z:"zéta"}
+};
+
+/* ============ STATE ============ */
+var S={lang:"es",level:1,upper:false,playwrite:false,picto:false,voice:true,
+       act:0,roundIdx:0,rounds:[],stars:0,fails:[],completed:{},locked:false,
+       token:0,interacted:false,countTimer:null,countLeft:0,deferredAdvance:null,keyboardUsed:false};
+function $(id){return document.getElementById(id);}
+function T(){return I18N[S.lang];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function parseEntry(str){var p=str.split("|");return{pre:p[0],syl:p[1],post:p[2],emoji:p[3],term:p[4],word:p[0]+p[1]+p[2]};}
+function poolFor(actIdx,lang){
+  var act=ACTS[actIdx];
+  if(!act.derived)return act[lang].map(parseEntry);
+  var seen={},out=[];
+  [0,1,2,3,4,5,7].forEach(function(i){ACTS[i][lang].forEach(function(s){var e=parseEntry(s);if(!seen[e.word]){seen[e.word]=1;out.push(e);}});});
+  return out;
+}
+var VOWELS="aeiou",ACC={a:"á",e:"é",i:"í",o:"ó",u:"ú"},UNACC={"á":"a","é":"e","í":"i","ó":"o","ú":"u"};
+function vowelOf(syl){for(var i=0;i<syl.length;i++){var c=syl[i];if(VOWELS.indexOf(c)>=0)return c;if(UNACC[c])return UNACC[c];}return "a";}
+function vowelChar(syl){for(var i=0;i<syl.length;i++){var c=syl[i];if(VOWELS.indexOf(c)>=0||UNACC[c])return c;}return "a";}
+function isDirecta(syl){return VOWELS.indexOf(syl[0])<0&&!UNACC[syl[0]];}
+function groupKey(e,actIdx){
+  if(actIdx===6)return consonantOf(e.syl)+(isDirecta(e.syl)?"d":"i");
+  if(actIdx===5||actIdx===7)return e.syl[e.syl.length-1];
+  return vowelOf(e.syl);
+}
+function pickRounds(actIdx,lang){
+  var pool=shuffle(poolFor(actIdx,lang)),groups={},order=[];
+  pool.forEach(function(e){var k=groupKey(e,actIdx);if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(e);});
+  order=shuffle(order);
+  if(actIdx===6){ /* alterna directa/inversa rotando consonantes: 5 y 5 por sesión */
+    var dg=order.filter(function(k){return k.slice(-1)==="d";});
+    var ig=order.filter(function(k){return k.slice(-1)==="i";});
+    order=[];
+    for(var ii=0;ii<Math.max(dg.length,ig.length);ii++){
+      if(dg[ii])order.push(dg[ii]);
+      if(ig[ii])order.push(ig[ii]);
+    }
+  }
+  var out=[],gi=0,guard=0;
+  while(out.length<10&&guard++<500){
+    var k=order[gi%order.length];gi++;
+    if(groups[k].length)out.push(groups[k].pop());
+    if(order.every(function(x){return !groups[x].length;}))break;
+  }
+  return out.map(function(e){return{entry:e,options:makeOptions(e,actIdx),attempts:0,disabled:{},solved:false,firstTry:null};});
+}
+function vowelSwap(syl,newVowel){
+  for(var i=0;i<syl.length;i++){var c=syl[i];
+    if(VOWELS.indexOf(c)>=0)return syl.slice(0,i)+newVowel+syl.slice(i+1);
+    if(UNACC[c])return syl.slice(0,i)+ACC[newVowel]+syl.slice(i+1);}
+  return syl;
+}
+function makeOptions(e,actIdx){
+  var syl=e.syl,opts=[syl],v=vowelOf(syl);
+  var others=shuffle(VOWELS.split("").filter(function(x){return x!==v;}));
+  if(actIdx===6){ /* directa o inversa: reverse + another pair */
+    var base=syl.split("").map(function(c){return UNACC[c]||c;}).join("");
+    var rev=base.split("").reverse().join("");
+    if(UNACC[syl[1]]||UNACC[syl[0]])rev=vowelSwap(rev,v); /* keep accent on the vowel: lá -> ál */
+    opts.push(rev);
+    var pairs=["ra","ar","la","al","sa","as","na","an","ma","am"].filter(function(p){return p!==base&&p!==rev.replace(/[áéíóú]/g,function(c){return UNACC[c];});});
+    opts.push(shuffle(pairs)[0]);
+  }else if(actIdx===5&&S.lang==="es"){ /* -D/-Z: ending contrast + vowel contrast */
+    var end=syl[syl.length-1],otherEnd=(end==="d"?"z":"d");
+    opts.push(syl.slice(0,-1)+otherEnd);
+    opts.push(vowelSwap(syl,others[0]));
+  }else if(actIdx===8){ /* repaso mixto: un distractor cambia la vocal y otro cambia la coda */
+    opts.push(vowelSwap(syl,others[0]));
+    var curCoda=consonantOf(syl);
+    var codas=shuffle(["s","l","r","n","m","z","d"].filter(function(c){return c!==curCoda;}));
+    opts.push(vowelChar(syl)+codas[0]);
+  }else{
+    opts.push(vowelSwap(syl,others[0]));
+    opts.push(vowelSwap(syl,others[1]));
+  }
+  return shuffle(opts);
+}
+function consonantOf(syl){
+  if(isDirecta(syl))return syl[0];
+  return syl[syl.length-1];
+}
+function codaLetters(syl){
+  if(isDirecta(syl))return [syl[0]];
+  for(var i=0;i<syl.length;i++){var c=syl[i];if(VOWELS.indexOf(c)>=0||UNACC[c])return syl.slice(i+1).split("");}
+  return [syl[syl.length-1]];
+}
+function letterName(syl){
+  var joiner=S.lang==="gl"?" e ":" y ";
+  return codaLetters(syl).map(function(c){return LETTER_NAMES[S.lang][c]||c;}).join(joiner);
+}
+function lettersDisplay(syl){
+  var joiner=S.lang==="gl"?" e ":" y ";
+  return codaLetters(syl).map(function(c){return c.toUpperCase();}).join(joiner);
+}
+/* Respelled so TTS pronounces the syllable instead of spelling it: as->áas, ra->ráa, olf->óolf */
+function speakSyl(syl){
+  for(var i=0;i<syl.length;i++){var c=syl[i],v=VOWELS.indexOf(c)>=0?c:UNACC[c];
+    if(v)return syl.slice(0,i)+ACC[v]+v+syl.slice(i+1);}
+  return syl;
+}
+/* Word repeated with the target vowel lengthened, so the hint discriminates: pasta->paaaasta */
+function stretchedWord(e){
+  var syl=e.syl;
+  for(var i=0;i<syl.length;i++){var c=syl[i],v=VOWELS.indexOf(c)>=0?c:UNACC[c];
+    if(v)return e.pre+syl.slice(0,i)+c+v+v+v+syl.slice(i+1)+e.post;}
+  return e.word;
+}
+function capFirst(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function caseSyl(s,initial){return S.upper?s.toUpperCase():(initial===false?s.toLowerCase():capFirst(s.toLowerCase()));}
+function caseWord(w){return S.upper?w.toUpperCase():capFirst(w);}
+function actName(i){
+  var act=ACTS[i];
+  if(act.sylList)return act.sylList.map(function(x){return caseSyl(x);}).join(" ");
+  var n=act.name[S.lang];
+  return S.upper?n.toUpperCase():n;
+}
+
+/* ============ SPEECH (sequential queue; cancel only on context change) ============ */
+var speechChain=Promise.resolve(),speechGen=0,activeSpeechCancel=null;
+var wordInFlight=false,wordInFlightText="",wordSpeakId=0;
+var hintInFlight=false,hintSpeakId=0;
+function cancelSpeech(){
+  speechGen++;
+  wordInFlight=false;wordInFlightText="";wordSpeakId++;
+  hintInFlight=false;hintSpeakId++;
+  if("speechSynthesis" in window){try{window.speechSynthesis.cancel();}catch(err){}}
+  if(activeSpeechCancel){var c=activeSpeechCancel;activeSpeechCancel=null;c();}
+  speechChain=Promise.resolve();
+}
+function speak(text){
+  var gen=speechGen;
+  var p=speechChain.then(function(){
+    if(gen!==speechGen)return false;
+    return new Promise(function(resolve){
+      var done=false,timer=null,safety=null;
+      function resolveOnce(v){
+        if(done)return;done=true;
+        if(timer)clearTimeout(timer);
+        if(safety)clearTimeout(safety);
+        if(activeSpeechCancel===cancelFn)activeSpeechCancel=null;
+        resolve(v);
+      }
+      function cancelFn(){resolveOnce(false);}
+      activeSpeechCancel=cancelFn;
+      if(!S.voice||!("speechSynthesis" in window)){
+        timer=setTimeout(function(){resolveOnce(true);},450);
+        return;
+      }
+      var lang=S.lang==="gl"?"gl-ES":"es-ES";
+      var minMs=Math.max(700,text.length*80);
+      var started=Date.now();
+      function finish(){
+        if(done)return;
+        if(gen!==speechGen){resolveOnce(false);return;}
+        var wait=Math.max(0,minMs-(Date.now()-started));
+        if(wait<=0)resolveOnce(true);
+        else timer=setTimeout(function(){resolveOnce(true);},wait);
+      }
+      try{
+        var u=new SpeechSynthesisUtterance(text);
+        u.lang=lang;u.rate=0.92;u.pitch=1.05;
+        var voices=window.speechSynthesis.getVoices()||[];
+        var v=voices.filter(function(x){return x.lang&&x.lang.toLowerCase().indexOf(lang.toLowerCase())===0;})[0]
+             ||voices.filter(function(x){return x.lang&&x.lang.toLowerCase().indexOf(S.lang)===0;})[0]
+             ||voices.filter(function(x){return x.lang&&x.lang.toLowerCase().indexOf("es")===0;})[0];
+        if(v)u.voice=v;
+        u.onend=finish;u.onerror=finish;
+        window.speechSynthesis.speak(u);
+        safety=setTimeout(finish,minMs+5000); /* safety if onend never fires */
+      }catch(err){finish();}
+    });
+  });
+  speechChain=p.then(function(){},function(){});
+  return p;
+}
+function speakWord(force){
+  var r=curRound();if(!r)return;
+  if(r.solved&&!force)return;
+  if(wordInFlight&&wordInFlightText===r.entry.word)return; /* no apilar la misma palabra */
+  wordInFlight=true;wordInFlightText=r.entry.word;
+  var id=++wordSpeakId;
+  speak(r.entry.word).then(function(){if(id===wordSpeakId){wordInFlight=false;wordInFlightText="";}});
+}
+function speakHint(text){
+  if(hintInFlight)return; /* no apilar pistas */
+  hintInFlight=true;var id=++hintSpeakId;
+  speak(text).then(function(){if(id===hintSpeakId)hintInFlight=false;});
+}
+if("speechSynthesis" in window){window.speechSynthesis.getVoices();window.speechSynthesis.onvoiceschanged=function(){window.speechSynthesis.getVoices();};}
+
+/* ============ ARASAAC ============ */
+var pictoCache={};
+function fetchPicto(term){
+  if(pictoCache[term])return pictoCache[term];
+  var p=new Promise(function(resolve){
+    var ctrl=("AbortController" in window)?new AbortController():null;
+    var timer=setTimeout(function(){if(ctrl)ctrl.abort();resolve(null);},7000);
+    fetch("https://api.arasaac.org/v1/pictograms/es/search/"+encodeURIComponent(term),
+          ctrl?{signal:ctrl.signal}:undefined)
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(data){
+        clearTimeout(timer);
+        if(data&&data.length&&data[0]._id)
+          resolve("https://static.arasaac.org/pictograms/"+data[0]._id+"/"+data[0]._id+"_300.png");
+        else resolve(null);
+      })
+      .catch(function(){clearTimeout(timer);resolve(null);});
+  });
+  pictoCache[term]=p;return p;
+}
+
+/* ============ RENDER ============ */
+function curRound(){return S.rounds[S.roundIdx];}
+function buildDropdown(){
+  var sel=$("actSelect");sel.innerHTML="";
+  ACTS.forEach(function(_,i){
+    var o=document.createElement("option");o.value=i;
+    o.textContent=(i+1)+" · "+actName(i)+(S.completed[i]?" ✓":"");
+    sel.appendChild(o);
+  });
+  sel.value=S.act;
+  $("actCount").textContent=(S.act+1)+"/9";
+}
+function renderDots(){
+  var d=$("dots");d.innerHTML="";
+  S.rounds.forEach(function(r,i){
+    var s=document.createElement("span");
+    s.className="dot"+(i===S.roundIdx&&!$("summary").classList.contains("show")?" now":"")
+      +(r.solved?(r.firstTry?" done":" fail"):"");
+    d.appendChild(s);
+  });
+}
+function renderStars(){
+  var t="";for(var i=0;i<S.stars;i++)t+="⭐";
+  $("starsBar").textContent=t;
+}
+function renderRound(autoSpeak){
+  var r=curRound();if(!r)return;
+  var e=r.entry,token=S.token;
+  $("summary").classList.remove("show");
+  $("playArea").style.display="";
+  $("prompt").textContent=T().prompt;
+  renderDots();renderStars();
+  /* image / level */
+  var showImg=S.level<3;
+  $("imgBox").style.display=showImg?"grid":"none";
+  $("speakBtn").className=(S.level===3?"big":"")+(S.interacted?"":" guide");
+  $("emoji").textContent=e.emoji;
+  $("emoji").style.display="";
+  var pic=$("picto");pic.style.display="none";pic.removeAttribute("src");
+  if(showImg&&S.picto){
+    fetchPicto(e.term).then(function(url){
+      if(!url||token!==S.token||curRound()!==r||!S.picto||S.level===3)return;
+      pic.onload=function(){if(token===S.token&&curRound()===r){pic.style.display="block";$("emoji").style.display="none";}};
+      pic.onerror=function(){pic.style.display="none";$("emoji").style.display="";};
+      pic.alt=e.word;pic.src=url;
+    });
+  }
+  /* word with gap */
+  var slot=$("slot");
+  if(S.level===1||r.solved){
+    var pre=e.pre,post=e.post;
+    if(S.upper){pre=pre.toUpperCase();post=post.toUpperCase();}
+    else if(pre)pre=capFirst(pre);
+    $("preTxt").textContent=pre;
+    $("postTxt").textContent=post;
+    slot.className=r.solved?"filled":"";
+    slot.textContent=r.solved?(S.upper?e.syl.toUpperCase():(e.pre?e.syl:capFirst(e.syl))):"?";
+  }else{
+    $("preTxt").textContent="";$("postTxt").textContent="";
+    slot.className="emptySlot";slot.textContent="?";
+  }
+  var hintEl=$("hint");
+  hintEl.className="caseable"+(r.praiseText?" praiseTxt":"");
+  hintEl.textContent=r.praiseText?("🎉 "+r.praiseText):(r.hintText||"");
+  /* options: horizontal row; capital only in initial position in normal mode */
+  var box=$("options");
+  var prevOpts=box.querySelectorAll(".opt"),focusIdx=-1;
+  for(var fi=0;fi<prevOpts.length;fi++){if(prevOpts[fi]===document.activeElement)focusIdx=fi;}
+  box.innerHTML="";
+  var optBtns=[];
+  r.options.forEach(function(opt){
+    var b=document.createElement("button");
+    b.className="opt"+(r.disabled[opt]?" disabled":"")+(r.solved&&opt===e.syl?" correct":"");
+    b.textContent=caseSyl(opt,!e.pre);
+    b.dataset.syl=opt;
+    attachAnswer(b,opt);
+    box.appendChild(b);optBtns.push(b);
+  });
+  /* keyboard/switch: keep focus on the options across re-renders and rounds */
+  if(!$("overlay").classList.contains("show")&&(focusIdx>=0||(S.keyboardUsed&&document.activeElement===document.body))){
+    var target=(focusIdx>=0&&optBtns[focusIdx]&&!optBtns[focusIdx].classList.contains("disabled"))
+      ?optBtns[focusIdx]
+      :optBtns.filter(function(b){return !b.classList.contains("disabled");})[0];
+    if(target){try{target.focus({preventScroll:true});}catch(err){target.focus();}}
+  }
+  if(autoSpeak&&S.interacted&&!r.solved)speakWord();
+}
+function burst(x,y){
+  ["⭐","🎉","✨","🌟"].forEach(function(em,i){
+    var s=document.createElement("span");s.className="burst";s.textContent=em;
+    s.style.left=x+"px";s.style.top=y+"px";
+    s.style.setProperty("--dx",((i-1.5)*70)+"px");
+    s.style.setProperty("--dy",(-90-Math.abs(i-1.5)*30)+"px");
+    document.body.appendChild(s);
+    setTimeout(function(){s.remove();},1050);
+  });
+}
+function answer(opt,btnEl){
+  var r=curRound();if(!r||r.solved||S.locked||r.disabled[opt])return;
+  S.interacted=true;
+  var e=r.entry;
+  if(opt===e.syl){
+    r.solved=true;r.firstTry=(r.attempts===0);
+    if(r.firstTry)S.stars++;
+    S.locked=true;
+    var token=S.token;
+    var praise=T().praise[Math.floor(Math.random()*T().praise.length)];
+    r.praiseText=praise; /* elogio también en texto visible */
+    renderRound(false);
+    var slot=$("slot").getBoundingClientRect();
+    burst(slot.left+slot.width/2,slot.top);
+    var sentence=praise+" "+T().carries(capFirst(e.word),speakSyl(e.syl),letterName(e.syl));
+    speak(sentence).then(function(ok){
+      if(token!==S.token)return;
+      var advance=function(){
+        S.locked=false;
+        if(S.roundIdx<9){S.roundIdx++;renderRound(true);}
+        else showSummary();
+      };
+      /* voz cancelada con el panel abierto (apagar voz): avanzar al cerrar el panel */
+      if(!ok&&$("overlay").classList.contains("show")){S.deferredAdvance=advance;return;}
+      advance();
+    });
+  }else{
+    r.attempts++;r.disabled[opt]=true;
+    if(r.attempts===1&&S.fails.indexOf(e.word)<0)S.fails.push(e.word);
+    var directa=isDirecta(e.syl);
+    r.hintText="💡 "+T().hint(directa,lettersDisplay(e.syl),vowelOf(e.syl));
+    if(btnEl){btnEl.classList.add("shake");}
+    setTimeout(function(){renderRound(false);},460);
+    speakHint(T().hintSpeak(stretchedWord(e),directa,letterName(e.syl),vowelOf(e.syl)));
+  }
+}
+var lastPointerAnswerAt=0,lastPointerAnswerOpt=null;
+function attachAnswer(btn,opt){
+  var startX=0,startY=0,dragging=false,clone=null,pid=null;
+  btn.addEventListener("pointerdown",function(ev){
+    if(btn.classList.contains("disabled"))return;
+    S.interacted=true;pid=ev.pointerId;startX=ev.clientX;startY=ev.clientY;dragging=false;
+    try{btn.setPointerCapture(pid);}catch(err){}
+  });
+  btn.addEventListener("pointermove",function(ev){
+    if(pid===null||ev.pointerId!==pid)return;
+    var dx=ev.clientX-startX,dy=ev.clientY-startY;
+    if(!dragging&&Math.hypot(dx,dy)>10){
+      dragging=true;
+      var rect=btn.getBoundingClientRect();
+      clone=document.createElement("div");clone.className="dragClone";
+      clone.textContent=btn.textContent;
+      clone.style.width=rect.width+"px";clone.style.height=rect.height+"px";
+      clone.style.fontSize=getComputedStyle(btn).fontSize;
+      clone.style.fontFamily=getComputedStyle(btn).fontFamily;
+      document.body.appendChild(clone);
+      btn.style.opacity=".35";
+    }
+    if(dragging&&clone){
+      clone.style.left=ev.clientX+"px";clone.style.top=ev.clientY+"px";
+      var s=$("slot").getBoundingClientRect(),pad=26;
+      var over=ev.clientX>s.left-pad&&ev.clientX<s.right+pad&&ev.clientY>s.top-pad&&ev.clientY<s.bottom+pad;
+      $("slot").classList.toggle("over",over);
+    }
+  });
+  function end(ev,cancelled){
+    if(pid===null||ev.pointerId!==pid)return;
+    pid=null;
+    lastPointerAnswerAt=Date.now();lastPointerAnswerOpt=opt;
+    $("slot").classList.remove("over");
+    btn.style.opacity="";
+    if(clone){clone.remove();clone=null;}
+    if(cancelled)return;
+    if(!dragging){btn.classList.add("pulse");answer(opt,btn);return;}
+    dragging=false;
+    var s=$("slot").getBoundingClientRect(),pad=26;
+    if(ev.clientX>s.left-pad&&ev.clientX<s.right+pad&&ev.clientY>s.top-pad&&ev.clientY<s.bottom+pad)
+      answer(opt,btn);
+  }
+  btn.addEventListener("pointerup",function(ev){end(ev,false);});
+  btn.addEventListener("pointercancel",function(ev){end(ev,true);});
+  /* teclado/conmutador: click sin pointer previo; guarda anti-doble disparo tras pointerup */
+  btn.addEventListener("click",function(){
+    if(Date.now()-lastPointerAnswerAt<700&&lastPointerAnswerOpt===opt)return;
+    btn.classList.add("pulse");answer(opt,btn);
+  });
+}
+
+/* ============ SUMMARY + AUTO-ADVANCE ============ */
+function cancelCountdown(){
+  if(S.countTimer){clearInterval(S.countTimer);S.countTimer=null;}
+  $("countText").textContent="";$("countBar").style.width="0%";
+}
+function startCountdown(){
+  cancelCountdown();
+  if(S.act>=8)return; /* last activity: no loop */
+  S.countLeft=10;
+  $("countText").textContent=T().countdown(S.countLeft);
+  $("countBar").style.width="100%";
+  var token=S.token;
+  S.countTimer=setInterval(function(){
+    if(token!==S.token){cancelCountdown();return;}
+    S.countLeft-=0.1;
+    $("countBar").style.width=Math.max(0,S.countLeft*10)+"%";
+    $("countText").textContent=T().countdown(Math.ceil(S.countLeft));
+    if(S.countLeft<=0){cancelCountdown();startActivity(S.act+1);}
+  },100);
+}
+function showSummary(silent){
+  S.completed[S.act]=true;
+  buildDropdown();
+  $("playArea").style.display="none";
+  $("prompt").textContent="";
+  var sum=$("summary");sum.classList.add("show");
+  renderDots();
+  var last=S.act>=8;
+  $("sumEmoji").textContent=last?"🏆🎉":"🏆";
+  $("sumTitle").textContent=last?T().finalDone:T().done;
+  $("sumStars").textContent=T().stars(S.stars);
+  $("repeatBtn").textContent=T().repeat;
+  var nextBtn=$("nextBtn");
+  nextBtn.style.display=last?"none":"";
+  nextBtn.textContent=T().next;
+  nextBtn.disabled=!silent;nextBtn.style.opacity=silent?"":".5";
+  var rev=$("review");rev.innerHTML="";
+  if(S.fails.length){
+    var lbl=document.createElement("div");lbl.className="caseable";
+    lbl.style.cssText="width:100%;font-weight:700;color:#b45309";
+    lbl.textContent=T().review;rev.appendChild(lbl);
+    S.fails.forEach(function(w){
+      var r=S.rounds.filter(function(x){return x.entry.word===w;})[0];
+      if(!r)return;
+      var e=r.entry;
+      var chip=document.createElement("button");chip.className="revChip";
+      var pre=S.upper?e.pre.toUpperCase():(e.pre?capFirst(e.pre):"");
+      var syl=S.upper?e.syl.toUpperCase():(e.pre?e.syl:capFirst(e.syl));
+      var post=S.upper?e.post.toUpperCase():e.post;
+      chip.innerHTML="<span class='rEmoji'></span><span></span>";
+      chip.children[0].textContent=e.emoji;
+      chip.children[1].innerHTML="";
+      chip.children[1].appendChild(document.createTextNode(pre));
+      var b=document.createElement("b");b.textContent=syl;chip.children[1].appendChild(b);
+      chip.children[1].appendChild(document.createTextNode(post+" 🔊"));
+      chip.addEventListener("click",function(){
+        cancelCountdown();S.interacted=true;
+        speakHint(T().carries(capFirst(e.word),speakSyl(e.syl),letterName(e.syl)));
+      });
+      rev.appendChild(chip);
+    });
+  }
+  if(silent){cancelCountdown();return;} /* panel abierto: ni voz ni cuenta atrás */
+  var token=S.token;
+  speak(T().sumSpeak(S.stars,S.fails,last)).then(function(ok){
+    if(token!==S.token||!sum.classList.contains("show"))return;
+    nextBtn.disabled=false;nextBtn.style.opacity="";
+    if(ok&&!$("overlay").classList.contains("show")){
+      startCountdown();
+      if(S.keyboardUsed){try{(last?$("repeatBtn"):nextBtn).focus({preventScroll:true});}catch(err){}}
+    }
+  });
+}
+$("summary").addEventListener("click",function(ev){
+  if(ev.target.id!=="nextBtn"&&ev.target.id!=="repeatBtn")cancelCountdown();
+});
+$("repeatBtn").addEventListener("click",function(){cancelCountdown();startActivity(S.act);});
+$("nextBtn").addEventListener("click",function(){
+  if($("nextBtn").disabled)return;
+  cancelCountdown();
+  if(S.act<8)startActivity(S.act+1);
+});
+
+function startActivity(idx){
+  cancelSpeech();
+  S.deferredAdvance=null;
+  S.token++;S.act=idx;S.roundIdx=0;S.stars=0;S.fails=[];S.locked=false;
+  cancelCountdown();
+  S.rounds=pickRounds(idx,S.lang);
+  buildDropdown();
+  renderRound(true);
+}
+$("actSelect").addEventListener("change",function(){
+  S.interacted=true;cancelCountdown();
+  startActivity(parseInt(this.value,10));
+});
+$("speakBtn").addEventListener("click",function(){
+  S.interacted=true;this.classList.remove("guide","pulse");void this.offsetWidth;this.classList.add("pulse");
+  speakWord(true);
+});
+/* Primera ronda: locución al primer toque en cualquier parte (el 🔊 pulsa como guía) */
+function firstGesture(){
+  if(S.interacted)return;
+  S.interacted=true;
+  $("speakBtn").classList.remove("guide");
+  if(!$("summary").classList.contains("show")&&!$("overlay").classList.contains("show"))speakWord();
+}
+document.addEventListener("pointerdown",firstGesture,true);
+document.addEventListener("click",firstGesture,true);
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Tab"||ev.key==="Enter"||ev.key===" "||ev.key.indexOf("Arrow")===0)S.keyboardUsed=true;
+  firstGesture();
+},true);
+$("fsBtn").addEventListener("click",function(){
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(err){}
+});
+
+/* ============ SETTINGS ============ */
+function seg(el,items,current,onPick){
+  el.innerHTML="";
+  items.forEach(function(it){
+    var b=document.createElement("button");b.className="caseable"+(it.v===current?" on":"");
+    b.textContent=it.label;
+    b.addEventListener("click",function(){S.interacted=true;onPick(it.v);});
+    el.appendChild(b);
+  });
+}
+function renderSettings(){
+  var t=T();
+  $("setTitle").textContent="⚙️ "+t.settings;
+  $("lblLang").textContent=t.lang;$("lblLevel").textContent=t.level;
+  $("lblCase").textContent=t.caseT;$("lblFont").textContent=t.font;
+  $("lblImg").textContent=t.img;$("lblVoice").textContent=t.voice;
+  $("pdfBtn").textContent=t.pdf;$("restartBtn").textContent=t.restart;
+  seg($("segLang"),[{v:"es",label:S.lang==="gl"?"Castelán":"Castellano"},{v:"gl",label:"Galego"}],S.lang,function(v){
+    if(v===S.lang)return;
+    cancelSpeech();S.deferredAdvance=null;
+    S.lang=v;S.token++;S.locked=false;S.fails=[];
+    /* keep activity, round position, stars and completed; new localised words */
+    var keepIdx=S.roundIdx,keepStars=S.stars;
+    S.rounds=pickRounds(S.act,S.lang);
+    S.roundIdx=Math.min(keepIdx,9);S.stars=keepStars;
+    for(var i=0;i<S.roundIdx;i++){S.rounds[i].solved=true;S.rounds[i].firstTry=true;}
+    applyChrome();renderSettings();buildDropdown();
+    if($("summary").classList.contains("show"))showSummary(true);else renderRound(false);
+  });
+  seg($("segLevel"),[{v:1,label:t.level1},{v:2,label:t.level2},{v:3,label:t.level3}],S.level,function(v){
+    if(v===3&&!S.voice){toast(t.voiceLevel3);renderSettings();return;}
+    S.level=v;renderSettings();if(!$("summary").classList.contains("show"))renderRound(false);
+  });
+  seg($("segCase"),[{v:false,label:t.normal},{v:true,label:t.upper}],S.upper,function(v){
+    S.upper=v;applyChrome();renderSettings();buildDropdown();
+    if($("summary").classList.contains("show"))showSummary(true);else renderRound(false);
+  });
+  seg($("segFont"),[{v:false,label:t.fontNormal},{v:true,label:t.playwrite}],S.playwrite,function(v){
+    S.playwrite=v;applyChrome();renderSettings();
+    if(!$("summary").classList.contains("show"))renderRound(false);
+  });
+  seg($("segImg"),[{v:false,label:t.emoji},{v:true,label:t.picto}],S.picto,function(v){
+    S.picto=v;renderSettings();if(!$("summary").classList.contains("show"))renderRound(false);
+  });
+  seg($("segVoice"),[{v:true,label:"🔊 "+t.on},{v:false,label:"🔇 "+t.off}],S.voice,function(v){
+    if(v===false&&S.level===3){toast(t.voiceLevel3);renderSettings();return;}
+    S.voice=v;
+    if(v===false)cancelSpeech();
+    renderSettings();
+  });
+}
+function applyChrome(){
+  document.body.classList.toggle("upper",S.upper);
+  document.body.classList.toggle("playwrite",S.playwrite);
+  document.documentElement.lang=S.lang;
+  $("speakBtn").setAttribute("aria-label",T().listen);
+}
+$("settingsBtn").addEventListener("click",function(){
+  S.interacted=true;cancelCountdown();renderSettings();
+  $("overlay").classList.add("show");
+});
+function closePanel(){
+  $("overlay").classList.remove("show");
+  if(S.deferredAdvance){var f=S.deferredAdvance;S.deferredAdvance=null;f();}
+}
+$("closeBtn").addEventListener("click",closePanel);
+$("overlay").addEventListener("click",function(ev){if(ev.target===this)closePanel();});
+$("restartBtn").addEventListener("click",function(){
+  $("overlay").classList.remove("show");startActivity(S.act);
+});
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.classList.add("show");
+  setTimeout(function(){t.classList.remove("show");},3200);
+}
+
+/* ============ PDF A4 (drawn on canvas, embedded full page) ============ */
+function loadImg(url){
+  return new Promise(function(resolve){
+    var img=new Image();img.crossOrigin="anonymous";
+    img.onload=function(){resolve(img);};
+    img.onerror=function(){resolve(null);};
+    img.src=url;
+  });
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function fontStr(size,weight){
+  return (weight||700)+" "+size+"px "+(S.playwrite?"'Playwrite ES',cursive":"'Fredoka',sans-serif");
+}
+function drawSheet(entries,pictoImgs){
+  var W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;
+  var x=c.getContext("2d"),t=T();
+  x.fillStyle="#ffffff";x.fillRect(0,0,W,H);
+  x.fillStyle="#e3f2fd";x.fillRect(0,0,W,150);
+  x.fillStyle="#1e3a5f";x.textAlign="center";x.textBaseline="middle";
+  var title=t.pdfTitle+" · "+actName(S.act);
+  if(S.upper)title=title.toUpperCase();
+  var ts=S.playwrite?52:48;
+  x.font=fontStr(ts);
+  while(x.measureText(title).width>W-120&&ts>26){ts-=2;x.font=fontStr(ts);}
+  x.fillText(title,W/2,58);
+  x.font=fontStr(S.playwrite?32:30,500);x.fillStyle="#475569";
+  var instr=S.upper?t.pdfInstr.toUpperCase():t.pdfInstr;
+  x.fillText(instr,W/2,116);
+  x.textAlign="left";x.fillStyle="#334155";x.font=fontStr(30,500);
+  var nameLbl=S.upper?t.pdfName.toUpperCase():t.pdfName;
+  var dateLbl=S.upper?t.pdfDate.toUpperCase():t.pdfDate;
+  x.fillText(nameLbl,60,192);
+  x.strokeStyle="#94a3b8";x.lineWidth=2;
+  x.beginPath();x.moveTo(60+x.measureText(nameLbl).width+16,206);x.lineTo(760,206);x.stroke();
+  x.fillText(dateLbl,800,192);
+  x.beginPath();x.moveTo(800+x.measureText(dateLbl).width+16,206);x.lineTo(1180,206);x.stroke();
+
+  /* 8 words, 2 cols x 4 rows */
+  var gx=60,gy=232,gw=W-120,cellW=(gw-24)/2,cellH=268,gapY=16;
+  entries.forEach(function(e,i){
+    var cx=gx+(i%2)*(cellW+24),cy=gy+Math.floor(i/2)*(cellH+gapY);
+    x.fillStyle="#fffdf5";x.strokeStyle="#93c5fd";x.lineWidth=3;
+    roundRect(x,cx,cy,cellW,cellH,22);x.fill();x.stroke();
+    /* image 20% smaller than on screen */
+    var img=pictoImgs?pictoImgs[i]:null;
+    if(img){x.drawImage(img,cx+cellW/2-46,cy+14,92,92);}
+    else{
+      x.font="64px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
+      x.textAlign="center";x.fillText(e.emoji,cx+cellW/2,cy+62);
+    }
+    /* word with gap, fitted inside the frame */
+    var pre=S.upper?e.pre.toUpperCase():(e.pre?capFirst(e.pre):"");
+    var post=S.upper?e.post.toUpperCase():e.post;
+    var sylDisp=S.upper?e.syl.toUpperCase():e.syl;
+    var fs=S.playwrite?56:48;
+    function measure(){
+      x.font=fontStr(fs);
+      return{x:x.measureText(pre).width,s:Math.max(x.measureText(sylDisp).width+34,86),p:x.measureText(post).width};
+    }
+    var m=measure();
+    while(m.x+m.s+m.p>cellW-48&&fs>26){fs-=3;m=measure();}
+    var total=m.x+m.s+m.p,startX=cx+(cellW-total)/2,wy=cy+cellH-72;
+    x.fillStyle="#1e3a5f";x.textAlign="left";x.font=fontStr(fs);
+    x.fillText(pre,startX,wy);
+    x.strokeStyle="#f59e0b";x.lineWidth=4;x.setLineDash([10,7]);
+    x.fillStyle="#fffbeb";
+    roundRect(x,startX+m.x+4,wy-fs*0.72,m.s-8,fs*1.42,14);x.fill();x.stroke();
+    x.setLineDash([]);
+    x.fillStyle="#1e3a5f";
+    x.fillText(post,startX+m.x+m.s,wy);
+  });
+
+  /* cut-outs */
+  var cutY=gy+4*cellH+3*gapY+34;
+  x.strokeStyle="#94a3b8";x.lineWidth=2;x.setLineDash([12,9]);
+  x.beginPath();x.moveTo(40,cutY-16);x.lineTo(W-40,cutY-16);x.stroke();x.setLineDash([]);
+  x.fillStyle="#475569";x.textAlign="left";x.font=fontStr(S.playwrite?34:32,600);
+  x.fillText(S.upper?t.pdfCut.toUpperCase():t.pdfCut,60,cutY+16);
+  var tiles=shuffle(entries.map(function(e){return{syl:e.syl,initial:!e.pre};}));
+  var tw=(gw-3*18)/4,th=104,ty=cutY+48;
+  tiles.forEach(function(tile,i){var syl=tile.syl;
+    var tx=gx+(i%4)*(tw+18),tyy=ty+Math.floor(i/4)*(th+16);
+    x.fillStyle="#ffffff";x.strokeStyle="#64748b";x.lineWidth=3;x.setLineDash([11,8]);
+    roundRect(x,tx,tyy,tw,th,16);x.fill();x.stroke();x.setLineDash([]);
+    var fs=S.playwrite?54:46;
+    x.font=fontStr(fs);
+    var label=caseSyl(syl,tile.initial);
+    while(x.measureText(label).width>tw-30&&fs>24){fs-=3;x.font=fontStr(fs);}
+    x.fillStyle="#1e3a5f";x.textAlign="center";
+    x.fillText(label,tx+tw/2,tyy+th/2+2);
+  });
+  if(pictoImgs){
+    x.fillStyle="#64748b";x.font="24px 'Fredoka',sans-serif";x.textAlign="center";
+    x.fillText("Pictogramas: ARASAAC · CC BY-NC-SA · arasaac.org",W/2,H-34);
+  }
+  return c;
+}
+function canvasNonBlank(c){
+  try{
+    var x=c.getContext("2d");
+    var data=x.getImageData(0,0,c.width,c.height).data,count=0;
+    for(var i=0;i<data.length;i+=160){
+      if(data[i]<245||data[i+1]<245||data[i+2]<245){count++;if(count>400)return true;}
+    }
+    return false;
+  }catch(err){return false;}
+}
+$("pdfBtn").addEventListener("click",function(){
+  S.interacted=true;
+  var btn=this;btn.disabled=true;btn.style.opacity=".55";
+  var entries=S.rounds.slice(0,8).map(function(r){return r.entry;});
+  var fonts=[document.fonts.load("700 48px Fredoka"),document.fonts.load("500 30px Fredoka")];
+  if(S.playwrite)fonts.push(document.fonts.load("700 56px 'Playwrite ES'"));
+  Promise.all(fonts).catch(function(){}).then(function(){
+    if(!S.picto)return null;
+    return Promise.all(entries.map(function(e){
+      return fetchPicto(e.term).then(function(url){return url?loadImg(url):null;});
+    })).then(function(imgs){return imgs.some(Boolean)?imgs:null;});
+  }).then(function(pictoImgs){
+    var canvas=drawSheet(entries,pictoImgs),dataUrl=null;
+    try{dataUrl=canvas.toDataURL("image/jpeg",0.92);}catch(err){dataUrl=null;}
+    if(!dataUrl&&pictoImgs){ /* tainted by pictograms: redraw with emoji */
+      canvas=drawSheet(entries,null);
+      try{dataUrl=canvas.toDataURL("image/jpeg",0.92);}catch(err){dataUrl=null;}
+    }
+    if(!dataUrl||!canvasNonBlank(canvas)||!(window.jspdf&&window.jspdf.jsPDF)){
+      toast(T().pdfErr);return;
+    }
+    var pdf=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+    pdf.addImage(dataUrl,"JPEG",0,0,210,297);
+    pdf.save("silabas-inversas-"+(S.act+1)+"-"+S.lang+".pdf");
+    toast(T().pdfOk);
+  }).catch(function(){toast(T().pdfErr);})
+  .then(function(){btn.disabled=false;btn.style.opacity="";});
+});
+
+/* ============ INIT ============ */
+applyChrome();
+startActivity(0);
+</script>
+</body>
+</html>

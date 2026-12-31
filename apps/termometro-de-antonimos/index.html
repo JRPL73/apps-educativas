@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Termómetro de antónimos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playwrite+ES:wght@400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#334155;--card:#fff;--accent:#f472b6}
+html,body{margin:0;height:100%}
+body{font-family:"Comic Sans MS","Chalkboard SE",system-ui,sans-serif;background:#fef3e2!important;color:var(--ink);overflow:hidden}
+body.playwrite,body.playwrite button,body.playwrite select{font-family:"Playwrite ES",cursive}
+#app{height:100dvh;display:flex;flex-direction:column;align-items:center;padding:8px 10px;gap:6px;background:linear-gradient(180deg,#fff7e6,#ffeef6)}
+header{width:100%;display:flex;align-items:center;gap:8px}
+h1{font-size:clamp(14px,2.8vw,20px);margin:0;flex:1;text-align:center;line-height:1.15}
+.iconbtn{width:46px;height:46px;border-radius:50%;border:3px solid #fbcfe8;background:#fff;font-size:22px;cursor:pointer;flex:none}
+.iconbtn:active{transform:scale(1.12)}
+select{font:inherit;font-weight:700;border:3px solid #bae6fd;border-radius:14px;background:#fff;padding:8px;max-width:42vw}
+#inst{font-size:clamp(12px,2.5vw,16px);font-weight:700;text-align:center;min-height:1.3em;line-height:1.2}
+#scene{flex:1;width:100%;max-width:720px;display:flex;align-items:stretch;justify-content:center;gap:14px;min-height:0}
+#thermoWrap{position:relative;width:min(34vw,170px);display:flex;flex-direction:column;align-items:center}
+.pole{font-size:30px;line-height:1;text-align:center}
+.pole small{display:block;font-size:12px;font-weight:700}
+#tube{position:relative;flex:1;width:54px;margin:4px 0;border:4px solid #94a3b8;border-radius:30px;background:linear-gradient(180deg,#ef4444,#f59e0b 35%,#fde68a 55%,#7dd3fc 80%,#2563eb);overflow:hidden}
+#merc{position:absolute;left:0;right:0;bottom:0;height:50%;background:rgba(255,255,255,.45);border-top:5px solid #fff;transition:height 1s ease}
+#bulb{width:76px;height:76px;border-radius:50%;border:4px solid #94a3b8;background:radial-gradient(circle at 35% 35%,#fca5a5,#dc2626);margin-top:-14px;z-index:2;display:flex;align-items:center;justify-content:center;font-size:30px}
+.given{position:absolute;left:50%;transform:translateX(-50%);background:#fff;border:3px solid var(--accent);border-radius:16px;padding:6px 12px;font-weight:800;font-size:clamp(16px,4vw,24px);white-space:nowrap;z-index:3;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.given.top{top:56px}.given.bottom{bottom:96px}
+#target{position:absolute;left:50%;transform:translateX(-50%);width:150px;min-height:52px;border:4px dashed #38bdf8;border-radius:18px;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-size:26px;z-index:3;text-align:center;padding:4px}
+#target.top{top:52px}#target.bottom{bottom:92px}
+#target.over{background:#bae6fd;transform:translateX(-50%) scale(1.07)}
+#target.filled{border-style:solid;border-color:#22c55e;background:#dcfce7;font-weight:800;font-size:clamp(16px,4vw,23px)}
+@keyframes bounce{0%,100%{transform:translateX(-50%)}25%{transform:translateX(calc(-50% - 12px))}75%{transform:translateX(calc(-50% + 12px))}}
+.bounce{animation:bounce .45s ease 2}
+#side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:64px}
+#reward{position:relative;width:30px;flex:1;max-height:340px;border:3px solid #94a3b8;border-radius:16px;background:#fff;overflow:hidden}
+#rewardFill{position:absolute;bottom:0;left:0;right:0;height:0;background:linear-gradient(180deg,#f472b6,#fbbf24);transition:height .8s ease}
+#stars{font-size:20px;font-weight:800}
+#hint{min-height:1.4em;font-weight:700;color:#0369a1;text-align:center;font-size:clamp(14px,3.2vw,19px)}
+#cards{display:flex;flex-direction:row;flex-wrap:nowrap;gap:10px;justify-content:center;width:100%;max-width:760px;padding-bottom:6px}
+.card{flex:1 1 0;min-width:0;background:var(--card);border:4px solid #bae6fd;border-radius:20px;padding:10px 4px;font:inherit;font-weight:800;font-size:clamp(15px,4vw,24px);cursor:grab;touch-action:none;user-select:none;text-align:center;box-shadow:0 4px 0 #bae6fd;overflow-wrap:anywhere}
+.card:active{transform:scale(1.06)}
+.given .pic{font-size:24px}.given .pic img{height:30px;vertical-align:middle}
+.card .pic{display:block;font-size:clamp(26px,6vw,38px);line-height:1.1;margin-bottom:2px}.card .pic img{height:42px;max-width:90%}
+.card.wrong{opacity:.35;border-color:#fca5a5;pointer-events:none}
+.card.good{border-color:#22c55e;background:#dcfce7}
+.card.dragging{position:fixed;z-index:50;pointer-events:none;width:150px;box-shadow:0 12px 24px rgba(0,0,0,.25)}
+#slots{display:none;flex-direction:row;gap:6px;width:100%;max-width:760px}
+.slot{flex:1;min-height:58px;border:3px dashed #f9a8d4;border-radius:14px;background:rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(12px,3vw,18px);text-align:center;padding:3px;overflow-wrap:anywhere}
+.slot.full{border-style:solid;background:#fdf2f8}
+#overlay{position:fixed;inset:0;background:rgba(255,247,230,.96);display:none;align-items:center;justify-content:center;z-index:60}
+#overlay.show{display:flex}
+.panel{background:#fff;border-radius:26px;padding:24px;text-align:center;max-width:92vw;box-shadow:0 16px 40px rgba(0,0,0,.18)}
+.panel h2{margin:.2em 0;font-size:clamp(24px,6vw,38px)}
+.bigbtn{font:inherit;font-weight:800;font-size:20px;border:0;border-radius:18px;padding:14px 22px;margin:6px;background:#f472b6;color:#fff;cursor:pointer}
+.bigbtn.alt{background:#38bdf8}
+#settings{position:fixed;inset:0;background:rgba(51,65,85,.45);display:none;align-items:center;justify-content:center;z-index:70}
+#settings.show{display:flex}
+.setpanel{background:#fffef8;border-radius:24px;padding:18px;width:min(94vw,440px);max-height:92dvh;overflow:auto}
+.setpanel h2{margin:0 0 10px;text-align:center}
+.row{margin:12px 0}.row b{display:block;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-weight:700;border:3px solid #e2e8f0;background:#fff;border-radius:14px;padding:8px 12px;cursor:pointer}
+.seg button.sel{border-color:#f472b6;background:#fdf2f8}
+#teacher{font-size:14px;background:#f0f9ff;border-radius:14px;padding:10px;display:none;white-space:pre-line}
+#attrib{display:none;font-size:11px;color:#64748b}
+#attrib.show{display:block}
+@media(max-height:560px){.pole{font-size:22px}#bulb{width:56px;height:56px}.given.bottom{bottom:76px}#target.bottom{bottom:72px}}
+</style></head><body>
+<div id="app">
+<header>
+<select id="levelSel" aria-label="Nivel"></select>
+<h1 id="title">🌡️ Termómetro de antónimos</h1>
+<button class="iconbtn" id="speakBtn" aria-label="Escuchar">🔊</button>
+<button class="iconbtn" id="cfgBtn" aria-label="Configuración">⚙️</button>
+<button class="iconbtn" id="fsBtn" aria-label="Pantalla completa">⛶</button>
+</header>
+<div id="inst"></div>
+<div id="scene">
+<div id="thermoWrap">
+<div class="pole">☀️<small id="hotLab"></small></div>
+<div id="tube"><div id="merc"></div></div>
+<div id="bulb">🌡️</div>
+<div class="pole">❄️<small id="coldLab"></small></div>
+<div class="given" id="given"></div>
+<div id="target">🎯</div>
+</div>
+<div id="side"><div>🏆</div><div id="reward"><div id="rewardFill"></div></div><div id="stars">⭐ 0</div></div>
+</div>
+<div id="hint"></div>
+<div id="slots"></div>
+<div id="cards"></div>
+<div id="attrib">Pictogramas: ARASAAC (CC BY-NC-SA) · Gobierno de Aragón</div>
+</div>
+<div id="overlay"><div class="panel"><h2 id="ovTitle"></h2><div id="ovStars" style="font-size:40px"></div><p id="ovText"></p>
+<button class="bigbtn" id="nextBtn"></button><button class="bigbtn alt" id="againBtn"></button></div></div>
+<div id="settings"><div class="setpanel"><h2>⚙️</h2>
+<div class="row"><b id="labLang"></b><div class="seg" id="langSeg"></div></div>
+<div class="row"><b id="labCase"></b><div class="seg" id="caseSeg"><button data-v="normal">Aa</button><button data-v="upper">AA</button></div></div>
+<div class="row"><b id="labFont"></b><div class="seg" id="fontSeg"><button data-v="normal">Aa</button><button data-v="playwrite">Playwrite</button></div></div>
+<div class="row"><b id="labImg"></b><div class="seg" id="imgSeg"><button data-v="emoji">😊</button><button data-v="arasaac">ARASAAC</button></div></div>
+<div class="row"><button class="bigbtn" id="pdfBtn" style="width:100%">📄 PDF A4</button></div>
+<div class="row"><button class="bigbtn alt" id="teacherBtn" style="width:100%">📊</button><div id="teacher"></div></div>
+<div class="row"><button class="bigbtn" id="closeCfg" style="width:100%">✔</button></div>
+</div></div>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var LANGS=[["es","Castellano","es-ES"],["gl","Galego","gl-ES"],["en","English","en-GB"],["ca","Català","ca-ES"],["eu","Euskara","eu-ES"],["pt","Português","pt-PT"],["fr","Français","fr-FR"]];
+var UI={
+es:{title:"🌡️ Termómetro de antónimos",inst:"Arrastra la palabra al extremo contrario",order:"Ordena la escala de menor a mayor",hint:"¿Está en el mismo extremo o en el contrario?",praise:["¡Muy bien!","¡Genial!","¡Perfecto!"],retry:"Inténtalo otra vez",hot:"calor",cold:"frío",level:"Nivel",next:"Siguiente nivel ▶",again:"Jugar otra vez",done:"¡Nivel completado!",lang:"Idioma",case:"Texto",font:"Tipografía",img:"Imágenes",teacher:"Panel del docente: pares con más fallos",none:"Sin fallos todavía 🎉"},
+gl:{title:"🌡️ Termómetro de antónimos",inst:"Arrastra a palabra ao extremo contrario",order:"Ordena a escala de menor a maior",hint:"Está no mesmo extremo ou no contrario?",praise:["Parabéns!","Xenial!","Perfecto!"],retry:"Téntao outra vez",hot:"calor",cold:"frío",level:"Nivel",next:"Nivel seguinte ▶",again:"Xogar outra vez",done:"Nivel completado!",lang:"Idioma",case:"Texto",font:"Tipografía",img:"Imaxes",teacher:"Panel do docente: pares con máis fallos",none:"Sen fallos aínda 🎉"},
+en:{title:"🌡️ Antonym thermometer",inst:"Drag the word to the opposite end",order:"Order the scale from smallest to biggest",hint:"Is it at the same end or the opposite one?",praise:["Well done!","Great!","Perfect!"],retry:"Try again",hot:"hot",cold:"cold",level:"Level",next:"Next level ▶",again:"Play again",done:"Level complete!",lang:"Language",case:"Text",font:"Font",img:"Images",teacher:"Teacher panel: most missed pairs",none:"No mistakes yet 🎉"},
+ca:{title:"🌡️ Termòmetre d'antònims",inst:"Arrossega la paraula a l'extrem contrari",order:"Ordena l'escala de menor a major",hint:"És al mateix extrem o al contrari?",praise:["Molt bé!","Genial!","Perfecte!"],retry:"Torna-ho a provar",hot:"calor",cold:"fred",level:"Nivell",next:"Nivell següent ▶",again:"Torna a jugar",done:"Nivell completat!",lang:"Idioma",case:"Text",font:"Tipografia",img:"Imatges",teacher:"Panell del docent: parelles amb més errors",none:"Encara sense errors 🎉"},
+eu:{title:"🌡️ Antonimoen termometroa",inst:"Arrastatu hitza kontrako muturrera",order:"Ordenatu eskala txikitik handira",hint:"Mutur berean ala kontrakoan dago?",praise:["Oso ondo!","Primeran!","Perfektu!"],retry:"Saiatu berriro",hot:"bero",cold:"hotz",level:"Maila",next:"Hurrengo maila ▶",again:"Berriro jokatu",done:"Maila osatuta!",lang:"Hizkuntza",case:"Testua",font:"Tipografia",img:"Irudiak",teacher:"Irakaslearen panela: gehien huts egindako bikoteak",none:"Oraindik akatsik ez 🎉"},
+pt:{title:"🌡️ Termómetro de antónimos",inst:"Arrasta a palavra para o extremo contrário",order:"Ordena a escala do menor para o maior",hint:"Está no mesmo extremo ou no contrário?",praise:["Muito bem!","Genial!","Perfeito!"],retry:"Tenta outra vez",hot:"calor",cold:"frio",level:"Nível",next:"Nível seguinte ▶",again:"Jogar outra vez",done:"Nível completo!",lang:"Idioma",case:"Texto",font:"Tipografia",img:"Imagens",teacher:"Painel do professor: pares com mais erros",none:"Ainda sem erros 🎉"},
+fr:{title:"🌡️ Thermomètre des contraires",inst:"Glisse le mot à l'extrémité opposée",order:"Range l'échelle du plus petit au plus grand",hint:"Est-il à la même extrémité ou à l'opposée ?",praise:["Très bien !","Génial !","Parfait !"],retry:"Essaie encore",hot:"chaud",cold:"froid",level:"Niveau",next:"Niveau suivant ▶",again:"Rejouer",done:"Niveau terminé !",lang:"Langue",case:"Texte",font:"Typographie",img:"Images",teacher:"Panneau enseignant : paires les plus manquées",none:"Aucune erreur pour l'instant 🎉"}};
+/* emoji + ARASAAC keyword (Spanish, verbs infinitive) per exercise */
+var META=[["🔥","caliente"],["🗼","alto"],["🐘","grande"],["🏎️","rápido"],["☀️","día"],["🍬","dulce"],["🥛","lleno"],["🪨","duro"],["↔️","ancho"],["🏋️","pesado"],["🧼","limpio"],["💪","fuerte"],["✨","nuevo"],["💡","claro"],["⏰","temprano"],["🦕","enorme"],["🧊","helado"],["😋","rico"],["📍","cerca"],["🐜","pequeño"]];
+/* level 1 option icons: [antonym, distractor1, distractor2] per exercise */
+var OPTION_ICONS=[["❄️","🌤️","♨️"],["⬇️","🐘","🗼"],["🐭","🦕","🏠"],["🐌","🏎️","🚗"],["🌙","🌅","☀️"],["🍋","🍬","😋"],["🕳️","🧺","🥤"],["☁️","🪨","🧱"]];
+/* [given, antonym, distractor1, distractor2] x20, levels 1:0-7 2:8-14 3:15-19 */
+var DATA={
+es:[["caliente","frío","tibio","hervir"],["alto","bajo","grande","torre"],["grande","pequeño","enorme","casa"],["rápido","lento","veloz","coche"],["día","noche","mañana","sol"],["dulce","amargo","azúcar","sabroso"],["lleno","vacío","repleto","vaso"],["duro","blando","piedra","firme"],["ancho","estrecho","largo","camino"],["pesado","ligero","peso","grueso"],["limpio","sucio","lavar","puro"],["fuerte","débil","potente","músculo"],["nuevo","viejo","reciente","moderno"],["claro","oscuro","luz","brillante"],["temprano","tarde","pronto","reloj"],["enorme","diminuto","grande","gigante"],["helado","ardiente","frío","fresco"],["riquísimo","asqueroso","rico","sabroso"],["muy cerca","muy lejos","lejano","próximo"],["gigantesco","minúsculo","pequeño","inmenso"]],
+gl:[["quente","frío","morno","ferver"],["alto","baixo","grande","torre"],["grande","pequeno","enorme","casa"],["rápido","lento","veloz","coche"],["día","noite","mañá","sol"],["doce","amargo","azucre","saboroso"],["cheo","baleiro","ateigado","vaso"],["duro","brando","pedra","firme"],["ancho","estreito","longo","camiño"],["pesado","lixeiro","peso","groso"],["limpo","sucio","lavar","puro"],["forte","débil","potente","músculo"],["novo","vello","recente","moderno"],["claro","escuro","luz","brillante"],["cedo","tarde","cediño","reloxo"],["enorme","diminuto","grande","xigante"],["xeado","ardente","frío","fresco"],["riquísimo","noxento","rico","saboroso"],["moi preto","moi lonxe","afastado","próximo"],["xigantesco","minúsculo","pequeno","inmenso"]],
+en:[["hot","cold","warm","boil"],["high","low","big","tower"],["big","small","huge","house"],["fast","slow","speedy","car"],["day","night","morning","sun"],["sweet","bitter","sugar","tasty"],["full","empty","filled","glass"],["hard","soft","stone","firm"],["wide","narrow","long","path"],["heavy","light","weight","thick"],["clean","dirty","wash","pure"],["strong","weak","powerful","muscle"],["new","old","recent","modern"],["light","dark","brightness","bright"],["early","late","soon","clock"],["huge","tiny","big","giant"],["frozen","burning","cold","cool"],["delicious","disgusting","yummy","tasty"],["very near","very far","far","near"],["gigantic","minuscule","small","immense"]],
+ca:[["calent","fred","tebi","bullir"],["alt","baix","gran","torre"],["gran","petit","enorme","casa"],["ràpid","lent","veloç","cotxe"],["dia","nit","matí","sol"],["dolç","amarg","sucre","saborós"],["ple","buit","complet","vas"],["dur","tou","pedra","ferm"],["ample","estret","llarg","camí"],["pesat","lleuger","pes","gruixut"],["net","brut","rentar","pur"],["fort","dèbil","potent","múscul"],["nou","vell","recent","modern"],["clar","fosc","llum","brillant"],["d'hora","tard","aviat","rellotge"],["enorme","diminut","gran","gegant"],["gelat","ardent","fred","fresc"],["boníssim","fastigós","bo","saborós"],["molt a prop","molt lluny","llunyà","proper"],["gegantí","minúscul","petit","immens"]],
+eu:[["bero","hotz","epel","irakin"],["altu","baxu","handi","dorre"],["handi","txiki","erraldoi","etxe"],["azkar","motel","bizkor","auto"],["egun","gau","goiz","eguzki"],["gozo","mikatz","azukre","zaporetsu"],["bete","huts","beteta","edalontzi"],["gogor","bigun","harri","sendo"],["zabal","estu","luze","bide"],["astun","arin","pisu","lodi"],["garbi","zikin","garbitu","puru"],["indartsu","ahul","ahaltsu","gihar"],["berri","zahar","oraintsuko","moderno"],["argi","ilun","distira","distiratsu"],["goiz","berandu","laster","erloju"],["izugarri handi","txiki-txikia","handi","erraldoia"],["izoztu","bero-bero","hotz","fresko"],["gozo-gozo","higuingarri","gozo","zaporetsu"],["oso gertu","oso urrun","urrun","gertu"],["erraldoi","txikitxoa","txiki","izugarri"]],
+pt:[["quente","frio","morno","ferver"],["alto","baixo","grande","torre"],["grande","pequeno","enorme","casa"],["rápido","lento","veloz","carro"],["dia","noite","manhã","sol"],["doce","amargo","açúcar","saboroso"],["cheio","vazio","repleto","copo"],["duro","macio","pedra","firme"],["largo","estreito","longo","caminho"],["pesado","leve","peso","grosso"],["limpo","sujo","lavar","puro"],["forte","fraco","potente","músculo"],["novo","velho","recente","moderno"],["claro","escuro","luz","brilhante"],["cedo","tarde","pronto","relógio"],["enorme","diminuto","grande","gigante"],["gelado","ardente","frio","fresco"],["delicioso","nojento","gostoso","saboroso"],["muito perto","muito longe","distante","próximo"],["gigantesco","minúsculo","pequeno","imenso"]],
+fr:[["chaud","froid","tiède","bouillir"],["haut","bas","grand","tour"],["grand","petit","énorme","maison"],["rapide","lent","véloce","voiture"],["jour","nuit","matin","soleil"],["doux","amer","sucre","savoureux"],["plein","vide","rempli","verre"],["dur","mou","pierre","ferme"],["large","étroit","long","chemin"],["lourd","léger","poids","épais"],["propre","sale","laver","pur"],["fort","faible","puissant","muscle"],["nouveau","vieux","récent","moderne"],["clair","sombre","lumière","brillant"],["tôt","tard","bientôt","horloge"],["énorme","minuscule","grand","géant"],["glacé","brûlant","froid","frais"],["délicieux","dégoûtant","bon","savoureux"],["très près","très loin","lointain","proche"],["gigantesque","minuscule","petit","immense"]]};
+var SCALES={
+es:[["diminuto","pequeño","mediano","grande","enorme"],["helado","frío","templado","caliente","ardiente"],["asqueroso","malo","regular","rico","riquísimo"],["muy cerca","cerca","a media distancia","lejos","muy lejos"],["minúsculo","pequeño","mediano","grande","gigantesco"]],
+gl:[["diminuto","pequeno","mediano","grande","enorme"],["xeado","frío","morno","quente","ardente"],["noxento","malo","regular","rico","riquísimo"],["moi preto","preto","a media distancia","lonxe","moi lonxe"],["minúsculo","pequeno","mediano","grande","xigantesco"]],
+en:[["tiny","small","medium","big","huge"],["frozen","cold","warm","hot","burning"],["disgusting","bad","okay","tasty","delicious"],["very near","near","halfway","far","very far"],["minuscule","small","medium","big","gigantic"]],
+ca:[["diminut","petit","mitjà","gran","enorme"],["gelat","fred","tebi","calent","ardent"],["fastigós","dolent","regular","bo","boníssim"],["molt a prop","a prop","a mitja distància","lluny","molt lluny"],["minúscul","petit","mitjà","gran","gegantí"]],
+eu:[["txiki-txikia","txiki","ertain","handi","izugarri handi"],["izoztu","hotz","epel","bero","bero-bero"],["higuingarri","txar","nahiko","gozo","gozo-gozo"],["oso gertu","gertu","erdian","urrun","oso urrun"],["txikitxoa","txiki","ertain","handi","erraldoi"]],
+pt:[["diminuto","pequeno","médio","grande","enorme"],["gelado","frio","morno","quente","ardente"],["nojento","mau","regular","gostoso","delicioso"],["muito perto","perto","a meia distância","longe","muito longe"],["minúsculo","pequeno","médio","grande","gigantesco"]],
+fr:[["minuscule","petit","moyen","grand","énorme"],["glacé","froid","tiède","chaud","brûlant"],["dégoûtant","mauvais","moyen","bon","délicieux"],["très près","près","à mi-distance","loin","très loin"],["minuscule","petit","moyen","grand","gigantesque"]]};
+var LEVELS=[[0,1,2,3,4,5,6,7],[8,9,10,11,12,13,14],[15,16,17,18,19]];
+var cfg={lang:"es",upper:false,playwrite:false,arasaac:false};
+var level=0,queue=[],qi=0,stars=0,firstTry=true,phase="answer",scaleNext=0,completed={},fails={},busy=false,autoTimer=null;
+var arasaacCache={};
+function ui(){return UI[cfg.lang]}
+function fmt(s){return cfg.upper?s.toUpperCase():s}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+/* voice queue: never cancel, wait full utterance + minimum duration */
+var voiceChain=Promise.resolve();
+function speak(text){
+  voiceChain=voiceChain.then(function(){return new Promise(function(res){
+    if(!window.speechSynthesis){res();return}
+    var u=new SpeechSynthesisUtterance(text);
+    var lg=LANGS.filter(function(l){return l[0]===cfg.lang})[0];
+    u.lang=lg[2];u.rate=.92;
+    var vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(cfg.lang)===0});
+    if(vs.length)u.voice=vs[0];
+    var minMs=Math.max(700,text.length*75),t0=Date.now(),done=false;
+    function fin(){if(done)return;done=true;var w=minMs-(Date.now()-t0);setTimeout(res,Math.max(0,w))}
+    u.onend=fin;u.onerror=fin;
+    speechSynthesis.speak(u);
+    setTimeout(fin,minMs+6000);
+  })});
+  return voiceChain;
+}
+var audioCtx=null;
+function tone(ok){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);
+  o.frequency.value=ok?880:220;o.type="sine";g.gain.setValueAtTime(.12,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.45);
+  o.start();o.stop(audioCtx.currentTime+.45);}catch(e){}}
+function arasaacUrl(kw){
+  if(kw in arasaacCache)return Promise.resolve(arasaacCache[kw]);
+  arasaacCache[kw]=null;
+  return fetch("https://api.arasaac.org/v1/pictograms/es/search/"+encodeURIComponent(kw))
+   .then(function(r){return r.json()}).then(function(list){
+     if(list&&list.length)arasaacCache[kw]="https://static.arasaac.org/pictograms/"+list[0]._id+"/"+list[0]._id+"_500.png";
+     return arasaacCache[kw];}).catch(function(){return null});
+}
+function picHTML(idx){
+  if(cfg.arasaac){var url=arasaacCache[META[idx][1]];
+    if(url)return '<span class="pic"><img alt="" src="'+url+'"></span>';
+    arasaacUrl(META[idx][1]).then(function(){if(cfg.arasaac)renderCards()});
+  }
+  return '<span class="pic">'+META[idx][0]+'</span>';
+}
+function optionPicHTML(idx,pos){
+  if(level!==0||idx>7||pos<1||pos>3)return "";
+  if(cfg.arasaac){var kw=DATA.es[idx][pos],url=arasaacCache[kw];
+    if(url)return '<span class="pic"><img alt="" src="'+url+'"></span>';
+    arasaacUrl(kw).then(function(u){if(u&&cfg.arasaac&&level===0&&phase==="answer"&&!busy)renderCards()});
+  }
+  return '<span class="pic" aria-hidden="true">'+OPTION_ICONS[idx][pos-1]+'</span>';
+}
+function curIdx(){return queue[qi]}
+function givenAtTop(){return qi%2===0}
+function startLevel(lv){
+  level=lv;queue=shuffle(LEVELS[lv]);qi=0;stars=0;
+  $("overlay").classList.remove("show");
+  renderLevelSel();newRound();
+}
+function renderLevelSel(){
+  var sel=$("levelSel");sel.innerHTML="";
+  for(var i=0;i<3;i++){var o=document.createElement("option");o.value=i;
+    o.textContent=(completed[i]?"✓ ":"")+ui().level+" "+(i+1);sel.appendChild(o)}
+  sel.value=level;
+}
+function newRound(){
+  firstTry=true;busy=false;
+  var idx=curIdx(),ex=DATA[cfg.lang][idx];
+  $("title").textContent=fmt(ui().title);
+  $("hotLab").textContent=fmt(ui().hot);$("coldLab").textContent=fmt(ui().cold);
+  var top=givenAtTop();
+  var g=$("given");g.innerHTML=picHTML(idx)+" "+fmt(ex[0]);g.className="given "+(top?"top":"bottom");
+  var t=$("target");t.className=top?"bottom":"top";t.id="target";t.textContent="🎯";
+  $("merc").style.height=top?"82%":"18%";
+  $("hint").textContent="";
+  $("stars").textContent="⭐ "+stars;
+  $("rewardFill").style.height=(queue.length?Math.round(100*qi/queue.length):0)+"%";
+  if(level===2){phase="scale";scaleNext=0;$("inst").textContent=fmt(ui().order);renderSlots();renderScaleCards()}
+  else{phase="answer";$("inst").textContent=fmt(ui().inst);$("slots").style.display="none";renderCards()}
+}
+function renderSlots(){
+  var s=$("slots");s.style.display="flex";s.innerHTML="";
+  for(var i=0;i<5;i++){var d=document.createElement("div");d.className="slot";d.dataset.pos=i;d.textContent=(i+1);s.appendChild(d)}
+}
+function makeCard(word,idx,isAnswer,onPick,iconHTML){
+  var b=document.createElement("button");b.className="card";
+  b.innerHTML=(iconHTML||"")+'<span>'+fmt(word)+'</span>';
+  b.dataset.word=word;
+  attachDrag(b,function(){onPick(b,word)});
+  return b;
+}
+function renderCards(){
+  var idx=curIdx(),ex=DATA[cfg.lang][idx];
+  var opts=shuffle([ex[1],ex[2],ex[3]]);
+  if(level===1)opts=shuffle([ex[1],ex[2],ex[3],DATA[cfg.lang][LEVELS[1][(qi+3)%LEVELS[1].length]][2]]);
+  var c=$("cards");c.innerHTML="";
+  opts.forEach(function(w){c.appendChild(makeCard(w,idx,w===ex[1],pickAnswer,optionPicHTML(idx,ex.indexOf(w))))});
+}
+function renderScaleCards(){
+  var scale=SCALES[cfg.lang][curIdx()-15];
+  var c=$("cards");c.innerHTML="";
+  shuffle(scale).forEach(function(w){c.appendChild(makeCard(w,null,false,pickScale))});
+}
+function pickScale(card,word){
+  if(busy||card.classList.contains("wrong")||card.classList.contains("good"))return;
+  var scale=SCALES[cfg.lang][curIdx()-15];
+  speak(word);
+  if(word===scale[scaleNext]){
+    card.classList.add("good");card.style.visibility="hidden";
+    var slot=$("slots").children[scaleNext];
+    slot.textContent=fmt(word);slot.classList.add("full");
+    tone(true);scaleNext++;
+    $("merc").style.height=(15+scaleNext*17)+"%";
+    if(scaleNext>=5){phase="answer";$("inst").textContent=fmt(ui().inst);
+      setTimeout(renderCards,600)}
+  }else{
+    firstTry=false;card.classList.add("wrong");tone(false);
+    $("hint").textContent=fmt(ui().hint);
+    var key=DATA[cfg.lang][curIdx()][0]+" ↔ "+DATA[cfg.lang][curIdx()][1];
+    fails[key]=(fails[key]||0)+1;
+    setTimeout(function(){card.classList.remove("wrong")},900);
+  }
+}
+function pickAnswer(card,word){
+  if(busy||phase!=="answer"||card.classList.contains("wrong"))return;
+  var idx=curIdx(),ex=DATA[cfg.lang][idx];
+  if(word===ex[1]){
+    busy=true;card.classList.add("good");
+    var t=$("target");t.innerHTML=(level===0?optionPicHTML(idx,1).replace('class="pic"','class="pic" style="display:inline;font-size:26px"')+" ":"")+fmt(word);t.classList.add("filled");
+    $("merc").style.height=givenAtTop()?"14%":"86%";
+    tone(true);
+    if(firstTry)stars++;
+    $("stars").textContent="⭐ "+stars;
+    $("rewardFill").style.height=Math.round(100*(qi+1)/queue.length)+"%";
+    var praise=ui().praise[Math.floor(Math.random()*ui().praise.length)];
+    speak(praise+" "+ex[0]+", "+ex[1]+".").then(function(){
+      qi++;
+      if(qi>=queue.length)finishLevel();else newRound();
+    });
+  }else{
+    firstTry=false;card.classList.add("wrong");tone(false);
+    var t2=$("target");t2.classList.remove("bounce");void t2.offsetWidth;t2.classList.add("bounce");
+    $("hint").textContent=fmt(ui().hint);
+    var key=ex[0]+" ↔ "+ex[1];fails[key]=(fails[key]||0)+1;
+    speak(ui().retry+". "+ui().hint);
+  }
+}
+function finishLevel(){
+  completed[level]=true;renderLevelSel();
+  $("ovTitle").textContent=fmt(ui().done);
+  $("ovStars").textContent="⭐".repeat(Math.max(1,Math.round(stars/queue.length*5)));
+  $("ovText").textContent=stars+" / "+queue.length+" ⭐";
+  $("againBtn").textContent=fmt(ui().again);
+  var nb=$("nextBtn");
+  if(level<2){nb.style.display="";nb.textContent=fmt(ui().next)}else nb.style.display="none";
+  $("overlay").classList.add("show");
+  speak(ui().done).then(function(){
+    if(level<2){autoTimer=setTimeout(function(){startLevel(level+1)},3500)}
+  });
+}
+/* drag + tap */
+function attachDrag(el,onTap){
+  var sx=0,sy=0,dragging=false,pid=null;
+  el.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY;dragging=false;pid=e.pointerId;
+    el.setPointerCapture(pid)});
+  el.addEventListener("pointermove",function(e){
+    if(pid===null)return;
+    if(!dragging&&Math.hypot(e.clientX-sx,e.clientY-sy)>12){
+      dragging=true;el.classList.add("dragging");
+      el.style.width=el.offsetWidth+"px";
+    }
+    if(dragging){el.style.left=(e.clientX-el.offsetWidth/2)+"px";
+      el.style.top=(e.clientY-el.offsetHeight/2)+"px";
+      var t=$("target"),r=t.getBoundingClientRect();
+      t.classList.toggle("over",e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom);
+    }});
+  el.addEventListener("pointerup",function(e){
+    var wasDrag=dragging;pid=null;dragging=false;
+    el.classList.remove("dragging");el.style.left="";el.style.top="";el.style.width="";
+    var t=$("target");t.classList.remove("over");
+    if(!wasDrag){onTap();return}
+    var r=t.getBoundingClientRect();
+    var onTarget=e.clientX>r.left-30&&e.clientX<r.right+30&&e.clientY>r.top-30&&e.clientY<r.bottom+30;
+    if(phase==="scale"){
+      var slots=$("slots").children,hit=false;
+      for(var i=0;i<slots.length;i++){var sr=slots[i].getBoundingClientRect();
+        if(e.clientX>sr.left&&e.clientX<sr.right&&e.clientY>sr.top&&e.clientY<sr.bottom)hit=true}
+      if(hit||onTarget)onTap();
+    }else if(onTarget)onTap();
+  });
+  el.addEventListener("pointercancel",function(){pid=null;dragging=false;
+    el.classList.remove("dragging");el.style.left="";el.style.top=""});
+}
+/* settings */
+function buildSettings(){
+  $("labLang").textContent=ui().lang;$("labCase").textContent=ui().case;
+  $("labFont").textContent=ui().font;$("labImg").textContent=ui().img;
+  $("teacherBtn").textContent="📊 "+ui().teacher;
+  var seg=$("langSeg");seg.innerHTML="";
+  LANGS.forEach(function(l){var b=document.createElement("button");b.textContent=l[1];
+    if(l[0]===cfg.lang)b.className="sel";
+    b.onclick=function(){cfg.lang=l[0];document.documentElement.lang=l[0];buildSettings();renderLevelSel();refreshRound()};
+    seg.appendChild(b)});
+  markSeg("caseSeg",cfg.upper?"upper":"normal");
+  markSeg("fontSeg",cfg.playwrite?"playwrite":"normal");
+  markSeg("imgSeg",cfg.arasaac?"arasaac":"emoji");
+  $("attrib").classList.toggle("show",cfg.arasaac);
+}
+function markSeg(id,v){var bs=$(id).querySelectorAll("button");
+  bs.forEach(function(b){b.classList.toggle("sel",b.dataset.v===v)})}
+function refreshRound(){
+  /* keep progress: re-render current round texts in new settings */
+  var keepStars=stars,keepQi=qi;
+  newRound();stars=keepStars;qi=keepQi;$("stars").textContent="⭐ "+stars;
+}
+$("caseSeg").addEventListener("click",function(e){if(!e.target.dataset.v)return;
+  cfg.upper=e.target.dataset.v==="upper";buildSettings();refreshRound()});
+$("fontSeg").addEventListener("click",function(e){if(!e.target.dataset.v)return;
+  cfg.playwrite=e.target.dataset.v==="playwrite";
+  document.body.classList.toggle("playwrite",cfg.playwrite);buildSettings();refreshRound()});
+$("imgSeg").addEventListener("click",function(e){if(!e.target.dataset.v)return;
+  cfg.arasaac=e.target.dataset.v==="arasaac";buildSettings();
+  if(cfg.arasaac){LEVELS[level].forEach(function(i){arasaacUrl(META[i][1])});if(level===0)LEVELS[0].forEach(function(i){[1,2,3].forEach(function(pos){arasaacUrl(DATA.es[i][pos])})})}
+  refreshRound()});
+$("cfgBtn").onclick=function(){buildSettings();$("settings").classList.add("show")};
+$("closeCfg").onclick=function(){$("settings").classList.remove("show")};
+$("teacherBtn").onclick=function(){
+  var d=$("teacher");d.style.display=d.style.display==="block"?"none":"block";
+  var keys=Object.keys(fails).sort(function(a,b){return fails[b]-fails[a]});
+  d.textContent=keys.length?keys.map(function(k){return k+": "+fails[k]}).join("\n"):ui().none;
+};
+$("fsBtn").onclick=function(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+};
+$("speakBtn").onclick=function(){
+  var ex=DATA[cfg.lang][curIdx()];
+  speak(phase==="scale"?ui().order:ex[0]+". "+ui().inst);
+};
+$("levelSel").onchange=function(){clearTimeout(autoTimer);startLevel(parseInt(this.value,10))};
+$("againBtn").onclick=function(){clearTimeout(autoTimer);startLevel(level)};
+$("nextBtn").onclick=function(){clearTimeout(autoTimer);if(level<2)startLevel(level+1)};
+/* ---------- PDF A4 one page, drawn on canvas, direct download ---------- */
+function makePDF(){
+  var btn=$("pdfBtn");btn.disabled=true;
+  var fontReady=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+  fontReady.then(function(){
+    var W=1240,H=1754,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    var x=cv.getContext("2d");
+    x.fillStyle="#fff7e6";x.fillRect(0,0,W,H);
+    var fam=cfg.playwrite?'"Playwrite ES",cursive':'"Comic Sans MS",sans-serif';
+    x.fillStyle="#334155";x.textAlign="center";
+    x.font="700 "+(cfg.playwrite?44:54)+"px "+fam;
+    x.fillText(fmt(ui().title.replace("🌡️ ","")),W/2,90);
+    x.font=(cfg.playwrite?30:34)+"px "+fam;
+    x.fillText(fmt(ui().inst)+" · "+ui().level+" "+(level+1),W/2,145);
+    var rows=LEVELS[level],answers=shuffle(rows.map(function(i){return DATA[cfg.lang][i][1]}));
+    var top=190,rowH=Math.min(168,(H-430)/rows.length);
+    rows.forEach(function(idx,r){
+      var ex=DATA[cfg.lang][idx],y=top+r*rowH;
+      /* mini thermometer */
+      var gx=150,gy=y+8,gh=rowH-24;
+      var grad=x.createLinearGradient(0,gy,0,gy+gh);
+      grad.addColorStop(0,"#ef4444");grad.addColorStop(.5,"#fde68a");grad.addColorStop(1,"#2563eb");
+      x.fillStyle=grad;x.beginPath();
+      if(x.roundRect)x.roundRect(gx,gy,34,gh,17);else x.rect(gx,gy,34,gh);
+      x.fill();x.strokeStyle="#94a3b8";x.lineWidth=3;x.stroke();
+      x.font="34px sans-serif";x.fillText("☀️",gx+17,gy-2);x.fillText("❄️",gx+17,gy+gh+30);
+      /* given word frame */
+      x.fillStyle="#fff";x.strokeStyle="#f472b6";x.lineWidth=4;
+      x.beginPath();if(x.roundRect)x.roundRect(230,y+10,330,rowH-34,18);else x.rect(230,y+10,330,rowH-34);
+      x.fill();x.stroke();
+      x.fillStyle="#334155";x.font="700 "+(cfg.playwrite?36:42)+"px "+fam;
+      x.fillText(fmt(ex[0]),395,y+rowH/2+8);
+      x.font="44px sans-serif";x.fillText("➜",620,y+rowH/2+12);
+      /* blank opposite frame */
+      x.fillStyle="#fff";x.strokeStyle="#38bdf8";x.setLineDash([10,8]);
+      x.beginPath();if(x.roundRect)x.roundRect(680,y+10,420,rowH-34,18);else x.rect(680,y+10,420,rowH-34);
+      x.fill();x.stroke();x.setLineDash([]);
+    });
+    var cutY=H-330;
+    x.strokeStyle="#94a3b8";x.setLineDash([14,10]);x.lineWidth=3;
+    x.beginPath();x.moveTo(60,cutY);x.lineTo(W-60,cutY);x.stroke();x.setLineDash([]);
+    x.fillStyle="#334155";x.font="36px sans-serif";x.textAlign="left";x.fillText("✂️",60,cutY-14);
+    var cols=4,cw=(W-160)/cols,ch=92;
+    answers.forEach(function(w,i){
+      var cx=80+(i%cols)*cw,cy=cutY+26+Math.floor(i/cols)*(ch+16);
+      x.fillStyle="#fff";x.strokeStyle="#f9a8d4";x.lineWidth=3;
+      x.beginPath();if(x.roundRect)x.roundRect(cx+6,cy,cw-12,ch,16);else x.rect(cx+6,cy,cw-12,ch);
+      x.fill();x.stroke();
+      x.fillStyle="#334155";x.textAlign="center";
+      var fs=cfg.playwrite?30:34;x.font="700 "+fs+"px "+fam;
+      while(x.measureText(fmt(w)).width>cw-36&&fs>16){fs-=2;x.font="700 "+fs+"px "+fam}
+      if(level===0){var ai=rows.filter(function(i){return DATA[cfg.lang][i][1]===w})[0];
+        x.font="34px sans-serif";x.fillText(OPTION_ICONS[ai][0],cx+cw/2,cy+38);
+        x.font="700 "+fs+"px "+fam;x.fillText(fmt(w),cx+cw/2,cy+ch-16);
+      }else x.fillText(fmt(w),cx+cw/2,cy+ch/2+12);
+    });
+    if(cfg.arasaac){x.font="22px sans-serif";x.fillStyle="#64748b";x.textAlign="center";
+      x.fillText("Pictogramas: ARASAAC (CC BY-NC-SA) · Gobierno de Aragón",W/2,H-26)}
+    /* anti-blank check */
+    var d=x.getImageData(0,0,W,H).data,seen={};
+    for(var i=0;i<d.length;i+=4000)seen[d[i]+","+d[i+1]+","+d[i+2]]=1;
+    if(Object.keys(seen).length<5){btn.disabled=false;alert("PDF error");return}
+    cv.toBlob(function(blob){
+      blob.arrayBuffer().then(function(buf){
+        var img=new Uint8Array(buf);
+        var objs=[],offsets=[];
+        function enc(s){return new TextEncoder().encode(s)}
+        var parts=[enc("%PDF-1.4\n")],pos=parts[0].length;
+        function addObj(n,body){offsets[n]=pos;
+          var head=enc(n+" 0 obj\n"),tail=enc("\nendobj\n");
+          parts.push(head,body,tail);pos+=head.length+body.length+tail.length}
+        addObj(1,enc("<< /Type /Catalog /Pages 2 0 R >>"));
+        addObj(2,enc("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+        addObj(3,enc("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>"));
+        var imgHead=enc("<< /Type /XObject /Subtype /Image /Width "+W+" /Height "+H+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+img.length+" >>\nstream\n");
+        var imgTail=enc("\nendstream");
+        var imgBody=new Uint8Array(imgHead.length+img.length+imgTail.length);
+        imgBody.set(imgHead,0);imgBody.set(img,imgHead.length);imgBody.set(imgTail,imgHead.length+img.length);
+        addObj(4,imgBody);
+        var content="q 595.28 0 0 841.89 0 0 cm /Im1 Do Q";
+        addObj(5,enc("<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream"));
+        var xref=pos,xr="xref\n0 6\n0000000000 65535 f \n";
+        for(var n=1;n<=5;n++)xr+=String(offsets[n]).padStart(10,"0")+" 00000 n \n";
+        xr+="trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+        parts.push(enc(xr));
+        var pdf=new Blob(parts,{type:"application/pdf"});
+        var a=document.createElement("a");a.href=URL.createObjectURL(pdf);
+        a.download="termometro-antonimos-nivel"+(level+1)+".pdf";a.click();
+        setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+        btn.disabled=false;
+      });
+    },"image/jpeg",0.92);
+  });
+}
+$("pdfBtn").onclick=makePDF;
+buildSettings();startLevel(0);
+</script></body></html>

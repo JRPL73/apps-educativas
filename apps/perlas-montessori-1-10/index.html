@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Perlas Montessori 1-10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Playwrite+ES:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --ink:#33505c; --soft:#5b7d88; --teal:#2e7d6b; --gold:#f2a541;
+    --card:#ffffff; --line:#d7e8e0;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Baloo 2","Comic Sans MS",system-ui,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,#fdf3d8 0%,#e9f7ee 52%,#e6f2fb 100%);
+    background-color:#eef7ee;
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  body.playwrite{font-family:"Playwrite ES","Baloo 2",cursive}
+  button{font-family:inherit;color:inherit;cursor:pointer}
+  button:focus-visible,[role="button"]:focus-visible{outline:3px solid #7fc8bc;outline-offset:2px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:10px;
+    max-width:900px;margin:0 auto;padding:10px 14px 2px;
+  }
+  #progress{display:flex;gap:3px;flex:1;min-width:0;align-items:center}
+  #progress .star{font-size:clamp(15px,4.4vw,22px);line-height:1;color:#d8e2dd;transition:color .3s,transform .3s}
+  #progress .star.done{color:#f6b73c;transform:scale(1.12)}
+  #progress .star.now{color:#bcd8cf;animation:starPulse 1.6s ease-in-out infinite}
+  @keyframes starPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+  .iconbtn{
+    width:48px;height:48px;flex:0 0 auto;border-radius:50%;
+    border:2px solid var(--line);background:rgba(255,255,255,.9);
+    font-size:22px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 8px rgba(90,130,120,.15);transition:transform .15s;
+  }
+  .iconbtn:active{transform:scale(.9)}
+
+  main{max-width:900px;margin:0 auto;padding:2px 12px 26px;text-align:center}
+
+  /* ---------- question ---------- */
+  .qrow{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 2px}
+  h1#question{
+    margin:0;font-size:clamp(26px,6vw,40px);font-weight:800;color:var(--teal);
+    line-height:1.15;
+  }
+  body.playwrite h1#question{font-size:clamp(22px,5.2vw,34px);line-height:1.35}
+  #btnListen{
+    width:52px;height:52px;flex:0 0 auto;border-radius:50%;font-size:24px;
+    border:2px solid #bfe3d6;background:#fff;box-shadow:0 3px 8px rgba(90,130,120,.18);
+    display:flex;align-items:center;justify-content:center;transition:transform .15s;
+  }
+  #btnListen:active{transform:scale(.88)}
+
+  /* ---------- bead bar ---------- */
+  #barWrap{padding:20px 2px 14px}
+  #bar{
+    position:relative;display:flex;justify-content:center;align-items:center;
+    gap:clamp(3px,1vw,8px);width:min(100%,740px);margin:0 auto;
+  }
+  #bar::before{ /* the wire */
+    content:"";position:absolute;left:0;right:0;top:50%;height:5px;
+    transform:translateY(-50%);border-radius:3px;
+    background:linear-gradient(#d9c8a9,#bfa87e);z-index:0;
+  }
+  .bead{
+    position:relative;z-index:1;flex:0 1 calc(100% / var(--n));
+    max-width:104px;min-width:0;aspect-ratio:1/1;border-radius:50%;
+    border:3px solid var(--cd);
+    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85) 0 18%,rgba(255,255,255,0) 42%),var(--c);
+    box-shadow:inset 0 -6px 10px rgba(0,0,0,.14),0 4px 8px rgba(90,110,100,.22);
+    padding:0;transition:transform .22s,box-shadow .22s,filter .22s;
+    touch-action:manipulation;
+  }
+  .bead:active{transform:scale(.92)}
+  .bead.counted{
+    transform:scale(1.1) translateY(-5px);
+    box-shadow:0 0 0 4px #fff,0 0 0 8px #2e7d6b,0 10px 14px rgba(90,110,100,.3);
+    filter:brightness(1.06);
+  }
+  .bead.pop{animation:beadPop .38s ease}
+  @keyframes beadPop{0%{transform:scale(.9)}55%{transform:scale(1.22) translateY(-7px)}100%{transform:scale(1.1) translateY(-5px)}}
+
+  /* ---------- slot + answers ---------- */
+  #slot{
+    width:min(214px,58vw);height:134px;margin:8px auto 16px;border-radius:24px;
+    border:4px dashed #8fd0bd;background:rgba(255,255,255,.55);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    transition:background .2s,border-color .2s,transform .2s;padding:8px;
+  }
+  #slot.over{background:#e2f5ec;border-color:#2e7d6b;transform:scale(1.045)}
+  #slot.filled{border-style:solid;border-color:#7fc8a4;background:#fff;box-shadow:0 6px 16px rgba(90,150,120,.25)}
+  #slot .qmark{font-size:54px;font-weight:800;color:#b9d8cc;line-height:1}
+  #answers{
+    display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;
+    gap:clamp(8px,2.4vw,18px);max-width:720px;margin:0 auto;
+  }
+  .card{
+    flex:1 1 0;min-width:0;max-width:220px;height:134px;border-radius:24px;
+    border:3px solid var(--line);background:var(--card);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    padding:8px 6px;box-shadow:0 5px 12px rgba(90,130,120,.16);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+    transition:transform .18s,opacity .25s,filter .25s,border-color .2s;
+  }
+  .card:active{transform:scale(.95)}
+  .card.dragging{transition:none;z-index:60;position:relative;box-shadow:0 16px 28px rgba(70,110,100,.35);border-color:#7fc8bc}
+  .card.wrong{opacity:.32;filter:grayscale(.7);pointer-events:none}
+  .card.placed{opacity:0;pointer-events:none}
+  .card.dim{opacity:.45}
+  .card.shake{animation:shake .45s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  .visual{height:42px;width:100%;display:flex;align-items:center;justify-content:center}
+  .visual img{width:42px;height:42px;object-fit:contain;pointer-events:none}
+  .mini{display:flex;justify-content:center;align-items:center;gap:2px;width:100%;padding:0 4px}
+  .mini i{
+    flex:0 1 calc(100% / var(--n));max-width:19px;min-width:0;aspect-ratio:1/1;border-radius:50%;
+    border:2px solid var(--cd);
+    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85) 0 20%,rgba(255,255,255,0) 45%),var(--c);
+  }
+  .digit{font-size:42px;font-weight:800;line-height:1.02;color:var(--ink)}
+  body.playwrite .digit{font-size:36px;line-height:1.15}
+  .word{
+    font-size:clamp(16px,4.6vw,24px);font-weight:700;line-height:1.12;color:var(--soft);
+    white-space:nowrap;max-width:100%;overflow:hidden;
+  }
+  body.playwrite .word{font-size:clamp(14px,4.1vw,21px);line-height:1.3}
+  #slot .visual{height:38px}
+  #slot .digit{font-size:38px}
+  body.playwrite #slot .digit{font-size:33px}
+
+  /* ---------- summary ---------- */
+  #summary{padding-top:10px}
+  #summary .bigstars{font-size:clamp(34px,9vw,52px);color:#f6b73c;letter-spacing:6px;line-height:1.1}
+  #summary h2{margin:4px 0 18px;font-size:clamp(28px,6.4vw,42px);font-weight:800;color:var(--teal);line-height:1.2}
+  body.playwrite #summary h2{font-size:clamp(23px,5.4vw,35px);line-height:1.4}
+  #summaryGrid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));
+    gap:12px;max-width:820px;margin:0 auto;
+  }
+  .sumitem{
+    border:3px solid var(--line);background:#fff;border-radius:20px;padding:12px 8px 10px;
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    box-shadow:0 4px 10px rgba(90,130,120,.14);transition:transform .16s;min-height:96px;
+  }
+  .sumitem:active{transform:scale(.94)}
+  .sumitem .mini i{max-width:17px}
+  .sumitem .numrow{display:flex;align-items:baseline;gap:9px;max-width:100%}
+  .sumitem .digit{font-size:32px}
+  body.playwrite .sumitem .digit{font-size:28px}
+  .sumitem.pop{animation:sumPop .4s ease}
+  @keyframes sumPop{0%{transform:scale(.94)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+  #btnAgain{
+    margin-top:24px;border:none;border-radius:999px;padding:15px 40px;
+    font-size:clamp(20px,5vw,26px);font-weight:800;color:#fff;background:#35a87e;
+    box-shadow:0 7px 16px rgba(53,168,126,.4);transition:transform .15s;min-height:58px;
+  }
+  #btnAgain:active{transform:scale(.93)}
+  body.playwrite #btnAgain{font-size:clamp(17px,4.4vw,22px)}
+
+  /* ---------- settings ---------- */
+  #overlay{
+    position:fixed;inset:0;background:rgba(70,100,95,.42);z-index:100;
+    display:flex;align-items:center;justify-content:center;padding:14px;
+  }
+  #overlay[hidden]{display:none}
+  .panel{
+    background:#fffdf6;border-radius:26px;width:min(480px,100%);
+    max-height:92dvh;overflow-y:auto;padding:20px 20px 22px;
+    box-shadow:0 20px 44px rgba(50,80,75,.35);text-align:left;
+  }
+  .panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .panelhead h2{margin:0;font-size:26px;font-weight:800;color:var(--teal)}
+  body.playwrite .panelhead h2{font-size:22px}
+  #btnClose{
+    width:44px;height:44px;border-radius:50%;border:2px solid var(--line);
+    background:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .group{margin-top:16px}
+  .group>h3{margin:0 0 8px;font-size:17px;font-weight:800;color:var(--soft)}
+  body.playwrite .group>h3{font-size:15px;line-height:1.4}
+  .seg{display:flex;flex-wrap:wrap;gap:8px}
+  .seg button{
+    flex:1 1 auto;min-height:48px;padding:9px 14px;border-radius:16px;
+    border:2.5px solid var(--line);background:#fff;font-size:17px;font-weight:700;color:var(--ink);
+    transition:transform .13s,background .15s,border-color .15s;
+  }
+  body.playwrite .seg button{font-size:15px;line-height:1.35}
+  .seg button:active{transform:scale(.94)}
+  .seg button.on{background:#dff3e9;border-color:#35a87e;color:#1f6b4d}
+  .seg.langs button{flex:1 1 30%}
+  #btnPdf{
+    width:100%;margin-top:24px;border:none;border-radius:18px;padding:16px;
+    font-size:19px;font-weight:800;color:#fff;background:#f2a541;min-height:58px;
+    box-shadow:0 6px 14px rgba(242,165,65,.42);transition:transform .15s;
+  }
+  body.playwrite #btnPdf{font-size:16px;line-height:1.4}
+  #btnPdf:active{transform:scale(.96)}
+  #btnPdf:disabled{opacity:.55}
+
+  #toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:#33505c;color:#fff;font-weight:700;
+    padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;z-index:200;
+    transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;font-size:16px;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  .confetti{position:fixed;z-index:90;pointer-events:none;border-radius:3px}
+
+  @media (max-height:640px){
+    #barWrap{padding:12px 2px 8px}
+    .bead{max-width:78px}
+    #slot,.card{height:118px}
+    #slot{margin-bottom:12px}
+    .visual{height:34px}.visual img{width:34px;height:34px}
+    .digit{font-size:36px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div id="progress" aria-hidden="true"></div>
+  <button class="iconbtn" id="btnSettings" aria-label="Ajustes">⚙️</button>
+  <button class="iconbtn" id="btnFull" aria-label="Pantalla completa">⛶</button>
+</header>
+
+<main>
+  <section id="game">
+    <div class="qrow">
+      <h1 id="question"></h1>
+      <button id="btnListen" aria-label="Escuchar">🔊</button>
+    </div>
+    <div id="barWrap"><div id="bar"></div></div>
+    <div id="slot"><span class="qmark">?</span></div>
+    <div id="answers"></div>
+  </section>
+
+  <section id="summary" hidden>
+    <div class="bigstars" aria-hidden="true">★★★</div>
+    <h2 id="summaryTitle"></h2>
+    <div id="summaryGrid"></div>
+    <button id="btnAgain"></button>
+  </section>
+</main>
+
+<div id="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="panelhead">
+      <h2 id="settingsTitle"></h2>
+      <button id="btnClose" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="settingsBody"></div>
+    <button id="btnPdf"></button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+var LANGS = [
+  {id:"es", name:"Español",   voice:"es-ES"},
+  {id:"gl", name:"Galego",    voice:"gl-ES"},
+  {id:"en", name:"English",   voice:"en-GB"},
+  {id:"ca", name:"Català",    voice:"ca-ES"},
+  {id:"eu", name:"Euskara",   voice:"eu-ES"},
+  {id:"pt", name:"Português", voice:"pt-PT"},
+  {id:"fr", name:"Français",  voice:"fr-FR"}
+];
+var WORDS = {
+  es:["uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez"],
+  gl:["un","dous","tres","catro","cinco","seis","sete","oito","nove","dez"],
+  en:["one","two","three","four","five","six","seven","eight","nine","ten"],
+  ca:["u","dos","tres","quatre","cinc","sis","set","vuit","nou","deu"],
+  eu:["bat","bi","hiru","lau","bost","sei","zazpi","zortzi","bederatzi","hamar"],
+  pt:["um","dois","três","quatro","cinco","seis","sete","oito","nove","dez"],
+  fr:["un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix"]
+};
+/* Montessori bead-bar colours, 1..10 */
+var COLORS = [
+  {c:"#e23b3b", d:"#b71f1f"},  /* 1 red */
+  {c:"#35a852", d:"#1f7a38"},  /* 2 green */
+  {c:"#f28bb4", d:"#d45d8f"},  /* 3 pink */
+  {c:"#ffd93b", d:"#c99a00"},  /* 4 yellow */
+  {c:"#45b7e8", d:"#1d86b8"},  /* 5 light blue */
+  {c:"#9b59c6", d:"#71379b"},  /* 6 purple */
+  {c:"#ffffff", d:"#93a1ab"},  /* 7 white, grey edge */
+  {c:"#9c6642", d:"#6f4525"},  /* 8 brown */
+  {c:"#274690", d:"#162c5e"},  /* 9 dark blue */
+  {c:"#e3b341", d:"#a87a1c"}   /* 10 gold */
+];
+var UI = {
+  es:{question:"¿Cuántas perlas hay?", praise:"¡Muy bien!", sentence:"Hay {w} perlas.", sentenceOne:"Hay una perla.",
+      tryAgain:"¡Inténtalo otra vez!", summary:"¡Lo has conseguido!", again:"Jugar otra vez",
+      settings:"Ajustes", language:"Idioma", text:"Texto", normal:"Normal", upper:"Mayúsculas",
+      font:"Letra", images:"Imágenes", beads:"Perlas", listen:"Escuchar", full:"Pantalla completa", close:"Cerrar", bead:"Perla",
+      pdfBtn:"📄 Descargar ficha PDF", pdfTitle:"Perlas Montessori 1-10",
+      pdfInstr:"Cuenta las perlas y pega o escribe su número.", pdfCut:"✂ Recorta y pega",
+      pdfErr:"La ficha no se pudo crear. Inténtalo otra vez."},
+  gl:{question:"Cantas perlas hai?", praise:"Parabéns!", sentence:"Hai {w} perlas.", sentenceOne:"Hai unha perla.",
+      tryAgain:"Téntao outra vez!", summary:"Conseguíchelo!", again:"Xogar outra vez",
+      settings:"Axustes", language:"Idioma", text:"Texto", normal:"Normal", upper:"Maiúsculas",
+      font:"Letra", images:"Imaxes", beads:"Perlas", listen:"Escoitar", full:"Pantalla completa", close:"Pechar", bead:"Perla",
+      pdfBtn:"📄 Descargar ficha PDF", pdfTitle:"Perlas Montessori 1-10",
+      pdfInstr:"Conta as perlas e pega ou escribe o seu número.", pdfCut:"✂ Recorta e pega",
+      pdfErr:"A ficha non se puido crear. Téntao outra vez."},
+  en:{question:"How many beads are there?", praise:"Well done!", sentence:"There are {w} beads.", sentenceOne:"There is one bead.",
+      tryAgain:"Try again!", summary:"You did it!", again:"Play again",
+      settings:"Settings", language:"Language", text:"Text", normal:"Normal", upper:"Uppercase",
+      font:"Font", images:"Images", beads:"Beads", listen:"Listen", full:"Full screen", close:"Close", bead:"Bead",
+      pdfBtn:"📄 Download PDF worksheet", pdfTitle:"Montessori Beads 1-10",
+      pdfInstr:"Count the beads and stick or write their number.", pdfCut:"✂ Cut out and stick",
+      pdfErr:"The worksheet could not be made. Try again."},
+  ca:{question:"Quantes perles hi ha?", praise:"Molt bé!", sentence:"Hi ha {w} perles.", sentenceOne:"Hi ha una perla.",
+      tryAgain:"Torna-ho a provar!", summary:"Ho has aconseguit!", again:"Tornar a jugar",
+      settings:"Ajustos", language:"Idioma", text:"Text", normal:"Normal", upper:"Majúscules",
+      font:"Lletra", images:"Imatges", beads:"Perles", listen:"Escoltar", full:"Pantalla completa", close:"Tancar", bead:"Perla",
+      pdfBtn:"📄 Descarregar fitxa PDF", pdfTitle:"Perles Montessori 1-10",
+      pdfInstr:"Compta les perles i enganxa o escriu el seu número.", pdfCut:"✂ Retalla i enganxa",
+      pdfErr:"La fitxa no s'ha pogut crear. Torna-ho a provar."},
+  eu:{question:"Zenbat perla daude?", praise:"Oso ondo!", sentence:"{W} perla daude.", sentenceOne:"Perla bat dago.",
+      tryAgain:"Saiatu berriro!", summary:"Lortu duzu!", again:"Berriro jokatu",
+      settings:"Ezarpenak", language:"Hizkuntza", text:"Testua", normal:"Normala", upper:"Maiuskulak",
+      font:"Letra", images:"Irudiak", beads:"Perlak", listen:"Entzun", full:"Pantaila osoa", close:"Itxi", bead:"Perla",
+      pdfBtn:"📄 Deskargatu PDF fitxa", pdfTitle:"Montessori perlak 1-10",
+      pdfInstr:"Zenbatu perlak eta itsatsi edo idatzi haien zenbakia.", pdfCut:"✂ Moztu eta itsatsi",
+      pdfErr:"Fitxa ezin izan da sortu. Saiatu berriro."},
+  pt:{question:"Quantas pérolas há?", praise:"Muito bem!", sentence:"Há {w} pérolas.", sentenceOne:"Há uma pérola.",
+      tryAgain:"Tenta outra vez!", summary:"Conseguiste!", again:"Jogar outra vez",
+      settings:"Definições", language:"Idioma", text:"Texto", normal:"Normal", upper:"Maiúsculas",
+      font:"Letra", images:"Imagens", beads:"Pérolas", listen:"Ouvir", full:"Ecrã inteiro", close:"Fechar", bead:"Pérola",
+      pdfBtn:"📄 Descarregar ficha PDF", pdfTitle:"Pérolas Montessori 1-10",
+      pdfInstr:"Conta as pérolas e cola ou escreve o seu número.", pdfCut:"✂ Recorta e cola",
+      pdfErr:"A ficha não pôde ser criada. Tenta outra vez."},
+  fr:{question:"Combien de perles y a-t-il ?", praise:"Très bien !", sentence:"Il y a {w} perles.", sentenceOne:"Il y a une perle.",
+      tryAgain:"Essaie encore !", summary:"Tu as réussi !", again:"Rejouer",
+      settings:"Réglages", language:"Langue", text:"Texte", normal:"Normal", upper:"Majuscules",
+      font:"Police", images:"Images", beads:"Perles", listen:"Écouter", full:"Plein écran", close:"Fermer", bead:"Perle",
+      pdfBtn:"📄 Télécharger la fiche PDF", pdfTitle:"Perles Montessori 1-10",
+      pdfInstr:"Compte les perles et colle ou écris leur nombre.", pdfCut:"✂ Découpe et colle",
+      pdfErr:"La fiche n'a pas pu être créée. Essaie encore."}
+};
+
+/* ================= state ================= */
+var cfg = {lang:"es", upper:false, playwrite:false, arasaac:false};
+var rounds = [], idx = 0, counted = 0, busy = false, screen = "game";
+var arasaacCache = {};   /* Spanish keyword -> url | null */
+
+function $(id){return document.getElementById(id)}
+function ui(){return UI[cfg.lang]}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function fmt(s){return cfg.upper ? s.toLocaleUpperCase(cfg.lang) : s}
+function cap(s){return s.charAt(0).toLocaleUpperCase(cfg.lang) + s.slice(1)}
+function wordDisplay(n){var w = WORDS[cfg.lang][n-1]; return cfg.upper ? w.toLocaleUpperCase(cfg.lang) : cap(w)}
+function wordSpeak(n){return WORDS[cfg.lang][n-1]}
+function sentence(n){
+  if(n === 1) return ui().sentenceOne;
+  return ui().sentence.replace("{w}", wordSpeak(n)).replace("{W}", cap(wordSpeak(n)));
+}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+/* ================= voice (sequential queue, never cut) ================= */
+var voiceChain = Promise.resolve();
+function speak(text){
+  var langId = cfg.lang;
+  var run = function(){
+    return new Promise(function(resolve){
+      var est = Math.min(5600, 380 + text.length*68);  /* minimum duration estimate */
+      var t0 = Date.now(), ended = false, endedAt = 0, resolved = false;
+      function resolveWhenQuiet(){
+        if(resolved) return;
+        var elapsed = Date.now() - t0;
+        var quiet = true;
+        try{ quiet = !("speechSynthesis" in window) || (!speechSynthesis.speaking && !speechSynthesis.pending); }catch(e){}
+        /* Wait for the estimated minimum AND for the browser to stop
+           speaking; only override a speaking flag stuck after onend. */
+        if(elapsed >= est && (quiet || (endedAt && Date.now()-endedAt > 900))){
+          resolved = true; resolve(); return;
+        }
+        if(elapsed >= est + 2500){ resolved = true; resolve(); return; }  /* safety net */
+        setTimeout(resolveWhenQuiet, 130);
+      }
+      function finish(){ if(!ended){ ended = true; endedAt = Date.now(); resolveWhenQuiet(); } }
+      try{
+        if(!("speechSynthesis" in window)){ setTimeout(resolve, Math.min(est,800)); return; }
+        var u = new SpeechSynthesisUtterance(text);
+        var vc = LANGS.filter(function(l){return l.id===langId})[0].voice;
+        u.lang = vc; u.rate = text.length <= 12 ? 1.0 : 0.92; u.pitch = 1.05;
+        var voices = speechSynthesis.getVoices() || [];
+        var exact = voices.filter(function(x){return x.lang && x.lang.replace("_","-").toLowerCase() === vc.toLowerCase()})[0];
+        var near  = voices.filter(function(x){return x.lang && x.lang.replace("_","-").toLowerCase().indexOf(vc.slice(0,2))===0})[0];
+        if(exact || near) u.voice = exact || near;
+        u.onend = finish; u.onerror = finish;
+        speechSynthesis.speak(u);            /* queued; never cancel() */
+        var poll = setInterval(function(){
+          if(ended){ clearInterval(poll); return; }
+          if(Date.now()-t0 >= est && !speechSynthesis.speaking && !speechSynthesis.pending){
+            clearInterval(poll); finish();
+          }
+        }, 200);
+        setTimeout(finish, est + 1800);       /* safety net if onend never fires */
+      }catch(e){ setTimeout(resolve, 400); }
+    });
+  };
+  voiceChain = voiceChain.then(run, run);
+  return voiceChain;
+}
+
+/* ================= ARASAAC (always searched in Spanish) ================= */
+function arasaacUrl(keyword){
+  if(keyword in arasaacCache) return Promise.resolve(arasaacCache[keyword]);
+  arasaacCache[keyword] = null;
+  return fetch("https://api.arasaac.org/v1/pictograms/es/search/" + encodeURIComponent(keyword))
+    .then(function(r){return r.ok ? r.json() : []})
+    .then(function(list){
+      if(list && list.length && list[0]._id){
+        arasaacCache[keyword] = "https://static.arasaac.org/pictograms/" + list[0]._id + "/" + list[0]._id + "_500.png";
+      }
+      return arasaacCache[keyword];
+    })
+    .catch(function(){ return null; });
+}
+function preloadArasaac(){
+  var jobs = WORDS.es.map(function(w){ return arasaacUrl(w); });
+  return Promise.all(jobs).then(function(){ if(cfg.arasaac) renderAll(); });
+}
+
+/* ================= game setup ================= */
+function makeRounds(){
+  return shuffle([1,2,3,4,5,6,7,8,9,10]).map(function(n){
+    var pool = shuffle([n-2,n-1,n+1,n+2].filter(function(v){return v>=1 && v<=10}));
+    var opts = [{v:n, disabled:false}, {v:pool[0], disabled:false}, {v:pool[1], disabled:false}];
+    return {n:n, options:shuffle(opts), solved:false};
+  });
+}
+function newGame(){
+  rounds = makeRounds(); idx = 0; counted = 0; busy = false; screen = "game";
+}
+
+/* ================= rendering ================= */
+function miniBeads(n){
+  var col = COLORS[n-1], s = '<span class="mini" style="--n:'+n+'" aria-hidden="true">';
+  for(var i=0;i<n;i++) s += '<i style="--c:'+col.c+';--cd:'+col.d+'"></i>';
+  return s + '</span>';
+}
+function visualHTML(n){
+  if(cfg.arasaac){
+    var url = arasaacCache[WORDS.es[n-1]];
+    if(url) return '<span class="visual"><img class="pic" src="'+url+'" alt=""></span>';
+    return '<span class="visual" aria-hidden="true"></span>';  /* digit + word remain */
+  }
+  return '<span class="visual">' + miniBeads(n) + '</span>';
+}
+function cardInner(n){
+  return visualHTML(n) +
+    '<span class="digit">'+n+'</span>' +
+    '<span class="word fit">'+wordDisplay(n)+'</span>';
+}
+function fitWords(){
+  document.querySelectorAll(".fit").forEach(function(el){
+    el.style.fontSize = "";
+    var size = parseFloat(getComputedStyle(el).fontSize), guard = 0;
+    while(el.scrollWidth > el.clientWidth + 1 && size > 11 && guard++ < 14){
+      size -= 1; el.style.fontSize = size + "px";
+    }
+  });
+}
+function renderProgress(){
+  var done = idx + ((screen==="game" && rounds[idx] && rounds[idx].solved) ? 1 : 0);
+  if(screen === "summary") done = 10;
+  var s = "";
+  for(var i=0;i<10;i++){
+    var cls = i < done ? "done" : (i === done && screen==="game" ? "now" : "");
+    s += '<span class="star '+cls+'">★</span>';
+  }
+  $("progress").innerHTML = s;
+}
+function renderRound(){
+  var r = rounds[idx];
+  $("question").textContent = fmt(ui().question);
+  $("btnListen").setAttribute("aria-label", fmt(ui().listen));
+  var col = COLORS[r.n-1], bar = $("bar");
+  bar.style.setProperty("--n", r.n);
+  var s = "";
+  for(var i=0;i<r.n;i++){
+    s += '<button type="button" class="bead'+(i<counted?" counted":"")+'" data-i="'+i+'" '+
+         'style="--c:'+col.c+';--cd:'+col.d+'" aria-label="'+fmt(ui().bead)+" "+(i+1)+'"></button>';
+  }
+  bar.innerHTML = s;
+  bar.querySelectorAll(".bead").forEach(function(b){
+    b.addEventListener("click", function(){ tapBead(parseInt(b.dataset.i,10)); });
+  });
+  var slot = $("slot");
+  slot.className = r.solved ? "filled" : "";
+  slot.innerHTML = r.solved ? cardInner(r.n) : '<span class="qmark">?</span>';
+  $("answers").innerHTML = r.options.map(function(o){
+    var cls = "card";
+    if(o.disabled) cls += " wrong";
+    if(r.solved && o.v === r.n) cls += " placed";
+    else if(r.solved) cls += " dim";
+    return '<div class="'+cls+'" role="button" tabindex="'+(o.disabled||r.solved?-1:0)+'" data-v="'+o.v+'" '+
+           'aria-label="'+o.v+" "+wordDisplay(o.v)+'">'+cardInner(o.v)+'</div>';
+  }).join("");
+  $("answers").querySelectorAll(".card").forEach(attachCard);
+  bindPicFallback();
+}
+function renderSummary(){
+  $("summaryTitle").textContent = fmt(ui().summary);
+  $("btnAgain").textContent = fmt(ui().again);
+  var s = "";
+  for(var n=1;n<=10;n++){
+    s += '<button type="button" class="sumitem" data-n="'+n+'" aria-label="'+n+" "+wordDisplay(n)+'">'+
+         miniBeads(n)+
+         '<span class="numrow"><span class="digit">'+n+'</span><span class="word fit">'+wordDisplay(n)+'</span></span>'+
+         '</button>';
+  }
+  $("summaryGrid").innerHTML = s;
+  $("summaryGrid").querySelectorAll(".sumitem").forEach(function(el){
+    el.addEventListener("click", function(){
+      el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+      speak(sentence(parseInt(el.dataset.n,10)));
+    });
+  });
+}
+function bindPicFallback(){
+  document.querySelectorAll("img.pic").forEach(function(img){
+    img.addEventListener("error", function(){ img.style.visibility = "hidden"; });
+  });
+}
+function segHTML(title, options, current, key, extraCls){
+  var s = '<div class="group"><h3>'+fmt(title)+'</h3><div class="seg '+(extraCls||"")+'">';
+  options.forEach(function(o){
+    s += '<button type="button" data-key="'+key+'" data-val="'+o.val+'" class="'+(String(current)===String(o.val)?"on":"")+'">'+o.label+'</button>';
+  });
+  return s + '</div></div>';
+}
+function renderSettings(){
+  $("settingsTitle").textContent = fmt(ui().settings);
+  $("btnClose").setAttribute("aria-label", fmt(ui().close));
+  $("btnSettings").setAttribute("aria-label", fmt(ui().settings));
+  $("btnFull").setAttribute("aria-label", fmt(ui().full));
+  $("btnPdf").textContent = fmt(ui().pdfBtn);
+  var langOpts = LANGS.map(function(l){ return {val:l.id, label:fmt(l.name)}; });
+  $("settingsBody").innerHTML =
+    segHTML(ui().language, langOpts, cfg.lang, "lang", "langs") +
+    segHTML(ui().text, [
+      {val:"normal", label:fmt(ui().normal)},
+      {val:"upper",  label:ui().upper.toLocaleUpperCase(cfg.lang)}
+    ], cfg.upper ? "upper" : "normal", "text") +
+    segHTML(ui().font, [
+      {val:"normal",    label:fmt(ui().normal)},
+      {val:"playwrite", label:"Playwrite"}
+    ], cfg.playwrite ? "playwrite" : "normal", "font") +
+    segHTML(ui().images, [
+      {val:"default", label:fmt(ui().beads)},
+      {val:"arasaac", label:"ARASAAC"}
+    ], cfg.arasaac ? "arasaac" : "default", "images");
+  $("settingsBody").querySelectorAll("button[data-key]").forEach(function(b){
+    b.addEventListener("click", function(){ applySetting(b.dataset.key, b.dataset.val); });
+  });
+}
+function renderAll(){
+  document.body.classList.toggle("playwrite", cfg.playwrite);
+  document.documentElement.lang = cfg.lang;
+  $("game").hidden = screen !== "game";
+  $("summary").hidden = screen !== "summary";
+  renderProgress();
+  if(screen === "game") renderRound(); else renderSummary();
+  renderSettings();
+  fitWords();
+}
+function applySetting(key, val){
+  /* Changing any setting never wipes progress: rounds, idx, counted,
+     disabled cards and solved state all stay exactly as they are. */
+  if(key === "lang") cfg.lang = val;
+  if(key === "text") cfg.upper = val === "upper";
+  if(key === "font") cfg.playwrite = val === "playwrite";
+  if(key === "images"){
+    cfg.arasaac = val === "arasaac";
+    if(cfg.arasaac) preloadArasaac();
+  }
+  renderAll();
+}
+
+/* ================= play ================= */
+function tapBead(i){
+  if(busy || screen !== "game") return;
+  var r = rounds[idx];
+  if(r.solved) return;
+  /* Tapping the next bead counts it; tapping an already-counted bead
+     restarts the count from there (first bead = clear restart). */
+  counted = i + 1;
+  renderRound(); renderProgress(); fitWords();
+  var bead = $("bar").querySelectorAll(".bead")[i];
+  if(bead){ bead.classList.add("pop"); }
+  speak(wordSpeak(counted));
+}
+function confetti(){
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var rect = $("slot").getBoundingClientRect();
+  var cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+  var cols = ["#f28bb4","#ffd93b","#45b7e8","#35a852","#9b59c6","#e3b341","#e23b3b"];
+  for(var i=0;i<34;i++){
+    var p = document.createElement("div");
+    p.className = "confetti";
+    var size = 6 + Math.random()*7;
+    p.style.width = size+"px"; p.style.height = (size*0.62)+"px";
+    p.style.background = cols[i % cols.length];
+    p.style.left = cx+"px"; p.style.top = cy+"px";
+    document.body.appendChild(p);
+    var ang = Math.random()*Math.PI*2, dist = 70 + Math.random()*150;
+    var dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist - 70;
+    p.animate([
+      {transform:"translate(-50%,-50%) rotate(0deg)", opacity:1},
+      {transform:"translate(calc(-50% + "+dx+"px), calc(-50% + "+(dy+150)+"px)) rotate("+(Math.random()*540-270)+"deg)", opacity:0}
+    ], {duration:950 + Math.random()*550, easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish = (function(el){
+      return function(){ el.remove(); };
+    })(p);
+  }
+}
+async function answer(v){
+  if(busy || screen !== "game") return;
+  var r = rounds[idx];
+  if(r.solved) return;
+  var opt = r.options.filter(function(o){return o.v===v})[0];
+  if(!opt || opt.disabled) return;
+  if(v === r.n){
+    r.solved = true; busy = true;
+    renderRound(); renderProgress(); fitWords();
+    confetti();
+    await speak(ui().praise + " " + sentence(r.n));   /* advance only when the voice has fully finished */
+    busy = false; idx++; counted = 0;
+    if(idx >= 10){
+      screen = "summary"; renderAll();
+      speak(ui().summary);
+    }else{
+      renderAll();
+    }
+  }else{
+    opt.disabled = true;
+    renderRound(); fitWords();
+    var card = $("answers").querySelector('.card[data-v="'+v+'"]');
+    if(card) card.classList.add("shake");
+    speak(ui().tryAgain);
+  }
+}
+/* tap + drag (Pointer Events, touch and mouse) */
+function attachCard(card){
+  var v = parseInt(card.dataset.v, 10);
+  var drag = null;
+  card.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); answer(v); }
+  });
+  card.addEventListener("pointerdown", function(e){
+    if(busy || rounds[idx].solved) return;
+    var opt = rounds[idx].options.filter(function(o){return o.v===v})[0];
+    if(!opt || opt.disabled) return;
+    drag = {x0:e.clientX, y0:e.clientY, active:false};
+    try{ card.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  card.addEventListener("pointermove", function(e){
+    if(!drag) return;
+    var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if(!drag.active && Math.hypot(dx,dy) > 9){
+      drag.active = true; card.classList.add("dragging");
+    }
+    if(drag.active){
+      card.style.transform = "translate("+dx+"px,"+dy+"px) scale(1.06)";
+      var s = $("slot").getBoundingClientRect();
+      var over = e.clientX > s.left-24 && e.clientX < s.right+24 &&
+                 e.clientY > s.top-24 && e.clientY < s.bottom+24;
+      $("slot").classList.toggle("over", over);
+      drag.over = over;
+    }
+  });
+  function endDrag(commit){
+    if(!drag) return;
+    var wasActive = drag.active, over = drag.over;
+    drag = null;
+    card.classList.remove("dragging");
+    card.style.transform = "";
+    $("slot").classList.remove("over");
+    if(!commit) return;
+    if(wasActive){ if(over) answer(v); }
+    else answer(v);   /* plain tap */
+  }
+  card.addEventListener("pointerup", function(){ endDrag(true); });
+  card.addEventListener("pointercancel", function(){ endDrag(false); });
+}
+
+/* ================= chrome ================= */
+$("btnListen").addEventListener("click", function(){ speak(ui().question); });
+$("btnAgain").addEventListener("click", function(){ newGame(); renderAll(); });
+$("btnSettings").addEventListener("click", function(){ $("overlay").hidden = false; });
+$("btnClose").addEventListener("click", function(){ $("overlay").hidden = true; });
+$("overlay").addEventListener("click", function(e){ if(e.target === $("overlay")) $("overlay").hidden = true; });
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") $("overlay").hidden = true; });
+$("btnFull").addEventListener("click", function(){
+  try{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+});
+window.addEventListener("resize", fitWords);
+if("speechSynthesis" in window) speechSynthesis.getVoices();
+
+/* ================= PDF worksheet (drawn on an A4 canvas) ================= */
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 3400);
+}
+function loadImg(src){
+  return new Promise(function(resolve){
+    var im = new Image(); im.crossOrigin = "anonymous";
+    im.onload = function(){ resolve(im); };
+    im.onerror = function(){ resolve(null); };
+    im.src = src;
+  });
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function fitFont(ctx,text,maxW,base,weight,family){
+  var size = base;
+  ctx.font = weight + " " + size + "px " + family;
+  while(ctx.measureText(text).width > maxW && size > 10){
+    size -= 1; ctx.font = weight + " " + size + "px " + family;
+  }
+  return size;
+}
+function drawBead(ctx,cx,cy,r,n){
+  var col = COLORS[n-1];
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.fillStyle = col.c; ctx.fill();
+  ctx.lineWidth = Math.max(2, r*0.11); ctx.strokeStyle = col.d; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx-r*0.34, cy-r*0.38, r*0.26, 0, Math.PI*2);
+  ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fill();
+}
+async function makeWorksheetCanvas(){
+  var order = shuffle([1,2,3,4,5,6,7,8,9,10]);
+  var family = cfg.playwrite ? '"Playwrite ES", cursive' : '"Baloo 2", sans-serif';
+  try{
+    await Promise.race([
+      Promise.all([
+        document.fonts.load('800 26px "Baloo 2"'),
+        document.fonts.load('700 20px "Baloo 2"'),
+        document.fonts.load('700 20px "Playwrite ES"'),
+        document.fonts.load('600 20px "Playwrite ES"')
+      ]),
+      wait(4000)
+    ]);
+  }catch(e){}
+  var pics = {};
+  if(cfg.arasaac){
+    await preloadArasaac();
+    var jobs = [];
+    for(var n=1;n<=10;n++){
+      (function(n){
+        var url = arasaacCache[WORDS.es[n-1]];
+        if(url) jobs.push(loadImg(url).then(function(im){ if(im) pics[n]=im; }));
+      })(n);
+    }
+    await Promise.all(jobs);
+  }
+  var W = 794, H = 1123, S = 2;               /* A4 @96dpi, drawn at 2x */
+  var canvas = document.createElement("canvas");
+  canvas.width = W*S; canvas.height = H*S;
+  var ctx = canvas.getContext("2d");
+  ctx.scale(S,S);
+  var grad = ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,"#fdf3d8"); grad.addColorStop(.5,"#e9f7ee"); grad.addColorStop(1,"#e6f2fb");
+  ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+  /* header — Playwrite title smaller (20px vs 26px), more leading, clear space below */
+  ctx.fillStyle = "#2e7d6b";
+  fitFont(ctx, fmt(ui().pdfTitle), W-90, cfg.playwrite ? 20 : 26, "800", family);
+  ctx.fillText(fmt(ui().pdfTitle), W/2, cfg.playwrite ? 44 : 40);
+  ctx.fillStyle = "#5b7d88";
+  fitFont(ctx, fmt(ui().pdfInstr), W-90, cfg.playwrite ? 16 : 17, "700", family);
+  ctx.fillText(fmt(ui().pdfInstr), W/2, cfg.playwrite ? 80 : 72);
+
+  var margin = 40, top = cfg.playwrite ? 108 : 96;
+  var rowH = 66, rowGap = 6;
+  var boxW = 171, boxH = 52;
+  order.forEach(function(n,i){
+    var y = top + i*(rowH+rowGap);
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, margin, y, W-margin*2, rowH, 18); ctx.fill();
+    ctx.strokeStyle = COLORS[n-1].d; ctx.lineWidth = 3; ctx.stroke();
+    /* bead bar */
+    var areaX = margin+26, areaW = (W-margin-14-boxW) - areaX - 18;
+    var d = Math.min(48, (areaW - (n-1)*5) / n);
+    var totalW = n*d + (n-1)*5;
+    var x0 = areaX + (areaW-totalW)/2;
+    ctx.strokeStyle = "#c9b48a"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x0-8, y+rowH/2); ctx.lineTo(x0+totalW+8, y+rowH/2); ctx.stroke();
+    for(var b=0;b<n;b++) drawBead(ctx, x0 + d/2 + b*(d+5), y+rowH/2, d/2, n);
+    /* empty box to write or paste in */
+    var bx = W-margin-14-boxW, by = y + (rowH-boxH)/2;
+    ctx.fillStyle = "rgba(255,255,255,.6)";
+    roundRect(ctx, bx, by, boxW, boxH, 14); ctx.fill();
+    ctx.strokeStyle = "#8fd0bd"; ctx.lineWidth = 3; ctx.setLineDash([9,7]); ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  /* cut-outs */
+  var cutTop = top + 10*(rowH+rowGap) - rowGap + 14;
+  ctx.strokeStyle = "#c9b8a3"; ctx.lineWidth = 2; ctx.setLineDash([8,7]);
+  ctx.beginPath(); ctx.moveTo(margin, cutTop); ctx.lineTo(W-margin, cutTop); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#8a6d4f";
+  fitFont(ctx, fmt(ui().pdfCut), W-90, cfg.playwrite ? 16 : 17, "700", family);
+  ctx.fillText(fmt(ui().pdfCut), W/2, cutTop+20);
+
+  var cards = shuffle([1,2,3,4,5,6,7,8,9,10]);
+  var cols = 4, gap = 10;
+  var cw = (W - margin*2 - gap*(cols-1)) / cols, ch = 62;
+  var cy0 = cutTop + 38;
+  cards.forEach(function(n,i){
+    var x = margin + (i%cols)*(cw+gap), y = cy0 + Math.floor(i/cols)*(ch+gap);
+    ctx.fillStyle = "#ffffff"; roundRect(ctx, x, y, cw, ch, 14); ctx.fill();
+    ctx.strokeStyle = "#b9a888"; ctx.lineWidth = 2.5; ctx.setLineDash([8,6]); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#33505c";
+    if(cfg.arasaac && pics[n]){
+      var ps = 40;   /* pictogram 20% smaller (50 -> 40) */
+      ctx.drawImage(pics[n], x+9, y+(ch-ps)/2, ps, ps);
+      var tx = x + 58 + (cw-66)/2;
+      fitFont(ctx, String(n), cw-70, cfg.playwrite ? 24 : 26, "800", family);
+      ctx.fillText(String(n), tx, y+20);
+      ctx.fillStyle = "#5b7d88";
+      fitFont(ctx, wordDisplay(n), cw-70, cfg.playwrite ? 17 : 19, "700", family);
+      ctx.fillText(wordDisplay(n), tx, y+45);
+    }else{
+      var label = n + "  " + wordDisplay(n);
+      fitFont(ctx, label, cw-20, cfg.playwrite ? 21 : 24, "800", family);
+      ctx.fillText(label, x+cw/2, y+22);
+      var d = Math.min(13, (cw-28-(n-1)*2)/n);   /* mini beads, 20% smaller */
+      var tw = n*d + (n-1)*2, mx = x + (cw-tw)/2;
+      for(var b=0;b<n;b++) drawBead(ctx, mx + d/2 + b*(d+2), y+47, d/2, n);
+    }
+  });
+  if(cfg.arasaac){
+    ctx.fillStyle = "#8aa5ad"; ctx.font = "600 11px " + family;
+    ctx.fillText("Pictogramas: ARASAAC (CC BY-NC-SA) · Gobierno de Aragón", W/2, H-22);
+  }
+  /* anti-blank check */
+  var sample = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  var ink = 0, total = 0;
+  for(var p=0;p<sample.length;p+=4*997){ total++; if(sample[p]<235||sample[p+1]<235||sample[p+2]<235) ink++; }
+  if(total===0 || ink/total < 0.02) throw new Error("blank worksheet");
+  return canvas;
+}
+function canvasToPdfBlob(canvas){
+  return new Promise(function(resolve,reject){
+    canvas.toBlob(function(jpeg){
+      if(!jpeg){ reject(new Error("no jpeg")); return; }
+      jpeg.arrayBuffer().then(function(buf){
+        var img = new Uint8Array(buf);
+        var enc = new TextEncoder();
+        var parts = [], offsets = [], pos = 0;
+        function push(bytes){ parts.push(bytes); pos += bytes.length; }
+        function pushStr(s){ push(enc.encode(s)); }
+        pushStr("%PDF-1.4\n");
+        var content = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+        var objs = [
+          "<< /Type /Catalog /Pages 2 0 R >>",
+          "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+          "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>",
+          null,
+          "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream"
+        ];
+        for(var i=0;i<5;i++){
+          offsets[i] = pos;
+          pushStr((i+1) + " 0 obj\n");
+          if(i===3){
+            pushStr("<< /Type /XObject /Subtype /Image /Width " + canvas.width +
+                    " /Height " + canvas.height +
+                    " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " +
+                    img.length + " >>\nstream\n");
+            push(img);
+            pushStr("\nendstream");
+          }else{
+            pushStr(objs[i]);
+          }
+          pushStr("\nendobj\n");
+        }
+        var xref = pos;
+        var trailer = "xref\n0 6\n0000000000 65535 f \n";
+        offsets.forEach(function(o){ trailer += String(o).padStart(10,"0") + " 00000 n \n"; });
+        trailer += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+        pushStr(trailer);
+        resolve(new Blob(parts, {type:"application/pdf"}));
+      }, reject);
+    }, "image/jpeg", 0.92);
+  });
+}
+$("btnPdf").addEventListener("click", async function(){
+  var btn = $("btnPdf"); btn.disabled = true;
+  try{
+    var canvas = await makeWorksheetCanvas();
+    var blob = await canvasToPdfBlob(canvas);
+    if(!blob || blob.size < 5000) throw new Error("pdf too small");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "perlas-montessori-ficha.pdf";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  }catch(e){
+    toast(fmt(ui().pdfErr));
+  }finally{
+    btn.disabled = false;
+  }
+});
+window.__makeWorksheetCanvas = makeWorksheetCanvas;  /* verification hook */
+
+newGame();
+renderAll();
+</script>
+</body>
+</html>

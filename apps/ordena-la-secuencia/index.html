@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Ordena la Secuencia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Playwrite+ES:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#fdf3e3; --ink:#4a3f55; --soft:#8a7d99; --card:#ffffff;
+  --accent:#ffb26b; --accent2:#ffd9ae; --good:#7ed6a5; --bad:#ffb3b3;
+  --shadow:0 6px 0 rgba(74,63,85,.12), 0 14px 28px rgba(74,63,85,.12);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Baloo 2",system-ui,sans-serif; color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%, #ffe3ec 0 90px, transparent 91px),
+    radial-gradient(circle at 92% 16%, #dff3ff 0 110px, transparent 111px),
+    radial-gradient(circle at 85% 92%, #e6f7e0 0 100px, transparent 101px),
+    var(--bg);
+  min-height:100dvh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  overflow-x:hidden; user-select:none; -webkit-user-select:none;
+}
+body.playwrite{font-family:"Playwrite ES","Baloo 2",cursive}
+body.playwrite .card .lbl, body.playwrite .slot .lbl{font-size:clamp(.62rem,2.6vw,.95rem); line-height:1.55}
+body.playwrite h1{font-size:clamp(1.25rem,5vw,2rem); line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:10px 14px 26px}
+/* top bar */
+.topbar{display:flex;align-items:center;gap:10px;padding:4px 2px 2px}
+.progress{flex:1;display:flex;gap:6px;align-items:center}
+.progress .seg{flex:1;height:14px;border-radius:99px;background:#fff;border:2px solid #f0e2cf;overflow:hidden}
+.progress .seg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc98a,#ff9e7d);border-radius:99px;transition:width .5s ease}
+.progress .seg.done i{width:100%}
+.iconbtn{
+  width:52px;height:52px;min-height:52px;border:none;border-radius:18px;background:#fff;color:var(--ink);
+  font-size:1.45rem;cursor:pointer;box-shadow:var(--shadow);display:grid;place-items:center;flex:none;
+  transition:transform .15s ease;
+}
+.iconbtn:active{transform:scale(.9)}
+.iconbtn:hover{transform:scale(1.06)}
+h1{text-align:center;margin:8px 0 0;font-size:clamp(1.7rem,6vw,2.7rem);font-weight:800;line-height:1.15}
+.instruction{text-align:center;color:var(--soft);font-weight:700;margin:2px 0 14px;font-size:clamp(1rem,3.6vw,1.25rem)}
+body.upper .lbl, body.upper h1, body.upper .instruction, body.upper .summary h2{text-transform:uppercase}
+/* slots + pool: always horizontal rows */
+.row{display:flex;flex-direction:row;flex-wrap:nowrap;gap:clamp(6px,2vw,16px);justify-content:center}
+.slot{
+  position:relative;flex:1 1 0;max-width:210px;min-width:0;height:clamp(128px,26vw,188px);
+  border:3.5px dashed #e8cfae;border-radius:24px;background:rgba(255,255,255,.55);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:22px 4px 8px;
+  transition:border-color .2s, background .2s, transform .2s;
+}
+.slot .num{
+  position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:1.15rem;
+  display:grid;place-items:center;box-shadow:0 3px 0 rgba(74,63,85,.18);z-index:2;
+}
+.slot.over{border-color:var(--accent);background:#fff3df;transform:scale(1.04)}
+.slot.filled{border-style:solid;border-color:#f3ddba;background:#fff;cursor:pointer}
+.slot.good{border-color:var(--good);background:#eafff2}
+.slot.bad{border-color:var(--bad);background:#fff0f0;animation:shake .45s ease}
+.pool{margin-top:clamp(18px,4vw,34px);min-height:clamp(128px,26vw,188px)}
+.card{
+  flex:1 1 0;max-width:210px;min-width:0;height:clamp(128px,26vw,188px);
+  background:var(--card);border:3.5px solid #f3ddba;border-radius:24px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;
+  cursor:grab;touch-action:none;transition:transform .18s ease, opacity .25s ease, border-color .2s;
+}
+.card:hover{transform:translateY(-4px) scale(1.02)}
+.card:active{cursor:grabbing}
+.card.pulse{animation:pulse .45s ease}
+.card.gone{opacity:0;pointer-events:none;transform:scale(.8)}
+.card .pic, .slot .pic{font-size:clamp(2.4rem,9vw,4rem);line-height:1.1;display:grid;place-items:center;height:clamp(52px,13vw,84px)}
+.card .pic img, .slot .pic img{height:100%;max-width:100%;object-fit:contain;pointer-events:none}
+.lbl{font-weight:700;text-align:center;font-size:clamp(.78rem,3.2vw,1.12rem);line-height:1.2;overflow-wrap:break-word;hyphens:auto;max-width:100%}
+.slot .lbl{font-size:clamp(.78rem,3.2vw,1.12rem)}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes popIn{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.slot.filled .pic,.slot.filled .lbl{animation:popIn .35s ease}
+.feedback{min-height:2.2em;text-align:center;font-size:clamp(1.15rem,4.5vw,1.6rem);font-weight:800;margin-top:16px}
+.feedback.good{color:#2e9e63}.feedback.bad{color:#e07a5f}
+/* ghost drag */
+.ghost{position:fixed;z-index:60;pointer-events:none;margin:0;box-shadow:0 18px 34px rgba(74,63,85,.3);transform:rotate(-3deg) scale(1.05)}
+/* confetti */
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-20px;border-radius:4px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* summary */
+.summary{text-align:center;padding:34px 10px;display:none}
+.summary.show{display:block;animation:popIn .5s ease}
+.summary .stars{font-size:clamp(3rem,14vw,5.2rem);letter-spacing:.12em;line-height:1.2}
+.summary .stars .off{opacity:.25;filter:grayscale(1)}
+.summary h2{font-size:clamp(1.6rem,6vw,2.4rem);margin:8px 0 4px}
+.summary p{color:var(--soft);font-weight:700;font-size:1.1rem;margin:0 0 22px}
+.bigbtn{
+  border:none;cursor:pointer;background:linear-gradient(180deg,#ffb26b,#ff9e5e);color:#fff;
+  font-family:inherit;font-weight:800;font-size:1.3rem;padding:16px 38px;border-radius:99px;
+  box-shadow:0 6px 0 #e07f3e, 0 16px 30px rgba(224,127,62,.35);transition:transform .15s;min-height:56px;
+}
+.bigbtn:hover{transform:scale(1.05)} .bigbtn:active{transform:scale(.95)}
+/* settings */
+.overlay{position:fixed;inset:0;background:rgba(74,63,85,.45);z-index:70;display:none;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.sheet{
+  background:#fffdf7;width:min(560px,100%);max-height:92dvh;overflow-y:auto;border-radius:28px 28px 0 0;
+  padding:18px 20px calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  animation:slideUp .3s ease;
+}
+@media(min-width:640px){.overlay{align-items:center}.sheet{border-radius:28px}}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{margin:0 0 4px;font-size:1.5rem;display:flex;justify-content:space-between;align-items:center}
+.sheet h3{margin:18px 0 8px;font-size:1.02rem;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  border:3px solid #f0e2cf;background:#fff;border-radius:99px;padding:10px 16px;min-height:48px;
+  font-family:inherit;font-weight:700;font-size:1rem;color:var(--ink);cursor:pointer;transition:all .15s;
+}
+.chip:active{transform:scale(.93)}
+.chip.on{background:#ffe8cf;border-color:var(--accent)}
+.sheet .bigbtn{width:100%;margin-top:22px;font-size:1.15rem}
+.closebtn{width:44px;height:44px;min-height:44px;border:none;border-radius:50%;background:#f6ecdb;font-size:1.2rem;cursor:pointer;color:var(--ink)}
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(90px);background:var(--ink);color:#fff;font-weight:700;
+  padding:13px 24px;border-radius:99px;z-index:80;transition:transform .35s ease,opacity .35s ease,visibility .35s;
+  max-width:92vw;text-align:center;opacity:0;visibility:hidden;pointer-events:none;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="iconbtn" id="btnSettings" aria-label="Ajustes">⚙️</button>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <button class="iconbtn" id="btnSpeak" aria-label="Escuchar">🔊</button>
+    <button class="iconbtn" id="btnFull" aria-label="Pantalla completa">⛶</button>
+  </div>
+
+  <main id="game">
+    <h1 id="seqTitle"></h1>
+    <p class="instruction" id="instruction"></p>
+    <div class="row" id="slots"></div>
+    <div class="row pool" id="pool"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+  </main>
+
+  <section class="summary" id="summary">
+    <div class="stars" id="stars"></div>
+    <h2 id="summaryTitle"></h2>
+    <p id="summaryText"></p>
+    <button class="bigbtn" id="btnAgain">↻</button>
+  </section>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h2><span id="setTitle">⚙️</span><button class="closebtn" id="btnClose" aria-label="Cerrar">✕</button></h2>
+    <h3 id="lblLang"></h3>
+    <div class="chips" id="langChips"></div>
+    <h3 id="lblCase"></h3>
+    <div class="chips" id="caseChips"></div>
+    <h3 id="lblFont"></h3>
+    <div class="chips" id="fontChips"></div>
+    <h3 id="lblImg"></h3>
+    <div class="chips" id="imgChips"></div>
+    <button class="bigbtn" id="btnPdf">📄 PDF</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+"use strict";
+/* ============ DATA: labels [es, gl, en, ca, eu, pt, fr] ============ */
+var LANGS = ["es","gl","en","ca","eu","pt","fr"];
+var LANG_NAMES = {es:"Castellano",gl:"Galego",en:"English",ca:"Català",eu:"Euskera",pt:"Português",fr:"Français"};
+var VOICE_LANG = {es:"es-ES",gl:"gl-ES",en:"en-GB",ca:"ca-ES",eu:"eu-ES",pt:"pt-PT",fr:"fr-FR"};
+
+var SEQUENCES = [
+ {title:["Lavarse las manos","Lavar as mans","Wash your hands","Rentar-se les mans","Eskuak garbitzea","Lavar as mãos","Se laver les mains"],
+  steps:[
+   {e:"🚰",q:"abrir grifo",t:["Abrir el grifo","Abrir a billa","Turn on the tap","Obrir l'aixeta","Txorrota ireki","Abrir a torneira","Ouvrir le robinet"]},
+   {e:"💧",q:"lavar manos",t:["Mojar las manos","Mollar as mans","Wet your hands","Mullar-se les mans","Eskuak busti","Molhar as mãos","Mouiller les mains"]},
+   {e:"🧼",q:"jabón",t:["Poner jabón","Poñer xabón","Put on soap","Posar sabó","Xaboia jarri","Pôr sabão","Mettre du savon"]},
+   {e:"🙌",q:"secar manos",t:["Secar las manos","Secar as mans","Dry your hands","Eixugar-se les mans","Eskuak lehortu","Secar as mãos","Sécher les mains"]}]},
+ {title:["Lavarse los dientes","Lavar os dentes","Brush your teeth","Rentar-se les dents","Hortzak garbitzea","Escovar os dentes","Se brosser les dents"],
+  steps:[
+   {e:"🧴",q:"pasta de dientes",t:["Poner pasta","Poñer pasta","Put toothpaste","Posar pasta","Pasta jarri","Pôr pasta","Mettre du dentifrice"]},
+   {e:"🪥",q:"cepillar dientes",t:["Cepillar los dientes","Cepillar os dentes","Brush your teeth","Raspallar les dents","Hortzak eskuilatu","Escovar os dentes","Brosser les dents"]},
+   {e:"💦",q:"enjuagar",t:["Enjuagar la boca","Enxaugar a boca","Rinse your mouth","Esbandir la boca","Ahoa garbitu","Enxaguar a boca","Rincer la bouche"]},
+   {e:"🥤",q:"guardar cepillo",t:["Guardar el cepillo","Gardar o cepillo","Put the brush away","Guardar el raspall","Eskuila gorde","Guardar a escova","Ranger la brosse"]}]},
+ {title:["Plantar una semilla","Plantar unha semente","Plant a seed","Plantar una llavor","Hazi bat landatzea","Plantar uma semente","Planter une graine"],
+  steps:[
+   {e:"🕳️",q:"cavar",t:["Hacer un hoyo","Facer un buraco","Dig a hole","Fer un forat","Zulo bat egin","Fazer um buraco","Creuser un trou"]},
+   {e:"🌰",q:"semilla",t:["Poner la semilla","Poñer a semente","Put the seed in","Posar la llavor","Hazia jarri","Pôr a semente","Mettre la graine"]},
+   {e:"🚿",q:"regar planta",t:["Regar con agua","Regar con auga","Water it","Regar amb aigua","Ureztatu","Regar com água","Arroser"]},
+   {e:"🌻",q:"planta",t:["Crece la planta","Medra a planta","The plant grows","Creix la planta","Landarea hazi","A planta cresce","La plante pousse"]}]},
+ {title:["Hacer un bocadillo","Facer un bocadillo","Make a sandwich","Fer un entrepà","Ogitartekoa egitea","Fazer uma sandes","Faire un sandwich"],
+  steps:[
+   {e:"🍞",q:"cortar pan",t:["Cortar el pan","Cortar o pan","Cut the bread","Tallar el pa","Ogia moztu","Cortar o pão","Couper le pain"]},
+   {e:"🧀",q:"queso",t:["Poner el queso","Poñer o queixo","Add the cheese","Posar el formatge","Gazta jarri","Pôr o queijo","Mettre le fromage"]},
+   {e:"🥪",q:"bocadillo",t:["Cerrar el bocadillo","Pechar o bocadillo","Close the sandwich","Tancar l'entrepà","Ogitartekoa itxi","Fechar a sandes","Fermer le sandwich"]},
+   {e:"😋",q:"comer bocadillo",t:["Comer el bocadillo","Comer o bocadillo","Eat the sandwich","Menjar l'entrepà","Ogitartekoa jan","Comer a sandes","Manger le sandwich"]}]},
+ {title:["Vestirse para salir","Vestirse para saír","Get dressed","Vestir-se per sortir","Janztea irteteko","Vestir-se para sair","S'habiller pour sortir"],
+  steps:[
+   {e:"👕",q:"camiseta",t:["Poner la camiseta","Poñer a camiseta","Put on your t-shirt","Posar la samarreta","Kamiseta jantzi","Vestir a t-shirt","Mettre le t-shirt"]},
+   {e:"👖",q:"pantalón",t:["Poner el pantalón","Poñer o pantalón","Put on trousers","Posar els pantalons","Galtzak jantzi","Vestir as calças","Mettre le pantalon"]},
+   {e:"👟",q:"zapatos",t:["Poner los zapatos","Poñer os zapatos","Put on shoes","Posar les sabates","Oinetakoak jantzi","Calçar os sapatos","Mettre les chaussures"]},
+   {e:"🧥",q:"abrigo",t:["Poner el abrigo","Poñer o abrigo","Put on your coat","Posar l'abric","Berokia jantzi","Vestir o casaco","Mettre le manteau"]}]},
+ {title:["Ir a dormir","Ir durmir","Go to bed","Anar a dormir","Lotara joatea","Ir dormir","Aller dormir"],
+  steps:[
+   {e:"🌜",q:"pijama",t:["Poner el pijama","Poñer o pixama","Put on pyjamas","Posar el pijama","Pijama jantzi","Vestir o pijama","Mettre le pyjama"]},
+   {e:"📖",q:"leer cuento",t:["Leer un cuento","Ler un conto","Read a story","Llegir un conte","Ipuin bat irakurri","Ler uma história","Lire une histoire"]},
+   {e:"💡",q:"apagar luz",t:["Apagar la luz","Apagar a luz","Turn off the light","Apagar el llum","Argia itzali","Apagar a luz","Éteindre la lumière"]},
+   {e:"😴",q:"dormir",t:["Dormir","Durmir","Sleep","Dormir","Lo egin","Dormir","Dormir"]}]},
+ {title:["Preparar la mochila","Preparar a mochila","Pack your school bag","Preparar la motxilla","Motxila prestatzea","Preparar a mochila","Préparer le cartable"],
+  steps:[
+   {e:"🎒",q:"abrir mochila",t:["Abrir la mochila","Abrir a mochila","Open the bag","Obrir la motxilla","Motxila ireki","Abrir a mochila","Ouvrir le cartable"]},
+   {e:"📚",q:"libros",t:["Meter los libros","Meter os libros","Put the books in","Posar els llibres","Liburuak sartu","Pôr os livros","Mettre les livres"]},
+   {e:"✏️",q:"estuche",t:["Meter el estuche","Meter o estojo","Put the pencil case in","Posar l'estoig","Estutxea sartu","Pôr o estojo","Mettre la trousse"]},
+   {e:"🔐",q:"cerrar mochila",t:["Cerrar la mochila","Pechar a mochila","Close the bag","Tancar la motxilla","Motxila itxi","Fechar a mochila","Fermer le cartable"]}]},
+ {title:["Bañarse","Darse un baño","Have a bath","Banyar-se","Bainatzea","Tomar banho","Prendre un bain"],
+  steps:[
+   {e:"🛁",q:"bañera",t:["Llenar la bañera","Encher a bañeira","Fill the bath","Omplir la banyera","Bainuontzia bete","Encher a banheira","Remplir la baignoire"]},
+   {e:"🫧",q:"bañarse",t:["Meterse en el agua","Meterse na auga","Get in the water","Ficar-se a l'aigua","Uretan sartu","Entrar na água","Entrer dans l'eau"]},
+   {e:"🧽",q:"lavarse",t:["Enjabonarse","Enxaboarse","Wash with soap","Ensabonar-se","Xaboiz garbitu","Ensaboar-se","Se savonner"]},
+   {e:"🧖",q:"toalla",t:["Secarse con toalla","Secarse coa toalla","Dry with a towel","Eixugar-se amb tovallola","Toailaz lehortu","Secar-se com toalha","Se sécher"]}]},
+];
+
+var UI = {
+ es:{instr:"Ordena los pasos: 1, 2, 3, 4",praise:"¡Muy bien! ¡Lo has ordenado!",tryAgain:"Casi. Inténtalo otra vez.",again:"Jugar otra vez",done:"¡Has terminado!",doneText:"Has ordenado todas las secuencias.",settings:"Ajustes",lang:"Idioma",case:"Texto",normal:"Normal",upper:"MAYÚSCULAS",font:"Letra",fontNormal:"Normal",img:"Imágenes",emoji:"Dibujos",arasaac:"ARASAAC",pdf:"📄 Ficha PDF para imprimir",cut:"✂ Recorta y pega cada tarjeta en su hueco",name:"Nombre:",pdfWait:"Preparando la ficha…",pdfOk:"¡Ficha descargada!",pdfErr:"No se pudo crear la ficha. Inténtalo otra vez."},
+ gl:{instr:"Ordena os pasos: 1, 2, 3, 4",praise:"Parabéns! Ordenáchelo xenial!",tryAgain:"Case. Téntao outra vez.",again:"Xogar outra vez",done:"Remataches!",doneText:"Ordenaches todas as secuencias.",settings:"Axustes",lang:"Idioma",case:"Texto",normal:"Normal",upper:"MAIÚSCULAS",font:"Letra",fontNormal:"Normal",img:"Imaxes",emoji:"Debuxos",arasaac:"ARASAAC",pdf:"📄 Ficha PDF para imprimir",cut:"✂ Recorta e pega cada tarxeta no seu oco",name:"Nome:",pdfWait:"Preparando a ficha…",pdfOk:"Ficha descargada!",pdfErr:"Non se puido crear a ficha. Téntao outra vez."},
+ en:{instr:"Put the steps in order: 1, 2, 3, 4",praise:"Well done! You did it!",tryAgain:"Nearly. Try again.",again:"Play again",done:"You finished!",doneText:"You ordered every sequence.",settings:"Settings",lang:"Language",case:"Text",normal:"Normal",upper:"UPPERCASE",font:"Font",fontNormal:"Normal",img:"Pictures",emoji:"Drawings",arasaac:"ARASAAC",pdf:"📄 Printable PDF worksheet",cut:"✂ Cut out and glue each card in its box",name:"Name:",pdfWait:"Preparing worksheet…",pdfOk:"Worksheet downloaded!",pdfErr:"Could not make the worksheet. Try again."},
+ ca:{instr:"Ordena els passos: 1, 2, 3, 4",praise:"Molt bé! Ho has ordenat!",tryAgain:"Gairebé. Torna-ho a provar.",again:"Torna a jugar",done:"Has acabat!",doneText:"Has ordenat totes les seqüències.",settings:"Ajustos",lang:"Idioma",case:"Text",normal:"Normal",upper:"MAJÚSCULES",font:"Lletra",fontNormal:"Normal",img:"Imatges",emoji:"Dibuixos",arasaac:"ARASAAC",pdf:"📄 Fitxa PDF per imprimir",cut:"✂ Retalla i enganxa cada targeta al seu forat",name:"Nom:",pdfWait:"Preparant la fitxa…",pdfOk:"Fitxa descarregada!",pdfErr:"No s'ha pogut crear la fitxa. Torna-ho a provar."},
+ eu:{instr:"Ordenatu urratsak: 1, 2, 3, 4",praise:"Oso ondo! Lortu duzu!",tryAgain:"Ia. Saiatu berriro.",again:"Jolastu berriro",done:"Amaitu duzu!",doneText:"Sekuentzia guztiak ordenatu dituzu.",settings:"Ezarpenak",lang:"Hizkuntza",case:"Testua",normal:"Normala",upper:"MAIUSKULAK",font:"Letra",fontNormal:"Normala",img:"Irudiak",emoji:"Marrazkiak",arasaac:"ARASAAC",pdf:"📄 Inprimatzeko PDF fitxa",cut:"✂ Moztu eta itsatsi txartel bakoitza bere tokian",name:"Izena:",pdfWait:"Fitxa prestatzen…",pdfOk:"Fitxa deskargatuta!",pdfErr:"Ezin izan da fitxa sortu. Saiatu berriro."},
+ pt:{instr:"Ordena os passos: 1, 2, 3, 4",praise:"Muito bem! Conseguiste!",tryAgain:"Quase. Tenta outra vez.",again:"Jogar outra vez",done:"Terminaste!",doneText:"Ordenaste todas as sequências.",settings:"Definições",lang:"Idioma",case:"Texto",normal:"Normal",upper:"MAIÚSCULAS",font:"Letra",fontNormal:"Normal",img:"Imagens",emoji:"Desenhos",arasaac:"ARASAAC",pdf:"📄 Ficha PDF para imprimir",cut:"✂ Recorta e cola cada cartão no seu espaço",name:"Nome:",pdfWait:"A preparar a ficha…",pdfOk:"Ficha descarregada!",pdfErr:"Não foi possível criar a ficha. Tenta outra vez."},
+ fr:{instr:"Mets les étapes en ordre : 1, 2, 3, 4",praise:"Bravo ! Tu as réussi !",tryAgain:"Presque. Essaie encore.",again:"Rejouer",done:"Tu as terminé !",doneText:"Tu as rangé toutes les séquences.",settings:"Réglages",lang:"Langue",case:"Texte",normal:"Normal",upper:"MAJUSCULES",font:"Écriture",fontNormal:"Normale",img:"Images",emoji:"Dessins",arasaac:"ARASAAC",pdf:"📄 Fiche PDF à imprimer",cut:"✂ Découpe et colle chaque carte dans sa case",name:"Nom :",pdfWait:"Préparation de la fiche…",pdfOk:"Fiche téléchargée !",pdfErr:"Impossible de créer la fiche. Essaie encore."}
+};
+
+/* ============ STATE ============ */
+var settings = {lang:"es", upper:false, playwrite:false, arasaac:false};
+var order = [], round = 0, placed = [null,null,null,null], poolOrder = [], locked = [false,false,false,false];
+var errors = 0, checking = false, finished = false;
+
+function $(id){return document.getElementById(id)}
+function li(){return LANGS.indexOf(settings.lang)}
+function ui(){return UI[settings.lang]}
+function seq(){return SEQUENCES[order[round]]}
+function disp(s){return settings.upper ? s.toLocaleUpperCase(settings.lang) : s}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ============ VOICE: sequential queue, never cancels ============ */
+var voiceQueue = [], speakingNow = false;
+function pickVoice(){
+  if(!("speechSynthesis" in window)) return null;
+  var vs = speechSynthesis.getVoices(), want = VOICE_LANG[settings.lang].toLowerCase(), pre = settings.lang;
+  for(var i=0;i<vs.length;i++) if(vs[i].lang && vs[i].lang.toLowerCase().replace("_","-")===want) return vs[i];
+  for(var j=0;j<vs.length;j++) if(vs[j].lang && vs[j].lang.toLowerCase().indexOf(pre)===0) return vs[j];
+  return null;
+}
+if("speechSynthesis" in window) speechSynthesis.onvoiceschanged = function(){};
+function speak(text){
+  return new Promise(function(resolve){
+    voiceQueue.push({text:text, resolve:resolve});
+    pumpVoice();
+  });
+}
+function pumpVoice(){
+  if(speakingNow || !voiceQueue.length) return;
+  var item = voiceQueue.shift();
+  if(!("speechSynthesis" in window)){ item.resolve(); pumpVoice(); return; }
+  speakingNow = true;
+  var start = Date.now();
+  var minMs = Math.min(4500, Math.max(650, item.text.length * 62));
+  var done = false;
+  function finish(){
+    if(done) return; done = true;
+    var wait = Math.max(0, minMs - (Date.now()-start));
+    setTimeout(function(){
+      var tries = 0;
+      (function check(){
+        if((speechSynthesis.speaking || speechSynthesis.pending) && tries < 30){ tries++; setTimeout(check,120); }
+        else { speakingNow = false; item.resolve(); pumpVoice(); }
+      })();
+    }, wait);
+  }
+  try{
+    var u = new SpeechSynthesisUtterance(item.text);
+    u.lang = VOICE_LANG[settings.lang]; u.rate = 0.92; u.pitch = 1.05;
+    var v = pickVoice(); if(v) u.voice = v;
+    u.onend = finish; u.onerror = finish;
+    speechSynthesis.speak(u);
+    setTimeout(finish, item.text.length * 220 + 5000); /* safety if onend never fires */
+  }catch(e){ finish(); }
+}
+function speakInstruction(){
+  if(finished) return;
+  speak(ui().instr + ". " + seq().title[li()] + ".");
+}
+
+/* ============ ARASAAC (search always in Spanish, infinitive) ============ */
+var arasaacCache = {}; /* query -> url|null */
+function arasaacUrl(query){
+  if(query in arasaacCache) return Promise.resolve(arasaacCache[query]);
+  var url = "https://api.arasaac.org/api/pictograms/es/bestsearch/" + encodeURIComponent(query);
+  return fetch(url).then(function(r){ return r.ok ? r.json() : []; }).then(function(data){
+    var chosen = null;
+    if(Array.isArray(data) && data.length){
+      var q = query.toLowerCase();
+      for(var i=0;i<data.length;i++){
+        var kws = (data[i].keywords||[]).map(function(k){return (k.keyword||"").toLowerCase()});
+        if(kws.indexOf(q) >= 0){ chosen = data[i]; break; }
+      }
+      if(!chosen) chosen = data[0];
+    }
+    var id = chosen ? Number(chosen._id) : NaN;
+    var img = (Number.isInteger(id) && id >= 0)
+      ? "https://static.arasaac.org/pictograms/"+id+"/"+id+"_300.png" : null;
+    arasaacCache[query] = img;
+    return img;
+  }).catch(function(){ arasaacCache[query]=null; return null; });
+}
+function preloadArasaac(){
+  if(!settings.arasaac) return;
+  seq().steps.forEach(function(st){
+    arasaacUrl(st.q).then(function(url){
+      if(!url) return;
+      document.querySelectorAll('[data-q="'+st.q+'"]').forEach(function(el){
+        el.innerHTML = '<img src="'+url+'" alt="">';
+      });
+    });
+  });
+}
+function picHTML(step){
+  if(settings.arasaac && arasaacCache[step.q]) return '<img src="'+arasaacCache[step.q]+'" alt="">';
+  return step.e;
+}
+
+/* ============ RENDER ============ */
+function renderProgress(){
+  var p = $("progress"); p.innerHTML = "";
+  for(var i=0;i<order.length;i++){
+    var seg = document.createElement("div");
+    seg.className = "seg" + (i < round || finished ? " done" : "");
+    seg.innerHTML = "<i></i>"; p.appendChild(seg);
+  }
+}
+function render(){
+  document.body.classList.toggle("upper", settings.upper);
+  document.body.classList.toggle("playwrite", settings.playwrite);
+  document.documentElement.lang = settings.lang;
+  renderProgress();
+  if(finished) return;
+  var s = seq();
+  $("seqTitle").textContent = disp(s.title[li()]);
+  $("instruction").textContent = disp(ui().instr);
+  var slots = $("slots"); slots.innerHTML = "";
+  for(var i=0;i<4;i++){
+    var d = document.createElement("div");
+    d.className = "slot" + (placed[i]!==null ? " filled" : "") + (locked[i] ? " good" : "");
+    d.dataset.slot = i;
+    var inner = '<span class="num">'+(i+1)+'</span>';
+    if(placed[i]!==null){
+      var st = s.steps[placed[i]];
+      inner += '<span class="pic" data-q="'+st.q+'">'+picHTML(st)+'</span><span class="lbl">'+disp(st.t[li()])+'</span>';
+    }
+    d.innerHTML = inner;
+    slots.appendChild(d);
+  }
+  var pool = $("pool"); pool.innerHTML = "";
+  poolOrder.forEach(function(stepIdx){
+    var st = s.steps[stepIdx];
+    var c = document.createElement("div");
+    var inSlot = placed.indexOf(stepIdx) >= 0;
+    c.className = "card" + (inSlot ? " gone" : "");
+    c.dataset.step = stepIdx;
+    c.setAttribute("role","button");
+    c.setAttribute("aria-label", st.t[li()]);
+    c.innerHTML = '<span class="pic" data-q="'+st.q+'">'+picHTML(st)+'</span><span class="lbl">'+disp(st.t[li()])+'</span>';
+    pool.appendChild(c);
+  });
+  preloadArasaac();
+}
+function setFeedback(text, cls){
+  var f = $("feedback"); f.textContent = text ? disp(text) : ""; f.className = "feedback " + (cls||"");
+}
+
+/* ============ GAME FLOW ============ */
+function startGame(){
+  order = shuffle(SEQUENCES.map(function(_,i){return i}));
+  round = 0; errors = 0; finished = false;
+  $("summary").classList.remove("show");
+  $("game").style.display = "";
+  startRound(true);
+}
+function startRound(first){
+  placed = [null,null,null,null]; locked = [false,false,false,false]; checking = false;
+  do { poolOrder = shuffle([0,1,2,3]); }
+  while(poolOrder.every(function(v,i){return v===i}));
+  setFeedback("");
+  render();
+  speakInstruction();
+}
+function place(stepIdx, slotIdx){
+  if(checking || finished) return;
+  if(placed[slotIdx] !== null || locked[slotIdx]) return;
+  var prev = placed.indexOf(stepIdx);
+  if(prev >= 0) placed[prev] = null;
+  placed[slotIdx] = stepIdx;
+  render();
+  speak(seq().steps[stepIdx].t[li()]);
+  if(placed.every(function(v){return v!==null})) check();
+}
+function unplace(slotIdx){
+  if(checking || finished || locked[slotIdx] || placed[slotIdx]===null) return;
+  placed[slotIdx] = null;
+  render();
+}
+function check(){
+  checking = true;
+  var wrong = [];
+  for(var i=0;i<4;i++){ if(placed[i]===i) locked[i]=true; else wrong.push(i); }
+  if(wrong.length===0){
+    render();
+    setFeedback(ui().praise, "good");
+    confetti();
+    speak(ui().praise).then(function(){
+      checking = false;
+      round++;
+      if(round >= order.length) showSummary();
+      else startRound();
+    });
+  }else{
+    errors++;
+    render();
+    wrong.forEach(function(i){
+      var el = document.querySelector('.slot[data-slot="'+i+'"]');
+      if(el) el.classList.add("bad");
+    });
+    setFeedback(ui().tryAgain, "bad");
+    speak(ui().tryAgain);
+    setTimeout(function(){
+      wrong.forEach(function(i){ placed[i]=null; });
+      checking = false;
+      render();
+    }, 1100);
+  }
+}
+function showSummary(){
+  finished = true;
+  renderProgress();
+  $("game").style.display = "none";
+  var stars = errors===0 ? 3 : (errors<=3 ? 2 : 1);
+  var html = "";
+  for(var i=0;i<3;i++) html += '<span class="'+(i<stars?"":"off")+'">⭐</span>';
+  $("stars").innerHTML = html;
+  $("summaryTitle").textContent = disp(ui().done);
+  $("summaryText").textContent = disp(ui().doneText);
+  $("btnAgain").textContent = "↻ " + disp(ui().again);
+  $("summary").classList.add("show");
+  confetti();
+  speak(ui().done + " " + ui().doneText);
+}
+function confetti(){
+  var box = $("confetti"), colors = ["#ffb26b","#ffd166","#7ed6a5","#8ecdf0","#f7a8c4","#c3a6e8"];
+  for(var i=0;i<46;i++){
+    var p = document.createElement("i");
+    var sz = 7 + Math.random()*8;
+    p.style.cssText = "left:"+(Math.random()*100)+"%;width:"+sz+"px;height:"+(sz*0.6)+"px;background:"+
+      colors[i%colors.length]+";animation-duration:"+(1.6+Math.random()*1.6)+"s;animation-delay:"+(Math.random()*0.4)+"s";
+    box.appendChild(p);
+    (function(el){ setTimeout(function(){ el.remove(); }, 3800); })(p);
+  }
+}
+
+/* ============ TAP + DRAG (Pointer Events) ============ */
+var drag = null;
+document.addEventListener("pointerdown", function(ev){
+  if(checking || finished) return;
+  if($("overlay").classList.contains("show")) return;
+  var card = ev.target.closest ? ev.target.closest(".card") : null;
+  var slot = ev.target.closest ? ev.target.closest(".slot.filled") : null;
+  if(card && !card.classList.contains("gone")){
+    drag = {step:+card.dataset.step, fromSlot:-1, x0:ev.clientX, y0:ev.clientY, el:card, ghost:null, moved:false};
+  }else if(slot){
+    var si = +slot.dataset.slot;
+    if(locked[si]) return;
+    drag = {step:placed[si], fromSlot:si, x0:ev.clientX, y0:ev.clientY, el:slot, ghost:null, moved:false};
+  }
+});
+document.addEventListener("pointermove", function(ev){
+  if(!drag) return;
+  var dx = ev.clientX-drag.x0, dy = ev.clientY-drag.y0;
+  if(!drag.moved && Math.hypot(dx,dy) > 9){
+    drag.moved = true;
+    var r = drag.el.getBoundingClientRect();
+    var g = drag.el.cloneNode(true);
+    g.classList.add("ghost"); g.classList.remove("slot","filled","good");
+    if(!g.classList.contains("card")) g.classList.add("card");
+    var num = g.querySelector(".num"); if(num) num.remove();
+    g.style.width = r.width+"px"; g.style.height = r.height+"px";
+    g.style.left = "0"; g.style.top = "0";
+    document.body.appendChild(g);
+    drag.ghost = g; drag.w = r.width; drag.h = r.height;
+    drag.el.style.opacity = ".35";
+  }
+  if(drag.moved && drag.ghost){
+    drag.ghost.style.transform = "translate("+(ev.clientX-drag.w/2)+"px,"+(ev.clientY-drag.h/2)+"px) rotate(-3deg) scale(1.05)";
+    document.querySelectorAll(".slot").forEach(function(s){ s.classList.remove("over"); });
+    var under = slotAt(ev.clientX, ev.clientY);
+    if(under !== null && placed[under]===null) document.querySelector('.slot[data-slot="'+under+'"]').classList.add("over");
+  }
+});
+document.addEventListener("pointerup", function(ev){
+  if(!drag) return;
+  var d = drag; drag = null;
+  document.querySelectorAll(".slot").forEach(function(s){ s.classList.remove("over"); });
+  if(d.ghost) d.ghost.remove();
+  if(d.el) d.el.style.opacity = "";
+  if(!d.moved){
+    /* tap */
+    if(d.fromSlot >= 0){ unplace(d.fromSlot); return; }
+    var free = placed.indexOf(null);
+    if(free >= 0){
+      var cardEl = document.querySelector('.card[data-step="'+d.step+'"]');
+      if(cardEl){ cardEl.classList.add("pulse"); }
+      place(d.step, free);
+    }
+    return;
+  }
+  var target = slotAt(ev.clientX, ev.clientY);
+  if(target !== null && placed[target]===null && !locked[target]){
+    place(d.step, target);
+  }else if(d.fromSlot >= 0){
+    var poolRect = $("pool").getBoundingClientRect();
+    if(ev.clientY > poolRect.top - 10) unplace(d.fromSlot);
+    else render();
+  }else{
+    render();
+  }
+});
+document.addEventListener("pointercancel", function(){
+  if(drag && drag.ghost) drag.ghost.remove();
+  if(drag && drag.el) drag.el.style.opacity = "";
+  drag = null; render();
+});
+function slotAt(x,y){
+  var slots = document.querySelectorAll(".slot");
+  for(var i=0;i<slots.length;i++){
+    var r = slots[i].getBoundingClientRect();
+    if(x>=r.left && x<=r.right && y>=r.top-16 && y<=r.bottom) return i;
+  }
+  return null;
+}
+
+/* ============ SETTINGS ============ */
+function chipGroup(el, options, current, onPick){
+  el.innerHTML = "";
+  options.forEach(function(o){
+    var b = document.createElement("button");
+    b.className = "chip" + (o.value===current ? " on" : "");
+    b.textContent = o.label;
+    b.onclick = function(){ onPick(o.value); };
+    el.appendChild(b);
+  });
+}
+function renderSettings(){
+  var u = ui();
+  $("setTitle").textContent = "⚙️ " + u.settings;
+  $("lblLang").textContent = "🌍 " + u.lang;
+  $("lblCase").textContent = "Aa " + u.case;
+  $("lblFont").textContent = "✏️ " + u.font;
+  $("lblImg").textContent = "🖼️ " + u.img;
+  $("btnPdf").textContent = u.pdf;
+  chipGroup($("langChips"), LANGS.map(function(l){return {value:l,label:LANG_NAMES[l]}}), settings.lang, function(v){
+    settings.lang = v; renderSettings(); render();
+    if(finished) showSummaryLabels(); else speakInstruction();
+  });
+  chipGroup($("caseChips"), [{value:false,label:u.normal},{value:true,label:u.upper}], settings.upper, function(v){
+    settings.upper = v; renderSettings(); render(); if(finished) showSummaryLabels();
+  });
+  chipGroup($("fontChips"), [{value:false,label:u.fontNormal},{value:true,label:"Playwrite"}], settings.playwrite, function(v){
+    settings.playwrite = v; renderSettings(); render();
+  });
+  chipGroup($("imgChips"), [{value:false,label:"😊 "+u.emoji},{value:true,label:u.arasaac}], settings.arasaac, function(v){
+    settings.arasaac = v; renderSettings(); render();
+  });
+}
+function showSummaryLabels(){
+  $("summaryTitle").textContent = disp(ui().done);
+  $("summaryText").textContent = disp(ui().doneText);
+  $("btnAgain").textContent = "↻ " + disp(ui().again);
+}
+$("btnSettings").onclick = function(){ renderSettings(); $("overlay").classList.add("show"); };
+$("btnClose").onclick = function(){ $("overlay").classList.remove("show"); };
+$("overlay").addEventListener("click", function(ev){ if(ev.target===this) this.classList.remove("show"); });
+$("btnSpeak").onclick = function(){ speakInstruction(); };
+$("btnAgain").onclick = function(){ startGame(); };
+$("btnFull").onclick = function(){
+  try{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+};
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+
+/* ============ PDF: one A4 page drawn on canvas, direct download ============ */
+function loadImage(src){
+  return new Promise(function(resolve){
+    var img = new Image(); img.crossOrigin = "anonymous";
+    img.onload = function(){ resolve(img); };
+    img.onerror = function(){ resolve(null); };
+    img.src = src;
+  });
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function wrapText(ctx, text, maxW){
+  var words = text.split(/\s+/), lines = [], line = "";
+  words.forEach(function(w){
+    var test = line ? line+" "+w : w;
+    if(ctx.measureText(test).width > maxW && line){ lines.push(line); line = w; }
+    else line = test;
+  });
+  if(line) lines.push(line);
+  return lines;
+}
+function fitFont(ctx, text, maxW, base, family, weight){
+  var size = base;
+  while(size > 15){
+    ctx.font = weight+" "+size+"px "+family;
+    var lines = wrapText(ctx, text, maxW);
+    var ok = lines.every(function(l){ return ctx.measureText(l).width <= maxW; });
+    if(ok && lines.length <= 3) return {size:size, lines:lines};
+    size -= 2;
+  }
+  ctx.font = weight+" "+size+"px "+family;
+  return {size:size, lines:wrapText(ctx,text,maxW).slice(0,3)};
+}
+
+$("btnPdf").onclick = function(){ makePdf(); };
+async function makePdf(){
+  toast(ui().pdfWait);
+  try{
+    var family = settings.playwrite ? '"Playwrite ES", cursive' : '"Baloo 2", sans-serif';
+    try{
+      await document.fonts.load('700 40px "Baloo 2"');
+      await document.fonts.load('600 40px "Playwrite ES"');
+      await document.fonts.ready;
+    }catch(e){}
+
+    /* two sequences: current + next (or first two when finished) */
+    var idxA = finished ? order[0] : order[round];
+    var idxB = finished ? order[1] : order[(round+1)%order.length];
+    var seqs = [SEQUENCES[idxA], SEQUENCES[idxB]];
+
+    /* preload ARASAAC images if needed */
+    var picImgs = {};
+    if(settings.arasaac){
+      for(var s=0;s<2;s++) for(var k=0;k<4;k++){
+        var q = seqs[s].steps[k].q;
+        var url = await arasaacUrl(q);
+        picImgs[q] = url ? await loadImage(url) : null;
+      }
+    }
+
+    var W = 1240, H = 1754; /* A4 at 150 dpi */
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = "#fffdf7"; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = "#fdf3e3"; ctx.fillRect(0,0,W,settings.playwrite?196:168);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+    /* header: Playwrite title smaller (20pt vs 26pt), more line spacing */
+    var titleSize = settings.playwrite ? 42 : 54;
+    ctx.fillStyle = "#4a3f55";
+    ctx.font = (settings.playwrite?"600 ":"800 ")+titleSize+"px "+family;
+    var appTitle = disp({es:"Ordena la secuencia",gl:"Ordena a secuencia",en:"Put in order",ca:"Ordena la seqüència",eu:"Ordenatu sekuentzia",pt:"Ordena a sequência",fr:"Mets en ordre"}[settings.lang]);
+    ctx.fillText(appTitle, W/2, settings.playwrite?62:56);
+    ctx.font = (settings.playwrite?"400 ":"700 ")+(settings.playwrite?30:34)+"px "+family;
+    ctx.fillStyle = "#8a7d99";
+    ctx.fillText(disp(ui().instr), W/2, settings.playwrite?128:118);
+    /* name line */
+    ctx.textAlign = "left"; ctx.fillStyle = "#4a3f55";
+    ctx.font = (settings.playwrite?"400 ":"700 ")+30+"px "+family;
+    var nameLbl = disp(ui().name);
+    ctx.fillText(nameLbl, 70, settings.playwrite?172:150);
+    var nameW = ctx.measureText(nameLbl).width;
+    ctx.strokeStyle = "#e8cfae"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(82+nameW, settings.playwrite?186:164); ctx.lineTo(560, settings.playwrite?186:164); ctx.stroke();
+    ctx.textAlign = "center";
+
+    var margin = 60, gap = 22;
+    var boxW = (W - margin*2 - gap*3)/4, boxH = 270;
+    var y = settings.playwrite ? 238 : 212;
+    var cutCards = [];
+
+    seqs.forEach(function(sq, si){
+      /* sequence title */
+      ctx.fillStyle = "#4a3f55";
+      var tf = fitFont(ctx, disp(sq.title[li()]), W-margin*2, settings.playwrite?34:40, family, settings.playwrite?"600":"800");
+      ctx.font = (settings.playwrite?"600 ":"800 ")+tf.size+"px "+family;
+      ctx.fillText(tf.lines[0], W/2, y+24);
+      y += settings.playwrite ? 66 : 58;
+      /* empty numbered boxes */
+      for(var i=0;i<4;i++){
+        var x = margin + i*(boxW+gap);
+        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#e8cfae"; ctx.lineWidth = 4;
+        ctx.setLineDash([12,9]);
+        roundRect(ctx,x,y,boxW,boxH,26); ctx.fill(); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#ffb26b";
+        ctx.beginPath(); ctx.arc(x+boxW/2, y, 26, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.font = '800 32px "Baloo 2", sans-serif';
+        ctx.fillText(String(i+1), x+boxW/2, y+2);
+      }
+      y += boxH + (si===0 ? 52 : 40);
+      /* collect shuffled cut cards */
+      var sh;
+      do { sh = shuffle([0,1,2,3]); } while(sh.every(function(v,ix){return v===ix}));
+      sh.forEach(function(stepIdx){ cutCards.push(sq.steps[stepIdx]); });
+    });
+
+    /* cut-out section */
+    ctx.strokeStyle = "#cbb693"; ctx.lineWidth = 3; ctx.setLineDash([16,12]);
+    ctx.beginPath(); ctx.moveTo(margin, y); ctx.lineTo(W-margin, y); ctx.stroke();
+    ctx.setLineDash([]);
+    y += 34;
+    ctx.fillStyle = "#4a3f55";
+    var cf = fitFont(ctx, disp(ui().cut), W-margin*2, settings.playwrite?28:32, family, settings.playwrite?"600":"800");
+    ctx.font = (settings.playwrite?"600 ":"800 ")+cf.size+"px "+family;
+    ctx.fillText(cf.lines.join(" "), W/2, y);
+    y += settings.playwrite ? 48 : 42;
+
+    var cardH = boxH - 8;
+    for(var r=0;r<2;r++){
+      for(var c=0;c<4;c++){
+        var step = cutCards[r*4+c];
+        var x = margin + c*(boxW+gap);
+        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#d9c39a"; ctx.lineWidth = 3;
+        ctx.setLineDash([10,8]);
+        roundRect(ctx,x,y,boxW,cardH,24); ctx.fill(); ctx.stroke();
+        ctx.setLineDash([]);
+        /* picture: 20% smaller (56 -> 45pt => 90px on this canvas) */
+        var img = settings.arasaac ? picImgs[step.q] : null;
+        if(img){
+          var isz = 90;
+          ctx.drawImage(img, x+boxW/2-isz/2, y+34, isz, isz);
+        }else{
+          ctx.font = '72px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+          ctx.fillText(step.e, x+boxW/2, y+82);
+        }
+        var lf = fitFont(ctx, disp(step.t[li()]), boxW-26, settings.playwrite?25:30, family, settings.playwrite?"600":"700");
+        ctx.fillStyle = "#4a3f55";
+        ctx.font = (settings.playwrite?"600 ":"700 ")+lf.size+"px "+family;
+        var lh = lf.size * (settings.playwrite?1.6:1.25);
+        var ty = y + 152 + lh/2;
+        lf.lines.forEach(function(line){ ctx.fillText(line, x+boxW/2, ty); ty += lh; });
+      }
+      y += cardH + 24;
+    }
+
+    /* anti-blank check */
+    var px = ctx.getImageData(0,0,W,H).data, nonBg = 0;
+    for(var p=0;p<px.length;p+=1600){
+      if(!(px[p]>250 && px[p+1]>248 && px[p+2]>240)) nonBg++;
+    }
+    if(nonBg < 40) throw new Error("blank");
+
+    var jpegBlob = await new Promise(function(res){ cv.toBlob(res, "image/jpeg", 0.92); });
+    if(!jpegBlob) throw new Error("no blob");
+    var jpeg = new Uint8Array(await jpegBlob.arrayBuffer());
+    var pdf = buildPdf(jpeg, W, H);
+    var blob = new Blob([pdf], {type:"application/pdf"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ordena-la-secuencia.pdf";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    toast(ui().pdfOk);
+  }catch(e){
+    toast(ui().pdfErr);
+  }
+}
+/* minimal one-page A4 PDF wrapping a JPEG */
+function buildPdf(jpeg, imgW, imgH){
+  var enc = new TextEncoder();
+  var parts = [], offsets = [], len = 0;
+  function push(bytes){ parts.push(bytes); len += bytes.length; }
+  function pushStr(s){ push(enc.encode(s)); }
+  pushStr("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  function obj(n, body){
+    offsets[n] = len;
+    pushStr(n+" 0 obj\n"); 
+    if(typeof body === "string") pushStr(body); else push(body);
+    pushStr("\nendobj\n");
+  }
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>");
+  offsets[4] = len;
+  pushStr("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+imgW+" /Height "+imgH+
+          " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpeg.length+" >>\nstream\n");
+  push(jpeg);
+  pushStr("\nendstream\nendobj\n");
+  var content = "q 595.28 0 0 841.89 0 0 cm /Im1 Do Q";
+  obj(5, "<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+  var xrefPos = len;
+  var xref = "xref\n0 6\n0000000000 65535 f \n";
+  for(var i=1;i<=5;i++) xref += String(offsets[i]).padStart(10,"0")+" 00000 n \n";
+  xref += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF";
+  pushStr(xref);
+  var out = new Uint8Array(len), pos = 0;
+  parts.forEach(function(p){ out.set(p, pos); pos += p.length; });
+  return out;
+}
+
+/* ============ GO ============ */
+startGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tren de sílabas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@700;800;900&family=Playwrite+ES:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:only light;--ink:#3d348b;--soft:#6c63a6;--card:#fffdf7;--line:#d9d2f2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Nunito",system-ui,sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,#fdf3e3 0%,#e8f6ff 55%,#eafaf0 100%) fixed;
+  min-height:100dvh;overflow-x:hidden;
+}
+body.playwrite,body.playwrite button,body.playwrite select,body.playwrite input{font-family:"Playwrite ES",cursive;font-weight:400}
+.wrap{max-width:920px;margin:0 auto;padding:14px 14px 30px}
+.topbar{position:fixed;top:10px;right:10px;display:flex;gap:8px;z-index:60}
+.iconbtn{width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#ffe9a8;color:var(--ink);
+  font-size:24px;cursor:pointer;box-shadow:0 4px 0 rgba(61,52,139,.18);display:flex;align-items:center;justify-content:center}
+.iconbtn:active{transform:scale(.92)}
+h1{font-family:"Fredoka","Nunito",sans-serif;font-weight:600;text-align:center;
+  font-size:clamp(34px,7vw,58px);margin:26px 70px 2px;line-height:1.15}
+body.playwrite h1{font-size:clamp(28px,5.6vw,44px);line-height:1.35}
+.hero{text-align:center;font-size:clamp(64px,14vw,110px);line-height:1.1;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.stations{display:flex;flex-direction:row;flex-wrap:nowrap;gap:12px;justify-content:center;margin:18px auto 6px;max-width:760px}
+.station{flex:1 1 0;min-width:0;border:4px solid #fff;border-radius:24px;padding:16px 6px 14px;cursor:pointer;
+  box-shadow:0 6px 0 rgba(61,52,139,.15);color:var(--ink);transition:transform .15s}
+.station:hover{transform:translateY(-3px) scale(1.02)}
+.station:active{transform:scale(.96)}
+.station .num{font-family:"Fredoka",sans-serif;font-size:clamp(30px,6vw,44px);font-weight:600;line-height:1}
+body.playwrite .station .num{font-family:"Playwrite ES",cursive;font-size:clamp(24px,5vw,36px)}
+.station .wag{font-size:clamp(20px,4.6vw,32px);letter-spacing:2px;margin:6px 0 4px;white-space:nowrap}
+.station .lab{font-size:clamp(14px,3.4vw,19px);font-weight:900;line-height:1.25}
+body.playwrite .station .lab{font-size:clamp(13px,3vw,17px);line-height:1.45}
+.s1{background:#ffe3ec}.s2{background:#d8f3dc}.s3{background:#dbeafe}
+/* HUD */
+.hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 70px 4px 0}
+.hud span{background:rgba(255,255,255,.85);border:2px solid var(--line);border-radius:999px;
+  padding:6px 16px;font-weight:900;font-size:clamp(15px,3.6vw,19px)}
+body.playwrite .hud span{font-size:clamp(13px,3.2vw,17px);padding:8px 16px}
+/* tools above instruction */
+.tools{display:flex;gap:16px;justify-content:center;margin:10px 0 2px}
+.toolbtn{width:66px;height:66px;border-radius:50%;border:4px solid #fff;cursor:pointer;font-size:32px;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(61,52,139,.18);transition:transform .12s}
+.toolbtn:active{transform:scale(.9)}
+#btnListen{background:#bde0fe}#btnHint{background:#fff3b0}
+.instruction{text-align:center;font-size:clamp(19px,4.6vw,27px);font-weight:900;margin:6px 8px 4px;line-height:1.3}
+body.playwrite .instruction{font-size:clamp(17px,4vw,23px);line-height:1.5}
+/* train: locomotive faces LEFT, wagons trail to its right in reading
+   order, so the train travels leftwards: it departs to the left and the
+   next one enters from the right, braking to a stop. Wheel rotation is
+   driven from JS (--rot) in exact sync with the displacement. */
+.scene{position:relative;margin:16px auto 4px;max-width:860px;padding:14px 2px 8px}
+.train{--gap:clamp(6px,1.6vw,14px);--wheel:clamp(22px,4.6vw,34px);--rot:0deg;
+  display:flex;flex-direction:row;flex-wrap:nowrap;align-items:flex-end;gap:var(--gap);
+  will-change:transform}
+.unit{display:flex;flex-direction:column;position:relative}
+.loco{flex:0 0 auto;width:clamp(86px,20vw,150px)}
+.engine-wrap{overflow:hidden;height:clamp(54px,12.6vw,94px);display:flex;justify-content:center}
+.loco .engine{font-size:clamp(62px,15vw,112px);line-height:1.05;display:block}
+.loco .pic{position:absolute;top:-16%;right:-6%;z-index:3;width:clamp(52px,12vw,84px);height:clamp(52px,12vw,84px);
+  background:#fff;border:4px solid #ffd166;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(32px,7.6vw,54px);box-shadow:0 4px 10px rgba(61,52,139,.18);overflow:hidden}
+.loco .pic img{width:88%;height:88%;object-fit:contain}
+.loco .art{position:absolute;top:-14px;left:-4px;z-index:3;font-weight:900;font-size:clamp(14px,3.4vw,19px);
+  background:#fff;border:2px solid var(--line);border-radius:999px;padding:1px 12px;min-height:1.4em}
+body.playwrite .loco .art{font-size:clamp(13px,3vw,17px)}
+/* steam puffs ride with the locomotive, drifting back (right) and up */
+.puff{position:absolute;left:15%;top:2%;z-index:2;width:22px;height:22px;border-radius:50%;
+  background:rgba(255,255,255,.92);box-shadow:0 0 10px 4px rgba(255,255,255,.75);
+  opacity:0;pointer-events:none}
+.train.moving .puff{animation:puff .95s ease-out infinite}
+.train.moving .puff.p2{animation-delay:.32s}
+.train.moving .puff.p3{animation-delay:.64s}
+@keyframes puff{0%{opacity:0;transform:translate(0,4px) scale(.45)}
+  30%{opacity:.9}100%{opacity:0;transform:translate(30px,-36px) scale(1.3)}}
+.slot{flex:1 1 0;min-width:0}
+/* coupling bar bridging the gap to the previous unit */
+.slot::before{content:"";position:absolute;left:calc(-1 * var(--gap));width:var(--gap);
+  bottom:calc(var(--wheel) + 12px);height:7px;border-radius:4px;background:#8d84c4;z-index:0}
+.slot-body{position:relative;z-index:1;border-radius:16px 16px 10px 10px;
+  min-height:clamp(74px,17vw,118px);display:flex;align-items:center;justify-content:center;
+  font-family:"Fredoka",sans-serif;font-weight:600;font-size:clamp(26px,7vw,50px);padding:6px 2px 10px;
+  border:4px dashed #b8aee0;background:rgba(255,255,255,.55);color:transparent;word-break:break-all;text-align:center;line-height:1.15}
+body.playwrite .slot-body{font-family:"Playwrite ES",cursive;font-size:clamp(22px,6vw,42px)}
+.slot.next .slot-body{border-color:#ffb703;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,183,3,.0)}50%{box-shadow:0 0 0 7px rgba(255,183,3,.35)}}
+.slot.filled .slot-body{border-style:solid;border-color:#fff;color:var(--ink);box-shadow:0 5px 0 rgba(61,52,139,.15);
+  animation:settle .3s ease-out}
+@keyframes settle{0%{transform:translateY(-9px)}100%{transform:translateY(0)}}
+.slot.landing .slot-body{visibility:hidden}
+/* wheels always form one horizontal row: both on the same baseline,
+   spread towards the ends of the wagon, never stacked or squeezed */
+.wheels{height:var(--wheel);display:flex;flex-direction:row;flex-wrap:nowrap;
+  align-items:flex-end;justify-content:space-between;padding:0 15%;
+  margin-top:-7px;position:relative;z-index:2}
+.loco .wheels{padding:0 13%}
+.wheel{flex:0 0 var(--wheel);width:var(--wheel);height:var(--wheel);aspect-ratio:1/1;border-radius:50%;
+  border:3px solid #5a5480;transform:rotate(var(--rot));
+  background:radial-gradient(circle at center,#fff 0 17%,transparent 18%),
+    conic-gradient(#8d84c4 0 12%,#e6dcff 12% 25%,#8d84c4 25% 37%,#e6dcff 37% 50%,
+      #8d84c4 50% 62%,#e6dcff 62% 75%,#8d84c4 75% 87%,#e6dcff 87% 100%)}
+.track{height:10px;border-radius:4px;margin:-3px 0 0;width:100vw;position:relative;left:50%;transform:translateX(-50%);
+  background:linear-gradient(#8d8db0,#8d8db0),repeating-linear-gradient(90deg,#a1887f 0 26px,transparent 26px 44px);
+  background-size:100% 3px,auto 7px;background-repeat:no-repeat,repeat-x;background-position:top,bottom}
+/* answer wagons: always one horizontal row */
+.answers{display:flex;flex-direction:row;flex-wrap:nowrap;gap:clamp(6px,2vw,16px);justify-content:center;
+  max-width:860px;margin:30px auto 18px;padding:0 2px}
+.wagon{flex:1 1 0;min-width:0;position:relative;border:4px solid #fff;border-radius:16px 16px 10px 10px;
+  min-height:clamp(72px,16vw,108px);display:flex;flex-direction:column;align-items:center;cursor:grab;
+  font-family:"Fredoka",sans-serif;font-weight:600;color:var(--ink);padding:6px 2px 0;
+  font-size:clamp(24px,6.4vw,46px);box-shadow:0 6px 0 rgba(61,52,139,.16);touch-action:none;
+  user-select:none;-webkit-user-select:none;word-break:break-all;text-align:center;line-height:1.15;transition:transform .12s}
+body.playwrite .wagon{font-family:"Playwrite ES",cursive;font-size:clamp(20px,5.4vw,38px)}
+.answers[data-n="5"] .wagon{font-size:clamp(20px,5.4vw,40px)}
+body.playwrite .answers[data-n="5"] .wagon{font-size:clamp(17px,4.6vw,33px)}
+.wagon:active{cursor:grabbing;transform:scale(.95)}
+.wagon.used{visibility:hidden}
+.wagon .wtext{flex:1;display:flex;align-items:center;justify-content:center;width:100%;align-self:stretch}
+/* selectable wagons: the wheels row stretches the full wagon width and
+   stays horizontal; with 3-5 wagons (stations 2 and 3) each wagon is
+   narrower, so the wheel diameter shrinks with the wagon count instead
+   of staying fixed and colliding/clustering in the middle */
+.wagon .wheels{--wheel:clamp(20px,4.2vw,30px);width:100%;align-self:stretch;flex:0 0 auto;
+  margin-top:0;transform:translateY(42%)}
+.answers[data-n="3"] .wagon .wheels{--wheel:min(clamp(20px,4.2vw,30px),8vw)}
+.answers[data-n="4"] .wagon .wheels{--wheel:min(clamp(20px,4.2vw,30px),6.2vw);padding:0 13%}
+.answers[data-n="5"] .wagon .wheels{--wheel:min(clamp(20px,4.2vw,30px),4.6vw);padding:0 12%}
+.wagon .wheel{--rot:0deg;flex:0 0 var(--wheel);width:var(--wheel);height:var(--wheel)}
+.fly{position:fixed;z-index:90;pointer-events:none;margin:0}
+.wagon.hinting{animation:pulse 0.55s ease-in-out 3;outline:5px solid #ffb703}
+.wagon.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.ghost{position:fixed;z-index:90;pointer-events:none;opacity:.92;transform:translate(-50%,-60%) scale(1.05)}
+.feedback{text-align:center;font-size:clamp(22px,5.4vw,34px);font-weight:900;min-height:1.5em;margin:26px 8px 0}
+body.playwrite .feedback{font-size:clamp(19px,4.8vw,29px);line-height:1.5}
+/* summary */
+.summary{text-align:center}
+.summary .big{font-size:clamp(56px,13vw,96px);line-height:1.15}
+.summary .stars{font-size:clamp(26px,6vw,40px);font-weight:900;margin:4px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:760px;margin:0 auto 20px}
+.chip{background:#fff;border:3px solid var(--line);border-radius:16px;padding:8px 14px;font-weight:900;
+  font-size:clamp(17px,4vw,22px);display:flex;gap:8px;align-items:center}
+.chip img{width:34px;height:34px;object-fit:contain}
+body.playwrite .chip{font-size:clamp(15px,3.6vw,19px)}
+.bigbtn{border:4px solid #fff;border-radius:999px;padding:14px 34px;margin:6px;cursor:pointer;color:var(--ink);
+  font-family:"Fredoka",sans-serif;font-weight:600;font-size:clamp(20px,4.8vw,27px);
+  box-shadow:0 6px 0 rgba(61,52,139,.16);transition:transform .12s}
+body.playwrite .bigbtn{font-family:"Playwrite ES",cursive;font-size:clamp(18px,4.2vw,23px);padding:16px 34px}
+.bigbtn:active{transform:scale(.94)}
+.b-green{background:#b7e4c7}.b-blue{background:#bde0fe}.b-yellow{background:#ffe9a8}
+/* settings */
+.overlay{position:fixed;inset:0;background:rgba(61,52,139,.35);z-index:80;display:none;
+  align-items:center;justify-content:center;padding:14px}
+.overlay.open{display:flex}
+.modal{background:var(--card);border-radius:26px;border:4px solid #fff;max-width:520px;width:100%;
+  max-height:92dvh;overflow:auto;padding:20px 20px 16px;box-shadow:0 14px 40px rgba(61,52,139,.3)}
+.modal h2{margin:0 0 14px;text-align:center;font-family:"Fredoka",sans-serif;font-size:30px;font-weight:600}
+body.playwrite .modal h2{font-family:"Playwrite ES",cursive;font-size:25px}
+.setrow{margin-bottom:16px}
+.setlabel{font-weight:900;font-size:18px;margin-bottom:8px}
+body.playwrite .setlabel{font-size:16px}
+.seg{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px}
+.seg button{flex:1 1 0;min-width:0;border:3px solid var(--line);background:#fff;border-radius:14px;
+  padding:12px 4px;font-weight:900;font-size:17px;color:var(--ink);cursor:pointer;font-family:inherit}
+body.playwrite .seg button{font-size:15px;padding:14px 4px}
+.seg button.on{background:#ffe9a8;border-color:#ffb703}
+select{width:100%;padding:13px;border-radius:14px;border:3px solid var(--line);font-size:18px;
+  font-weight:900;color:var(--ink);background:#fff;font-family:inherit}
+.pdfbtn{width:100%;margin-top:2px}
+.pdferr{color:#c0392b;font-weight:900;text-align:center;min-height:1.3em;margin-top:8px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){
+  .hero,.slot.next .slot-body,.slot.filled .slot-body{animation:none}
+  .train.moving .puff{animation:none;opacity:0}
+}
+@media (max-width:480px){
+  .wrap{padding:10px 8px 24px}
+  .hud{margin-right:112px;justify-content:flex-start}
+  .hud span{padding:5px 11px}
+  h1{margin-right:60px;margin-left:60px}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="iconbtn" id="btnSettings" aria-label="⚙️">⚙️</button>
+  <button class="iconbtn" id="btnFull" aria-label="⛶">⛶</button>
+</div>
+
+<div class="wrap">
+  <!-- HOME -->
+  <section id="screenHome">
+    <h1 id="homeTitle">Tren de sílabas</h1>
+    <div class="hero" aria-hidden="true">🚂🚃🚃</div>
+    <div class="stations" id="stationRow"></div>
+  </section>
+
+  <!-- GAME -->
+  <section id="screenGame" class="hidden">
+    <div class="hud">
+      <span id="hudStation">🚉 1</span>
+      <span id="hudRound">1/10</span>
+      <span id="hudStars">⭐ 0</span>
+    </div>
+    <div class="tools">
+      <button class="toolbtn" id="btnListen" aria-label="🔊">🔊</button>
+      <button class="toolbtn" id="btnHint" aria-label="💡">💡</button>
+    </div>
+    <p class="instruction" id="instruction"></p>
+    <div class="scene">
+      <div class="train" id="train"></div>
+      <div class="track" aria-hidden="true"></div>
+    </div>
+    <div class="answers" id="answers"></div>
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+  </section>
+
+  <!-- SUMMARY -->
+  <section id="screenSummary" class="hidden summary">
+    <div class="big" aria-hidden="true">🚉🎉</div>
+    <h1 id="summaryTitle"></h1>
+    <p class="stars" id="summaryStars"></p>
+    <div class="chips" id="summaryChips"></div>
+    <button class="bigbtn b-green" id="btnAgain"></button>
+    <button class="bigbtn b-blue" id="btnStations"></button>
+  </section>
+</div>
+
+<!-- SETTINGS -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 id="setTitle">⚙️</h2>
+    <div class="setrow">
+      <div class="setlabel" id="labLang"></div>
+      <select id="selLang">
+        <option value="es">Castellano</option>
+        <option value="gl">Galego</option>
+        <option value="en">English</option>
+        <option value="ca">Català</option>
+        <option value="eu">Euskara</option>
+        <option value="pt">Português</option>
+        <option value="fr">Français</option>
+      </select>
+    </div>
+    <div class="setrow">
+      <div class="setlabel" id="labCase"></div>
+      <div class="seg" id="segCase">
+        <button data-v="normal"></button><button data-v="upper"></button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div class="setlabel" id="labFont"></div>
+      <div class="seg" id="segFont">
+        <button data-v="normal"></button><button data-v="playwrite">Playwrite</button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div class="setlabel" id="labImg"></div>
+      <div class="seg" id="segImg">
+        <button data-v="emoji"></button><button data-v="arasaac">ARASAAC</button>
+      </div>
+    </div>
+    <button class="bigbtn b-yellow pdfbtn" id="btnPdf"></button>
+    <p class="pdferr" id="pdfErr"></p>
+    <div style="text-align:center"><button class="bigbtn b-blue" id="btnClose"></button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ DATA ============
+   entry: [word, [syllables], emoji, arasaacSpanishKeyword, article]
+   ARASAAC lookup is ALWAYS in Spanish (verbs would be infinitive). */
+var DATA = {
+es:{voice:"es-ES",title:"Tren de sílabas",instruction:"Engancha los vagones en orden",
+  stations:["2 vagones","3 vagones","Con intrusos"],praise:"¡Muy bien!",wrong:"Prueba otra vez",
+  syl:"la sílaba {s}",summary:"¡Has llegado a la estación!",again:"🔁 Otra vez",toStations:"🚉 Estaciones",
+  settings:"Ajustes",lang:"Idioma",textCase:"Texto",normal:"Normal",upper:"MAYÚSCULAS",
+  font:"Tipografía",fontNormal:"Normal",images:"Imágenes",imgDefault:"Dibujos",
+  pdf:"🎫 Billete PDF",close:"Cerrar",pdfErr:"No se pudo crear el PDF. Prueba otra vez.",
+  ticket:"Billete de sílabas",cut:"✂️ Recorta y pega las sílabas",
+  l1:[["casa",["ca","sa"],"🏠","casa","la"],["gato",["ga","to"],"🐱","gato","el"],
+      ["mesa",["me","sa"],"🪑","mesa","la"],["luna",["lu","na"],"🌙","luna","la"],
+      ["pato",["pa","to"],"🦆","pato","el"],["perro",["pe","rro"],"🐶","perro","el"],
+      ["libro",["li","bro"],"📖","libro","el"],["silla",["si","lla"],"🪑","silla","la"],
+      ["vaca",["va","ca"],"🐮","vaca","la"],["oso",["o","so"],"🐻","oso","el"]],
+  l2:[["zapato",["za","pa","to"],"👞","zapato","el"],["pelota",["pe","lo","ta"],"⚽","pelota","la"],
+      ["plátano",["plá","ta","no"],"🍌","plátano","el"],["tomate",["to","ma","te"],"🍅","tomate","el"],
+      ["gallina",["ga","lli","na"],"🐔","gallina","la"],["manzana",["man","za","na"],"🍎","manzana","la"],
+      ["ventana",["ven","ta","na"],"🪟","ventana","la"],["cuchara",["cu","cha","ra"],"🥄","cuchara","la"],
+      ["conejo",["co","ne","jo"],"🐰","conejo","el"],["tortuga",["tor","tu","ga"],"🐢","tortuga","la"]]},
+gl:{voice:"gl-ES",title:"Tren de sílabas",instruction:"Engancha os vagóns en orde",
+  stations:["2 vagóns","3 vagóns","Con intrusos"],praise:"Parabéns!",wrong:"Téntao outra vez",
+  syl:"a sílaba {s}",summary:"Chegaches á estación!",again:"🔁 Outra vez",toStations:"🚉 Estacións",
+  settings:"Axustes",lang:"Idioma",textCase:"Texto",normal:"Normal",upper:"MAIÚSCULAS",
+  font:"Tipografía",fontNormal:"Normal",images:"Imaxes",imgDefault:"Debuxos",
+  pdf:"🎫 Billete PDF",close:"Pechar",pdfErr:"Non se puido crear o PDF. Téntao outra vez.",
+  ticket:"Billete de sílabas",cut:"✂️ Recorta e pega as sílabas",
+  l1:[["casa",["ca","sa"],"🏠","casa","a"],["gato",["ga","to"],"🐱","gato","o"],
+      ["mesa",["me","sa"],"🪑","mesa","a"],["lúa",["lú","a"],"🌙","luna","a"],
+      ["ponte",["pon","te"],"🌉","puente","a"],["neno",["ne","no"],"👦","niño","o"],
+      ["libro",["li","bro"],"📖","libro","o"],["porta",["por","ta"],"🚪","puerta","a"],
+      ["vaca",["va","ca"],"🐮","vaca","a"],["oso",["o","so"],"🐻","oso","o"]],
+  l2:[["zapato",["za","pa","to"],"👞","zapato","o"],["pelota",["pe","lo","ta"],"⚽","pelota","a"],
+      ["banana",["ba","na","na"],"🍌","plátano","a"],["tomate",["to","ma","te"],"🍅","tomate","o"],
+      ["galiña",["ga","li","ña"],"🐔","gallina","a"],["cadeira",["ca","dei","ra"],"🪑","silla","a"],
+      ["xanela",["xa","ne","la"],"🪟","ventana","a"],["menina",["me","ni","na"],"👧","niña","a"],
+      ["coello",["co","e","llo"],"🐰","conejo","o"],["parrulo",["pa","rru","lo"],"🦆","pato","o"]]},
+en:{voice:"en-GB",title:"Syllable Train",instruction:"Hook the wagons in order",
+  stations:["2 wagons","3 wagons","With intruders"],praise:"Well done!",wrong:"Try again",
+  syl:"the syllable {s}",summary:"You reached the station!",again:"🔁 Play again",toStations:"🚉 Stations",
+  settings:"Settings",lang:"Language",textCase:"Text",normal:"Normal",upper:"UPPERCASE",
+  font:"Font",fontNormal:"Normal",images:"Images",imgDefault:"Pictures",
+  pdf:"🎫 PDF ticket",close:"Close",pdfErr:"The PDF could not be created. Try again.",
+  ticket:"Syllable ticket",cut:"✂️ Cut out and paste the syllables",
+  l1:[["apple",["ap","ple"],"🍎","manzana","the"],["tiger",["ti","ger"],"🐯","tigre","the"],
+      ["table",["ta","ble"],"🪑","mesa","the"],["flower",["flow","er"],"🌸","flor","the"],
+      ["chicken",["chick","en"],"🐔","gallina","the"],["puppy",["pup","py"],"🐶","perro","the"],
+      ["rabbit",["rab","bit"],"🐰","conejo","the"],["window",["win","dow"],"🪟","ventana","the"],
+      ["pencil",["pen","cil"],"✏️","lápiz","the"],["monkey",["mon","key"],"🐵","mono","the"]],
+  l2:[["banana",["ba","na","na"],"🍌","plátano","the"],["elephant",["el","e","phant"],"🐘","elefante","the"],
+      ["tomato",["to","ma","to"],"🍅","tomate","the"],["potato",["po","ta","to"],"🥔","patata","the"],
+      ["umbrella",["um","brel","la"],"☂️","paraguas","the"],["butterfly",["but","ter","fly"],"🦋","mariposa","the"],
+      ["computer",["com","pu","ter"],"💻","ordenador","the"],["kangaroo",["kan","ga","roo"],"🦘","canguro","the"],
+      ["octopus",["oc","to","pus"],"🐙","pulpo","the"],["dinosaur",["di","no","saur"],"🦕","dinosaurio","the"]]},
+ca:{voice:"ca-ES",title:"Tren de síl·labes",instruction:"Enganxa els vagons en ordre",
+  stations:["2 vagons","3 vagons","Amb intrusos"],praise:"Molt bé!",wrong:"Torna-ho a provar",
+  syl:"la síl·laba {s}",summary:"Has arribat a l'estació!",again:"🔁 Una altra vegada",toStations:"🚉 Estacions",
+  settings:"Ajustos",lang:"Idioma",textCase:"Text",normal:"Normal",upper:"MAJÚSCULES",
+  font:"Tipografia",fontNormal:"Normal",images:"Imatges",imgDefault:"Dibuixos",
+  pdf:"🎫 Bitllet PDF",close:"Tancar",pdfErr:"No s'ha pogut crear el PDF. Torna-ho a provar.",
+  ticket:"Bitllet de síl·labes",cut:"✂️ Retalla i enganxa les síl·labes",
+  l1:[["casa",["ca","sa"],"🏠","casa","la"],["porta",["por","ta"],"🚪","puerta","la"],
+      ["taula",["tau","la"],"🪑","mesa","la"],["lluna",["llu","na"],"🌙","luna","la"],
+      ["ànec",["à","nec"],"🦆","pato","l'"],["nena",["ne","na"],"👧","niña","la"],
+      ["llibre",["lli","bre"],"📖","libro","el"],["poma",["po","ma"],"🍎","manzana","la"],
+      ["vaca",["va","ca"],"🐮","vaca","la"],["dia",["di","a"],"🌞","día","el"]],
+  l2:[["sabata",["sa","ba","ta"],"👞","zapato","la"],["pilota",["pi","lo","ta"],"⚽","pelota","la"],
+      ["banana",["ba","na","na"],"🍌","plátano","la"],["tomàquet",["to","mà","quet"],"🍅","tomate","el"],
+      ["gallina",["ga","lli","na"],"🐔","gallina","la"],["elefant",["e","le","fant"],"🐘","elefante","l'"],
+      ["finestra",["fi","nes","tra"],"🪟","ventana","la"],["cullera",["cu","lle","ra"],"🥄","cuchara","la"],
+      ["girafa",["gi","ra","fa"],"🦒","jirafa","la"],["tortuga",["tor","tu","ga"],"🐢","tortuga","la"]]},
+eu:{voice:"eu-ES",title:"Silaba-trena",instruction:"Lot itzazu bagoiak ordenan",
+  stations:["2 bagoi","3 bagoi","Intrusoekin"],praise:"Oso ondo!",wrong:"Saiatu berriro",
+  syl:"{s} silaba",summary:"Geltokira iritsi zara!",again:"🔁 Berriro",toStations:"🚉 Geltokiak",
+  settings:"Ezarpenak",lang:"Hizkuntza",textCase:"Testua",normal:"Normala",upper:"MAIUSKULAK",
+  font:"Tipografia",fontNormal:"Normala",images:"Irudiak",imgDefault:"Marrazkiak",
+  pdf:"🎫 PDF txartela",close:"Itxi",pdfErr:"Ezin izan da PDFa sortu. Saiatu berriro.",
+  ticket:"Silaba-txartela",cut:"✂️ Moztu eta itsatsi silabak",
+  l1:[["etxe",["e","txe"],"🏠","casa",""],["katu",["ka","tu"],"🐱","gato",""],
+      ["mahai",["ma","hai"],"🪑","mesa",""],["lore",["lo","re"],"🌸","flor",""],
+      ["ate",["a","te"],"🚪","puerta",""],["txakur",["txa","kur"],"🐶","perro",""],
+      ["neska",["nes","ka"],"👧","niña",""],["aulki",["aul","ki"],"🪑","silla",""],
+      ["mutil",["mu","til"],"👦","niño",""],["sagar",["sa","gar"],"🍎","manzana",""]],
+  l2:[["zapata",["za","pa","ta"],"👞","zapato",""],["pilota",["pi","lo","ta"],"⚽","pelota",""],
+      ["banana",["ba","na","na"],"🍌","plátano",""],["ilargi",["i","lar","gi"],"🌙","luna",""],
+      ["oiloa",["oi","lo","a"],"🐔","gallina",""],["liburu",["li","bu","ru"],"📖","libro",""],
+      ["ahate",["a","ha","te"],"🦆","pato",""],["koilara",["koi","la","ra"],"🥄","cuchara",""],
+      ["eguzki",["e","guz","ki"],"☀️","sol",""],["dortoka",["dor","to","ka"],"🐢","tortuga",""]]},
+pt:{voice:"pt-PT",title:"Comboio das sílabas",instruction:"Engata as carruagens por ordem",
+  stations:["2 carruagens","3 carruagens","Com intrusos"],praise:"Muito bem!",wrong:"Tenta outra vez",
+  syl:"a sílaba {s}",summary:"Chegaste à estação!",again:"🔁 Outra vez",toStations:"🚉 Estações",
+  settings:"Definições",lang:"Idioma",textCase:"Texto",normal:"Normal",upper:"MAIÚSCULAS",
+  font:"Tipografia",fontNormal:"Normal",images:"Imagens",imgDefault:"Desenhos",
+  pdf:"🎫 Bilhete PDF",close:"Fechar",pdfErr:"Não foi possível criar o PDF. Tenta outra vez.",
+  ticket:"Bilhete de sílabas",cut:"✂️ Recorta e cola as sílabas",
+  l1:[["casa",["ca","sa"],"🏠","casa","a"],["gato",["ga","to"],"🐱","gato","o"],
+      ["mesa",["me","sa"],"🪑","mesa","a"],["lua",["lu","a"],"🌙","luna","a"],
+      ["pato",["pa","to"],"🦆","pato","o"],["porta",["por","ta"],"🚪","puerta","a"],
+      ["livro",["li","vro"],"📖","libro","o"],["ponte",["pon","te"],"🌉","puente","a"],
+      ["vaca",["va","ca"],"🐮","vaca","a"],["urso",["ur","so"],"🐻","oso","o"]],
+  l2:[["sapato",["sa","pa","to"],"👞","zapato","o"],["cadeira",["ca","dei","ra"],"🪑","silla","a"],
+      ["banana",["ba","na","na"],"🍌","plátano","a"],["tomate",["to","ma","te"],"🍅","tomate","o"],
+      ["galinha",["ga","li","nha"],"🐔","gallina","a"],["menino",["me","ni","no"],"👦","niño","o"],
+      ["janela",["ja","ne","la"],"🪟","ventana","a"],["pássaro",["pás","sa","ro"],"🐦","pájaro","o"],
+      ["coelho",["co","e","lho"],"🐰","conejo","o"],["menina",["me","ni","na"],"👧","niña","a"]]},
+fr:{voice:"fr-FR",title:"Train des syllabes",instruction:"Accroche les wagons dans l'ordre",
+  stations:["2 wagons","3 wagons","Avec intrus"],praise:"Très bien !",wrong:"Essaie encore",
+  syl:"la syllabe {s}",summary:"Tu es arrivé à la gare !",again:"🔁 Encore",toStations:"🚉 Gares",
+  settings:"Réglages",lang:"Langue",textCase:"Texte",normal:"Normal",upper:"MAJUSCULES",
+  font:"Typographie",fontNormal:"Normale",images:"Images",imgDefault:"Dessins",
+  pdf:"🎫 Billet PDF",close:"Fermer",pdfErr:"Le PDF n'a pas pu être créé. Essaie encore.",
+  ticket:"Billet de syllabes",cut:"✂️ Découpe et colle les syllabes",
+  l1:[["maison",["mai","son"],"🏠","casa","la"],["porte",["por","te"],"🚪","puerta","la"],
+      ["table",["ta","ble"],"🪑","mesa","la"],["lune",["lu","ne"],"🌙","luna","la"],
+      ["canard",["ca","nard"],"🦆","pato","le"],["soleil",["so","leil"],"☀️","sol","le"],
+      ["livre",["li","vre"],"📖","libro","le"],["chaise",["chai","se"],"🪑","silla","la"],
+      ["vache",["va","che"],"🐮","vaca","la"],["pomme",["pom","me"],"🍎","manzana","la"]],
+  l2:[["éléphant",["é","lé","phant"],"🐘","elefante","l'"],["parapluie",["pa","ra","pluie"],"☂️","paraguas","le"],
+      ["banane",["ba","na","ne"],"🍌","plátano","la"],["tomate",["to","ma","te"],"🍅","tomate","la"],
+      ["papillon",["pa","pil","lon"],"🦋","mariposa","le"],["fenêtre",["fe","nê","tre"],"🪟","ventana","la"],
+      ["girafe",["gi","ra","fe"],"🦒","jirafa","la"],["kangourou",["kan","gou","rou"],"🦘","canguro","le"],
+      ["chocolat",["cho","co","lat"],"🍫","chocolate","le"],["téléphone",["té","lé","phone"],"📞","teléfono","le"]]}
+};
+
+/* ============ state ============ */
+var cfg={lang:"es",upper:false,playwrite:false,arasaac:false};
+try{var saved=JSON.parse(localStorage.getItem("tren-silabas-cfg")||"null");if(saved)cfg=Object.assign(cfg,saved);}catch(e){}
+var station=1,rounds=[],idx=0,busy=false,started=false;
+var COLORS=["#ffd6e0","#c8f2dc","#cde7ff","#fff0b3","#e6dcff"];
+var $=function(id){return document.getElementById(id)};
+function L(){return DATA[cfg.lang]}
+function tc(s){return cfg.upper?String(s).toLocaleUpperCase(cfg.lang):String(s)}
+function saveCfg(){try{localStorage.setItem("tren-silabas-cfg",JSON.stringify(cfg))}catch(e){}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function poolFor(st,lang){var d=DATA[lang];return st===1?d.l1:(st===2?d.l2:d.l1.concat(d.l2))}
+function spokenWord(e){var a=e[4];if(!a)return e[0];return a.endsWith("'")?a+e[0]:a+" "+e[0]}
+function sylPhrase(s){return L().syl.replace("{s}",s)}
+
+/* ============ voice: sequential queue, never cancel ============ */
+var voiceChain=Promise.resolve();
+function speak(text){
+  var run=function(){return new Promise(function(resolve){
+    if(!("speechSynthesis" in window)){setTimeout(resolve,350);return}
+    var done=false,finish=function(){if(!done){done=true;resolve()}};
+    try{
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang=L().voice;u.rate=0.92;u.pitch=1.05;
+      var vs=speechSynthesis.getVoices()||[];
+      var v=vs.find(function(x){return x.lang&&x.lang.toLowerCase().startsWith(cfg.lang)})||
+            vs.find(function(x){return x.lang&&x.lang.toLowerCase().startsWith(L().voice.slice(0,2))});
+      if(v)u.voice=v;
+      u.onend=finish;u.onerror=finish;
+      var est=Math.max(700,text.length*95),t0=Date.now();
+      speechSynthesis.speak(u); /* queued; never cancel() */
+      var poll=setInterval(function(){
+        if(done){clearInterval(poll);return}
+        if(Date.now()-t0>=est&&!speechSynthesis.speaking&&!speechSynthesis.pending){
+          clearInterval(poll);finish();
+        }
+      },200);
+      setTimeout(finish,est+3000);
+    }catch(e){setTimeout(finish,350)}
+  })};
+  voiceChain=voiceChain.then(run,run);
+  return voiceChain;
+}
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+
+/* ============ ARASAAC (search always in Spanish) ============ */
+var arasaacCache={};
+function arasaacUrl(keyword){
+  if(keyword in arasaacCache)return Promise.resolve(arasaacCache[keyword]);
+  arasaacCache[keyword]=null;
+  return fetch("https://api.arasaac.org/v1/pictograms/es/search/"+encodeURIComponent(keyword))
+    .then(function(r){return r.ok?r.json():[]})
+    .then(function(list){
+      if(list&&list.length&&list[0]._id)
+        arasaacCache[keyword]="https://static.arasaac.org/pictograms/"+list[0]._id+"/"+list[0]._id+"_500.png";
+      return arasaacCache[keyword];
+    }).catch(function(){return null});
+}
+function picHTML(e){
+  if(cfg.arasaac&&arasaacCache[e[3]])
+    return '<img src="'+arasaacCache[e[3]]+'" alt="'+e[0]+'">';
+  return '<span aria-hidden="true">'+e[2]+'</span>';
+}
+function ensureArasaac(entries){
+  if(!cfg.arasaac)return;
+  Promise.all(entries.map(function(e){return arasaacUrl(e[3])})).then(function(){renderAll(false)});
+}
+
+/* ============ rounds ============ */
+function makeOptions(entry,st,lang){
+  var opts=entry[1].map(function(s){return{syl:s,used:false}});
+  if(st===3){
+    var all=[];
+    poolFor(3,lang).forEach(function(e){e[1].forEach(function(s){
+      if(entry[1].indexOf(s)<0&&all.indexOf(s)<0)all.push(s)})});
+    shuffle(all).slice(0,2).forEach(function(s){opts.push({syl:s,used:false,intruder:true})});
+  }
+  for(var k=0;k<12;k++){
+    opts=shuffle(opts);
+    var same=opts.length===entry[1].length&&opts.every(function(o,i){return o.syl===entry[1][i]});
+    if(!same)break;
+  }
+  return opts;
+}
+function startStation(st){
+  station=st;started=true;busy=false;
+  var pool=poolFor(st,cfg.lang);
+  var order=shuffle(pool.map(function(_,i){return i})).slice(0,10);
+  rounds=order.map(function(pi){
+    return{poolIdx:pi,entry:pool[pi],options:makeOptions(pool[pi],st,cfg.lang),
+           placed:0,errors:0,star:false,done:false};
+  });
+  idx=0;busy=true;
+  show("game");renderAll(false);
+  ensureArasaac(rounds.map(function(r){return r.entry}));
+  arriveTrain().then(function(){
+    busy=false;
+    speak(spokenWord(rounds[0].entry));
+  });
+}
+function cur(){return rounds[idx]}
+function stars(){return rounds.filter(function(r){return r.star}).length}
+
+/* ============ train animation ============
+   The locomotive faces left and the wagons trail to its right in reading
+   order, so travel is leftwards: depart to the left accelerating, next
+   train enters from the right braking to a stop. One rAF loop moves the
+   whole train (loco + wagons stay coupled) and rotates every wheel by
+   dx/radius, so rolling never slips or runs backwards. */
+var WHEELS='<span class="wheels" aria-hidden="true"><span class="wheel"></span><span class="wheel"></span></span>';
+/* drag/flight clones live outside .answers, so copy the wagon's current
+   wheel size and side padding or the wheels would resize mid-gesture */
+function keepWheelSize(src,clone){
+  var sw=src.querySelector(".wheels"),cw=clone.querySelector(".wheels"),wheel=src.querySelector(".wheel");
+  if(!sw||!cw||!wheel)return;
+  cw.style.setProperty("--wheel",wheel.getBoundingClientRect().width+"px");
+  cw.style.paddingLeft=getComputedStyle(sw).paddingLeft;
+  cw.style.paddingRight=getComputedStyle(sw).paddingRight;
+}
+var trainX=0,wheelAngle=0;
+var reducedMotion=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function wheelRadius(){
+  var w=document.querySelector("#train .wheel");
+  return w&&w.offsetWidth?w.offsetWidth/2:15;
+}
+function setTrainX(x){
+  var dx=x-trainX;trainX=x;
+  wheelAngle+=dx/wheelRadius()*180/Math.PI; /* leftwards dx<0 => anticlockwise */
+  var t=$("train");
+  t.style.transform="translateX("+x+"px)";
+  t.style.setProperty("--rot",wheelAngle+"deg");
+}
+function animateTrain(to,dur,ease){
+  return new Promise(function(resolve){
+    if(reducedMotion||dur<=0){setTrainX(to);resolve();return}
+    var from=trainX,t0=null,train=$("train");
+    train.classList.add("moving");
+    function frame(ts){
+      if(t0===null)t0=ts;
+      var t=Math.min(1,(ts-t0)/dur);
+      setTrainX(from+(to-from)*ease(t));
+      if(t<1)requestAnimationFrame(frame);
+      else{train.classList.remove("moving");resolve()}
+    }
+    requestAnimationFrame(frame);
+  });
+}
+var easeDepart=function(t){return Math.pow(t,1.6)};        /* gentle pull-away */
+var easeArrive=function(t){return 1-Math.pow(1-t,1.8)};    /* braking to a stop */
+function exitX(){ /* fully off the left edge of the screen */
+  var r=$("train").getBoundingClientRect();
+  return trainX-(r.right+50);
+}
+function entryX(){ /* fully off the right edge of the screen */
+  var r=$("train").getBoundingClientRect();
+  return trainX+(window.innerWidth-r.left+50);
+}
+function departTrain(){return animateTrain(exitX(),1300,easeDepart)}
+function arriveTrain(){
+  setTrainX(entryX());
+  return animateTrain(0,1150,easeArrive);
+}
+/* tapped/dragged wagon flies from where it is to its slot, then lands */
+function flyToSlot(el,srcRect,slotEl){
+  return new Promise(function(resolve){
+    if(reducedMotion||!el||!srcRect||!slotEl){resolve();return}
+    var body=slotEl.querySelector(".slot-body");
+    var dst=body.getBoundingClientRect();
+    if(!dst.width){resolve();return}
+    slotEl.classList.add("landing");
+    var clone=el.cloneNode(true);
+    clone.className="wagon fly";
+    clone.style.left=srcRect.left+"px";clone.style.top=srcRect.top+"px";
+    clone.style.width=srcRect.width+"px";clone.style.height=srcRect.height+"px";
+    keepWheelSize(el,clone);
+    document.body.appendChild(clone);
+    var dx=dst.left-srcRect.left,dy=dst.top-srcRect.top;
+    var finished=false;
+    var done=function(){
+      if(finished)return;finished=true;
+      clone.remove();slotEl.classList.remove("landing");resolve();
+    };
+    if(clone.animate){
+      var anim=clone.animate([
+        {transform:"translate(0,0) scale(1,1)"},
+        {transform:"translate("+dx+"px,"+(dy-14)+"px) scale("+(dst.width/srcRect.width)+","+(dst.height/srcRect.height)+")",offset:0.82},
+        {transform:"translate("+dx+"px,"+dy+"px) scale("+(dst.width/srcRect.width)+","+(dst.height/srcRect.height)+")"}
+      ],{duration:420,easing:"cubic-bezier(.25,.8,.35,1)"});
+      anim.onfinish=done;anim.oncancel=done;
+      setTimeout(done,700); /* safety: never leave a clone behind */
+    }else setTimeout(done,60);
+  });
+}
+
+/* ============ render ============ */
+function show(name){
+  $("screenHome").classList.toggle("hidden",name!=="home");
+  $("screenGame").classList.toggle("hidden",name!=="game");
+  $("screenSummary").classList.toggle("hidden",name!=="summary");
+}
+function renderStatic(){
+  document.documentElement.lang=cfg.lang;
+  document.title=tc(L().title);
+  document.body.classList.toggle("playwrite",cfg.playwrite);
+  $("homeTitle").textContent=tc(L().title);
+  $("instruction").textContent=tc(L().instruction);
+  var row=$("stationRow");row.innerHTML="";
+  L().stations.forEach(function(lab,i){
+    var b=document.createElement("button");
+    b.className="station s"+(i+1);
+    b.innerHTML='<div class="num">'+(i+1)+'</div><div class="wag" aria-hidden="true">🚃'+(i>0?"🚃":"")+(i>1?"🚃":"")+'</div>'+
+                '<div class="lab"></div>';
+    b.querySelector(".lab").textContent=tc(lab);
+    b.onclick=function(){startStation(i+1)};
+    row.appendChild(b);
+  });
+  $("summaryTitle").textContent=tc(L().summary);
+  $("btnAgain").textContent=tc(L().again);
+  $("btnStations").textContent=tc(L().toStations);
+  /* settings */
+  $("setTitle").textContent="⚙️ "+tc(L().settings);
+  $("labLang").textContent=tc(L().lang);
+  $("labCase").textContent=tc(L().textCase);
+  $("labFont").textContent=tc(L().font);
+  $("labImg").textContent=tc(L().images);
+  $("selLang").value=cfg.lang;
+  seg($("segCase"),[["normal",L().normal],["upper",L().upper]],cfg.upper?"upper":"normal");
+  seg($("segFont"),[["normal",L().fontNormal],["playwrite","Playwrite"]],cfg.playwrite?"playwrite":"normal");
+  seg($("segImg"),[["emoji",L().imgDefault],["arasaac","ARASAAC"]],cfg.arasaac?"arasaac":"emoji");
+  $("btnPdf").textContent=tc(L().pdf);
+  $("btnClose").textContent=tc(L().close);
+}
+function seg(el,items,on){
+  el.innerHTML="";
+  items.forEach(function(it){
+    var b=document.createElement("button");
+    b.dataset.v=it[0];b.textContent=tc(it[1]);
+    b.className=it[0]===on?"on":"";
+    el.appendChild(b);
+  });
+}
+function renderGame(){
+  if(!rounds.length)return;
+  var r=cur(),e=r.entry;
+  $("hudStation").textContent="🚉 "+station;
+  $("hudRound").textContent=(idx+1)+"/10";
+  $("hudStars").textContent="⭐ "+stars();
+  var train=$("train");train.innerHTML="";
+  var loco=document.createElement("div");loco.className="unit loco";
+  loco.innerHTML='<span class="puff" aria-hidden="true"></span>'+
+    '<span class="puff p2" aria-hidden="true"></span>'+
+    '<span class="puff p3" aria-hidden="true"></span>'+
+    '<span class="engine-wrap"><span class="engine" aria-hidden="true">🚂</span></span>'+
+    '<span class="pic">'+picHTML(e)+'</span>'+
+    (e[4]?'<span class="art"></span>':"")+WHEELS;
+  if(e[4])loco.querySelector(".art").textContent=e[4].toLocaleUpperCase(cfg.lang);
+  train.appendChild(loco);
+  e[1].forEach(function(s,i){
+    var d=document.createElement("div");
+    d.className="unit slot"+(i<r.placed?" filled":(i===r.placed&&!r.done?" next":""));
+    d.innerHTML='<div class="slot-body"></div>'+WHEELS;
+    if(i<r.placed){
+      var body=d.querySelector(".slot-body");
+      body.textContent=tc(s);body.style.background=(r.placedColors&&r.placedColors[i])||COLORS[i%COLORS.length];
+    }
+    d.dataset.slot=i;
+    train.appendChild(d);
+  });
+  var ans=$("answers");ans.innerHTML="";ans.dataset.n=r.options.length;
+  r.options.forEach(function(o,i){
+    var b=document.createElement("button");
+    b.className="wagon"+(o.used?" used":"");
+    b.style.background=COLORS[i%COLORS.length];
+    b.innerHTML='<span class="wtext"></span>'+WHEELS;
+    b.querySelector(".wtext").textContent=tc(o.syl);
+    b.dataset.opt=i;
+    attachDrag(b,i);
+    ans.appendChild(b);
+  });
+}
+function renderSummary(){
+  $("summaryStars").textContent="⭐ "+stars()+" / 10";
+  var chips=$("summaryChips");chips.innerHTML="";
+  rounds.forEach(function(r){
+    var c=document.createElement("span");c.className="chip";
+    c.innerHTML=picHTML(r.entry)+"<span></span>";
+    c.querySelector("span:last-child").textContent=
+      tc(r.entry[1].join("·"))+(r.star?" ⭐":"");
+    chips.appendChild(c);
+  });
+}
+function renderAll(summary){
+  renderStatic();
+  if(!$("screenGame").classList.contains("hidden"))renderGame();
+  if(summary||!$("screenSummary").classList.contains("hidden"))renderSummary();
+}
+
+/* ============ play ============ */
+function attempt(optIdx,el,srcRect){
+  if(busy||!rounds.length)return;
+  var r=cur(),o=r.options[optIdx];
+  if(!o||o.used||r.done)return;
+  var expected=r.entry[1][r.placed];
+  if(o.syl===expected){
+    var from=srcRect||(el?el.getBoundingClientRect():null);
+    o.used=true;
+    if(!r.placedColors)r.placedColors=[];
+    r.placedColors[r.placed]=COLORS[optIdx%COLORS.length];
+    r.placed++;
+    $("feedback").textContent="";
+    renderGame();
+    var slotEl=document.querySelectorAll(".slot")[r.placed-1];
+    var landed=flyToSlot(el,from,slotEl);
+    var p=speak(sylPhrase(o.syl));
+    if(r.placed>=r.entry[1].length){
+      r.done=true;busy=true;
+      if(r.errors===0)r.star=true;
+      $("hudStars").textContent="⭐ "+stars();
+      $("feedback").textContent=(r.star?"⭐ ":"🎉 ")+tc(L().praise)+" "+tc(r.entry[0]);
+      /* train stays put while the voice finishes, then departs left;
+         the next train enters from the right and only once it has
+         stopped is the new word spoken. Voice is never cut off. */
+      Promise.all([landed,p])
+       .then(function(){return speak(L().praise+" "+spokenWord(r.entry))})
+       .then(function(){return new Promise(function(res){setTimeout(res,350)})})
+       .then(function(){return departTrain()})
+       .then(function(){
+          $("feedback").textContent="";
+          if(idx<rounds.length-1){
+            idx++;renderGame();
+            return arriveTrain().then(function(){
+              busy=false;
+              speak(spokenWord(cur().entry));
+            });
+          }
+          busy=false;
+          show("summary");renderAll(true);
+          speak(L().summary);
+        });
+    }
+  }else{
+    r.errors++;
+    if(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}
+    $("feedback").textContent=tc(L().wrong);
+    speak(L().wrong);
+  }
+}
+/* tap + drag (pointer events; tap = press without moving) */
+function attachDrag(el,optIdx){
+  var sx=0,sy=0,ghost=null,moved=false;
+  el.addEventListener("pointerdown",function(ev){
+    sx=ev.clientX;sy=ev.clientY;moved=false;
+    try{el.setPointerCapture(ev.pointerId)}catch(e){}
+  });
+  el.addEventListener("pointermove",function(ev){
+    if(!ev.buttons)return;
+    if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>10){
+      moved=true;
+      if(!ghost){
+        ghost=el.cloneNode(true);ghost.className="wagon ghost";
+        ghost.style.width=el.offsetWidth+"px";ghost.style.height=el.offsetHeight+"px";
+        keepWheelSize(el,ghost);
+        document.body.appendChild(ghost);
+      }
+      ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
+    }
+  });
+  function end(ev){
+    var ghostRect=ghost?ghost.getBoundingClientRect():null;
+    if(ghost){ghost.remove();ghost=null}
+    if(!moved){attempt(optIdx,el);return}
+    var slot=document.querySelector(".slot.next");
+    var hit=false;
+    if(slot){
+      var b=slot.getBoundingClientRect(),pad=26;
+      hit=ev.clientX>b.left-pad&&ev.clientX<b.right+pad&&
+          ev.clientY>b.top-pad&&ev.clientY<b.bottom+pad;
+    }
+    if(hit)attempt(optIdx,el,ghostRect);
+    /* dropped elsewhere: wagon simply returns, no penalty */
+  }
+  el.addEventListener("pointerup",end);
+  el.addEventListener("pointercancel",function(){if(ghost){ghost.remove();ghost=null}});
+}
+$("btnListen").onclick=function(){if(rounds.length&&!busy)speak(spokenWord(cur().entry))};
+$("btnHint").onclick=function(){
+  if(!rounds.length||busy)return;
+  var r=cur(),expected=r.entry[1][r.placed];
+  var i=r.options.findIndex(function(o){return !o.used&&o.syl===expected});
+  var el=document.querySelector('.wagon[data-opt="'+i+'"]');
+  if(el){el.classList.remove("hinting");void el.offsetWidth;el.classList.add("hinting");
+    setTimeout(function(){el.classList.remove("hinting")},1800)}
+  speak(sylPhrase(expected));
+};
+$("btnAgain").onclick=function(){startStation(station)};
+$("btnStations").onclick=function(){show("home");renderStatic()};
+
+/* ============ settings (never wipe progress) ============ */
+$("btnSettings").onclick=function(){$("overlay").classList.add("open");$("pdfErr").textContent=""};
+$("btnClose").onclick=function(){$("overlay").classList.remove("open")};
+$("overlay").addEventListener("click",function(ev){if(ev.target===this)this.classList.remove("open")});
+$("selLang").onchange=function(){
+  cfg.lang=this.value;saveCfg();
+  if(rounds.length){
+    var pool=poolFor(station,cfg.lang);
+    rounds.forEach(function(r){
+      r.entry=pool[r.poolIdx%pool.length];
+      var keep=Math.min(r.placed,r.done?r.entry[1].length:r.entry[1].length-1);
+      if(keep<0)keep=0;
+      r.placed=keep;
+      r.options=makeOptions(r.entry,station,cfg.lang);
+      var need=r.entry[1].slice(0,keep);
+      need.forEach(function(s){
+        var o=r.options.find(function(x){return !x.used&&x.syl===s});
+        if(o)o.used=true;
+      });
+    });
+    ensureArasaac(rounds.map(function(r){return r.entry}));
+  }
+  renderAll(false);
+};
+$("segCase").onclick=function(ev){
+  var v=ev.target.dataset&&ev.target.dataset.v;if(!v)return;
+  cfg.upper=v==="upper";saveCfg();renderAll(false);
+};
+$("segFont").onclick=function(ev){
+  var v=ev.target.dataset&&ev.target.dataset.v;if(!v)return;
+  cfg.playwrite=v==="playwrite";saveCfg();renderAll(false);
+};
+$("segImg").onclick=function(ev){
+  var v=ev.target.dataset&&ev.target.dataset.v;if(!v)return;
+  cfg.arasaac=v==="arasaac";saveCfg();renderAll(false);
+  if(cfg.arasaac&&rounds.length)ensureArasaac(rounds.map(function(r){return r.entry}));
+};
+$("btnFull").onclick=function(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+};
+
+/* ============ PDF ticket: drawn on an A4 canvas, direct download ============ */
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function loadImg(src){
+  return new Promise(function(res){
+    var im=new Image();im.crossOrigin="anonymous";
+    im.onload=function(){res(im)};im.onerror=function(){res(null)};
+    im.src=src;
+  });
+}
+async function makePdf(){
+  $("pdfErr").textContent="";
+  try{
+    var entries=rounds.length?rounds.map(function(r){return r.entry})
+                             :poolFor(station,cfg.lang).slice(0,10);
+    if(cfg.arasaac)await Promise.all(entries.map(function(e){return arasaacUrl(e[3])}));
+    var imgs={};
+    if(cfg.arasaac){
+      for(var i=0;i<entries.length;i++){
+        var u=arasaacCache[entries[i][3]];
+        if(u)imgs[entries[i][3]]=await loadImg(u);
+      }
+    }
+    if(cfg.playwrite&&document.fonts&&document.fonts.load){
+      try{await document.fonts.load('400 40px "Playwrite ES"')}catch(e){}
+    }
+    var W=1240,H=1754; /* A4 at 150 dpi */
+    var cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    var ctx=cv.getContext("2d");
+    var fam=cfg.playwrite?'"Playwrite ES",cursive':'"Nunito",sans-serif';
+    ctx.fillStyle="#fffaf0";ctx.fillRect(0,0,W,H);
+    /* ticket border */
+    ctx.strokeStyle="#ffb703";ctx.lineWidth=6;ctx.setLineDash([18,12]);
+    rr(ctx,36,36,W-72,H-72,36);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle="#3d348b";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.font=(cfg.playwrite?"400 46px ":"900 58px ")+fam; /* smaller title in Playwrite */
+    ctx.fillText("🎫 "+tc(L().ticket)+" 🚂",W/2,104);
+    ctx.font=(cfg.playwrite?"400 30px ":"800 34px ")+fam;
+    ctx.fillStyle="#6c63a6";
+    ctx.fillText(tc(L().stations[station-1]),W/2,158);
+    /* rows: picture (20% smaller) + article text + empty wagons */
+    var top=196,rowH=92,imgS=64; /* 64 = 80px x 0.8 */
+    entries.forEach(function(e,r){
+      var y=top+r*rowH;
+      ctx.fillStyle=r%2?"#f3f0ff":"#ffffff";
+      rr(ctx,64,y,W-128,rowH-12,18);ctx.fill();
+      ctx.strokeStyle="#d9d2f2";ctx.lineWidth=2;ctx.stroke();
+      var im=imgs[e[3]];
+      if(cfg.arasaac&&im){
+        try{ctx.drawImage(im,84,y+(rowH-12-imgS)/2,imgS,imgS)}
+        catch(err){ctx.font=imgS+"px serif";ctx.fillText(e[2],84+imgS/2,y+(rowH-12)/2)}
+      }else{
+        ctx.font=imgS+"px serif";ctx.fillText(e[2],84+imgS/2,y+(rowH-12)/2);
+      }
+      ctx.fillStyle="#3d348b";ctx.textAlign="left";
+      ctx.font=(cfg.playwrite?"400 30px ":"900 34px ")+fam;
+      if(e[4])ctx.fillText(e[4].toLocaleUpperCase(cfg.lang),168,y+(rowH-12)/2);
+      /* empty wagons */
+      var n=e[1].length,bw=Math.min(210,(W-360)/3),bh=62;
+      var x0=W-64-n*bw-(n-1)*16;
+      for(var i=0;i<n;i++){
+        var x=x0+i*(bw+16);
+        ctx.fillStyle=COLORS[i%COLORS.length];
+        rr(ctx,x,y+9,bw,bh,14);ctx.fill();
+        ctx.strokeStyle="#b8aee0";ctx.lineWidth=3;ctx.setLineDash([9,7]);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle="#5a5480";
+        [x+26,x+bw-26].forEach(function(wx){
+          ctx.beginPath();ctx.arc(wx,y+9+bh+8,9,0,7);ctx.fill();
+        });
+      }
+      ctx.textAlign="center";
+    });
+    /* cut-out syllables */
+    var cutY=top+entries.length*rowH+16;
+    ctx.strokeStyle="#c0392b";ctx.lineWidth=3;ctx.setLineDash([14,10]);
+    ctx.beginPath();ctx.moveTo(56,cutY);ctx.lineTo(W-56,cutY);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle="#3d348b";
+    ctx.font=(cfg.playwrite?"400 30px ":"900 34px ")+fam;
+    ctx.fillText(tc(L().cut),W/2,cutY+38);
+    var chips=[];
+    entries.forEach(function(e){e[1].forEach(function(s){chips.push(s)})});
+    chips=shuffle(chips);
+    var cols=chips.length>24?6:5;
+    var cw=(W-128-(cols-1)*14)/cols,ch=64,cy=cutY+72;
+    chips.forEach(function(s,i){
+      var x=64+(i%cols)*(cw+14),y=cy+Math.floor(i/cols)*(ch+12);
+      ctx.fillStyle=COLORS[i%COLORS.length];
+      rr(ctx,x,y,cw,ch,14);ctx.fill();
+      ctx.strokeStyle="#8d84c4";ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle="#3d348b";
+      var fs=cfg.playwrite?34:40;
+      ctx.font=(cfg.playwrite?"400 ":"900 ")+fs+"px "+fam;
+      while(ctx.measureText(tc(s)).width>cw-18&&fs>18){
+        fs-=2;ctx.font=(cfg.playwrite?"400 ":"900 ")+fs+"px "+fam;
+      }
+      ctx.fillText(tc(s),x+cw/2,y+ch/2+2);
+    });
+    /* anti-blank check */
+    var px=ctx.getImageData(0,0,W,H).data,nonWhite=0;
+    for(var p=0;p<px.length;p+=1600){
+      if(px[p]<235||px[p+1]<235||px[p+2]<235)nonWhite++;
+    }
+    if(nonWhite<200)throw new Error("blank");
+    downloadPdf(cv);
+  }catch(e){
+    $("pdfErr").textContent=tc(L().pdfErr);
+  }
+}
+/* minimal one-page A4 PDF embedding the canvas as JPEG (no library) */
+function downloadPdf(cv){
+  var dataUrl=cv.toDataURL("image/jpeg",0.92);
+  var bin=atob(dataUrl.split(",")[1]);
+  var img=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)img[i]=bin.charCodeAt(i);
+  var enc=new TextEncoder(),parts=[],len=0,offsets=[];
+  function push(x){var b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length}
+  function obj(n,body){offsets[n]=len;push(n+" 0 obj\n"+body+"\nendobj\n")}
+  push("%PDF-1.4\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] "+
+        "/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
+  offsets[4]=len;
+  push("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+cv.width+
+       " /Height "+cv.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 "+
+       "/Filter /DCTDecode /Length "+img.length+" >>\nstream\n");
+  push(img);push("\nendstream\nendobj\n");
+  var content="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+  obj(5,"<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+  var xref=len;
+  var x="xref\n0 6\n0000000000 65535 f \n";
+  for(var n=1;n<=5;n++)x+=String(offsets[n]).padStart(10,"0")+" 00000 n \n";
+  push(x+"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+  var blob=new Blob(parts,{type:"application/pdf"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="tren-de-silabas-"+cfg.lang+"-estacion-"+station+".pdf";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+}
+$("btnPdf").onclick=makePdf;
+
+/* debug/test hook (harmless): ?station=1&lang=gl&upper=1&playwrite=1&arasaac=1 */
+(function(){
+  var q=new URLSearchParams(location.search);
+  if(q.get("lang")&&DATA[q.get("lang")])cfg.lang=q.get("lang");
+  if(q.get("upper")==="1")cfg.upper=true;
+  if(q.get("playwrite")==="1")cfg.playwrite=true;
+  if(q.get("arasaac")==="1")cfg.arasaac=true;
+  renderStatic();
+  var st=parseInt(q.get("station")||"0",10);
+  if(st>=1&&st<=3)startStation(st);
+})();
+</script>
+</body>
+</html>

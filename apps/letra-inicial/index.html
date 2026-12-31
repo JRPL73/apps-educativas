@@ -1,0 +1,1273 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Letra Inicial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&family=Playwrite+ES:wght@400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#FFF8FC;
+  --card:#FFFFFF;
+  --text:#3D2C4A;
+  --muted:#8A7A9A;
+  --pink:#FFD6E8;
+  --pink-strong:#FF8FBF;
+  --blue:#CDEBFF;
+  --blue-strong:#6EC1FF;
+  --yellow:#FFE9A8;
+  --yellow-strong:#FFC93C;
+  --mint:#C8F2DC;
+  --mint-strong:#3ECF7A;
+  --peach:#FFE0CC;
+  --purple:#E6DFFF;
+  --red-soft:#FFD1D1;
+  --shadow:0 12px 32px rgba(120,80,160,.12);
+  --radius:28px;
+  --font-display:"Fredoka",sans-serif;
+}
+body.font-playwrite{--font-display:"Playwrite ES","Segoe Print","Comic Sans MS",cursive}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Nunito",system-ui,sans-serif;min-height:100dvh}
+body{
+  background:
+    radial-gradient(420px 420px at 8% -5%, #FFEAF3 0%, transparent 60%),
+    radial-gradient(520px 520px at 100% 0%, #E0F2FF 0%, transparent 60%),
+    radial-gradient(500px 500px at 50% 110%, #FFF3C4 0%, transparent 60%),
+    #FFF9FC;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app{max-width:640px;margin:0 auto;padding:18px 16px 28px;min-height:100dvh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 14px}
+.logo{font-family:var(--font-display);font-weight:700;font-size:22px;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.logo-badge{width:44px;height:44px;border-radius:14px;background:#FFD6E8;display:grid;place-items:center;font-size:26px;line-height:1;box-shadow:0 6px 14px rgba(255,143,191,.35)}
+.top-right{display:flex;align-items:center;gap:10px}
+.stars-pill{background:white;border:2px solid #FFF0A6;border-radius:999px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.06);min-height:44px}
+.stars-pill span{font-size:20px}
+.icon-btn{width:48px;height:48px;border-radius:50%;border:2px solid #EDE6FF;background:white;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.06);color:#7A6890;transition:transform .15s;flex:none}
+.icon-btn:active{transform:scale(.92) rotate(30deg)}
+.fs-btn:active{transform:scale(.92)}
+.fs-btn .icon-compress{display:none}
+.fs-btn.is-fullscreen .icon-expand{display:none}
+.fs-btn.is-fullscreen .icon-compress{display:block}
+.progress{display:flex;gap:6px;justify-content:center;margin:4px 0 16px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:999px;background:#EADCF2;transition:all .4s}
+.dot.active{background:var(--pink-strong);transform:scale(1.35)}
+.dot.done{background:var(--mint-strong)}
+
+/* SCREENS */
+.screen{display:none}
+.screen.active{display:block;animation:fadeIn .45s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* START */
+.start-card{background:white;border-radius:36px;padding:32px 24px 28px;text-align:center;box-shadow:var(--shadow);border:3px solid #FFF0F6}
+.start-emoji{font-size:92px;line-height:1;display:block;animation:float 2.8s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.08))}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.start-card h1{font-family:var(--font-display);font-size:42px;line-height:1.05;margin:18px 0 10px;font-weight:700}
+.start-card h1 i{font-style:normal;color:#FF6FA8}
+.start-card p{font-size:18px;line-height:1.45;color:#6B5A7A;margin:0 auto;max-width:380px;font-weight:600}
+.examples{display:flex;justify-content:center;gap:10px;margin:22px 0}
+.ex{background:#FFF8E6;border:2px dashed #FFE082;border-radius:18px;padding:10px 12px;font-size:28px}
+.btn-primary{
+  width:100%;border:none;background:#FF6FA8;color:white;
+  font-family:var(--font-display);font-weight:700;font-size:22px;letter-spacing:.02em;
+  padding:18px 20px;border-radius:999px;box-shadow:0 10px 0 #E84F90, 0 16px 24px rgba(255,111,168,.35);
+  transition:transform .12s, box-shadow .12s;min-height:64px
+}
+.btn-primary:active{transform:translateY(6px) scale(.98);box-shadow:0 4px 0 #E84F90}
+.btn-secondary{
+  width:100%;border:3px solid #EDE6FF;background:white;color:var(--text);
+  font-family:var(--font-display);font-weight:600;font-size:18px;padding:14px;border-radius:999px;min-height:56px
+}
+
+/* GAME CARD */
+.game-card{background:white;border-radius:36px;padding:22px 18px 20px;box-shadow:var(--shadow);border:3px solid #F3EFFF;text-align:center;position:relative;overflow:hidden}
+.question{font-family:var(--font-display);font-size:20px;font-weight:600;color:#7A6890;margin:2px 0 6px}
+.listen-btn{
+  display:inline-flex;align-items:center;gap:8px;background:#EAF6FF;border:2px solid #CDEBFF;color:#1A6FB8;
+  font-weight:800;font-size:15px;padding:10px 16px;border-radius:999px;min-height:44px
+}
+.listen-btn:active{transform:scale(.96)}
+.main-emoji-wrap{height:168px;display:grid;place-items:center;margin:6px 0 2px;position:relative}
+.main-emoji{font-size:118px;line-height:1;animation:float 3s ease-in-out infinite;transition:transform .3s;filter:drop-shadow(0 12px 16px rgba(0,0,0,.10));display:grid;place-items:center}
+.main-emoji img.pic{width:148px;height:148px;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,.08))}
+.main-emoji.bounce{animation:bounce .7s ease}
+@keyframes bounce{0%{transform:scale(1)}30%{transform:scale(1.22) rotate(-4deg)}55%{transform:scale(.95)}75%{transform:scale(1.08)}100%{transform:scale(1)}}
+.main-emoji.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+.word-display{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0 4px;flex-wrap:wrap}
+.blank{
+  width:54px;height:64px;border-radius:16px;background:#FFF3F8;border:3px dashed #FF8FBF;
+  display:grid;place-items:center;font-family:var(--font-display);font-size:36px;font-weight:700;color:#FF6FA8
+}
+.blank.filled{background:#C8F2DC;border-color:#3ECF7A;color:#137A3E;border-style:solid;animation:pop .45s ease}
+.blank{transition:transform .15s, background .15s, box-shadow .15s}
+.blank.drop-hover{background:#FFE3F0;border-color:#FF6FA8;transform:scale(1.14);box-shadow:0 0 0 7px rgba(255,143,191,.28)}
+.opt{touch-action:none;user-select:none;-webkit-user-select:none}
+.opt.drag-src{opacity:.3}
+.drag-ghost{
+  position:fixed;z-index:120;width:78px;height:94px;border-radius:22px;display:grid;place-items:center;
+  font-family:var(--font-display);font-weight:700;font-size:46px;color:var(--text);pointer-events:none;
+  box-shadow:0 16px 30px rgba(61,44,74,.28);transform:translate(-50%,-55%) scale(1.06) rotate(-3deg)
+}
+.letter-tile{
+  width:42px;height:64px;display:grid;place-items:center;font-family:var(--font-display);
+  font-size:34px;font-weight:600;color:#3D2C4A
+}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.feedback{min-height:34px;font-family:var(--font-display);font-weight:600;font-size:19px;margin:10px 0 4px}
+.feedback.good{color:#159947}
+.feedback.try{color:#E67E22}
+
+/* OPTIONS */
+.options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+.opt{
+  border:none;border-radius:26px;padding:18px 6px 16px;min-height:108px;
+  font-family:var(--font-display);font-weight:700;font-size:52px;line-height:1;
+  position:relative;transition:transform .15s, filter .2s, opacity .2s;
+  box-shadow:0 8px 0 rgba(0,0,0,.08);color:var(--text)
+}
+.opt small{display:block;font-family:"Nunito",sans-serif;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-top:6px;opacity:.65}
+.opt:nth-child(1){background:var(--pink)}
+.opt:nth-child(2){background:var(--blue)}
+.opt:nth-child(3){background:var(--yellow)}
+.opt:active{transform:scale(.94)}
+.opt::after{
+  content:"";position:absolute;inset:-4px;border-radius:30px;border:3px solid transparent;opacity:0;pointer-events:none
+}
+.opt.pulse::after{animation:ring .55s ease}
+@keyframes ring{0%{opacity:1;transform:scale(.95);border-color:currentColor}100%{opacity:0;transform:scale(1.12)}}
+.opt.correct{background:var(--mint) !important;color:#0E6B31;animation:correctPop .6s ease;box-shadow:0 8px 0 #9FE8BB}
+@keyframes correctPop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+.opt.wrong{background:var(--red-soft) !important;color:#9B2C2C;animation:shake .45s ease;opacity:.75}
+.opt.dim{opacity:.35;pointer-events:none}
+
+/* END */
+.end-card{background:white;border-radius:36px;padding:30px 22px;text-align:center;box-shadow:var(--shadow);border:3px solid #FFF3B0}
+.trophy{font-size:84px;animation:float 2.6s ease-in-out infinite;display:block}
+.end-card h2{font-family:var(--font-display);font-size:36px;margin:12px 0 6px}
+.end-stars{font-size:32px;letter-spacing:4px;margin:10px 0}
+.end-card p{font-size:17px;color:#6B5A7A;font-weight:600;line-height:1.5}
+
+/* BURST */
+.burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.star-fly{position:absolute;font-size:22px;animation:fly 900ms ease-out forwards}
+@keyframes fly{to{transform:translate(var(--tx), var(--ty)) rotate(180deg) scale(.4);opacity:0}}
+
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:10px;height:14px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+
+.hint{text-align:center;color:var(--muted);font-size:13px;font-weight:700;margin-top:14px;line-height:1.4}
+
+/* SETTINGS MODAL */
+.modal{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(61,44,74,.45);padding:0}
+.modal.open{display:flex}
+.modal-card{background:white;width:100%;max-width:640px;max-height:88dvh;overflow-y:auto;border-radius:32px 32px 0 0;padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));animation:sheetUp .3s ease both}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.modal-head h2{font-family:var(--font-display);font-size:24px;margin:0}
+.close-x{width:44px;height:44px;border-radius:50%;border:2px solid #EDE6FF;background:#FBF9FF;font-size:18px;color:#7A6890;flex:none}
+.set-group{margin-top:18px}
+.set-label{font-family:var(--font-display);font-weight:600;font-size:16px;color:#7A6890;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2.5px solid #EDE6FF;background:#FBF9FF;color:var(--text);border-radius:999px;padding:11px 16px;font-weight:800;font-size:15px;min-height:48px;transition:all .15s}
+.chip:active{transform:scale(.95)}
+.chip.sel{background:#FFD6E8;border-color:#FF8FBF;color:#A4135C;box-shadow:0 4px 10px rgba(255,143,191,.3)}
+.set-note{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.45;margin:10px 2px 0}
+.btn-print{
+  width:100%;border:none;background:#6EC1FF;color:white;font-family:var(--font-display);font-weight:700;font-size:18px;
+  padding:15px;border-radius:999px;min-height:56px;box-shadow:0 7px 0 #3D9BDB;margin-top:6px;transition:transform .12s, box-shadow .12s
+}
+.btn-print:active{transform:translateY(4px);box-shadow:0 3px 0 #3D9BDB}
+
+/* PRINT SHEET (ficha A4) */
+.sheet-overlay{position:fixed;inset:0;z-index:90;background:#EFEAF4;display:none;flex-direction:column}
+.sheet-overlay.open{display:flex}
+.sheet-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;background:white;box-shadow:0 4px 14px rgba(0,0,0,.08);flex:none}
+.sheet-hint{flex:1;font-family:"Nunito",sans-serif;font-weight:700;font-size:13.5px;color:#6B5A7A;line-height:1.35;text-align:center;min-width:120px}
+.btn-download{border:none;background:#FF6FA8;color:#fff;font-family:var(--font-display);font-weight:700;font-size:16px;padding:12px 18px;border-radius:999px;min-height:48px;box-shadow:0 6px 0 #E84F90;flex:none;transition:transform .12s, box-shadow .12s}
+.btn-download:active{transform:translateY(4px);box-shadow:0 2px 0 #E84F90}
+.btn-download[disabled]{opacity:.55;pointer-events:none}
+.sheet-scroll{overflow:auto;flex:1;padding:16px 10px 28px;display:flex;justify-content:center}
+.sheet{
+  background:white;width:100%;max-width:760px;height:fit-content;color:#333;
+  padding:26px 26px 20px;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.15);
+  font-family:var(--font-display)
+}
+.sheet-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;border-bottom:3px solid #FFD6E8;padding-bottom:10px;flex-wrap:wrap}
+.sheet-head h2{font-size:27px;margin:0;color:#3D2C4A}
+.sheet-name{font-size:15px;color:#555;font-family:"Nunito",sans-serif;font-weight:700;white-space:nowrap}
+.sheet-name .line{display:inline-block;width:170px;border-bottom:2px dotted #999;margin-left:6px}
+.sheet-sub{font-family:"Nunito",sans-serif;font-weight:700;font-size:14.5px;color:#6B5A7A;margin:10px 0 14px}
+.ws-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ws-item{border:2px solid #F0E8F7;border-radius:16px;padding:10px 6px 12px;text-align:center;page-break-inside:avoid}
+.ws-img{height:84px;display:grid;place-items:center;font-size:62px;line-height:1}
+.ws-img img{width:80px;height:80px;object-fit:contain}
+.ws-word{display:flex;justify-content:center;align-items:center;gap:3px;margin-top:6px}
+.ws-blank{width:30px;height:36px;border:2.5px dashed #FF8FBF;border-radius:9px;background:#FFF7FA;flex:none}
+.ws-letter{font-size:25px;font-weight:600;color:#3D2C4A;width:19px;text-align:center}
+.cut-zone{margin-top:18px}
+.cut-line{display:flex;align-items:center;gap:8px;color:#888;font-size:14px}
+.cut-line::after{content:"";flex:1;border-top:2.5px dashed #B9A8CC}
+.cut-title{font-family:"Nunito",sans-serif;font-weight:800;font-size:14px;color:#6B5A7A;margin:8px 0 10px}
+.cut-tiles{display:flex;flex-wrap:wrap;gap:9px}
+.cut-tile{
+  width:47px;height:52px;border:2.5px dashed #9A86B8;border-radius:11px;display:grid;place-items:center;
+  font-size:27px;font-weight:700;color:#3D2C4A;background:#FBF9FF
+}
+.sheet-credit{font-family:"Nunito",sans-serif;font-size:10.5px;color:#999;margin-top:14px;line-height:1.4}
+
+@media(max-width:480px){
+  .topbar{gap:8px}
+  .logo{font-size:19px;gap:8px}
+  .logo-badge{width:38px;height:38px;font-size:22px;border-radius:12px}
+  .top-right{gap:8px}
+  .stars-pill{padding:6px 10px;font-size:15px;min-height:40px}
+  .stars-pill span{font-size:17px}
+  .icon-btn{width:44px;height:44px}
+}
+@media(min-width:560px){
+  .main-emoji{font-size:138px}
+  .main-emoji-wrap{height:190px}
+  .options{gap:16px}
+  .opt{min-height:122px;font-size:60px}
+  .start-card h1{font-size:52px}
+  .modal{align-items:center;padding:20px}
+  .modal-card{border-radius:32px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+
+@page{size:A4;margin:10mm}
+@media print{
+  body{background:white !important;padding:0}
+  .app,.modal,.confetti{display:none !important}
+  .sheet-overlay{position:static;display:block !important;background:white}
+  .sheet-toolbar{display:none !important}
+  .sheet-scroll{overflow:visible;padding:0;display:block}
+  .sheet{box-shadow:none;border-radius:0;max-width:none;width:100%;padding:4mm 2mm}
+  .ws-img{height:78px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo"><span class="logo-badge">Aa</span> Letra Inicial</div>
+    <div class="top-right">
+      <div class="stars-pill" aria-label="Estrellas conseguidas"><span>⭐</span> <span id="score">0</span></div>
+      <button class="icon-btn" id="btnSettings" type="button" aria-label="Configuración">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="icon-btn fs-btn" id="btnFullscreen" type="button" aria-label="Pantalla completa" title="Pantalla completa">
+        <svg class="icon-expand" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <svg class="icon-compress" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <!-- START -->
+  <section id="screen-start" class="screen active">
+    <div class="start-card">
+      <span class="start-emoji" aria-hidden="true">🍎</span>
+      <h1><span id="startTitleA">¿Con qué letra</span><br><i id="startTitleB">empieza?</i></h1>
+      <p id="startDesc">Mira el dibujo, escucha la palabra y toca la letra correcta. ¡Es muy fácil y divertido!</p>
+      <div class="examples" aria-hidden="true"><span class="ex">☀️</span><span class="ex">🐶</span><span class="ex">🌙</span><span class="ex">🏠</span></div>
+      <button class="btn-primary" id="btnStart">▶ &nbsp;¡A jugar!</button>
+      <p id="volumeHint" style="font-size:13px;margin-top:14px;color:#9A8AA8">🔊 Sube el volumen para escuchar las palabras</p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="screen-game" class="screen">
+    <div class="game-card" id="gameCard">
+      <div class="burst" id="burst"></div>
+      <p class="question" id="questionText">¿Con qué letra empieza?</p>
+      <button class="listen-btn" id="btnListen" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <span id="listenLabel">Escuchar palabra</span>
+      </button>
+
+      <div class="main-emoji-wrap">
+        <div class="main-emoji" id="mainEmoji" role="img" aria-label="">🍎</div>
+      </div>
+
+      <div class="word-display" id="wordDisplay" aria-live="polite"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+
+      <div class="options" id="options"></div>
+    </div>
+    <p class="hint" id="hintText">Toca una letra grande • Si te equivocas, puedes volver a intentarlo</p>
+  </section>
+
+  <!-- END -->
+  <section id="screen-end" class="screen">
+    <div class="end-card">
+      <span class="trophy">🏆</span>
+      <h2 id="endTitle">¡Lo has hecho genial!</h2>
+      <div class="end-stars" id="endStars">⭐⭐⭐</div>
+      <p id="endText">Has acertado muchas palabras.<br>¡Sigue así, campeona o campeón!</p>
+      <div style="height:18px"></div>
+      <button class="btn-primary" id="btnAgain">↻ &nbsp;Jugar otra vez</button>
+      <div style="height:10px"></div>
+      <button class="btn-secondary" id="btnHome">Volver al inicio</button>
+    </div>
+  </section>
+
+  <div class="confetti" id="confetti"></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="lblSettings">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="lblSettings">⚙️ Configuración</h2>
+      <button class="close-x" id="btnCloseSettings" type="button" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="set-group">
+      <p class="set-label" id="lblLang">🌍 Idioma</p>
+      <div class="chips" id="chipsLang">
+        <button type="button" class="chip" data-lang="es">Castellano</button>
+        <button type="button" class="chip" data-lang="gl">Galego</button>
+        <button type="button" class="chip" data-lang="en">English</button>
+        <button type="button" class="chip" data-lang="ca">Català</button>
+        <button type="button" class="chip" data-lang="eu">Euskara</button>
+        <button type="button" class="chip" data-lang="pt">Português</button>
+        <button type="button" class="chip" data-lang="fr">Français</button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <p class="set-label" id="lblImages">🖼️ Imágenes</p>
+      <div class="chips" id="chipsImages">
+        <button type="button" class="chip" data-images="emoji" id="chipImgDefault">🍎 Las de siempre</button>
+        <button type="button" class="chip" data-images="arasaac" id="chipImgArasaac">Pictogramas ARASAAC</button>
+      </div>
+      <p class="set-note" id="arasaacNote">Los pictogramas se buscan en ARASAAC siempre en castellano, sea cual sea el idioma elegido. Pictogramas: ARASAAC · Gobierno de Aragón · CC BY-NC-SA.</p>
+    </div>
+
+    <div class="set-group">
+      <p class="set-label" id="lblCase">🔤 Texto</p>
+      <div class="chips" id="chipsCase">
+        <button type="button" class="chip" data-case="normal" id="chipCaseNormal">Normal · Manzana</button>
+        <button type="button" class="chip" data-case="upper" id="chipCaseUpper">MAYÚSCULAS</button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <p class="set-label" id="lblFont">✒️ Tipografía</p>
+      <div class="chips" id="chipsFont">
+        <button type="button" class="chip" data-font="current" id="chipFontCurrent">La actual</button>
+        <button type="button" class="chip" data-font="playwrite" id="chipFontPlay">Playwrite</button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <p class="set-label" id="lblPrint">🖨️ Ficha para imprimir</p>
+      <button class="btn-print" id="btnOpenSheet" type="button">Ver ficha e imprimir (PDF)</button>
+      <p class="set-note" id="printNote">Ficha en A4 para hacer con lápiz y papel: abajo hay una franja con las letras para recortar y pegar en cada hueco.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT SHEET -->
+<div class="sheet-overlay" id="sheetOverlay">
+  <div class="sheet-toolbar">
+    <button class="close-x" id="btnCloseSheet" type="button" aria-label="Cerrar">✕</button>
+    <span class="sheet-hint" id="sheetHint">Pulsa «Descargar PDF» y la ficha se guardará en tu dispositivo, lista para imprimir.</span>
+    <button class="btn-download" id="btnDownloadPdf" type="button">⬇ Descargar PDF</button>
+  </div>
+  <div class="sheet-scroll">
+    <div class="sheet" id="printSheet"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+/* ============ DATA ============ */
+/* Conceptos: la búsqueda en ARASAAC se hace SIEMPRE con el término en
+   castellano (term), sea cual sea el idioma de la actividad.
+   Los verbos, cuando los haya, deben ir en infinitivo en ese término. */
+var CONCEPTS = [
+  { term:"manzana",  id:2462,  emoji:"🍎", w:{es:"MANZANA", gl:"MAZÁ", en:"APPLE", ca:"POMA", eu:"SAGARRA", pt:"MAÇÃ", fr:"POMME"} },
+  { term:"sol",      id:7252,  emoji:"☀️", w:{es:"SOL", gl:"SOL", en:"SUN", ca:"SOL", eu:"EGUZKIA", pt:"SOL", fr:"SOLEIL"} },
+  { term:"luna",     id:2933,  emoji:"🌙", w:{es:"LUNA", gl:"LÚA", en:"MOON", ca:"LLUNA", eu:"ILARGIA", pt:"LUA", fr:"LUNE"} },
+  { term:"perro",    id:7202,  emoji:"🐶", w:{es:"PERRO", gl:"CAN", en:"DOG", ca:"GOS", eu:"TXAKURRA", pt:"CÃO", fr:"CHIEN"} },
+  { term:"casa",     id:6964,  emoji:"🏠", w:{es:"CASA", gl:"CASA", en:"HOUSE", ca:"CASA", eu:"ETXEA", pt:"CASA", fr:"MAISON"} },
+  { term:"árbol",    id:3057,  emoji:"🌳", w:{es:"ÁRBOL", gl:"ÁRBORE", en:"TREE", ca:"ARBRE", eu:"ZUHAITZA", pt:"ÁRVORE", fr:"ARBRE"} },
+  { term:"elefante", id:2372,  emoji:"🐘", w:{es:"ELEFANTE", gl:"ELEFANTE", en:"ELEPHANT", ca:"ELEFANT", eu:"ELEFANTEA", pt:"ELEFANTE", fr:"ÉLÉPHANT"} },
+  { term:"barco",    id:6932,  emoji:"⛵", w:{es:"BARCO", gl:"BARCO", en:"BOAT", ca:"VAIXELL", eu:"ITSASONTZIA", pt:"BARCO", fr:"BATEAU"} },
+  { term:"gato",     id:7114,  emoji:"🐱", w:{es:"GATO", gl:"GATO", en:"CAT", ca:"GAT", eu:"KATUA", pt:"GATO", fr:"CHAT"} },
+  { term:"flor",     id:7104,  emoji:"🌸", w:{es:"FLOR", gl:"FLOR", en:"FLOWER", ca:"FLOR", eu:"LOREA", pt:"FLOR", fr:"FLEUR"} },
+  { term:"tren",     id:21399, emoji:"🚂", w:{es:"TREN", gl:"TREN", en:"TRAIN", ca:"TREN", eu:"TRENA", pt:"COMBOIO", fr:"TRAIN"} },
+  { term:"oso",      id:2488,  emoji:"🐻", w:{es:"OSO", gl:"OSO", en:"BEAR", ca:"ÓS", eu:"HARTZA", pt:"URSO", fr:"OURS"} }
+];
+
+var SPEECH_LANG = { es:"es-ES", gl:"gl-ES", en:"en-US", ca:"ca-ES", eu:"eu-ES", pt:"pt-PT", fr:"fr-FR" };
+var FS_LABELS = {
+  es:["Pantalla completa","Salir de pantalla completa"],
+  gl:["Pantalla completa","Saír da pantalla completa"],
+  en:["Full screen","Exit full screen"],
+  ca:["Pantalla completa","Sortir de la pantalla completa"],
+  eu:["Pantalla osoa","Pantalla osotik irten"],
+  pt:["Ecrã inteiro","Sair do ecrã inteiro"],
+  fr:["Plein écran","Quitter le plein écran"]
+};
+
+var UI = {
+es:{ question:"¿Con qué letra empieza?", listen:"Escuchar palabra", letterWord:"letra",
+  startTitleA:"¿Con qué letra", startTitleB:"empieza?",
+  startDesc:"Mira el dibujo, escucha la palabra y toca la letra correcta. ¡Es muy fácil y divertido!",
+  play:"¡A jugar!", volume:"Sube el volumen para escuchar las palabras",
+  hint:"Toca una letra grande o arrástrala hasta el hueco • Si te equivocas, puedes volver a intentarlo",
+  playAgain:"Jugar otra vez", home:"Volver al inicio", endTitle:"¡Lo has hecho genial!",
+  settings:"Configuración", close:"Cerrar", language:"Idioma", images:"Imágenes",
+  imgDefault:"Las de siempre", imgArasaac:"Pictogramas ARASAAC",
+  arasaacNote:"Los pictogramas se buscan en ARASAAC siempre en castellano, sea cual sea el idioma elegido. Pictogramas: ARASAAC · Gobierno de Aragón · CC BY-NC-SA.",
+  textCase:"Texto", caseNormal:"Normal · Manzana", caseUpper:"MAYÚSCULAS",
+  fontLbl:"Tipografía", fontCurrent:"La actual", fontPlaywrite:"Playwrite",
+  printLbl:"Ficha para imprimir", printBtn:"Ver ficha y descargar el PDF",
+  printNote:"Ficha en A4 para hacer con lápiz y papel: abajo hay una franja con las letras para recortar y pegar en cada hueco.",
+  printHint:"Pulsa «Descargar PDF» y la ficha se guardará en tu dispositivo, lista para imprimir.",
+  downloadBtn:"⬇ Descargar PDF",
+  pdfError:"No se pudo crear el PDF. Comprueba tu conexión e inténtalo otra vez.",
+  sheetTitle:"¿Con qué letra empieza?", sheetSub:"Escribe la letra que falta en cada palabra.", nameLbl:"Nombre:",
+  cutLbl:"Recorta las letras y pega cada una en su hueco.",
+  credit:"Pictogramas: ARASAAC (arasaac.org) · Gobierno de Aragón · Licencia CC BY-NC-SA. Autores de los pictogramas: Sergio Palao.",
+  praises:["¡Muy bien!","¡Genial!","¡Fantástico!","¡Bravo!","¡Excelente!","¡Lo has conseguido!"],
+  tries:["Casi, inténtalo otra vez","Mmm, esa no es. Prueba con otra","Estás cerca, tú puedes","Escucha bien y prueba otra vez"],
+  startsWith:"{w} empieza por la letra {l}", qSpeech:"¿Con qué letra empieza {w}?",
+  hello:"¡Hola! Vamos a jugar a la letra inicial.",
+  endPerfect:"¡Has acertado todas! Eres una estrella de las letras.",
+  endGood:"Has acertado {s} de {t}. ¡Muy buen trabajo!",
+  endLow:"Has conseguido {s} estrellas. Jugando otra vez lo harás aún mejor.",
+  congrats:"¡Felicidades! Has terminado." },
+gl:{ question:"Con que letra empeza?", listen:"Escoitar a palabra", letterWord:"letra",
+  startTitleA:"Con que letra", startTitleB:"empeza?",
+  startDesc:"Mira o debuxo, escoita a palabra e toca a letra correcta. É moi fácil e divertido!",
+  play:"A xogar!", volume:"Sube o volume para escoitar as palabras",
+  hint:"Toca unha letra grande ou arrástraa ata o oco • Se te equivocas, podes tentalo outra vez",
+  playAgain:"Xogar outra vez", home:"Volver ao inicio", endTitle:"Fixéchelo xenial!",
+  settings:"Configuración", close:"Pechar", language:"Idioma", images:"Imaxes",
+  imgDefault:"As de sempre", imgArasaac:"Pictogramas ARASAAC",
+  arasaacNote:"Os pictogramas búscanse en ARASAAC sempre en castelán, sexa cal sexa o idioma elixido. Pictogramas: ARASAAC · Goberno de Aragón · CC BY-NC-SA.",
+  textCase:"Texto", caseNormal:"Normal · Mazá", caseUpper:"MAIÚSCULAS",
+  fontLbl:"Tipografía", fontCurrent:"A actual", fontPlaywrite:"Playwrite",
+  printLbl:"Ficha para imprimir", printBtn:"Ver a ficha e descargar o PDF",
+  printNote:"Ficha en A4 para facer con lapis e papel: abaixo hai unha franxa coas letras para recortar e pegar en cada oco.",
+  printHint:"Preme «Descargar PDF» e a ficha gardarase no teu dispositivo, lista para imprimir.",
+  downloadBtn:"⬇ Descargar PDF",
+  pdfError:"Non se puido crear o PDF. Comproba a túa conexión e téntao outra vez.",
+  sheetTitle:"Con que letra empeza?", sheetSub:"Escribe a letra que falta en cada palabra.", nameLbl:"Nome:",
+  cutLbl:"Recorta as letras e pega cada unha no seu oco.",
+  credit:"Pictogramas: ARASAAC (arasaac.org) · Goberno de Aragón · Licenza CC BY-NC-SA. Autor dos pictogramas: Sergio Palao.",
+  praises:["Parabéns!","Xenial!","Fantástico!","Bravo!","Excelente!","Conseguíchelo!"],
+  tries:["Case, téntao outra vez","Mmm, esa non é. Proba con outra","Estás preto, ti podes","Escoita ben e proba outra vez"],
+  startsWith:"{w} empeza pola letra {l}", qSpeech:"Con que letra empeza {w}?",
+  hello:"Ola! Imos xogar á letra inicial.",
+  endPerfect:"Acertaches todas! Es unha estrela das letras.",
+  endGood:"Acertaches {s} de {t}. Parabéns polo traballo!",
+  endLow:"Conseguiches {s} estrelas. Xogando outra vez faralo aínda mellor.",
+  congrats:"Parabéns! Remataches." },
+en:{ question:"What letter does it start with?", listen:"Listen to the word", letterWord:"letter",
+  startTitleA:"What letter does it", startTitleB:"start with?",
+  startDesc:"Look at the picture, listen to the word and tap the right letter. It's easy and fun!",
+  play:"Let's play!", volume:"Turn up the volume to hear the words",
+  hint:"Tap a big letter or drag it into the gap • If you get it wrong, you can try again",
+  playAgain:"Play again", home:"Back to start", endTitle:"You did great!",
+  settings:"Settings", close:"Close", language:"Language", images:"Pictures",
+  imgDefault:"The usual ones", imgArasaac:"ARASAAC pictograms",
+  arasaacNote:"Pictograms are always searched in ARASAAC in Spanish, whichever language you choose. Pictograms: ARASAAC · Government of Aragon · CC BY-NC-SA.",
+  textCase:"Text", caseNormal:"Normal · Apple", caseUpper:"UPPERCASE",
+  fontLbl:"Font", fontCurrent:"Current one", fontPlaywrite:"Playwrite",
+  printLbl:"Printable worksheet", printBtn:"View worksheet & download the PDF",
+  printNote:"An A4 worksheet to do with pencil and paper: at the bottom there is a strip with the letters to cut out and glue into each gap.",
+  printHint:"Tap “Download PDF” and the worksheet will be saved to your device, ready to print.",
+  downloadBtn:"⬇ Download PDF",
+  pdfError:"The PDF couldn't be created. Check your connection and try again.",
+  sheetTitle:"What letter does it start with?", sheetSub:"Write the missing letter in each word.", nameLbl:"Name:",
+  cutLbl:"Cut out the letters and glue each one into its gap.",
+  credit:"Pictograms: ARASAAC (arasaac.org) · Government of Aragon · CC BY-NC-SA licence. Pictogram author: Sergio Palao.",
+  praises:["Well done!","Great!","Fantastic!","Bravo!","Excellent!","You did it!"],
+  tries:["Almost, try again","Hmm, that's not it. Try another one","You're close, you can do it","Listen carefully and try again"],
+  startsWith:"{w} starts with the letter {l}", qSpeech:"What letter does {w} start with?",
+  hello:"Hello! Let's play the first letter game.",
+  endPerfect:"You got them all! You're a letter star.",
+  endGood:"You got {s} out of {t}. Great work!",
+  endLow:"You earned {s} stars. Play again and you'll do even better.",
+  congrats:"Congratulations! You finished." },
+ca:{ question:"Amb quina lletra comença?", listen:"Escoltar la paraula", letterWord:"lletra",
+  startTitleA:"Amb quina lletra", startTitleB:"comença?",
+  startDesc:"Mira el dibuix, escolta la paraula i toca la lletra correcta. És molt fàcil i divertit!",
+  play:"A jugar!", volume:"Apuja el volum per escoltar les paraules",
+  hint:"Toca una lletra gran o arrossega-la fins al buit • Si t'equivoques, pots tornar-ho a intentar",
+  playAgain:"Jugar una altra vegada", home:"Tornar a l'inici", endTitle:"Ho has fet genial!",
+  settings:"Configuració", close:"Tancar", language:"Idioma", images:"Imatges",
+  imgDefault:"Les de sempre", imgArasaac:"Pictogrames ARASAAC",
+  arasaacNote:"Els pictogrames es busquen a ARASAAC sempre en castellà, sigui quin sigui l'idioma triat. Pictogrames: ARASAAC · Govern d'Aragó · CC BY-NC-SA.",
+  textCase:"Text", caseNormal:"Normal · Poma", caseUpper:"MAJÚSCULES",
+  fontLbl:"Tipografia", fontCurrent:"L'actual", fontPlaywrite:"Playwrite",
+  printLbl:"Fitxa per imprimir", printBtn:"Veure la fitxa i descarregar el PDF",
+  printNote:"Fitxa en A4 per fer amb llapis i paper: a baix hi ha una franja amb les lletres per retallar i enganxar a cada buit.",
+  printHint:"Prem «Descarregar PDF» i la fitxa es desarà al teu dispositiu, a punt per imprimir.",
+  downloadBtn:"⬇ Descarregar PDF",
+  pdfError:"No s'ha pogut crear el PDF. Comprova la connexió i torna-ho a provar.",
+  sheetTitle:"Amb quina lletra comença?", sheetSub:"Escriu la lletra que falta a cada paraula.", nameLbl:"Nom:",
+  cutLbl:"Retalla les lletres i enganxa cadascuna al seu buit.",
+  credit:"Pictogrames: ARASAAC (arasaac.org) · Govern d'Aragó · Llicència CC BY-NC-SA. Autor dels pictogrames: Sergio Palao.",
+  praises:["Molt bé!","Genial!","Fantàstic!","Bravo!","Excel·lent!","Ho has aconseguit!"],
+  tries:["Gairebé, torna-ho a intentar","Mmm, aquesta no és. Prova amb una altra","Estàs a prop, tu pots","Escolta bé i prova una altra vegada"],
+  startsWith:"{w} comença per la lletra {l}", qSpeech:"Amb quina lletra comença {w}?",
+  hello:"Hola! Anem a jugar a la lletra inicial.",
+  endPerfect:"Les has encertat totes! Ets una estrella de les lletres.",
+  endGood:"N'has encertat {s} de {t}. Molt bona feina!",
+  endLow:"Has aconseguit {s} estrelles. Jugant una altra vegada ho faràs encara millor.",
+  congrats:"Felicitats! Has acabat." },
+eu:{ question:"Zein letrarekin hasten da?", listen:"Hitza entzun", letterWord:"letra",
+  startTitleA:"Zein letrarekin", startTitleB:"hasten da?",
+  startDesc:"Begiratu marrazkia, entzun hitza eta ukitu letra zuzena. Oso erraza eta dibertigarria da!",
+  play:"Jolastera!", volume:"Igo bolumena hitzak entzuteko",
+  hint:"Ukitu letra handi bat edo arrastatu hutsunera • Oker egiten baduzu, berriro saia zaitezke",
+  playAgain:"Berriro jokatu", home:"Hasierara itzuli", endTitle:"Oso ondo egin duzu!",
+  settings:"Ezarpenak", close:"Itxi", language:"Hizkuntza", images:"Irudiak",
+  imgDefault:"Ohikoak", imgArasaac:"ARASAAC piktogramak",
+  arasaacNote:"Piktogramak ARASAACen beti gaztelaniaz bilatzen dira, aukeratutako hizkuntza edozein dela ere. Piktogramak: ARASAAC · Aragoiko Gobernua · CC BY-NC-SA.",
+  textCase:"Testua", caseNormal:"Normala · Sagarra", caseUpper:"LARRIZ",
+  fontLbl:"Tipografia", fontCurrent:"Oraingoa", fontPlaywrite:"Playwrite",
+  printLbl:"Inprimatzeko fitxa", printBtn:"Fitxa ikusi eta PDFa deskargatu",
+  printNote:"A4 fitxa, arkatz eta paperarekin egiteko: behean letra-zerrenda bat dago, moztu eta hutsune bakoitzean itsasteko.",
+  printHint:"Sakatu «Deskargatu PDF» eta fitxa zure gailuan gordeko da, inprimatzeko prest.",
+  downloadBtn:"⬇ Deskargatu PDF",
+  pdfError:"Ezin izan da PDFa sortu. Egiaztatu konexioa eta saiatu berriro.",
+  sheetTitle:"Zein letrarekin hasten da?", sheetSub:"Idatzi hitz bakoitzean falta den letra.", nameLbl:"Izena:",
+  cutLbl:"Moztu letrak eta itsatsi bakoitza bere hutsunean.",
+  credit:"Piktogramak: ARASAAC (arasaac.org) · Aragoiko Gobernua · CC BY-NC-SA lizentzia. Piktogramen egilea: Sergio Palao.",
+  praises:["Oso ondo!","Bikain!","Fantastikoa!","Bravo!","Primeran!","Lortu duzu!"],
+  tries:["Ia, saiatu berriro","Mmm, hori ez da. Probatu beste bat","Gertu zaude, zuk ahal duzu","Entzun ondo eta probatu berriro"],
+  startsWith:"{w} {l} letrarekin hasten da", qSpeech:"Zein letrarekin hasten da {w}?",
+  hello:"Kaixo! Hasierako letrara jolastuko dugu.",
+  endPerfect:"Denak asmatu dituzu! Letren izarra zara.",
+  endGood:"{t} hitzetatik {s} asmatu dituzu. Lan bikaina!",
+  endLow:"{s} izar lortu dituzu. Berriro jokatuz are hobeto egingo duzu.",
+  congrats:"Zorionak! Amaitu duzu." },
+pt:{ question:"Com que letra começa?", listen:"Ouvir a palavra", letterWord:"letra",
+  startTitleA:"Com que letra", startTitleB:"começa?",
+  startDesc:"Olha para o desenho, ouve a palavra e toca na letra certa. É muito fácil e divertido!",
+  play:"Vamos jogar!", volume:"Aumenta o volume para ouvires as palavras",
+  hint:"Toca numa letra grande ou arrasta-a para o espaço • Se errares, podes tentar outra vez",
+  playAgain:"Jogar outra vez", home:"Voltar ao início", endTitle:"Fizeste um ótimo trabalho!",
+  settings:"Definições", close:"Fechar", language:"Idioma", images:"Imagens",
+  imgDefault:"As de sempre", imgArasaac:"Pictogramas ARASAAC",
+  arasaacNote:"Os pictogramas são sempre procurados no ARASAAC em espanhol, seja qual for o idioma escolhido. Pictogramas: ARASAAC · Governo de Aragão · CC BY-NC-SA.",
+  textCase:"Texto", caseNormal:"Normal · Maçã", caseUpper:"MAIÚSCULAS",
+  fontLbl:"Tipo de letra", fontCurrent:"O atual", fontPlaywrite:"Playwrite",
+  printLbl:"Ficha para imprimir", printBtn:"Ver a ficha e descarregar o PDF",
+  printNote:"Ficha em A4 para fazer com lápis e papel: em baixo há uma faixa com as letras para recortar e colar em cada espaço.",
+  printHint:"Toca em «Descarregar PDF» e a ficha será guardada no teu dispositivo, pronta a imprimir.",
+  downloadBtn:"⬇ Descarregar PDF",
+  pdfError:"Não foi possível criar o PDF. Verifica a tua ligação e tenta outra vez.",
+  sheetTitle:"Com que letra começa?", sheetSub:"Escreve a letra que falta em cada palavra.", nameLbl:"Nome:",
+  cutLbl:"Recorta as letras e cola cada uma no seu espaço.",
+  credit:"Pictogramas: ARASAAC (arasaac.org) · Governo de Aragão · Licença CC BY-NC-SA. Autor dos pictogramas: Sergio Palao.",
+  praises:["Muito bem!","Genial!","Fantástico!","Bravo!","Excelente!","Conseguiste!"],
+  tries:["Quase, tenta outra vez","Hmm, essa não é. Tenta outra","Estás perto, tu consegues","Ouve bem e tenta outra vez"],
+  startsWith:"{w} começa pela letra {l}", qSpeech:"Com que letra começa {w}?",
+  hello:"Olá! Vamos jogar à letra inicial.",
+  endPerfect:"Acertaste em todas! És uma estrela das letras.",
+  endGood:"Acertaste {s} de {t}. Muito bom trabalho!",
+  endLow:"Conseguiste {s} estrelas. A jogar outra vez vais fazer ainda melhor.",
+  congrats:"Parabéns! Terminaste." },
+fr:{ question:"Par quelle lettre ça commence ?", listen:"Écouter le mot", letterWord:"lettre",
+  startTitleA:"Par quelle lettre", startTitleB:"ça commence ?",
+  startDesc:"Regarde le dessin, écoute le mot et touche la bonne lettre. C'est très facile et amusant !",
+  play:"À toi de jouer !", volume:"Monte le volume pour entendre les mots",
+  hint:"Touche une grande lettre ou glisse-la jusqu'au trou • Si tu te trompes, tu peux réessayer",
+  playAgain:"Rejouer", home:"Retour au début", endTitle:"Tu as été génial !",
+  settings:"Réglages", close:"Fermer", language:"Langue", images:"Images",
+  imgDefault:"Celles de toujours", imgArasaac:"Pictogrammes ARASAAC",
+  arasaacNote:"Les pictogrammes sont toujours recherchés dans ARASAAC en espagnol, quelle que soit la langue choisie. Pictogrammes : ARASAAC · Gouvernement d'Aragon · CC BY-NC-SA.",
+  textCase:"Texte", caseNormal:"Normal · Pomme", caseUpper:"MAJUSCULES",
+  fontLbl:"Police", fontCurrent:"Actuelle", fontPlaywrite:"Playwrite",
+  printLbl:"Fiche à imprimer", printBtn:"Voir la fiche et télécharger le PDF",
+  printNote:"Fiche A4 à faire au crayon et sur papier : en bas, une bande avec les lettres à découper et à coller dans chaque trou.",
+  printHint:"Appuie sur « Télécharger le PDF » et la fiche sera enregistrée sur ton appareil, prête à imprimer.",
+  downloadBtn:"⬇ Télécharger le PDF",
+  pdfError:"Impossible de créer le PDF. Vérifie ta connexion et réessaie.",
+  sheetTitle:"Par quelle lettre ça commence ?", sheetSub:"Écris la lettre qui manque dans chaque mot.", nameLbl:"Prénom :",
+  cutLbl:"Découpe les lettres et colle chacune dans son trou.",
+  credit:"Pictogrammes : ARASAAC (arasaac.org) · Gouvernement d'Aragon · Licence CC BY-NC-SA. Auteur des pictogrammes : Sergio Palao.",
+  praises:["Très bien !","Génial !","Fantastique !","Bravo !","Excellent !","Tu as réussi !"],
+  tries:["Presque, essaie encore","Hmm, ce n'est pas celle-là. Essaie-en une autre","Tu es tout près, tu peux le faire","Écoute bien et essaie encore"],
+  startsWith:"{w} commence par la lettre {l}", qSpeech:"Par quelle lettre commence {w} ?",
+  hello:"Bonjour ! On va jouer à la première lettre.",
+  endPerfect:"Tu as tout trouvé ! Tu es une star des lettres.",
+  endGood:"Tu en as trouvé {s} sur {t}. Très bon travail !",
+  endLow:"Tu as gagné {s} étoiles. En rejouant, tu feras encore mieux.",
+  congrats:"Félicitations ! Tu as terminé." }
+};
+
+/* ============ STATE ============ */
+var settings = { lang:"es", images:"emoji", textCase:"upper", font:"current" };
+var state = { order:[], idx:0, score:0, locked:false, attempts:0 };
+var dragState = null;        /* arrastre en curso de una letra */
+var suppressClickUntil = 0;  /* evita que el clic tras soltar un arrastre cuente como toque */
+var picCache = {}; /* término en castellano -> URL del pictograma ARASAAC */
+
+function t(key){ return UI[settings.lang][key]; }
+function tpl(str, map){ var out=str; for(var k in map){ out=out.split("{"+k+"}").join(map[k]); } return out; }
+function shuffle(a){
+  var arr=a.slice();
+  for(var i=arr.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=arr[i]; arr[i]=arr[j]; arr[j]=tmp; }
+  return arr;
+}
+function fmtLetter(ch){ return settings.textCase==="upper" ? ch.toUpperCase() : ch.toLowerCase(); }
+function fmtRest(word){ var rest=word.slice(1); return settings.textCase==="upper" ? rest : rest.toLowerCase(); }
+function wordOf(c){ return c.w[settings.lang]; }
+function letterOf(c){ return wordOf(c).charAt(0); }
+function labelOf(c){ return wordOf(c).toLowerCase(); }
+function distractorsFor(c){
+  var pool=[], seen={}, correct=letterOf(c);
+  for(var i=0;i<CONCEPTS.length;i++){
+    var L=letterOf(CONCEPTS[i]);
+    if(L!==correct && !seen[L]){ seen[L]=true; pool.push(L); }
+  }
+  return shuffle(pool).slice(0,2);
+}
+
+/* ============ SPEECH ============ */
+/* Motor de voz en COLA, sin cortes. Diagnóstico de la versión anterior:
+   speak() llamaba a speechSynthesis.cancel() en cada locución y la promesa
+   se resolvía en cuanto llegaba onend. En Chrome/Android e iOS, onend y la
+   propiedad speaking pueden dispararse ANTES de que el audio termine de
+   sonar (voces remotas), así que el avance automático lanzaba la pregunta
+   siguiente y su cancel() cortaba la felicitación a mitad de frase.
+   Reglas de esta versión, pauta a repetir en las sucesivas apps:
+   1. Las locuciones se encadenan en una cola (speechChain): una locución
+      NUNCA empieza —ni cancela— a la anterior; espera a que esta acabe.
+   2. Una locución no se da por terminada antes de su duración mínima
+      estimada, aunque onend llegue demasiado pronto.
+   3. Tampoco se da por terminada mientras el navegador diga que sigue
+      sonando, con un tope duro por si onend nunca llega.
+   4. Solo una acción expresa del usuario (Escuchar, Jugar, Otra vez,
+      Inicio, cambiar ajustes) puede interrumpir la voz, con stopSpeech(). */
+var speechGen=0; /* generación de la cola: cambia al interrumpir a propósito */
+var speechChain=Promise.resolve();
+var lastSpeechPromise=speechChain;
+function estimateSpeechMs(text, rate){
+  var r=rate||0.92;
+  var s=text||"";
+  var pauses=(s.match(/[.!?,;:]/g)||[]).length;
+  var ms=600 + (s.length*74)/r + pauses*240;
+  if(ms<1100) ms=1100;
+  if(ms>10000) ms=10000;
+  return ms;
+}
+function runUtterance(text, rate, gen){
+  return new Promise(function(resolve){
+    if(gen!==speechGen){ resolve(); return; } /* quedó obsoleta al interrumpir */
+    if(!("speechSynthesis" in window)){
+      /* Sin síntesis de voz, se respeta igualmente la duración estimada
+         para que el avance automático no se precipite. */
+      setTimeout(resolve, Math.min(estimateSpeechMs(text, rate), 3500));
+      return;
+    }
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=SPEECH_LANG[settings.lang];
+    u.rate=rate||0.92;
+    u.pitch=1.08;
+    var prefix=settings.lang;
+    try{
+      var voices=window.speechSynthesis.getVoices();
+      for(var i=0;i<voices.length;i++){ if(voices[i].lang && voices[i].lang.toLowerCase().indexOf(prefix)===0){ u.voice=voices[i]; break; } }
+    }catch(e){}
+    var startedAt=Date.now();
+    var minMs=estimateSpeechMs(text, rate);
+    var hardCapMs=minMs+6000;
+    var ended=false, done=false, ticker=null;
+    function finish(){
+      if(done) return; done=true;
+      if(ticker) clearInterval(ticker);
+      resolve();
+    }
+    function maybeFinish(){
+      if(done) return;
+      if(gen!==speechGen){ finish(); return; } /* el usuario interrumpió: no esperar */
+      var elapsed=Date.now()-startedAt;
+      if(elapsed<minMs) return; /* onend prematuro: la frase aún se está oyendo */
+      if(!ended && elapsed<hardCapMs && speechIsActive()) return; /* sigue sonando */
+      if(ended || elapsed>=hardCapMs || !speechIsActive()) finish();
+    }
+    u.onend=function(){ ended=true; maybeFinish(); };
+    u.onerror=function(){ ended=true; maybeFinish(); };
+    ticker=setInterval(function(){
+      /* Chrome a veces deja la síntesis en pausa sola: reanudarla. */
+      try{ if(window.speechSynthesis.paused) window.speechSynthesis.resume(); }catch(e){}
+      maybeFinish();
+    },200);
+    setTimeout(maybeFinish, minMs);
+    setTimeout(finish, hardCapMs+5000); /* red de seguridad absoluta */
+    try{ window.speechSynthesis.speak(u); }catch(e){ ended=true; maybeFinish(); }
+  });
+}
+function speak(text, rate){
+  var gen=speechGen;
+  var p=speechChain.then(function(){ return runUtterance(text, rate, gen); });
+  speechChain=p.then(function(){}, function(){}); /* la cola nunca se bloquea */
+  lastSpeechPromise=p;
+  return p;
+}
+/* Única vía para cortar la voz: una acción expresa del usuario. */
+function stopSpeech(){
+  speechGen++;
+  try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
+  speechChain=Promise.resolve();
+  lastSpeechPromise=speechChain;
+}
+function speechIsActive(){
+  try{ return ("speechSynthesis" in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending); }
+  catch(e){ return false; }
+}
+/* Espera a que no quede ninguna locución sonando —incluida una que el niño
+   pida con el botón «Escuchar» mientras tanto— y deja una pequeña pausa
+   de silencio antes de continuar. */
+function waitForSpeechToFinish(pauseMs){
+  return new Promise(function(resolve){
+    var pause=pauseMs||0;
+    var freeSince=null;
+    (function poll(){
+      if(!speechIsActive()){
+        if(freeSince===null) freeSince=Date.now();
+        if(Date.now()-freeSince>=pause){ resolve(); return; }
+      } else { freeSince=null; }
+      setTimeout(poll,150);
+    })();
+  });
+}
+if("speechSynthesis" in window){ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged=function(){ window.speechSynthesis.getVoices(); }; }
+
+/* ============ ARASAAC ============ */
+/* La importación se realiza SIEMPRE en castellano (concept.term),
+   independientemente del idioma seleccionado en la actividad. */
+function bakedPicUrl(c){ return "https://static.arasaac.org/pictograms/"+c.id+"/"+c.id+"_500.png"; }
+function picUrl(c){ return picCache[c.term] || bakedPicUrl(c); }
+function resolvePic(c){
+  if(picCache[c.term]) return;
+  try{
+    fetch("https://api.arasaac.org/api/pictograms/es/search/"+encodeURIComponent(c.term))
+      .then(function(r){ return r.json(); })
+      .then(function(list){
+        if(list && list.length && list[0]._id){
+          picCache[c.term]="https://static.arasaac.org/pictograms/"+list[0]._id+"/"+list[0]._id+"_500.png";
+          var cur=currentConcept();
+          if(settings.images==="arasaac" && cur && cur.term===c.term) renderVisual(cur);
+        }
+      })
+      .catch(function(){});
+  }catch(e){}
+}
+function resolveAllPics(){ for(var i=0;i<CONCEPTS.length;i++) resolvePic(CONCEPTS[i]); }
+</script>
+
+<script>
+/* ============ GAME ============ */
+function showScreen(id){
+  var screens=document.querySelectorAll(".screen");
+  for(var i=0;i<screens.length;i++) screens[i].classList.remove("active");
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function activeScreen(){
+  if(document.getElementById("screen-game").classList.contains("active")) return "game";
+  if(document.getElementById("screen-end").classList.contains("active")) return "end";
+  return "start";
+}
+function renderProgress(){
+  var wrap=document.getElementById("progress");
+  wrap.innerHTML="";
+  for(var i=0;i<state.order.length;i++){
+    var d=document.createElement("span");
+    d.className="dot"+(i<state.idx?" done":"")+(i===state.idx?" active":"");
+    wrap.appendChild(d);
+  }
+}
+function currentConcept(){
+  if(!state.order.length) return null;
+  return CONCEPTS[state.order[state.idx]];
+}
+function renderVisual(c){
+  var el=document.getElementById("mainEmoji");
+  el.setAttribute("aria-label", labelOf(c));
+  if(settings.images==="arasaac"){
+    el.textContent="";
+    var img=document.createElement("img");
+    img.className="pic"; img.src=picUrl(c); img.alt=labelOf(c);
+    img.onerror=function(){ el.textContent=c.emoji; };
+    el.appendChild(img);
+  } else {
+    el.textContent=c.emoji;
+  }
+}
+function renderRound(silent){
+  state.locked=false; state.attempts=0;
+  var c=currentConcept();
+  if(!c) return;
+  document.getElementById("score").textContent=state.score;
+  renderProgress();
+  var emojiEl=document.getElementById("mainEmoji");
+  emojiEl.className="main-emoji";
+  renderVisual(c);
+
+  var word=wordOf(c);
+  var wd=document.getElementById("wordDisplay");
+  wd.innerHTML="";
+  var blank=document.createElement("div");
+  blank.className="blank"; blank.id="blankTile"; blank.textContent="?";
+  wd.appendChild(blank);
+  var rest=fmtRest(word);
+  for(var i=0;i<rest.length;i++){
+    var tile=document.createElement("div"); tile.className="letter-tile"; tile.textContent=rest[i]; wd.appendChild(tile);
+  }
+
+  var fb=document.getElementById("feedback");
+  fb.textContent=""; fb.className="feedback";
+
+  var opts=shuffle([letterOf(c)].concat(distractorsFor(c)));
+  var optWrap=document.getElementById("options");
+  optWrap.innerHTML="";
+  opts.forEach(function(letter){
+    var b=document.createElement("button");
+    b.type="button"; b.className="opt"; b.textContent=fmtLetter(letter);
+    b.setAttribute("aria-label", t("letterWord")+" "+letter);
+    var small=document.createElement("small"); small.textContent=t("letterWord"); b.appendChild(small);
+    b.addEventListener("click", function(){
+      if(Date.now()<suppressClickUntil) return; /* fue un arrastre, no un toque */
+      onPick(b, letter);
+    });
+    makeDraggable(b, letter);
+    optWrap.appendChild(b);
+  });
+
+  if(!silent){
+    setTimeout(function(){
+      /* La pregunta espera a que termine la locución anterior (el saludo
+         inicial o la felicitación de la palabra anterior): nunca la corta. */
+      waitForSpeechToFinish(200).then(function(){
+        if(activeScreen()==="game" && !state.locked && currentConcept()===c){
+          speak(tpl(t("qSpeech"), {w: labelOf(c)}));
+        }
+      });
+    }, 350);
+  }
+}
+/* ============ DRAG & DROP ============ */
+/* Además de tocar la letra, se puede arrastrar hasta el hueco de la palabra.
+   Funciona con ratón y con pantalla táctil (Pointer Events). */
+function makeDraggable(b, letter){
+  b.addEventListener("pointerdown", function(e){
+    if(state.locked || b.classList.contains("dim")) return;
+    dragState={ btn:b, letter:letter, x0:e.clientX, y0:e.clientY, active:false, over:false, ghost:null };
+    try{ b.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  b.addEventListener("pointermove", function(e){
+    if(!dragState || dragState.btn!==b) return;
+    if(!dragState.active){
+      var dx=e.clientX-dragState.x0, dy=e.clientY-dragState.y0;
+      if(Math.sqrt(dx*dx+dy*dy)<12) return; /* todavía es un toque, no un arrastre */
+      dragState.active=true;
+      var g=document.createElement("div");
+      g.className="drag-ghost";
+      g.textContent=fmtLetter(letter);
+      g.style.background=getComputedStyle(b).backgroundColor;
+      g.style.left=e.clientX+"px";
+      g.style.top=e.clientY+"px";
+      document.body.appendChild(g);
+      dragState.ghost=g;
+      b.classList.add("drag-src");
+    }
+    dragState.ghost.style.left=e.clientX+"px";
+    dragState.ghost.style.top=e.clientY+"px";
+    var blank=document.getElementById("blankTile");
+    if(blank){
+      var r=blank.getBoundingClientRect();
+      var over=e.clientX>=r.left-18 && e.clientX<=r.right+18 && e.clientY>=r.top-18 && e.clientY<=r.bottom+18;
+      dragState.over=over;
+      blank.classList.toggle("drop-hover", over);
+    }
+  });
+  function endDrag(){
+    if(!dragState || dragState.btn!==b) return;
+    var wasActive=dragState.active, over=dragState.over;
+    if(dragState.ghost && dragState.ghost.parentNode) dragState.ghost.parentNode.removeChild(dragState.ghost);
+    b.classList.remove("drag-src");
+    var blank=document.getElementById("blankTile");
+    if(blank) blank.classList.remove("drop-hover");
+    dragState=null;
+    if(wasActive){
+      suppressClickUntil=Date.now()+500; /* el navegador disparará un clic: ignorarlo */
+      if(over) onPick(b, letter);        /* soltada en su lugar: mismo resultado que tocarla */
+    }
+  }
+  b.addEventListener("pointerup", endDrag);
+  b.addEventListener("pointercancel", endDrag);
+}
+function burstStars(){
+  var burst=document.getElementById("burst");
+  burst.innerHTML="";
+  var icons=["⭐","✨","🎉","💛"];
+  for(var i=0;i<14;i++){
+    var s=document.createElement("span");
+    s.className="star-fly"; s.textContent=icons[Math.floor(Math.random()*icons.length)];
+    s.style.left=(35+Math.random()*30)+"%";
+    s.style.top="38%";
+    s.style.setProperty("--tx",(Math.random()*220-110)+"px");
+    s.style.setProperty("--ty",(Math.random()*-140-20)+"px");
+    s.style.animationDelay=(Math.random()*0.15)+"s";
+    burst.appendChild(s);
+  }
+  setTimeout(function(){ burst.innerHTML=""; },1100);
+}
+function confetti(){
+  var box=document.getElementById("confetti"); box.innerHTML="";
+  var colors=["#FF8FBF","#6EC1FF","#FFC93C","#3ECF7A","#B79CFF","#FF9F68"];
+  for(var i=0;i<48;i++){
+    var el=document.createElement("i");
+    el.style.left=(Math.random()*100)+"vw";
+    el.style.background=colors[i%colors.length];
+    el.style.animationDuration=(1.4+Math.random()*1.2)+"s";
+    el.style.animationDelay=(Math.random()*0.4)+"s";
+    el.style.transform="rotate("+(Math.random()*360)+"deg)";
+    box.appendChild(el);
+  }
+  setTimeout(function(){ box.innerHTML=""; },3200);
+}
+/* Avance automático tras un acierto: pasa a la siguiente palabra SOLO
+   cuando la locución de felicitación ha terminado de oírse entera.
+   También respeta un tiempo mínimo de celebración en pantalla y una
+   breve pausa de silencio tras la voz. Sin temporizador fijo que corte
+   el audio. */
+function advanceWhenSpeechEnds(speechPromise){
+  var myIdx=state.idx;
+  var celebration=new Promise(function(resolve){ setTimeout(resolve, 1800); });
+  Promise.all([speechPromise, celebration]).then(function(){
+    return waitForSpeechToFinish(450);
+  }).then(function(){
+    if(state.idx!==myIdx || activeScreen()!=="game") return;
+    state.idx++;
+    if(state.idx>=state.order.length){ finish(); } else { renderRound(); }
+  });
+}
+function onPick(btn, letter){
+  if(state.locked) return;
+  var c=currentConcept();
+  btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
+
+  if(letter===letterOf(c)){
+    state.locked=true;
+    if(state.attempts===0) state.score++;
+    document.getElementById("score").textContent=state.score;
+    btn.classList.add("correct");
+    var all=document.querySelectorAll(".opt");
+    for(var i=0;i<all.length;i++){ if(all[i]!==btn) all[i].classList.add("dim"); }
+    var blank=document.getElementById("blankTile");
+    if(blank){ blank.textContent=fmtLetter(letterOf(c)); blank.classList.add("filled"); }
+    var emojiEl=document.getElementById("mainEmoji");
+    emojiEl.classList.remove("bounce"); void emojiEl.offsetWidth; emojiEl.classList.add("bounce");
+    var praise=UI[settings.lang].praises[Math.floor(Math.random()*UI[settings.lang].praises.length)];
+    var fb=document.getElementById("feedback");
+    fb.textContent=praise+" "+tpl(t("startsWith"), {w: labelOf(c), l: fmtLetter(letterOf(c))});
+    fb.className="feedback good";
+    burstStars();
+    var praiseSpeech=speak(praise+" "+tpl(t("startsWith"), {w: labelOf(c), l: letterOf(c)})+".");
+    advanceWhenSpeechEnds(praiseSpeech);
+  } else {
+    state.attempts++;
+    btn.classList.add("wrong");
+    setTimeout(function(){ btn.classList.add("dim"); },500);
+    var emojiEl2=document.getElementById("mainEmoji");
+    emojiEl2.classList.remove("shake"); void emojiEl2.offsetWidth; emojiEl2.classList.add("shake");
+    var msg=UI[settings.lang].tries[Math.floor(Math.random()*UI[settings.lang].tries.length)];
+    var fb2=document.getElementById("feedback");
+    fb2.textContent=msg;
+    fb2.className="feedback try";
+    speak(msg+". "+tpl(t("qSpeech"), {w: labelOf(c)}));
+    if(navigator.vibrate){ try{ navigator.vibrate(60); }catch(e){} }
+  }
+}
+function startGame(){
+  state.order=shuffle(CONCEPTS.map(function(_,i){ return i; }));
+  state.idx=0; state.score=0;
+  showScreen("screen-game");
+  renderRound();
+}
+function endText(){
+  var total=state.order.length;
+  if(state.score===total) return t("endPerfect");
+  if(state.score>=6) return tpl(t("endGood"), {s: state.score, t: total});
+  return tpl(t("endLow"), {s: state.score, t: total});
+}
+function updateEndTexts(){
+  var total=state.order.length;
+  var stars=state.score>=10 ? "⭐⭐⭐" : (state.score>=6 ? "⭐⭐" : "⭐");
+  document.getElementById("endStars").textContent=stars+"  "+state.score+" / "+total;
+  document.getElementById("endText").textContent=endText();
+}
+function finish(){
+  showScreen("screen-end");
+  var wrap=document.getElementById("progress");
+  wrap.innerHTML="";
+  for(var i=0;i<state.order.length;i++){ var d=document.createElement("span"); d.className="dot done"; wrap.appendChild(d); }
+  updateEndTexts();
+  confetti();
+  speak(t("congrats")+" "+endText());
+}
+
+/* ============ PRINT SHEET ============ */
+function buildSheet(){
+  var sheet=document.getElementById("printSheet");
+  sheet.innerHTML="";
+
+  var head=document.createElement("div"); head.className="sheet-head";
+  var h2=document.createElement("h2"); h2.textContent=t("sheetTitle");
+  var name=document.createElement("div"); name.className="sheet-name";
+  name.textContent=t("nameLbl");
+  var line=document.createElement("span"); line.className="line"; name.appendChild(line);
+  head.appendChild(h2); head.appendChild(name);
+  sheet.appendChild(head);
+
+  var sub=document.createElement("p"); sub.className="sheet-sub"; sub.textContent=t("sheetSub");
+  sheet.appendChild(sub);
+
+  var grid=document.createElement("div"); grid.className="ws-grid";
+  var letters=[];
+  CONCEPTS.forEach(function(c){
+    var word=wordOf(c);
+    letters.push(letterOf(c));
+    var item=document.createElement("div"); item.className="ws-item";
+    var imgBox=document.createElement("div"); imgBox.className="ws-img";
+    if(settings.images==="arasaac"){
+      var im=document.createElement("img"); im.src=picUrl(c); im.alt=labelOf(c);
+      im.onerror=function(){ imgBox.textContent=c.emoji; };
+      imgBox.appendChild(im);
+    } else {
+      imgBox.textContent=c.emoji;
+    }
+    item.appendChild(imgBox);
+    var wrow=document.createElement("div"); wrow.className="ws-word";
+    var bl=document.createElement("span"); bl.className="ws-blank"; wrow.appendChild(bl);
+    var rest=fmtRest(word);
+    for(var i=0;i<rest.length;i++){
+      var lt=document.createElement("span"); lt.className="ws-letter"; lt.textContent=rest[i]; wrow.appendChild(lt);
+    }
+    item.appendChild(wrow);
+    grid.appendChild(item);
+  });
+  sheet.appendChild(grid);
+
+  var cut=document.createElement("div"); cut.className="cut-zone";
+  var cline=document.createElement("div"); cline.className="cut-line"; cline.textContent="✂";
+  cut.appendChild(cline);
+  var ctitle=document.createElement("p"); ctitle.className="cut-title"; ctitle.textContent="✂ "+t("cutLbl");
+  cut.appendChild(ctitle);
+  var tiles=document.createElement("div"); tiles.className="cut-tiles";
+  shuffle(letters).forEach(function(L){
+    var tile=document.createElement("div"); tile.className="cut-tile"; tile.textContent=fmtLetter(L);
+    tiles.appendChild(tile);
+  });
+  cut.appendChild(tiles);
+  sheet.appendChild(cut);
+
+  if(settings.images==="arasaac"){
+    var credit=document.createElement("p"); credit.className="sheet-credit"; credit.textContent=t("credit");
+    sheet.appendChild(credit);
+  }
+}
+function openSheet(){
+  buildSheet();
+  document.getElementById("settingsModal").classList.remove("open");
+  document.getElementById("sheetOverlay").classList.add("open");
+}
+function closeSheet(){ document.getElementById("sheetOverlay").classList.remove("open"); }
+/* Descarga directa del PDF de la ficha (A4), sin pasar por el diálogo
+   de impresión del navegador. */
+function downloadPdf(){
+  var btn=document.getElementById("btnDownloadPdf");
+  var sheet=document.getElementById("printSheet");
+  if(typeof html2pdf==="undefined"){
+    document.getElementById("sheetHint").textContent=t("pdfError");
+    return;
+  }
+  btn.disabled=true;
+  var opt={
+    margin:0,
+    filename:"ficha-letra-inicial.pdf",
+    image:{ type:"jpeg", quality:0.98 },
+    html2canvas:{ scale:2, useCORS:true, backgroundColor:"#ffffff", logging:false },
+    jsPDF:{ unit:"mm", format:"a4", orientation:"portrait" }
+  };
+  html2pdf().set(opt).from(sheet).save()
+    .then(function(){ btn.disabled=false; })
+    .catch(function(){ btn.disabled=false; });
+}
+
+/* ============ SETTINGS / I18N ============ */
+function setText(id, value){ var el=document.getElementById(id); if(el) el.textContent=value; }
+function applyI18n(){
+  document.documentElement.lang=settings.lang;
+  setText("questionText", t("question"));
+  setText("listenLabel", t("listen"));
+  setText("startTitleA", t("startTitleA"));
+  setText("startTitleB", t("startTitleB"));
+  setText("startDesc", t("startDesc"));
+  document.getElementById("btnStart").innerHTML="▶ &nbsp;"+t("play");
+  setText("volumeHint", "🔊 "+t("volume"));
+  setText("hintText", t("hint"));
+  setText("endTitle", t("endTitle"));
+  document.getElementById("btnAgain").innerHTML="↻ &nbsp;"+t("playAgain");
+  setText("btnHome", t("home"));
+  setText("lblSettings", "⚙️ "+t("settings"));
+  setText("lblLang", "🌍 "+t("language"));
+  setText("lblImages", "🖼️ "+t("images"));
+  setText("chipImgDefault", "🍎 "+t("imgDefault"));
+  setText("chipImgArasaac", t("imgArasaac"));
+  setText("arasaacNote", t("arasaacNote"));
+  setText("lblCase", "🔤 "+t("textCase"));
+  setText("chipCaseNormal", t("caseNormal"));
+  setText("chipCaseUpper", t("caseUpper"));
+  setText("lblFont", "✒️ "+t("fontLbl"));
+  setText("chipFontCurrent", t("fontCurrent"));
+  setText("chipFontPlay", t("fontPlaywrite"));
+  setText("lblPrint", "🖨️ "+t("printLbl"));
+  setText("btnOpenSheet", t("printBtn"));
+  setText("printNote", t("printNote"));
+  setText("sheetHint", t("printHint"));
+  setText("btnDownloadPdf", t("downloadBtn"));
+  document.getElementById("btnSettings").setAttribute("aria-label", t("settings"));
+  updateFullscreenBtn();
+  document.getElementById("btnCloseSettings").setAttribute("aria-label", t("close"));
+  document.getElementById("btnCloseSheet").setAttribute("aria-label", t("close"));
+}
+function refreshChips(){
+  var groups=[
+    { id:"chipsLang", attr:"lang", val:settings.lang },
+    { id:"chipsImages", attr:"images", val:settings.images },
+    { id:"chipsCase", attr:"case", val:settings.textCase },
+    { id:"chipsFont", attr:"font", val:settings.font }
+  ];
+  groups.forEach(function(g){
+    var chips=document.getElementById(g.id).querySelectorAll(".chip");
+    for(var i=0;i<chips.length;i++){
+      chips[i].classList.toggle("sel", chips[i].getAttribute("data-"+g.attr)===g.val);
+    }
+  });
+}
+function applySettings(rerender){
+  if(rerender) stopSpeech(); /* al cambiar los ajustes, la voz anterior ya no corresponde */
+  document.body.classList.toggle("font-playwrite", settings.font==="playwrite");
+  applyI18n();
+  refreshChips();
+  if(settings.images==="arasaac") resolveAllPics();
+  if(rerender){
+    var scr=activeScreen();
+    if(scr==="game") renderRound(true);
+    else if(scr==="end") updateEndTexts();
+  }
+}
+function bindChips(id, dataAttr, settingsKey, apply){
+  var chips=document.getElementById(id).querySelectorAll(".chip");
+  for(var i=0;i<chips.length;i++){
+    (function(chip){
+      chip.addEventListener("click", function(){
+        settings[settingsKey]=chip.getAttribute("data-"+dataAttr);
+        apply();
+      });
+    })(chips[i]);
+  }
+}
+
+/* ============ FULLSCREEN ============ */
+function isFullscreen(){
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function updateFullscreenBtn(){
+  var btn=document.getElementById("btnFullscreen");
+  if(!btn) return;
+  var full=isFullscreen();
+  btn.classList.toggle("is-fullscreen", full);
+  var labels=FS_LABELS[settings.lang]||FS_LABELS.es;
+  var label=full?labels[1]:labels[0];
+  btn.setAttribute("aria-label", label);
+  btn.setAttribute("title", label);
+  btn.setAttribute("aria-pressed", full?"true":"false");
+}
+function toggleFullscreen(){
+  try{
+    if(isFullscreen()){
+      var exitFn=document.exitFullscreen||document.webkitExitFullscreen;
+      if(exitFn){ var p=exitFn.call(document); if(p&&p.catch) p.catch(function(){}); }
+    }else{
+      var el=document.documentElement;
+      var req=el.requestFullscreen||el.webkitRequestFullscreen;
+      if(req){ var r=req.call(el); if(r&&r.catch) r.catch(function(){}); }
+    }
+  }catch(e){}
+}
+
+/* ============ WIRING ============ */
+document.getElementById("btnStart").addEventListener("click", function(){
+  stopSpeech();
+  speak(t("hello"));
+  startGame(); /* la pregunta de la primera palabra se pone en cola tras el saludo: nunca lo corta */
+});
+document.getElementById("btnAgain").addEventListener("click", function(){
+  stopSpeech();
+  startGame();
+});
+document.getElementById("btnHome").addEventListener("click", function(){
+  stopSpeech();
+  showScreen("screen-start");
+  document.getElementById("progress").innerHTML="";
+});
+document.getElementById("btnListen").addEventListener("click", function(){
+  var c=currentConcept(); if(!c) return;
+  stopSpeech(); /* el niño pide oír la palabra ahora: es una interrupción expresa */
+  speak(labelOf(c)+". "+tpl(t("qSpeech"), {w: labelOf(c)}));
+});
+document.getElementById("btnFullscreen").addEventListener("click", function(){
+  toggleFullscreen();
+});
+document.addEventListener("fullscreenchange", updateFullscreenBtn);
+document.addEventListener("webkitfullscreenchange", updateFullscreenBtn);
+document.getElementById("btnSettings").addEventListener("click", function(){
+  refreshChips();
+  document.getElementById("settingsModal").classList.add("open");
+});
+document.getElementById("btnCloseSettings").addEventListener("click", function(){
+  document.getElementById("settingsModal").classList.remove("open");
+});
+document.getElementById("settingsModal").addEventListener("click", function(e){
+  if(e.target===this) this.classList.remove("open");
+});
+bindChips("chipsLang", "lang", "lang", function(){ applySettings(true); });
+bindChips("chipsImages", "images", "images", function(){ applySettings(true); });
+bindChips("chipsCase", "case", "textCase", function(){ applySettings(true); });
+bindChips("chipsFont", "font", "font", function(){ applySettings(true); });
+document.getElementById("btnOpenSheet").addEventListener("click", openSheet);
+document.getElementById("btnCloseSheet").addEventListener("click", closeSheet);
+document.getElementById("btnDownloadPdf").addEventListener("click", downloadPdf);
+
+applySettings(false);
+</script>
+</body>
+</html>

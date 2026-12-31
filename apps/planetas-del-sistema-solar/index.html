@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Planetas del Sistema Solar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Playwrite+ES:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef6ff; --ink:#2e3a67; --ink2:#55608c; --card:#ffffff;
+  --pink:#ffd6e8; --pink-d:#d94f7e; --mint:#c9f2dd; --mint-d:#178a5b;
+  --sky:#cdeafe; --sky-d:#2470a8; --sun:#ffe9a8; --sun-d:#b97e04;
+  --lilac:#e4dcff; --peach:#ffe0cc; --red-soft:#ffd9d4; --red-d:#c0392b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light;background:#eef6ff}
+body{
+  margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);
+  font-family:"Fredoka","Comic Sans MS",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  overflow-x:hidden;
+}
+body.playwrite{font-family:"Playwrite ES","Fredoka",cursive}
+body.upper .uc{text-transform:uppercase}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;min-height:44px}
+button:active{transform:scale(.96)}
+.wrap{max-width:980px;margin:0 auto;padding:10px 14px 26px;position:relative;z-index:1}
+.stars-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.stars-bg span{position:absolute;color:#b9cdf5;animation:twinkle 3.2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:.95;transform:scale(1.15)}}
+.topbar{display:flex;align-items:center;gap:10px;padding:6px 2px}
+.topbar .spacer{flex:1}
+.icon-btn{width:52px;height:52px;border-radius:16px;background:var(--card);font-size:26px;
+  box-shadow:0 3px 0 rgba(46,58,103,.18);display:flex;align-items:center;justify-content:center;flex:none}
+.icon-btn:active{transform:scale(.92)}
+h1{font-size:clamp(29px,6.2vw,48px);margin:4px 0 2px;text-align:center;line-height:1.15}
+body.playwrite h1{font-size:calc(clamp(27px,5.6vw,44px)*1.14);line-height:1.45}
+.mission{text-align:center;font-size:clamp(17px,3.6vw,22px);color:var(--ink2);margin:4px auto 12px;max-width:640px;line-height:1.35}
+body.playwrite .mission{font-size:calc(clamp(16px,3.4vw,21px)*1.14);line-height:1.6}
+.section-label{text-align:center;font-weight:600;font-size:clamp(17px,3.6vw,21px);margin:16px 0 8px}
+body.playwrite .section-label{font-size:calc(clamp(16px,3.4vw,20px)*1.14);line-height:1.55}
+.lang-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chip{background:var(--card);border-radius:999px;padding:9px 15px;font-size:16px;font-weight:500;
+  box-shadow:0 3px 0 rgba(46,58,103,.15);border:3px solid transparent;min-height:44px}
+.chip.sel{border-color:var(--mint-d);background:var(--mint)}
+body.playwrite .chip{font-size:18px;padding:10px 16px;line-height:1.5}
+.big-btn{display:block;margin:22px auto 8px;background:var(--mint-d);color:#fff;font-weight:700;
+  font-size:clamp(23px,5vw,32px);padding:16px 46px;border-radius:999px;box-shadow:0 6px 0 #0f6440;line-height:1.25}
+body.playwrite .big-btn{font-size:calc(clamp(21px,4.6vw,30px)*1.14);line-height:1.55;padding:18px 44px}
+.pdf-btn{display:block;margin:12px auto 0;background:var(--card);color:var(--ink);font-weight:600;
+  font-size:clamp(16px,3.8vw,20px);padding:12px 26px;border-radius:999px;box-shadow:0 4px 0 rgba(46,58,103,.18);line-height:1.3}
+body.playwrite .pdf-btn{font-size:calc(clamp(15px,3.5vw,19px)*1.14);line-height:1.6}
+.attrib{text-align:center;color:var(--ink2);font-size:13px;margin-top:12px}
+/* héroe / tira del Sistema Solar */
+.hero{background:linear-gradient(180deg,#fdfdff,#e3f0ff);border-radius:28px;
+  box-shadow:0 5px 0 rgba(46,58,103,.13);padding:18px 10px 12px;margin:10px auto 4px;max-width:860px;position:relative;overflow:hidden}
+.hero .rocket{position:absolute;right:3%;top:4px;width:clamp(44px,9vw,68px);animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(8deg)}50%{transform:translateY(-10px) rotate(13deg)}}
+.solar-strip{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:40px 2px 2px}
+.solar-strip .mini{display:flex;flex-direction:column;align-items:center;gap:1px;flex:1 1 0;min-width:0}
+.solar-strip svg{display:block}
+.solar-strip .ord{font-size:12px;font-weight:600;color:var(--ink2);line-height:1.1}
+.solar-strip .mini.current svg{filter:drop-shadow(0 0 0 transparent)}
+.solar-strip .mini .ring{border-radius:50%;padding:3px;border:3px solid transparent;line-height:0}
+.solar-strip .mini.current .ring{border-color:var(--sun-d);background:#fff7dd;animation:pulseRing 1.2s ease-in-out infinite}
+@keyframes pulseRing{0%,100%{box-shadow:0 0 0 0 rgba(217,153,6,.5)}50%{box-shadow:0 0 0 7px rgba(217,153,6,0)}}
+.strip-label{text-align:center;color:var(--ink2);font-size:clamp(13px,3vw,16px);font-weight:500;margin-top:6px;line-height:1.3}
+body.playwrite .strip-label{font-size:calc(clamp(12px,2.8vw,15px)*1.14);line-height:1.55}
+/* ---- juego ---- */
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pill{background:var(--card);border-radius:999px;padding:7px 15px;font-weight:600;font-size:clamp(15px,3.6vw,19px);
+  box-shadow:0 3px 0 rgba(46,58,103,.14);line-height:1.3}
+body.playwrite .pill{font-size:calc(clamp(14px,3.3vw,18px)*1.14);line-height:1.55}
+.progress{flex:1 1 120px;height:20px;background:#dde8f7;border-radius:999px;overflow:hidden;min-width:90px;position:relative}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#7fd8ae,#2bb673);border-radius:999px;transition:width .5s ease}
+.stage{background:linear-gradient(180deg,#fdfdff,#e3f0ff);border-radius:28px;
+  box-shadow:0 5px 0 rgba(46,58,103,.13);padding:14px 10px 12px;margin:10px auto 0;max-width:760px;position:relative}
+.stage .rocket{position:absolute;left:3%;top:16px;width:clamp(48px,10vw,76px);animation:bob 2.6s ease-in-out infinite;pointer-events:none}
+.planet-big{display:flex;justify-content:center;align-items:center;min-height:clamp(180px,42vw,270px)}
+.planet-big svg{width:clamp(175px,40vw,260px);height:auto;animation:floaty 4s ease-in-out infinite}
+.planet-big img.picto{width:clamp(175px,40vw,260px);height:clamp(175px,40vw,260px);object-fit:contain;animation:floaty 4s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.drop-zone{margin:6px auto 2px;max-width:440px;min-height:66px;border:4px dashed var(--sky-d);background:#eef7ff;
+  border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;
+  transition:background .2s,border-color .2s;text-align:center}
+body.playwrite .drop-zone{min-height:82px}
+.drop-zone.over{background:var(--sky);border-color:var(--mint-d)}
+.drop-zone.filled{border-style:solid;border-color:var(--mint-d);background:var(--mint)}
+.drop-q{font-size:clamp(19px,4.6vw,27px);font-weight:600;color:var(--sky-d);line-height:1.3}
+body.playwrite .drop-q{font-size:calc(clamp(17px,4.1vw,24px)*1.14);line-height:1.6}
+.drop-name{font-size:clamp(22px,5.2vw,32px);font-weight:700;line-height:1.3}
+body.playwrite .drop-name{font-size:calc(clamp(20px,4.7vw,29px)*1.14);line-height:1.6}
+.drop-zone img.picto{width:52px;height:52px;object-fit:contain}
+.drop-zone .article{font-weight:700;font-size:clamp(15px,3.6vw,20px)}
+body.playwrite .drop-zone .article{font-size:calc(clamp(14px,3.3vw,18px)*1.14);line-height:1.55}
+.game-strip{max-width:760px;margin:10px auto 0;background:var(--card);border-radius:22px;
+  box-shadow:0 4px 0 rgba(46,58,103,.12);padding:8px 8px 6px}
+.game-strip .solar-strip{padding:2px 0 0}
+.instruction{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 4px;text-align:center}
+.instruction .q{font-size:clamp(23px,5.4vw,34px);font-weight:700;line-height:1.3}
+body.playwrite .instruction .q{font-size:calc(clamp(21px,4.9vw,31px)*1.14);line-height:1.6}
+.options{display:flex;flex-direction:row;flex-wrap:nowrap;gap:12px;justify-content:center;margin:14px auto 4px;max-width:860px}
+.opt{flex:1 1 0;min-width:0;background:var(--card);border-radius:22px;box-shadow:0 5px 0 rgba(46,58,103,.16);
+  border:4px solid transparent;padding:16px 6px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;
+  display:flex;align-items:center;justify-content:center;min-height:84px;transition:opacity .25s,transform .15s}
+body.playwrite .opt{min-height:104px;padding:18px 6px}
+.opt .opt-text{font-size:clamp(19px,4.8vw,29px);font-weight:700;line-height:1.28;pointer-events:none;overflow-wrap:break-word}
+body.playwrite .opt .opt-text{font-size:calc(clamp(17px,4.3vw,26px)*1.14);line-height:1.58}
+.opt.hint-glow{border-color:var(--sun-d);background:var(--sun);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 5px 0 rgba(46,58,103,.16),0 0 0 0 rgba(217,153,6,.55)}50%{box-shadow:0 5px 0 rgba(46,58,103,.16),0 0 0 12px rgba(217,153,6,0)}}
+.opt.disabled{opacity:.32;pointer-events:none;filter:grayscale(.7)}
+.opt.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.feedback{min-height:60px;text-align:center;font-size:clamp(19px,4.6vw,27px);font-weight:600;line-height:1.35;margin:10px auto 0;max-width:720px}
+body.playwrite .feedback{font-size:calc(clamp(17px,4.1vw,24px)*1.14);line-height:1.6;min-height:78px}
+.feedback.good{color:var(--mint-d)} .feedback.bad{color:var(--pink-d)}
+.drag-ghost{position:fixed;z-index:60;pointer-events:none;opacity:.94;box-shadow:0 14px 28px rgba(46,58,103,.35)}
+.confetti{position:fixed;z-index:70;pointer-events:none;border-radius:3px}
+/* ---- final ---- */
+.final-stars{text-align:center;font-size:clamp(34px,8.5vw,56px);letter-spacing:4px;line-height:1.3}
+.final-score{text-align:center;font-size:clamp(21px,5vw,30px);font-weight:700;line-height:1.35}
+body.playwrite .final-score{font-size:calc(clamp(19px,4.5vw,27px)*1.14);line-height:1.6}
+.summary{max-width:680px;margin:16px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sum-item{background:var(--card);border-radius:18px;padding:10px 12px;box-shadow:0 3px 0 rgba(46,58,103,.13);
+  display:flex;align-items:center;gap:10px;min-width:0}
+.sum-item svg{width:52px;height:52px;flex:none}
+.sum-item img.picto{width:52px;height:52px;object-fit:contain;flex:none}
+.sum-pill{border-radius:999px;padding:7px 14px;font-weight:700;font-size:clamp(16px,4vw,21px);line-height:1.3;overflow-wrap:break-word}
+body.playwrite .sum-pill{font-size:calc(clamp(15px,3.6vw,19px)*1.14);line-height:1.55}
+.sum-pill.ok{background:var(--mint);color:#0f6440}
+.sum-pill.ko{background:var(--red-soft);color:var(--red-d)}
+.sum-item .article{font-weight:700;font-size:clamp(13px,3.2vw,16px)}
+body.playwrite .sum-item .article{font-size:calc(clamp(12px,3vw,15px)*1.14);line-height:1.5}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.btn-row .big-btn{margin:0}
+.menu-btn{background:var(--card);font-weight:600;font-size:clamp(18px,4.4vw,24px);padding:14px 30px;border-radius:999px;
+  box-shadow:0 5px 0 rgba(46,58,103,.18);line-height:1.3}
+body.playwrite .menu-btn{font-size:calc(clamp(16px,4vw,21px)*1.14);line-height:1.6}
+/* ---- ajustes ---- */
+.overlay{position:fixed;inset:0;background:rgba(46,58,103,.45);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.panel{background:var(--bg);border-radius:26px;max-width:560px;width:100%;max-height:94dvh;overflow-y:auto;padding:16px 20px 18px}
+.panel h2{text-align:center;margin:2px 0 12px;font-size:clamp(23px,5.4vw,30px);line-height:1.3}
+body.playwrite .panel h2{font-size:calc(clamp(21px,4.9vw,27px)*1.14);line-height:1.6}
+.setting{margin-bottom:12px}
+body.playwrite .setting{margin-bottom:9px}
+.setting .s-label{font-weight:600;font-size:clamp(16px,4vw,19px);margin-bottom:7px;line-height:1.35}
+body.playwrite .setting .s-label{font-size:calc(clamp(15px,3.6vw,17px)*1.14);line-height:1.6}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;background:var(--card);border-radius:14px;padding:11px 10px;font-size:16px;font-weight:500;
+  border:3px solid transparent;box-shadow:0 3px 0 rgba(46,58,103,.14);line-height:1.3}
+.seg button.sel{border-color:var(--sky-d);background:var(--sky)}
+body.playwrite .seg button{font-size:18px;line-height:1.55}
+.close-btn{display:block;margin:6px auto 0;background:var(--mint-d);color:#fff;font-weight:700;font-size:19px;
+  padding:13px 38px;border-radius:999px;box-shadow:0 5px 0 #0f6440;line-height:1.3}
+body.playwrite .close-btn{font-size:21px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:13px 20px;font-size:16px;
+  z-index:90;display:none;max-width:90vw;text-align:center;line-height:1.4}
+[hidden]{display:none!important}
+@media (max-width:480px){
+  .options{gap:8px}
+  .opt{padding:14px 3px;min-height:78px;border-width:3px}
+  body.playwrite .opt{min-height:98px}
+  .summary{grid-template-columns:1fr}
+  .solar-strip .ord{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .hero .rocket,.stage .rocket,.planet-big svg,.planet-big img.picto,.opt.hint-glow,
+  .solar-strip .mini.current .ring,.stars-bg span{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="stars-bg" id="starsBg" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="topbar">
+    <button class="icon-btn" id="btnSettings" aria-label="Ajustes">⚙️</button>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="btnFull" aria-label="Pantalla completa">⛶</button>
+  </div>
+
+  <!-- MENÚ -->
+  <section id="screenMenu">
+    <h1 class="uc" id="menuTitle"></h1>
+    <p class="mission uc" id="menuMission"></p>
+    <div class="hero">
+      <div class="rocket" id="heroRocket" aria-hidden="true"></div>
+      <div class="solar-strip" id="heroStrip"></div>
+      <div class="strip-label uc" id="heroStripLabel"></div>
+    </div>
+    <div class="section-label uc" id="labelLang"></div>
+    <div class="lang-row" id="langRow"></div>
+    <button class="big-btn uc" id="btnStart"></button>
+    <button class="pdf-btn uc" id="btnPdfMenu"></button>
+    <p class="attrib">Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA</p>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="screenGame" hidden>
+    <div class="hud">
+      <div class="progress" aria-hidden="true"><div id="progressFill"></div></div>
+      <span class="pill uc" id="hudRound"></span>
+      <span class="pill" id="hudStars"></span>
+    </div>
+    <div class="stage">
+      <div class="rocket" id="gameRocket" aria-hidden="true"></div>
+      <div class="planet-big" id="planetBig"></div>
+      <div class="drop-zone" id="dropZone"></div>
+    </div>
+    <div class="game-strip">
+      <div class="solar-strip" id="gameStrip"></div>
+      <div class="strip-label uc" id="gameStripLabel"></div>
+    </div>
+    <div class="instruction">
+      <span class="q uc" id="questionText"></span>
+      <button class="icon-btn" id="btnRepeat" aria-label="Escuchar">🔊</button>
+    </div>
+    <div class="options" id="options"></div>
+    <p class="feedback uc" id="feedback" aria-live="polite"></p>
+  </section>
+
+  <!-- FINAL -->
+  <section id="screenFinal" hidden>
+    <h1 class="uc" id="finalTitle"></h1>
+    <div class="final-stars" id="finalStars"></div>
+    <p class="final-score uc" id="finalScore"></p>
+    <div class="summary" id="summaryList"></div>
+    <div class="btn-row">
+      <button class="big-btn uc" id="btnAgain"></button>
+      <button class="menu-btn uc" id="btnMenu"></button>
+    </div>
+    <button class="pdf-btn uc" id="btnPdfFinal"></button>
+  </section>
+</div>
+
+<!-- AJUSTES -->
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true">
+  <div class="panel">
+    <h2 class="uc" id="settingsTitle">⚙️</h2>
+    <div class="setting">
+      <div class="s-label uc" id="setLangLabel"></div>
+      <div class="lang-row" id="setLangRow" style="justify-content:flex-start"></div>
+    </div>
+    <div class="setting">
+      <div class="s-label uc" id="setCaseLabel"></div>
+      <div class="seg" id="segCase">
+        <button data-val="normal" class="uc"></button>
+        <button data-val="upper" class="uc"></button>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="s-label uc" id="setFontLabel"></div>
+      <div class="seg" id="segFont">
+        <button data-val="normal" class="uc"></button>
+        <button data-val="playwrite">Playwrite</button>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="s-label uc" id="setImgLabel"></div>
+      <div class="seg" id="segImg">
+        <button data-val="default" class="uc"></button>
+        <button data-val="arasaac">ARASAAC</button>
+      </div>
+    </div>
+    <button class="pdf-btn uc" id="btnPdfSettings"></button>
+    <button class="close-btn uc" id="btnCloseSettings"></button>
+    <p class="attrib">Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="alert"></div>
+<script>
+"use strict";
+/* ================= DATOS ================= */
+/* Orden desde el Sol: 0 Mercurio ... 7 Neptuno.
+   Términos ARASAAC siempre en castellano. */
+var PLANETS=[
+ {ar:"Mercurio"},{ar:"Venus"},{ar:"Tierra"},{ar:"Marte"},
+ {ar:"Júpiter"},{ar:"Saturno"},{ar:"Urano"},{ar:"Neptuno"}
+];
+var LANGS=[
+ {code:"es",name:"Castellano",voice:"es-ES"},
+ {code:"gl",name:"Galego",voice:"gl-ES"},
+ {code:"en",name:"English",voice:"en-GB"},
+ {code:"ca",name:"Català",voice:"ca-ES"},
+ {code:"eu",name:"Euskara",voice:"eu-ES"},
+ {code:"pt",name:"Português",voice:"pt-PT"},
+ {code:"fr",name:"Français",voice:"fr-FR"}
+];
+/* Nombres genuinamente localizados por idioma */
+var NAMES={
+ es:["Mercurio","Venus","Tierra","Marte","Júpiter","Saturno","Urano","Neptuno"],
+ gl:["Mercurio","Venus","Terra","Marte","Xúpiter","Saturno","Urano","Neptuno"],
+ en:["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"],
+ ca:["Mercuri","Venus","Terra","Mart","Júpiter","Saturn","Urà","Neptú"],
+ eu:["Merkurio","Artizarra","Lurra","Marte","Jupiter","Saturno","Urano","Neptuno"],
+ pt:["Mercúrio","Vénus","Terra","Marte","Júpiter","Saturno","Úrano","Neptuno"],
+ fr:["Mercure","Vénus","Terre","Mars","Jupiter","Saturne","Uranus","Neptune"]
+};
+/* Artículo que acompaña a cada planeta junto al pictograma, en el idioma
+   elegido (nunca en castellano arrastrado). Solo la Tierra/Terra/Terre lleva
+   artículo en estas lenguas; en euskera va como sufijo (Lurra), sin texto
+   separado. El pictograma ARASAAC no trae etiqueta, así que el artículo
+   no se duplica. */
+var ARTICLES={
+ es:["","","la","","","","",""],
+ gl:["","","a","","","","",""],
+ en:["","","the","","","","",""],
+ ca:["","","la","","","","",""],
+ eu:["","","","","","","",""],
+ pt:["","","a","","","","",""],
+ fr:["","","la","","","","",""]
+};
+var SUN={es:"Sol",gl:"Sol",en:"Sun",ca:"Sol",eu:"Eguzkia",pt:"Sol",fr:"Soleil"};
+var UI={
+es:{title:"🚀 Planetas del Sistema Solar",
+ mission:"¡Viaja en cohete por el Sistema Solar! Mira cada planeta y di su nombre. 🪐",
+ lang:"Elige el idioma",start:"▶ ¡A jugar!",pdf:"🖨️ Ficha PDF para imprimir",
+ strip:"Desde el Sol: 1, 2, 3, 4, 5, 6, 7 y 8",
+ question:"¿Qué planeta es?",dropQ:"¿Qué planeta es?",
+ round:function(a,b){return a+" de "+b},
+ praise:["¡Muy bien!","¡Genial!","¡Fantástico!","¡Estupendo!"],
+ isName:function(n){return "¡Es "+n+"!"},
+ wrong:"¡Casi! Prueba otra vez.",
+ finalTitle:"🏁 ¡Viaje completado!",
+ stars:function(n){return n+" de 8 estrellas"},
+ again:"▶ Jugar otra vez",menu:"🏠 Menú",settings:"⚙️ Ajustes",
+ caseLabel:"Texto",caseNormal:"Normal",caseUpper:"MAYÚSCULAS",
+ fontLabel:"Tipografía",fontNormal:"Actual",imgLabel:"Imágenes",imgDefault:"🪐 Dibujos",close:"Cerrar",
+ pdfTitle:"Planetas del Sistema Solar",
+ pdfInstr:"Recorta los nombres de abajo y pega cada uno en su hueco. ✂️",
+ pdfCut:"✂ - - - Recorta por la línea - - -",
+ pdfError:"No se pudo crear la ficha. Inténtalo otra vez."},
+gl:{title:"🚀 Planetas do Sistema Solar",
+ mission:"Viaxa en foguete polo Sistema Solar! Mira cada planeta e di o seu nome. 🪐",
+ lang:"Escolle o idioma",start:"▶ A xogar!",pdf:"🖨️ Ficha PDF para imprimir",
+ strip:"Desde o Sol: 1, 2, 3, 4, 5, 6, 7 e 8",
+ question:"Que planeta é?",dropQ:"Que planeta é?",
+ round:function(a,b){return a+" de "+b},
+ praise:["Parabéns!","Xenial!","Fantástico!","Estupendo!"],
+ isName:function(n){return "É "+n+"!"},
+ wrong:"Case! Proba outra vez.",
+ finalTitle:"🏁 Viaxe completada!",
+ stars:function(n){return n+" de 8 estrelas"},
+ again:"▶ Xogar outra vez",menu:"🏠 Menú",settings:"⚙️ Axustes",
+ caseLabel:"Texto",caseNormal:"Normal",caseUpper:"MAIÚSCULAS",
+ fontLabel:"Tipografía",fontNormal:"Actual",imgLabel:"Imaxes",imgDefault:"🪐 Debuxos",close:"Pechar",
+ pdfTitle:"Planetas do Sistema Solar",
+ pdfInstr:"Recorta os nomes de abaixo e pega cada un no seu oco. ✂️",
+ pdfCut:"✂ - - - Recorta pola liña - - -",
+ pdfError:"Non se puido crear a ficha. Inténtao outra vez."},
+en:{title:"🚀 Planets of the Solar System",
+ mission:"Travel by rocket around the Solar System! Look at each planet and say its name. 🪐",
+ lang:"Choose the language",start:"▶ Let's play!",pdf:"🖨️ Printable PDF worksheet",
+ strip:"From the Sun: 1, 2, 3, 4, 5, 6, 7 and 8",
+ question:"Which planet is it?",dropQ:"Which planet is it?",
+ round:function(a,b){return a+" of "+b},
+ praise:["Well done!","Great job!","Fantastic!","Brilliant!"],
+ isName:function(n){return "It's "+n+"!"},
+ wrong:"Nearly! Try again.",
+ finalTitle:"🏁 Journey complete!",
+ stars:function(n){return n+" of 8 stars"},
+ again:"▶ Play again",menu:"🏠 Menu",settings:"⚙️ Settings",
+ caseLabel:"Text",caseNormal:"Normal",caseUpper:"UPPERCASE",
+ fontLabel:"Font",fontNormal:"Current",imgLabel:"Images",imgDefault:"🪐 Pictures",close:"Close",
+ pdfTitle:"Planets of the Solar System",
+ pdfInstr:"Cut out the names below and stick each one in its box. ✂️",
+ pdfCut:"✂ - - - Cut along the line - - -",
+ pdfError:"The worksheet could not be created. Please try again."},
+ca:{title:"🚀 Planetes del Sistema Solar",
+ mission:"Viatja en coet pel Sistema Solar! Mira cada planeta i digues el seu nom. 🪐",
+ lang:"Tria l'idioma",start:"▶ A jugar!",pdf:"🖨️ Fitxa PDF per imprimir",
+ strip:"Des del Sol: 1, 2, 3, 4, 5, 6, 7 i 8",
+ question:"Quin planeta és?",dropQ:"Quin planeta és?",
+ round:function(a,b){return a+" de "+b},
+ praise:["Molt bé!","Genial!","Fantàstic!","Estupend!"],
+ isName:function(n){return "És "+n+"!"},
+ wrong:"Gairebé! Torna-ho a provar.",
+ finalTitle:"🏁 Viatge completat!",
+ stars:function(n){return n+" de 8 estrelles"},
+ again:"▶ Jugar una altra vegada",menu:"🏠 Menú",settings:"⚙️ Ajustos",
+ caseLabel:"Text",caseNormal:"Normal",caseUpper:"MAJÚSCULES",
+ fontLabel:"Tipografia",fontNormal:"Actual",imgLabel:"Imatges",imgDefault:"🪐 Dibuixos",close:"Tancar",
+ pdfTitle:"Planetes del Sistema Solar",
+ pdfInstr:"Retalla els noms de baix i enganxa cadascun al seu buit. ✂️",
+ pdfCut:"✂ - - - Retalla per la línia - - -",
+ pdfError:"No s'ha pogut crear la fitxa. Torna-ho a provar."},
+eu:{title:"🚀 Eguzki Sistemako planetak",
+ mission:"Bidaiatu suziriz Eguzki Sisteman! Begiratu planeta bakoitza eta esan bere izena. 🪐",
+ lang:"Aukeratu hizkuntza",start:"▶ Jolas gaitezen!",pdf:"🖨️ Inprimatzeko PDF fitxa",
+ strip:"Eguzkitik: 1, 2, 3, 4, 5, 6, 7 eta 8",
+ question:"Zein planeta da?",dropQ:"Zein planeta da?",
+ round:function(a,b){return a+" / "+b},
+ praise:["Oso ondo!","Primeran!","Fantastikoa!","Bikain!"],
+ isName:function(n){return n+" da!"},
+ wrong:"Ia! Saiatu berriro.",
+ finalTitle:"🏁 Bidaia amaituta!",
+ stars:function(n){return n+" / 8 izar"},
+ again:"▶ Berriro jolastu",menu:"🏠 Menua",settings:"⚙️ Ezarpenak",
+ caseLabel:"Testua",caseNormal:"Normala",caseUpper:"MAIUSKULAK",
+ fontLabel:"Tipografia",fontNormal:"Oraingoa",imgLabel:"Irudiak",imgDefault:"🪐 Marrazkiak",close:"Itxi",
+ pdfTitle:"Eguzki Sistemako planetak",
+ pdfInstr:"Moztu beheko izenak eta itsatsi bakoitza bere hutsunean. ✂️",
+ pdfCut:"✂ - - - Moztu lerrotik - - -",
+ pdfError:"Ezin izan da fitxa sortu. Saiatu berriro."},
+pt:{title:"🚀 Planetas do Sistema Solar",
+ mission:"Viaja de foguetão pelo Sistema Solar! Olha para cada planeta e diz o seu nome. 🪐",
+ lang:"Escolhe o idioma",start:"▶ Vamos jogar!",pdf:"🖨️ Ficha PDF para imprimir",
+ strip:"A partir do Sol: 1, 2, 3, 4, 5, 6, 7 e 8",
+ question:"Que planeta é?",dropQ:"Que planeta é?",
+ round:function(a,b){return a+" de "+b},
+ praise:["Muito bem!","Genial!","Fantástico!","Espetacular!"],
+ isName:function(n){return "É "+n+"!"},
+ wrong:"Quase! Tenta outra vez.",
+ finalTitle:"🏁 Viagem completa!",
+ stars:function(n){return n+" de 8 estrelas"},
+ again:"▶ Jogar outra vez",menu:"🏠 Menu",settings:"⚙️ Definições",
+ caseLabel:"Texto",caseNormal:"Normal",caseUpper:"MAIÚSCULAS",
+ fontLabel:"Tipografia",fontNormal:"Atual",imgLabel:"Imagens",imgDefault:"🪐 Desenhos",close:"Fechar",
+ pdfTitle:"Planetas do Sistema Solar",
+ pdfInstr:"Recorta os nomes de baixo e cola cada um no seu espaço. ✂️",
+ pdfCut:"✂ - - - Recorta pela linha - - -",
+ pdfError:"Não foi possível criar a ficha. Tenta outra vez."},
+fr:{title:"🚀 Les planètes du Système solaire",
+ mission:"Voyage en fusée dans le Système solaire ! Regarde chaque planète et dis son nom. 🪐",
+ lang:"Choisis la langue",start:"▶ À toi de jouer !",pdf:"🖨️ Fiche PDF à imprimer",
+ strip:"Depuis le Soleil : 1, 2, 3, 4, 5, 6, 7 et 8",
+ question:"Quelle planète est-ce ?",dropQ:"Quelle planète est-ce ?",
+ round:function(a,b){return a+" sur "+b},
+ praise:["Très bien !","Génial !","Fantastique !","Bravo !"],
+ isName:function(n){return "C'est "+n+" !"},
+ wrong:"Presque ! Essaie encore.",
+ finalTitle:"🏁 Voyage terminé !",
+ stars:function(n){return n+" étoiles sur 8"},
+ again:"▶ Rejouer",menu:"🏠 Menu",settings:"⚙️ Réglages",
+ caseLabel:"Texte",caseNormal:"Normal",caseUpper:"MAJUSCULES",
+ fontLabel:"Police",fontNormal:"Actuelle",imgLabel:"Images",imgDefault:"🪐 Dessins",close:"Fermer",
+ pdfTitle:"Les planètes du Système solaire",
+ pdfInstr:"Découpe les noms ci-dessous et colle chacun dans sa case. ✂️",
+ pdfCut:"✂ - - - Découpe sur la ligne - - -",
+ pdfError:"La fiche n'a pas pu être créée. Réessaie."}
+};
+
+/* ================= ESTADO ================= */
+var state={lang:"es",upper:false,playwrite:false,images:"default",
+  screen:"menu",order:[],round:0,options:[],disabled:{},attempts:0,
+  solved:false,locked:false,stars:0,firstTry:{}};
+function L(){return UI[state.lang]}
+function pname(i){return NAMES[state.lang][i]}
+function article(i){return ARTICLES[state.lang][i]}
+function fullName(i){var a=article(i);return a?(a+" "+pname(i)):pname(i)}
+function $(id){return document.getElementById(id)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function caseText(s){return state.upper?s.toUpperCase():s}
+function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";
+  clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},4200)}
+
+/* ================= DIBUJOS SVG ================= */
+var svgUid=0;
+function planetSVG(idx){
+  svgUid++;var u="p"+svgUid;
+  var inner="",defs="";
+  function grad(c1,c2){defs='<defs><radialGradient id="'+u+'g" cx="35%" cy="32%" r="80%">'+
+    '<stop offset="0%" stop-color="'+c1+'"/><stop offset="100%" stop-color="'+c2+'"/></radialGradient>'+
+    '<clipPath id="'+u+'c"><circle cx="100" cy="100" r="72"/></clipPath></defs>'}
+  function base(){return '<circle cx="100" cy="100" r="72" fill="url(#'+u+'g)"/>'}
+  if(idx===0){ /* Mercurio: gris con cráteres */
+    grad("#cfd4da","#8d949e");
+    inner=base()+'<g clip-path="url(#'+u+'c)" fill="#7c838d" opacity=".75">'+
+      '<circle cx="72" cy="70" r="13"/><circle cx="118" cy="58" r="9"/><circle cx="132" cy="108" r="15"/>'+
+      '<circle cx="82" cy="124" r="10"/><circle cx="104" cy="92" r="7"/><circle cx="58" cy="102" r="8"/>'+
+      '<circle cx="146" cy="76" r="7"/><circle cx="96" cy="148" r="9"/></g>'+
+      '<g clip-path="url(#'+u+'c)" fill="#a7aeb8"><circle cx="68" cy="66" r="9"/><circle cx="128" cy="104" r="10"/><circle cx="79" cy="121" r="6"/></g>';
+  }else if(idx===1){ /* Venus: amarillo cremoso con remolinos */
+    grad("#ffe9b0","#e8a94e");
+    inner=base()+'<g clip-path="url(#'+u+'c)" fill="none" stroke="#f7cf7d" stroke-width="13" stroke-linecap="round" opacity=".9">'+
+      '<path d="M22 74 Q100 44 178 78"/><path d="M20 116 Q100 86 180 120"/><path d="M34 150 Q104 124 168 150"/></g>'+
+      '<g clip-path="url(#'+u+'c)" fill="none" stroke="#fff3cf" stroke-width="8" stroke-linecap="round">'+
+      '<path d="M30 94 Q102 66 172 96"/></g>';
+  }else if(idx===2){ /* Tierra: azul con continentes verdes */
+    grad("#7cc7ff","#1f6fd6");
+    inner=base()+'<g clip-path="url(#'+u+'c)" fill="#43b581">'+
+      '<path d="M38 62 Q62 40 88 54 Q96 74 76 88 Q52 96 40 80 Z"/>'+
+      '<path d="M96 102 Q122 92 134 112 Q130 140 108 150 Q92 132 96 102 Z"/>'+
+      '<path d="M118 48 Q146 42 156 62 Q146 82 124 78 Q110 62 118 48 Z"/>'+
+      '<path d="M52 118 Q68 112 72 128 Q62 142 50 134 Z"/></g>'+
+      '<g clip-path="url(#'+u+'c)" fill="#ffffff" opacity=".85">'+
+      '<ellipse cx="70" cy="52" rx="24" ry="8"/><ellipse cx="128" cy="128" rx="28" ry="9"/><ellipse cx="96" cy="84" rx="18" ry="6"/></g>';
+  }else if(idx===3){ /* Marte: rojo anaranjado */
+    grad("#ffb08a","#d95f33");
+    inner=base()+'<g clip-path="url(#'+u+'c)" fill="#b84a28" opacity=".65">'+
+      '<ellipse cx="74" cy="118" rx="34" ry="17"/><ellipse cx="134" cy="72" rx="24" ry="13"/>'+
+      '<circle cx="104" cy="94" r="8"/><circle cx="58" cy="78" r="7"/></g>'+
+      '<g clip-path="url(#'+u+'c)" fill="#fff4ec"><ellipse cx="100" cy="30" rx="26" ry="10"/></g>';
+  }else if(idx===4){ /* Júpiter: bandas y Gran Mancha Roja */
+    grad("#f3d9ae","#c98d54");
+    inner=base()+'<g clip-path="url(#'+u+'c)">'+
+      '<rect x="24" y="46" width="152" height="17" fill="#e8c08a"/>'+
+      '<rect x="24" y="72" width="152" height="14" fill="#fff1d6"/>'+
+      '<rect x="24" y="94" width="152" height="17" fill="#d9a05f"/>'+
+      '<rect x="24" y="120" width="152" height="14" fill="#f7e3bd"/>'+
+      '<rect x="24" y="142" width="152" height="16" fill="#e0aa6b"/>'+
+      '<ellipse cx="126" cy="122" rx="24" ry="14" fill="#e2603f"/>'+
+      '<ellipse cx="126" cy="122" rx="14" ry="8" fill="#ef8563"/></g>';
+  }else if(idx===5){ /* Saturno: dorado con anillos */
+    grad("#ffe6ad","#d9a94f");
+    inner='<ellipse cx="100" cy="106" rx="96" ry="27" fill="none" stroke="#c9a35c" stroke-width="13" opacity=".55"/>'+
+      base()+
+      '<g clip-path="url(#'+u+'c)"><rect x="24" y="66" width="152" height="13" fill="#f2cd85"/>'+
+      '<rect x="24" y="96" width="152" height="12" fill="#fff0c4"/>'+
+      '<rect x="24" y="124" width="152" height="13" fill="#eabd72"/></g>'+
+      '<path d="M4 106 A96 27 0 0 0 196 106" fill="none" stroke="#e3c078" stroke-width="13" stroke-linecap="round"/>'+
+      '<path d="M14 112 A88 23 0 0 0 186 112" fill="none" stroke="#c9a35c" stroke-width="5" stroke-linecap="round" opacity=".8"/>';
+  }else if(idx===6){ /* Urano: celeste pálido */
+    grad("#d9f6f2","#7fc9cf");
+    inner=base()+'<g clip-path="url(#'+u+'c)" fill="none" stroke="#b5e8e4" stroke-width="12" stroke-linecap="round">'+
+      '<path d="M26 82 Q100 64 174 84"/><path d="M26 124 Q100 106 174 126"/></g>'+
+      '<ellipse cx="100" cy="100" rx="30" ry="88" fill="none" stroke="#a8dcd8" stroke-width="5" opacity=".55"/>';
+  }else{ /* Neptuno: azul oscuro */
+    grad("#6fa8ff","#1d3fae");
+    inner=base()+'<g clip-path="url(#'+u+'c)" fill="none" stroke="#a9c8ff" stroke-width="9" stroke-linecap="round" opacity=".9">'+
+      '<path d="M28 76 Q100 56 172 78"/><path d="M30 132 Q100 112 170 134"/></g>'+
+      '<g clip-path="url(#'+u+'c)"><ellipse cx="80" cy="104" rx="20" ry="12" fill="#162e7d"/>'+
+      '<ellipse cx="138" cy="62" rx="13" ry="7" fill="#dbe9ff"/></g>';
+  }
+  return '<svg viewBox="0 0 200 200" role="img" aria-label="'+pname(idx)+'" xmlns="http://www.w3.org/2000/svg">'+defs+inner+'</svg>';
+}
+function sunSVG(){
+  svgUid++;var u="s"+svgUid;
+  return '<svg viewBox="0 0 200 200" role="img" aria-label="'+SUN[state.lang]+'" xmlns="http://www.w3.org/2000/svg">'+
+    '<defs><radialGradient id="'+u+'g" cx="40%" cy="38%" r="78%">'+
+    '<stop offset="0%" stop-color="#fff3b0"/><stop offset="100%" stop-color="#ffb703"/></radialGradient></defs>'+
+    '<g stroke="#ffb703" stroke-width="11" stroke-linecap="round">'+
+    '<line x1="100" y1="8" x2="100" y2="30"/><line x1="100" y1="170" x2="100" y2="192"/>'+
+    '<line x1="8" y1="100" x2="30" y2="100"/><line x1="170" y1="100" x2="192" y2="100"/>'+
+    '<line x1="35" y1="35" x2="50" y2="50"/><line x1="150" y1="150" x2="165" y2="165"/>'+
+    '<line x1="165" y1="35" x2="150" y2="50"/><line x1="50" y1="150" x2="35" y2="165"/></g>'+
+    '<circle cx="100" cy="100" r="58" fill="url(#'+u+'g)"/></svg>';
+}
+function rocketSVG(){
+  return '<svg viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+    '<path d="M60 6 Q92 38 90 86 L30 86 Q28 38 60 6 Z" fill="#ffffff" stroke="#c7d3ee" stroke-width="4"/>'+
+    '<circle cx="60" cy="56" r="16" fill="#7cc7ff" stroke="#2470a8" stroke-width="5"/>'+
+    '<path d="M32 78 Q8 104 14 128 L34 112 Z" fill="#e75480"/>'+
+    '<path d="M88 78 Q112 104 106 128 L86 112 Z" fill="#e75480"/>'+
+    '<rect x="44" y="86" width="32" height="12" rx="5" fill="#ffd166"/>'+
+    '<path d="M48 100 Q60 150 72 100 Q60 112 48 100 Z" fill="#ff9f43"/>'+
+    '<path d="M54 102 Q60 132 66 102 Q60 110 54 102 Z" fill="#ffe066"/></svg>';
+}
+/* tira de andamiaje: Sol + 8 miniplanetas en orden, actual resaltado */
+function stripHTML(current){
+  var html='<div class="mini"><span class="ring">'+sunSVG()+'</span><span class="ord uc">'+SUN[state.lang]+'</span></div>';
+  for(var i=0;i<8;i++){
+    html+='<div class="mini'+(i===current?" current":"")+'"><span class="ring">'+planetSVG(i)+
+      '</span><span class="ord">'+(i+1)+'</span></div>';
+  }
+  return html;
+}
+function sizeStrip(el){
+  var w=el.clientWidth||600;
+  var s=Math.max(24,Math.min(58,Math.floor(w/9)-8));
+  el.querySelectorAll("svg").forEach(function(sv){sv.style.width=s+"px";sv.style.height=s+"px"});
+}
+
+/* ================= VOZ (cola secuencial, sin cortes) ================= */
+var speechQueue=Promise.resolve();
+function voiceLang(){for(var i=0;i<LANGS.length;i++)if(LANGS[i].code===state.lang)return LANGS[i].voice;return "es-ES"}
+function speakOne(text){
+  return new Promise(function(resolve){
+    if(!("speechSynthesis" in window)||!text){setTimeout(resolve,650);return}
+    var minMs=550+text.length*68, start=Date.now(), ended=false;
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=voiceLang(); u.rate=0.92; u.pitch=1.05;
+    try{
+      var vs=speechSynthesis.getVoices()||[], pref=u.lang.slice(0,2), pick=null;
+      for(var i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.toLowerCase().indexOf(u.lang.toLowerCase())===0){pick=vs[i];break}}
+      if(!pick)for(var j=0;j<vs.length;j++){if(vs[j].lang&&vs[j].lang.toLowerCase().indexOf(pref)===0){pick=vs[j];break}}
+      if(pick)u.voice=pick;
+    }catch(e){}
+    u.onend=function(){ended=true};
+    u.onerror=function(){ended=true};
+    try{speechSynthesis.speak(u)}catch(e){ended=true}
+    var iv=setInterval(function(){
+      var el=Date.now()-start, speaking=false;
+      try{speaking=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
+      /* avanzar solo cuando la voz terminó del todo y pasó la duración mínima */
+      if((el>=minMs&&(ended||!speaking))||el>16000){clearInterval(iv);resolve()}
+    },120);
+  });
+}
+function speak(text){speechQueue=speechQueue.then(function(){return speakOne(text)});return speechQueue}
+if("speechSynthesis" in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}catch(e){}}
+
+/* ================= ARASAAC ================= */
+var arasaacCache={};
+function arasaacUrl(term){
+  if(arasaacCache[term]!==undefined&&!(arasaacCache[term]instanceof Promise))
+    return Promise.resolve(arasaacCache[term]);
+  if(arasaacCache[term]instanceof Promise)return arasaacCache[term];
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  if(ctrl)setTimeout(function(){try{ctrl.abort()}catch(e){}},7000);
+  var p=fetch("https://api.arasaac.org/v1/pictograms/es/search/"+encodeURIComponent(term),
+      ctrl?{signal:ctrl.signal}:undefined)
+    .then(function(r){return r.ok?r.json():[]})
+    .then(function(d){
+      /* preferir el pictograma del planeta: «Tierra» devuelve primero el
+         suelo de cultivo; el planeta lleva la etiqueta astronomy/planet */
+      var best=null,bestScore=-1;
+      (d||[]).forEach(function(x){
+        var score=0;
+        if(x.tags&&x.tags.indexOf("planet")>=0)score+=4;
+        if(x.tags&&x.tags.indexOf("astronomy")>=0)score+=2;
+        (x.keywords||[]).forEach(function(k){
+          if(k.keyword===term)score+=3;
+          else if(k.keyword&&k.keyword.toLowerCase()===term.toLowerCase())score+=1;
+        });
+        if(score>bestScore){bestScore=score;best=x}
+      });
+      var id=best?best._id:null;
+      var url=id?("https://static.arasaac.org/pictograms/"+id+"/"+id+"_300.png"):null;
+      arasaacCache[term]=url;return url;
+    })
+    .catch(function(){arasaacCache[term]=null;return null});
+  arasaacCache[term]=p;
+  return p;
+}
+function preloadArasaac(){return Promise.all(PLANETS.map(function(p){return arasaacUrl(p.ar)}))}
+/* Visual del planeta: dibujo por defecto o pictograma ARASAAC; si el
+   pictograma no carga, se mantiene el dibujo por defecto. */
+function planetVisualHTML(idx){
+  if(state.images!=="arasaac")return planetSVG(idx);
+  return planetSVG(idx)+'<img class="picto" alt="" data-term="'+PLANETS[idx].ar+'" hidden>';
+}
+function hydratePictos(root){
+  if(state.images!=="arasaac")return;
+  root.querySelectorAll("img[data-term]").forEach(function(img){
+    arasaacUrl(img.getAttribute("data-term")).then(function(url){
+      if(state.images!=="arasaac"||!img.isConnected)return;
+      if(url){
+        img.onload=function(){
+          img.hidden=false;
+          var svg=img.parentElement.querySelector("svg");
+          if(svg)svg.style.display="none";
+        };
+        img.onerror=function(){img.hidden=true};
+        img.src=url;
+      }
+      /* sin pictograma: se queda el dibujo por defecto */
+    });
+  });
+}
+
+/* ================= RENDER GENERAL ================= */
+function renderMenu(){
+  var u=L();
+  document.documentElement.lang=state.lang;
+  $("menuTitle").textContent=u.title;
+  $("menuMission").textContent=u.mission;
+  $("labelLang").textContent=u.lang;
+  $("btnStart").textContent=u.start;
+  $("btnPdfMenu").textContent=u.pdf;
+  $("btnPdfFinal").textContent=u.pdf;
+  $("btnPdfSettings").textContent=u.pdf;
+  $("heroRocket").innerHTML=rocketSVG();
+  $("gameRocket").innerHTML=rocketSVG();
+  var hs=$("heroStrip");hs.innerHTML=stripHTML(-1);sizeStrip(hs);
+  $("heroStripLabel").textContent=u.strip;
+  renderLangChips($("langRow"));
+  renderLangChips($("setLangRow"));
+  renderSettings();
+}
+function renderLangChips(row){
+  row.innerHTML="";
+  LANGS.forEach(function(lg){
+    var b=document.createElement("button");
+    b.className="chip"+(state.lang===lg.code?" sel":"");
+    b.textContent=lg.name;
+    b.onclick=function(){setLang(lg.code)};
+    row.appendChild(b);
+  });
+}
+function setLang(code){
+  if(state.lang===code)return;
+  state.lang=code;
+  renderMenu();
+  if(state.screen==="game")renderRound(false);      /* no borra progreso */
+  if(state.screen==="final")renderFinal();
+}
+function renderSettings(){
+  var u=L();
+  $("settingsTitle").textContent=u.settings;
+  $("setLangLabel").textContent=u.lang;
+  $("setCaseLabel").textContent=u.caseLabel;
+  $("setFontLabel").textContent=u.fontLabel;
+  $("setImgLabel").textContent=u.imgLabel;
+  $("btnCloseSettings").textContent=u.close;
+  var sc=$("segCase").children;
+  sc[0].textContent=u.caseNormal;sc[1].textContent=u.caseUpper;
+  sc[0].classList.toggle("sel",!state.upper);sc[1].classList.toggle("sel",state.upper);
+  var sf=$("segFont").children;
+  sf[0].textContent=u.fontNormal;
+  sf[0].classList.toggle("sel",!state.playwrite);sf[1].classList.toggle("sel",state.playwrite);
+  var si=$("segImg").children;
+  si[0].textContent=u.imgDefault;
+  si[0].classList.toggle("sel",state.images==="default");
+  si[1].classList.toggle("sel",state.images==="arasaac");
+  document.body.classList.toggle("upper",state.upper);
+  document.body.classList.toggle("playwrite",state.playwrite);
+}
+function applySettingsChange(){
+  renderSettings();renderMenu();
+  if(state.screen==="game")renderRound(false);
+  if(state.screen==="final")renderFinal();
+}
+function showScreen(name){
+  state.screen=name;
+  $("screenMenu").hidden=name!=="menu";
+  $("screenGame").hidden=name!=="game";
+  $("screenFinal").hidden=name!=="final";
+  window.scrollTo(0,0);
+}
+
+/* ================= JUEGO ================= */
+function startGame(){
+  state.order=shuffle([0,1,2,3,4,5,6,7]);
+  state.round=0;state.stars=0;state.firstTry={};
+  showScreen("game");
+  setupRound();
+}
+function setupRound(){
+  var item=state.order[state.round];
+  var others=shuffle([0,1,2,3,4,5,6,7].filter(function(i){return i!==item}));
+  state.options=shuffle([item].concat(others.slice(0,2)));
+  state.disabled={};state.attempts=0;state.solved=false;state.locked=false;
+  renderRound(true);
+  speak(L().question);
+}
+function renderRound(clearFeedback){
+  var u=L(),item=state.order[state.round];
+  $("progressFill").style.width=((state.round+(state.solved?1:0))/8*100)+"%";
+  $("hudRound").textContent=u.round(state.round+1,8);
+  $("hudStars").textContent="⭐ "+state.stars;
+  var pb=$("planetBig");
+  pb.innerHTML=planetVisualHTML(item);
+  hydratePictos(pb);
+  /* hueco/etiqueta bajo el planeta (destino del arrastre) */
+  var dz=$("dropZone");
+  dz.classList.toggle("filled",state.solved);
+  if(state.solved){
+    var art=article(item);
+    dz.innerHTML=(state.images==="arasaac"
+        ? '<img class="picto" alt="" data-term="'+PLANETS[item].ar+'" hidden>' : "")+
+      (art?'<span class="article uc"></span>':"")+
+      '<span class="drop-name uc"></span>';
+    if(art)dz.querySelector(".article").textContent=art;
+    dz.querySelector(".drop-name").textContent=pname(item);
+    hydratePictos(dz);
+  }else{
+    dz.innerHTML='<span class="drop-q uc"></span>';
+    dz.querySelector(".drop-q").textContent="? "+u.dropQ;
+  }
+  /* tira de andamiaje con el planeta actual resaltado */
+  var gs=$("gameStrip");gs.innerHTML=stripHTML(item);sizeStrip(gs);
+  $("gameStripLabel").textContent=u.strip;
+  $("questionText").textContent=u.question;
+  /* opciones SIEMPRE en fila horizontal */
+  var box=$("options");box.innerHTML="";
+  state.options.forEach(function(optIdx){
+    var b=document.createElement("button");
+    b.className="opt"+(state.disabled[optIdx]?" disabled":"")+
+      ((state.attempts>=2&&optIdx===item&&!state.solved)?" hint-glow":"");
+    b.setAttribute("data-item",optIdx);
+    b.innerHTML='<span class="opt-text uc"></span>';
+    b.querySelector(".opt-text").textContent=pname(optIdx);
+    attachPointer(b,optIdx);
+    box.appendChild(b);
+  });
+  if(clearFeedback){var f=$("feedback");f.textContent="";f.className="feedback uc"}
+}
+function setFeedback(text,kind){
+  var f=$("feedback");f.textContent=text;f.className="feedback uc "+(kind||"");
+}
+function confetti(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var colors=["#e75480","#1e9e6a","#2b7bbb","#d99a06","#8b6fd8"];
+  for(var i=0;i<42;i++){
+    var d=document.createElement("div");d.className="confetti";
+    var s=7+Math.random()*7;
+    d.style.width=s+"px";d.style.height=(s*0.6)+"px";
+    d.style.background=colors[i%colors.length];
+    d.style.left=(8+Math.random()*84)+"vw";d.style.top="-20px";
+    document.body.appendChild(d);
+    d.animate([
+      {transform:"translateY(0) rotate(0deg)",opacity:1},
+      {transform:"translateY("+(55+Math.random()*40)+"vh) rotate("+(360+Math.random()*540)+"deg)",opacity:0}
+    ],{duration:1300+Math.random()*900,easing:"cubic-bezier(.2,.7,.4,1)"})
+    .onfinish=(function(el){return function(){el.remove()}})(d);
+  }
+}
+function attempt(optIdx,cardEl){
+  if(state.locked||state.solved||state.disabled[optIdx])return;
+  var item=state.order[state.round],u=L();
+  if(optIdx===item){
+    state.solved=true;state.locked=true;
+    var first=state.attempts===0;
+    state.firstTry[item]=first;
+    if(first)state.stars++;
+    renderRound(false);
+    var praise=u.praise[Math.floor(Math.random()*u.praise.length)];
+    var msg=praise+" "+u.isName(fullName(item));
+    setFeedback(msg,"good");
+    confetti();
+    /* avanzar solo cuando la voz termine del todo */
+    speak(msg).then(function(){
+      state.locked=false;
+      if(state.round>=7){finishGame()}
+      else{state.round++;setupRound()}
+    });
+  }else{
+    state.attempts++;
+    state.disabled[optIdx]=true;
+    if(cardEl)cardEl.classList.add("shake");
+    state.locked=true;
+    var msg2=u.wrong;
+    setFeedback(msg2,"bad");
+    setTimeout(function(){renderRound(false);setFeedback(msg2,"bad")},480);
+    speak(msg2).then(function(){state.locked=false});
+  }
+  $("hudStars").textContent="⭐ "+state.stars;
+}
+/* pulsar o arrastrar (ratón y táctil, Pointer Events) */
+function attachPointer(el,optIdx){
+  var startX=0,startY=0,dragging=false,ghost=null,pid=null;
+  el.addEventListener("pointerdown",function(e){
+    if(state.locked||state.solved||state.disabled[optIdx])return;
+    pid=e.pointerId;startX=e.clientX;startY=e.clientY;dragging=false;
+    try{el.setPointerCapture(pid)}catch(err){}
+  });
+  el.addEventListener("pointermove",function(e){
+    if(e.pointerId!==pid)return;
+    var dx=e.clientX-startX,dy=e.clientY-startY;
+    if(!dragging&&Math.hypot(dx,dy)>10){
+      dragging=true;
+      var r=el.getBoundingClientRect();
+      ghost=el.cloneNode(true);
+      ghost.className="opt drag-ghost";
+      ghost.style.width=r.width+"px";ghost.style.height=r.height+"px";
+      ghost.style.left=r.left+"px";ghost.style.top=r.top+"px";
+      ghost._dx=startX-r.left;ghost._dy=startY-r.top;
+      document.body.appendChild(ghost);
+      el.style.opacity=".35";
+    }
+    if(dragging&&ghost){
+      ghost.style.left=(e.clientX-ghost._dx)+"px";
+      ghost.style.top=(e.clientY-ghost._dy)+"px";
+      var dz=$("dropZone"),zr=dz.getBoundingClientRect();
+      dz.classList.toggle("over",
+        e.clientX>=zr.left&&e.clientX<=zr.right&&e.clientY>=zr.top&&e.clientY<=zr.bottom);
+    }
+  });
+  function end(e,cancelled){
+    if(e.pointerId!==pid)return;
+    pid=null;
+    var dz=$("dropZone");dz.classList.remove("over");
+    if(dragging&&ghost){
+      var zr=dz.getBoundingClientRect();
+      var inside=e.clientX>=zr.left&&e.clientX<=zr.right&&e.clientY>=zr.top&&e.clientY<=zr.bottom;
+      ghost.remove();ghost=null;el.style.opacity="";
+      dragging=false;
+      if(inside&&!cancelled)attempt(optIdx,el);
+    }else if(!cancelled){
+      attempt(optIdx,el);   /* pulsación */
+    }
+  }
+  el.addEventListener("pointerup",function(e){end(e,false)});
+  el.addEventListener("pointercancel",function(e){end(e,true)});
+}
+function finishGame(){
+  showScreen("final");
+  renderFinal();
+  renderMenu();
+  confetti();
+}
+function renderFinal(){
+  var u=L();
+  $("finalTitle").textContent=u.finalTitle;
+  var st="";for(var i=0;i<8;i++)st+=i<state.stars?"⭐":"☆";
+  $("finalStars").textContent=st;
+  $("finalScore").textContent=u.stars(state.stars);
+  $("btnAgain").textContent=u.again;
+  $("btnMenu").textContent=u.menu;
+  /* resumen: los 8 planetas en orden desde el Sol, pastilla verde si fue
+     a la primera y roja si no */
+  var list=$("summaryList");list.innerHTML="";
+  for(var k=0;k<8;k++){
+    (function(idx){
+      var ok=state.firstTry[idx]===true;
+      var d=document.createElement("div");d.className="sum-item";
+      var art=article(idx);
+      d.innerHTML=planetVisualHTML(idx)+
+        (art?'<span class="article uc"></span>':"")+
+        '<span class="sum-pill uc '+(ok?"ok":"ko")+'"></span>'+
+        '<span aria-hidden="true">'+(ok?"⭐":"")+'</span>';
+      if(art)d.querySelector(".article").textContent=art;
+      d.querySelector(".sum-pill").textContent=pname(idx);
+      hydratePictos(d);
+      list.appendChild(d);
+    })(k);
+  }
+}
+
+/* ================= PDF A4 (lienzo directo, 1 página) ================= */
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wrapLines(ctx,text,maxW){
+  var words=text.split(/\s+/),lines=[],cur="";
+  words.forEach(function(w){
+    var t=cur?cur+" "+w:w;
+    if(ctx.measureText(t).width<=maxW||!cur)cur=t;
+    else{lines.push(cur);cur=w}
+  });
+  if(cur)lines.push(cur);
+  return lines;
+}
+/* dibuja texto centrado en (cx,cy) encogiendo hasta caber en maxW x maxH */
+function drawFitted(ctx,text,cx,cy,maxW,maxH,base,family,weight,color){
+  var size=base,lines=[],lh=0;
+  while(size>13){
+    ctx.font=weight+" "+size+"px "+family;
+    lines=wrapLines(ctx,text,maxW);
+    lh=size*(state.playwrite?1.55:1.28);
+    var widest=0;lines.forEach(function(l){widest=Math.max(widest,ctx.measureText(l).width)});
+    if(widest<=maxW&&lines.length*lh<=maxH)break;
+    size-=2;
+  }
+  ctx.font=weight+" "+size+"px "+family;
+  ctx.fillStyle=color;ctx.textAlign="center";ctx.textBaseline="middle";
+  var y=cy-(lines.length-1)*lh/2;
+  lines.forEach(function(l){ctx.fillText(l,cx,y);y+=lh});
+  return size;
+}
+function loadImg(url){
+  return new Promise(function(res){
+    if(!url){res(null);return}
+    var img=new Image();img.crossOrigin="anonymous";
+    var done=false;
+    var to=setTimeout(function(){if(!done){done=true;res(null)}},5000);
+    img.onload=function(){if(!done){done=true;clearTimeout(to);res(img)}};
+    img.onerror=function(){if(!done){done=true;clearTimeout(to);res(null)}};
+    img.src=url;
+  });
+}
+function drawContain(ctx,img,cx,cy,box){
+  var s=Math.min(box/img.width,box/img.height);
+  var w=img.width*s,h=img.height*s;
+  ctx.drawImage(img,cx-w/2,cy-h/2,w,h);
+}
+function drawEmoji(ctx,emoji,cx,cy,size){
+  ctx.font=size+"px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(emoji,cx,cy);
+}
+/* planeta dibujado en el lienzo del PDF, reconocible como en la app */
+function drawPlanetCanvas(ctx,idx,cx,cy,r){
+  function circle(x,y,rad,fill){ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
+  function ellipse(x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
+  function clipCircle(){ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip()}
+  var bases=["#a9b0ba","#f2c66d","#3f8fe0","#e07a4a","#e3b878","#ecc97e","#a5dde0","#2c55c4"];
+  if(idx===5){ /* anillo trasero de Saturno */
+    ctx.beginPath();ctx.ellipse(cx,cy+r*0.08,r*1.32,r*0.37,0,Math.PI,Math.PI*2);
+    ctx.strokeStyle="rgba(201,163,92,.55)";ctx.lineWidth=r*0.18;ctx.stroke();
+  }
+  var g=ctx.createRadialGradient(cx-r*0.35,cy-r*0.38,r*0.15,cx,cy,r*1.05);
+  g.addColorStop(0,"#ffffff");g.addColorStop(0.25,bases[idx]);g.addColorStop(1,bases[idx]);
+  circle(cx,cy,r,bases[idx]);
+  ctx.globalAlpha=0.35;circle(cx,cy,r,g);ctx.globalAlpha=1;
+  clipCircle();
+  if(idx===0){
+    [[-.38,-.4,.18],[.25,-.58,.13],[.45,.12,.21],[-.25,.34,.14],[.06,-.1,.1],[-.58,.04,.11],[.64,-.34,.1],[-.06,.66,.13]]
+      .forEach(function(c){circle(cx+c[0]*r,cy+c[1]*r,c[2]*r,"#7c838d")});
+  }else if(idx===1){
+    ctx.strokeStyle="#f7cf7d";ctx.lineWidth=r*0.18;ctx.lineCap="round";
+    [-0.36,0.22,0.68].forEach(function(yy){
+      ctx.beginPath();ctx.moveTo(cx-r,cy+yy*r);
+      ctx.quadraticCurveTo(cx,cy+(yy-0.42)*r,cx+r,cy+(yy+0.05)*r);ctx.stroke();
+    });
+  }else if(idx===2){
+    ctx.fillStyle="#43b581";
+    [[-.42,-.36,.34,.26],[.16,.3,.3,.38],[.44,-.44,.3,.24],[-.58,.34,.2,.18]].forEach(function(e){
+      ellipse(cx+e[0]*r,cy+e[1]*r,e[2]*r,e[3]*r,"#43b581");
+    });
+    [[-.4,-.66,.34,.11],[.4,.4,.38,.12],[0,-.2,.26,.09]].forEach(function(e){
+      ellipse(cx+e[0]*r,cy+e[1]*r,e[2]*r,e[3]*r,"rgba(255,255,255,.85)");
+    });
+  }else if(idx===3){
+    ellipse(cx-.36*r,cy+.26*r,.47*r,.24*r,"rgba(184,74,40,.65)");
+    ellipse(cx+.47*r,cy-.38*r,.34*r,.18*r,"rgba(184,74,40,.65)");
+    ellipse(cx,cy-.94*r,.36*r,.15*r,"#fff4ec");
+  }else if(idx===4){
+    var bands=[[-.78,"#e8c08a"],[-.4,"#fff1d6"],[-.08,"#d9a05f"],[.28,"#f7e3bd"],[.58,"#e0aa6b"]];
+    bands.forEach(function(b){ctx.fillStyle=b[1];ctx.fillRect(cx-r,cy+b[0]*r,2*r,r*0.24)});
+    ellipse(cx+.36*r,cy+.3*r,.34*r,.2*r,"#e2603f");
+    ellipse(cx+.36*r,cy+.3*r,.2*r,.11*r,"#ef8563");
+  }else if(idx===5){
+    var bands5=[[-.48,"#f2cd85"],[-.06,"#fff0c4"],[.34,"#eabd72"]];
+    bands5.forEach(function(b){ctx.fillStyle=b[1];ctx.fillRect(cx-r,cy+b[0]*r,2*r,r*0.18)});
+  }else if(idx===6){
+    ctx.strokeStyle="#d9f6f2";ctx.lineWidth=r*0.16;ctx.lineCap="round";
+    [-0.24,0.34].forEach(function(yy){
+      ctx.beginPath();ctx.moveTo(cx-r,cy+yy*r);
+      ctx.quadraticCurveTo(cx,cy+(yy-0.26)*r,cx+r,cy+(yy+0.03)*r);ctx.stroke();
+    });
+  }else{
+    ctx.strokeStyle="#a9c8ff";ctx.lineWidth=r*0.12;ctx.lineCap="round";
+    [-0.32,0.46].forEach(function(yy){
+      ctx.beginPath();ctx.moveTo(cx-r,cy+yy*r);
+      ctx.quadraticCurveTo(cx,cy+(yy-0.28)*r,cx+r,cy+(yy+0.03)*r);ctx.stroke();
+    });
+    ellipse(cx-.28*r,cy+.06*r,.28*r,.17*r,"#162e7d");
+    ellipse(cx+.52*r,cy-.52*r,.18*r,.1*r,"#dbe9ff");
+  }
+  ctx.restore();
+  if(idx===5){ /* anillo delantero de Saturno */
+    ctx.beginPath();ctx.ellipse(cx,cy+r*0.08,r*1.32,r*0.37,0,0,Math.PI);
+    ctx.strokeStyle="#e3c078";ctx.lineWidth=r*0.18;ctx.lineCap="round";ctx.stroke();
+  }
+  if(idx===6){ /* anillo vertical tenue de Urano */
+    ctx.beginPath();ctx.ellipse(cx,cy,r*0.42,r*1.22,0,0,Math.PI*2);
+    ctx.strokeStyle="rgba(127,201,207,.55)";ctx.lineWidth=r*0.07;ctx.stroke();
+  }
+}
+async function makePdf(){
+  var u=L();
+  try{
+    /* esperar a las fuentes reales */
+    if(document.fonts&&document.fonts.load){
+      await Promise.race([
+        Promise.all([
+          document.fonts.load('700 60px "Fredoka"'),
+          document.fonts.load('600 40px "Fredoka"'),
+          document.fonts.load('400 40px "Playwrite ES"'),
+          document.fonts.load('600 40px "Playwrite ES"')
+        ]),
+        new Promise(function(r){setTimeout(r,3500)})
+      ]);
+    }
+    /* pictogramas ARASAAC precargados (si fallan, dibujo por defecto) */
+    var pictoImgs={};
+    if(state.images==="arasaac"){
+      await preloadArasaac();
+      var loaded=await Promise.all(PLANETS.map(function(p){return loadImg(arasaacCache[p.ar])}));
+      PLANETS.forEach(function(p,i){pictoImgs[p.ar]=loaded[i]});
+    }
+    var CW=1240,CH=1754,M=56;              /* A4 a 150 dpi */
+    var cv=document.createElement("canvas");cv.width=CW;cv.height=CH;
+    var ctx=cv.getContext("2d");
+    var family=state.playwrite?'"Playwrite ES","Fredoka",cursive':'"Fredoka","Comic Sans MS",sans-serif';
+    ctx.fillStyle="#eef6ff";ctx.fillRect(0,0,CW,CH);
+    /* título: en Playwrite más pequeño (20 frente a 26, en proporción),
+       con más interlineado y más espacio bajo la cabecera */
+    drawFitted(ctx,caseText(u.pdfTitle),CW/2,state.playwrite?80:74,CW-2*M-40,state.playwrite?104:92,
+      state.playwrite?40:52,family,"700","#2e3a67");
+    drawFitted(ctx,caseText(u.pdfInstr),CW/2,state.playwrite?164:146,CW-2*M-30,72,
+      state.playwrite?36:33,family,"600","#55608c");
+    /* rejilla de los 8 planetas en orden desde el Sol, con su hueco:
+       2 columnas x 4 filas */
+    var gridTop=state.playwrite?216:194,colW=(CW-2*M-24)/2,rowH=232,gapY=14;
+    for(var i=0;i<8;i++){
+      var col=i%2,row=Math.floor(i/2);
+      var x=M+col*(colW+24),y=gridTop+row*(rowH+gapY);
+      ctx.fillStyle="#ffffff";rr(ctx,x,y,colW,rowH,26);ctx.fill();
+      ctx.strokeStyle="#d7e3f5";ctx.lineWidth=3;rr(ctx,x,y,colW,rowH,26);ctx.stroke();
+      /* planeta: imagen original 20% más pequeña (110 -> 88 de diámetro;
+         pictograma ARASAAC en la misma proporción) */
+      var ocx=x+132,ocy=y+rowH/2-14;
+      var oImg=pictoImgs[PLANETS[i].ar];
+      if(state.images==="arasaac"&&oImg)drawContain(ctx,oImg,ocx,ocy,88);
+      else drawPlanetCanvas(ctx,i,ocx,ocy,44);
+      /* número de orden desde el Sol, bajo el planeta */
+      drawFitted(ctx,String(i+1),ocx,y+rowH-30,80,44,
+        state.playwrite?34:32,family,"700","#55608c");
+      drawEmoji(ctx,"➡️",x+250,y+rowH/2,38);
+      /* hueco destino para pegar el nombre */
+      var gx=x+292,gw=colW-292-18,gy=y+30,gh=rowH-60;
+      ctx.fillStyle="#eef7ff";rr(ctx,gx,gy,gw,gh,22);ctx.fill();
+      ctx.strokeStyle="#2470a8";ctx.lineWidth=4;ctx.setLineDash([14,10]);
+      rr(ctx,gx,gy,gw,gh,22);ctx.stroke();ctx.setLineDash([]);
+      drawEmoji(ctx,"❓",gx+gw/2,gy+gh/2,50);
+    }
+    var gridBottom=gridTop+4*rowH+3*gapY;
+    /* sección recortable con los nombres */
+    var cutLabelY=gridBottom+46;
+    ctx.strokeStyle="#d94f7e";ctx.lineWidth=3;ctx.setLineDash([16,12]);
+    ctx.beginPath();ctx.moveTo(M,cutLabelY-32);ctx.lineTo(CW-M,cutLabelY-32);ctx.stroke();
+    ctx.setLineDash([]);
+    drawFitted(ctx,caseText(u.pdfCut),CW/2,cutLabelY,CW-2*M-30,52,
+      state.playwrite?34:32,family,"700","#d94f7e");
+    var cutTop=cutLabelY+38,cutW=(CW-2*M-3*14)/4,cutH=196;
+    var cutOrder=shuffle([0,1,2,3,4,5,6,7]);
+    for(var k=0;k<8;k++){
+      var idx=cutOrder[k],cc=k%4,cr2=Math.floor(k/4);
+      var cx2=M+cc*(cutW+14),cy2=cutTop+cr2*(cutH+14);
+      ctx.fillStyle="#ffffff";rr(ctx,cx2,cy2,cutW,cutH,20);ctx.fill();
+      ctx.strokeStyle="#8b6fd8";ctx.lineWidth=3.5;ctx.setLineDash([12,9]);
+      rr(ctx,cx2,cy2,cutW,cutH,20);ctx.stroke();ctx.setLineDash([]);
+      /* planeta pequeño: 20% más pequeño (56 -> 45); pictograma igual.
+         Junto al pictograma, el artículo va como texto en el idioma
+         elegido y respetando normal/MAYÚSCULAS. */
+      var cImg=pictoImgs[PLANETS[idx].ar];
+      var art=state.images==="arasaac"?article(idx):"";
+      if(state.images==="arasaac"&&cImg){
+        if(art){
+          var artSize=state.playwrite?30:26;
+          ctx.font="700 "+artSize+"px "+family;
+          var artW=ctx.measureText(caseText(art)).width+8;
+          var totalW=artW+45;
+          drawFitted(ctx,caseText(art),cx2+cutW/2-totalW/2+artW/2,cy2+50,artW+10,52,
+            artSize,family,"700","#2e3a67");
+          drawContain(ctx,cImg,cx2+cutW/2-totalW/2+artW+22,cy2+50,45);
+        }else drawContain(ctx,cImg,cx2+cutW/2,cy2+50,45);
+      }else{
+        drawPlanetCanvas(ctx,idx,cx2+cutW/2,cy2+50,22);
+      }
+      /* si el artículo ya va junto al pictograma, no se duplica en el nombre */
+      drawFitted(ctx,caseText((state.images==="arasaac"&&cImg&&art)?pname(idx):fullName(idx)),
+        cx2+cutW/2,cy2+140,cutW-28,96,
+        state.playwrite?36:33,family,"700","#2e3a67");
+    }
+    /* comprobación anti-blanco */
+    var data=ctx.getImageData(0,0,CW,CH).data,nonBg=0;
+    for(var p=0;p<data.length;p+=160){
+      if(Math.abs(data[p]-238)>14||Math.abs(data[p+1]-246)>14||Math.abs(data[p+2]-255)>14)nonBg++;
+    }
+    if(nonBg<400)throw new Error("blank");
+    var jpeg=cv.toDataURL("image/jpeg",0.92);
+    var blob=jpegToPdf(jpeg,CW,CH);
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="planetas-sistema-solar-"+state.lang+".pdf";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  }catch(e){
+    if(window.console)console.error("PDF:",e);
+    toast(u.pdfError);
+  }
+}
+/* PDF de una página A4 (595x842 pt) con el lienzo a página completa */
+function jpegToPdf(dataUrl,imgW,imgH){
+  var b64=dataUrl.split(",")[1],bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  var enc=new TextEncoder(),parts=[],offsets=[],pos=0;
+  function push(x){var b=typeof x==="string"?enc.encode(x):x;parts.push(b);pos+=b.length}
+  function obj(n){offsets[n]=pos;push(n+" 0 obj\n")}
+  push("%PDF-1.4\n");
+  obj(1);push("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  obj(2);push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  obj(3);push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "+
+    "/Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+  obj(4);push("<< /Type /XObject /Subtype /Image /Width "+imgW+" /Height "+imgH+
+    " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+
+    bytes.length+" >>\nstream\n");
+  push(bytes);push("\nendstream\nendobj\n");
+  var content="q 595 0 0 842 0 0 cm /Im1 Do Q\n";
+  obj(5);push("<< /Length "+content.length+" >>\nstream\n"+content+"endstream\nendobj\n");
+  var xref=pos;
+  push("xref\n0 6\n0000000000 65535 f \n");
+  for(var n=1;n<=5;n++)push(("0000000000"+offsets[n]).slice(-10)+" 00000 n \n");
+  push("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});
+}
+
+/* ================= CONEXIONES ================= */
+(function makeStars(){
+  var bg=$("starsBg"),html="";
+  for(var i=0;i<36;i++){
+    var s=10+Math.random()*14;
+    html+='<span style="left:'+(Math.random()*98)+'%;top:'+(Math.random()*96)+
+      '%;font-size:'+s+'px;animation-delay:'+(Math.random()*3)+'s">✦</span>';
+  }
+  bg.innerHTML=html;
+})();
+$("btnStart").onclick=startGame;
+$("btnAgain").onclick=startGame;
+$("btnMenu").onclick=function(){showScreen("menu");renderMenu()};
+$("btnRepeat").onclick=function(){
+  if(state.screen==="game")speak(L().question);
+};
+$("btnSettings").onclick=function(){$("settingsOverlay").classList.add("open");renderSettings();renderLangChips($("setLangRow"))};
+$("btnCloseSettings").onclick=function(){$("settingsOverlay").classList.remove("open")};
+$("settingsOverlay").addEventListener("click",function(e){
+  if(e.target===this)this.classList.remove("open");
+});
+$("segCase").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  state.upper=b.getAttribute("data-val")==="upper";applySettingsChange();
+});
+$("segFont").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  state.playwrite=b.getAttribute("data-val")==="playwrite";applySettingsChange();
+});
+$("segImg").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  state.images=b.getAttribute("data-val");
+  if(state.images==="arasaac")preloadArasaac();
+  applySettingsChange();
+});
+$("btnFull").onclick=function(){
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+};
+["btnPdfMenu","btnPdfFinal","btnPdfSettings"].forEach(function(id){
+  $(id).onclick=function(){makePdf()};
+});
+window.addEventListener("resize",function(){
+  sizeStrip($("heroStrip"));sizeStrip($("gameStrip"));
+});
+renderMenu();
+</script>
+</body>
+</html>

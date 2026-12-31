@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Parejas Lógicas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Playwrite+ES:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff6e9; --ink:#3d348b; --ink2:#5a5480; --card:#ffffff;
+  --pink:#ffd6e8; --pink-d:#d94f7e; --mint:#c9f2dd; --mint-d:#178a5b;
+  --sky:#cdeafe; --sky-d:#2470a8; --sun:#ffe9a8; --sun-d:#b97e04;
+  --lilac:#e4dcff; --peach:#ffe0cc; --radius:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light}
+body{
+  margin:0; min-height:100dvh; background:var(--bg); color:var(--ink);
+  font-family:"Fredoka","Comic Sans MS",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  overflow-x:hidden;
+}
+body.playwrite{font-family:"Playwrite ES","Fredoka",cursive}
+body.upper .uc{text-transform:uppercase}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;min-height:44px}
+button:active{transform:scale(.96)}
+.wrap{max-width:980px;margin:0 auto;padding:10px 14px 26px}
+.topbar{display:flex;align-items:center;gap:10px;padding:6px 2px}
+.topbar .spacer{flex:1}
+.icon-btn{width:52px;height:52px;border-radius:16px;background:var(--card);font-size:26px;
+  box-shadow:0 3px 0 rgba(61,52,139,.18);display:flex;align-items:center;justify-content:center;flex:none}
+.icon-btn:active{transform:scale(.92)}
+.best-pill{background:var(--sun);color:#7a5200;border-radius:999px;padding:8px 16px;font-weight:600;font-size:17px}
+h1{font-size:clamp(30px,6.4vw,50px);margin:4px 0 2px;text-align:center;line-height:1.15}
+body.playwrite h1{font-size:calc(clamp(28px,5.8vw,46px)*1.14);line-height:1.45}
+.mission{text-align:center;font-size:clamp(17px,3.6vw,22px);color:var(--ink2);margin:4px auto 14px;max-width:640px;line-height:1.35}
+body.playwrite .mission{font-size:calc(clamp(16px,3.4vw,21px)*1.14);line-height:1.6}
+.section-label{text-align:center;font-weight:600;font-size:clamp(17px,3.6vw,21px);margin:16px 0 8px}
+body.playwrite .section-label{font-size:calc(clamp(16px,3.4vw,20px)*1.14);line-height:1.55}
+.char-row{display:flex;justify-content:center;gap:14px}
+.char-btn{width:92px;height:92px;border-radius:26px;background:var(--card);font-size:54px;
+  box-shadow:0 4px 0 rgba(61,52,139,.15);border:4px solid transparent;transition:transform .15s}
+.char-btn.sel{border-color:var(--pink-d);background:var(--pink);transform:scale(1.06)}
+.level-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.level-btn{flex:1 1 150px;max-width:280px;background:var(--card);border-radius:20px;padding:12px 10px;
+  border:4px solid transparent;box-shadow:0 4px 0 rgba(61,52,139,.15);text-align:center}
+.level-btn.sel{border-color:var(--sky-d);background:var(--sky)}
+.level-btn .lv-name{font-weight:700;font-size:clamp(18px,4vw,23px);display:block;line-height:1.25}
+.level-btn .lv-desc{font-size:clamp(14px,3.2vw,17px);color:var(--ink2);display:block;margin-top:3px;line-height:1.3}
+body.playwrite .level-btn .lv-name{font-size:calc(clamp(17px,3.8vw,22px)*1.12);line-height:1.5}
+body.playwrite .level-btn .lv-desc{font-size:calc(clamp(13px,3vw,16px)*1.12);line-height:1.55}
+.lang-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chip{background:var(--card);border-radius:999px;padding:9px 15px;font-size:16px;font-weight:500;
+  box-shadow:0 3px 0 rgba(61,52,139,.15);border:3px solid transparent;min-height:44px}
+.chip.sel{border-color:var(--mint-d);background:var(--mint)}
+body.playwrite .chip{font-size:18px;padding:10px 16px;line-height:1.5}
+.big-btn{display:block;margin:22px auto 8px;background:var(--mint-d);color:#fff;font-weight:700;
+  font-size:clamp(23px,5vw,32px);padding:16px 46px;border-radius:999px;box-shadow:0 6px 0 #0f6440;line-height:1.25}
+body.playwrite .big-btn{font-size:calc(clamp(21px,4.6vw,30px)*1.14);line-height:1.55;padding:18px 44px}
+.pdf-btn{display:block;margin:12px auto 0;background:var(--card);color:var(--ink);font-weight:600;
+  font-size:clamp(16px,3.8vw,20px);padding:12px 26px;border-radius:999px;box-shadow:0 4px 0 rgba(61,52,139,.18);line-height:1.3}
+body.playwrite .pdf-btn{font-size:calc(clamp(15px,3.5vw,19px)*1.14);line-height:1.6}
+.attrib{text-align:center;color:var(--ink2);font-size:13px;margin-top:12px}
+/* ---- juego ---- */
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pill{background:var(--card);border-radius:999px;padding:7px 15px;font-weight:600;font-size:clamp(15px,3.6vw,19px);
+  box-shadow:0 3px 0 rgba(61,52,139,.14);line-height:1.3}
+body.playwrite .pill{font-size:calc(clamp(14px,3.3vw,18px)*1.14);line-height:1.55}
+.progress{flex:1 1 120px;height:20px;background:#efe6d8;border-radius:999px;overflow:hidden;min-width:90px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#7fd8ae,#2bb673);border-radius:999px;transition:width .5s ease}
+.instruction{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px;text-align:center}
+.instruction .q{font-size:clamp(21px,5vw,32px);font-weight:600;line-height:1.3}
+body.playwrite .instruction .q{font-size:calc(clamp(19px,4.5vw,29px)*1.14);line-height:1.6}
+.stage{display:flex;align-items:stretch;justify-content:center;gap:12px;margin:10px auto 4px;max-width:760px}
+.object-card{flex:1 1 0;background:var(--card);border-radius:26px;box-shadow:0 5px 0 rgba(61,52,139,.15);
+  padding:14px 8px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:196px}
+.object-emoji{font-size:clamp(72px,17vw,118px);line-height:1.15}
+.object-img{width:clamp(96px,22vw,150px);height:clamp(96px,22vw,150px);object-fit:contain}
+.object-name{font-size:clamp(20px,4.8vw,30px);font-weight:600;line-height:1.3;margin-top:4px}
+body.playwrite .object-name{font-size:calc(clamp(18px,4.3vw,27px)*1.14);line-height:1.6}
+.arrow{align-self:center;font-size:clamp(28px,7vw,44px);flex:none;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+.drop-zone{flex:1 1 0;border:4px dashed var(--sky-d);background:#eef7ff;border-radius:26px;
+  padding:14px 8px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:196px;transition:background .2s,border-color .2s}
+.drop-zone.over{background:var(--sky);border-color:var(--mint-d)}
+.drop-zone.filled{border-style:solid;border-color:var(--mint-d);background:var(--mint)}
+.drop-ghost{font-size:clamp(56px,13vw,88px);line-height:1.15;opacity:.28;filter:grayscale(.4)}
+.drop-q{font-size:clamp(19px,4.6vw,28px);font-weight:600;color:var(--sky-d);line-height:1.3}
+body.playwrite .drop-q{font-size:calc(clamp(17px,4.1vw,25px)*1.14);line-height:1.6}
+.drop-emoji{font-size:clamp(60px,14vw,96px);line-height:1.15}
+.drop-text{font-size:clamp(19px,4.6vw,28px);font-weight:600;line-height:1.3}
+body.playwrite .drop-text{font-size:calc(clamp(17px,4.1vw,25px)*1.14);line-height:1.6}
+.options{display:flex;flex-direction:row;flex-wrap:nowrap;gap:12px;justify-content:center;margin:18px auto 4px;max-width:900px}
+.opt{flex:1 1 0;min-width:0;background:var(--card);border-radius:22px;box-shadow:0 5px 0 rgba(61,52,139,.16);
+  border:4px solid transparent;padding:12px 6px 10px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:132px;transition:opacity .25s,transform .15s}
+.opt .opt-emoji{font-size:clamp(40px,9.5vw,62px);line-height:1.15;pointer-events:none}
+.opt .opt-text{font-size:clamp(16px,4vw,24px);font-weight:600;line-height:1.28;pointer-events:none;overflow-wrap:break-word}
+body.playwrite .opt{min-height:148px}
+body.playwrite .opt .opt-text{font-size:calc(clamp(14.5px,3.6vw,21px)*1.14);line-height:1.58}
+.opt.hint-glow{border-color:var(--sun-d);background:var(--sun);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 5px 0 rgba(61,52,139,.16),0 0 0 0 rgba(217,153,6,.55)}50%{box-shadow:0 5px 0 rgba(61,52,139,.16),0 0 0 12px rgba(217,153,6,0)}}
+.opt.disabled{opacity:.32;pointer-events:none;filter:grayscale(.7)}
+.opt.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.picto-row{display:flex;align-items:center;justify-content:center;gap:2px;pointer-events:none;flex-wrap:nowrap}
+.picto-row img{width:clamp(38px,9vw,58px);height:clamp(38px,9vw,58px);object-fit:contain}
+.picto-row .article{font-weight:700;font-size:clamp(13px,3.2vw,18px);padding:0 2px}
+.object-card .picto-row img{width:clamp(96px,22vw,150px);height:clamp(96px,22vw,150px)}
+.drop-zone .picto-row img{width:clamp(52px,12vw,84px);height:clamp(52px,12vw,84px)}
+.feedback{min-height:64px;text-align:center;font-size:clamp(19px,4.6vw,27px);font-weight:600;line-height:1.35;margin:10px auto 0;max-width:720px}
+body.playwrite .feedback{font-size:calc(clamp(17px,4.1vw,24px)*1.14);line-height:1.6;min-height:80px}
+.feedback.good{color:var(--mint-d)} .feedback.bad{color:var(--pink-d)}
+.drag-ghost{position:fixed;z-index:60;pointer-events:none;opacity:.92;box-shadow:0 14px 28px rgba(61,52,139,.35)}
+.confetti{position:fixed;z-index:70;pointer-events:none;border-radius:3px}
+/* ---- final ---- */
+.final-stars{text-align:center;font-size:clamp(44px,11vw,72px);letter-spacing:6px;line-height:1.3}
+.final-score{text-align:center;font-size:clamp(21px,5vw,30px);font-weight:700;line-height:1.35}
+body.playwrite .final-score{font-size:calc(clamp(19px,4.5vw,27px)*1.14);line-height:1.6}
+.next-challenge{text-align:center;font-size:clamp(17px,4vw,22px);color:var(--ink2);margin:8px auto;max-width:600px;line-height:1.4}
+body.playwrite .next-challenge{font-size:calc(clamp(16px,3.7vw,20px)*1.14);line-height:1.65}
+.review{max-width:640px;margin:14px auto 0;display:flex;flex-direction:column;gap:10px}
+.review-item{background:var(--card);border-radius:18px;padding:12px 16px;box-shadow:0 3px 0 rgba(61,52,139,.13);
+  display:flex;align-items:center;gap:12px;font-size:clamp(16px,4vw,21px);font-weight:500;line-height:1.35}
+body.playwrite .review-item{font-size:calc(clamp(15px,3.6vw,19px)*1.14);line-height:1.6}
+.review-item .r-emoji{font-size:38px;flex:none}
+.review-item img{width:52px;height:52px;object-fit:contain;flex:none}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.btn-row .big-btn{margin:0}
+.menu-btn{background:var(--card);font-weight:600;font-size:clamp(18px,4.4vw,24px);padding:14px 30px;border-radius:999px;
+  box-shadow:0 5px 0 rgba(61,52,139,.18);line-height:1.3}
+body.playwrite .menu-btn{font-size:calc(clamp(16px,4vw,21px)*1.14);line-height:1.6}
+/* ---- ajustes ---- */
+.overlay{position:fixed;inset:0;background:rgba(61,52,139,.45);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.panel{background:var(--bg);border-radius:26px;max-width:560px;width:100%;max-height:94dvh;overflow-y:auto;padding:16px 20px 18px}
+.panel h2{text-align:center;margin:2px 0 12px;font-size:clamp(23px,5.4vw,30px);line-height:1.3}
+body.playwrite .panel h2{font-size:calc(clamp(21px,4.9vw,27px)*1.14);line-height:1.6}
+.setting{margin-bottom:12px}
+body.playwrite .setting{margin-bottom:9px}
+.setting .s-label{font-weight:600;font-size:clamp(16px,4vw,19px);margin-bottom:7px;line-height:1.35}
+body.playwrite .setting .s-label{font-size:calc(clamp(15px,3.6vw,17px)*1.14);line-height:1.6}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;background:var(--card);border-radius:14px;padding:11px 10px;font-size:16px;font-weight:500;
+  border:3px solid transparent;box-shadow:0 3px 0 rgba(61,52,139,.14);line-height:1.3}
+.seg button.sel{border-color:var(--sky-d);background:var(--sky)}
+body.playwrite .seg button{font-size:18px;line-height:1.55}
+.close-btn{display:block;margin:6px auto 0;background:var(--mint-d);color:#fff;font-weight:700;font-size:19px;
+  padding:13px 38px;border-radius:999px;box-shadow:0 5px 0 #0f6440;line-height:1.3}
+body.playwrite .close-btn{font-size:21px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:13px 20px;font-size:16px;
+  z-index:90;display:none;max-width:90vw;text-align:center;line-height:1.4}
+[hidden]{display:none!important}
+@media (max-width:420px){
+  .char-btn{width:80px;height:80px;font-size:46px}
+  .options{gap:8px}
+  .opt{padding:10px 3px 8px;min-height:122px;border-width:3px}
+  body.playwrite .opt{min-height:140px}
+  .stage{gap:7px}
+  .object-card,.drop-zone{min-height:172px}
+}
+@media (prefers-reduced-motion:reduce){
+  .arrow,.opt.hint-glow{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="icon-btn" id="btnSettings" aria-label="Ajustes">⚙️</button>
+    <span class="best-pill uc" id="bestPill" hidden></span>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="btnFull" aria-label="Pantalla completa">⛶</button>
+  </div>
+
+  <!-- MENÚ -->
+  <section id="screenMenu">
+    <h1 class="uc" id="menuTitle">🔎 Parejas Lógicas</h1>
+    <p class="mission uc" id="menuMission"></p>
+    <div class="section-label uc" id="labelChar"></div>
+    <div class="char-row" id="charRow"></div>
+    <div class="section-label uc" id="labelLevel"></div>
+    <div class="level-row" id="levelRow"></div>
+    <div class="section-label uc" id="labelLang"></div>
+    <div class="lang-row" id="langRow"></div>
+    <button class="big-btn uc" id="btnStart"></button>
+    <button class="pdf-btn uc" id="btnPdfMenu"></button>
+    <p class="attrib">Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA</p>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="screenGame" hidden>
+    <div class="hud">
+      <span class="pill" id="hudChar"></span>
+      <div class="progress" aria-hidden="true"><div id="progressFill"></div></div>
+      <span class="pill uc" id="hudRound"></span>
+      <span class="pill" id="hudStars"></span>
+      <span class="pill" id="hudPoints"></span>
+      <span class="pill" id="hudStreak" hidden></span>
+    </div>
+    <div class="instruction">
+      <span class="q uc" id="questionText"></span>
+      <button class="icon-btn" id="btnRepeat" aria-label="Escuchar">🔊</button>
+    </div>
+    <div class="stage">
+      <div class="object-card" id="objectCard"></div>
+      <div class="arrow" aria-hidden="true">➡️</div>
+      <div class="drop-zone" id="dropZone"></div>
+    </div>
+    <div class="options" id="options"></div>
+    <p class="feedback uc" id="feedback" aria-live="polite"></p>
+  </section>
+
+  <!-- FINAL -->
+  <section id="screenFinal" hidden>
+    <h1 class="uc" id="finalTitle"></h1>
+    <div class="final-stars" id="finalStars"></div>
+    <p class="final-score uc" id="finalScore"></p>
+    <p class="next-challenge uc" id="nextChallenge"></p>
+    <div class="section-label uc" id="reviewLabel" hidden></div>
+    <div class="review" id="reviewList"></div>
+    <div class="btn-row">
+      <button class="big-btn uc" id="btnAgain"></button>
+      <button class="menu-btn uc" id="btnMenu"></button>
+    </div>
+    <button class="pdf-btn uc" id="btnPdfFinal"></button>
+  </section>
+</div>
+
+<!-- AJUSTES -->
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true">
+  <div class="panel">
+    <h2 class="uc" id="settingsTitle">⚙️</h2>
+    <div class="setting">
+      <div class="s-label uc" id="setLangLabel"></div>
+      <div class="lang-row" id="setLangRow" style="justify-content:flex-start"></div>
+    </div>
+    <div class="setting">
+      <div class="s-label uc" id="setCaseLabel"></div>
+      <div class="seg" id="segCase">
+        <button data-val="normal" class="uc"></button>
+        <button data-val="upper" class="uc"></button>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="s-label uc" id="setFontLabel"></div>
+      <div class="seg" id="segFont">
+        <button data-val="normal" class="uc"></button>
+        <button data-val="playwrite">Playwrite</button>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="s-label uc" id="setImgLabel"></div>
+      <div class="seg" id="segImg">
+        <button data-val="emoji" class="uc"></button>
+        <button data-val="arasaac">ARASAAC</button>
+      </div>
+    </div>
+    <button class="pdf-btn uc" id="btnPdfSettings"></button>
+    <button class="close-btn uc" id="btnCloseSettings"></button>
+    <p class="attrib">Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="alert"></div>
+<script>
+"use strict";
+/* ================= DATOS ================= */
+/* objeto -> función. Términos ARASAAC siempre en castellano, verbos en infinitivo.
+   En la tira de pictogramas, los artículos van como texto (sin pictograma)
+   traducidos al idioma elegido y respetando normal/MAYÚSCULAS: ver articleFor(). */
+var ITEMS=[
+ {emoji:"🔑",funcEmoji:"🚪",arObj:"llave",arFunc:[["abrir"],["LA"],["puerta"]]},
+ {emoji:"🪥",funcEmoji:"🦷",arObj:"cepillo de dientes",arFunc:[["lavar"],["LOS"],["dientes"]]},
+ {emoji:"🥄",funcEmoji:"🍲",arObj:"cuchara",arFunc:[["comer"],["LA"],["sopa"]]},
+ {emoji:"✂️",funcEmoji:"📄",arObj:"tijeras",arFunc:[["cortar"],["EL"],["papel"]]},
+ {emoji:"☂️",funcEmoji:"🌧️",arObj:"paraguas",arFunc:[["lluvia"]]},
+ {emoji:"✏️",funcEmoji:"📝",arObj:"lápiz",arFunc:[["escribir"]]},
+ {emoji:"🧼",funcEmoji:"🖐️",arObj:"jabón",arFunc:[["lavar"],["LAS"],["manos"]]},
+ {emoji:"🚲",funcEmoji:"🌳",arObj:"bicicleta",arFunc:[["montar en bicicleta"]]}
+];
+var LANGS=[
+ {code:"es",name:"Castellano",voice:"es-ES"},
+ {code:"gl",name:"Galego",voice:"gl-ES"},
+ {code:"en",name:"English",voice:"en-GB"},
+ {code:"ca",name:"Català",voice:"ca-ES"},
+ {code:"eu",name:"Euskara",voice:"eu-ES"},
+ {code:"pt",name:"Português",voice:"pt-PT"},
+ {code:"fr",name:"Français",voice:"fr-FR"}
+];
+/* obj / func / sentence por idioma, en el mismo orden que ITEMS */
+var WORDS={
+es:[
+ ["La llave","Abrir la puerta","La llave sirve para abrir la puerta."],
+ ["El cepillo de dientes","Lavarse los dientes","El cepillo de dientes sirve para lavarse los dientes."],
+ ["La cuchara","Comer la sopa","La cuchara sirve para comer la sopa."],
+ ["Las tijeras","Cortar el papel","Las tijeras sirven para cortar el papel."],
+ ["El paraguas","Protegerse de la lluvia","El paraguas sirve para protegerse de la lluvia."],
+ ["El lápiz","Escribir y dibujar","El lápiz sirve para escribir y dibujar."],
+ ["El jabón","Lavarse las manos","El jabón sirve para lavarse las manos."],
+ ["La bicicleta","Pasear y hacer deporte","La bicicleta sirve para pasear y hacer deporte."]],
+gl:[
+ ["A chave","Abrir a porta","A chave serve para abrir a porta."],
+ ["O cepillo de dentes","Lavar os dentes","O cepillo de dentes serve para lavar os dentes."],
+ ["A culler","Comer a sopa","A culler serve para comer a sopa."],
+ ["As tesoiras","Cortar o papel","As tesoiras serven para cortar o papel."],
+ ["O paraugas","Protexerse da choiva","O paraugas serve para protexerse da choiva."],
+ ["O lapis","Escribir e debuxar","O lapis serve para escribir e debuxar."],
+ ["O xabón","Lavar as mans","O xabón serve para lavar as mans."],
+ ["A bicicleta","Pasear e facer deporte","A bicicleta serve para pasear e facer deporte."]],
+en:[
+ ["The key","Open the door","The key is for opening the door."],
+ ["The toothbrush","Brush your teeth","The toothbrush is for brushing your teeth."],
+ ["The spoon","Eat the soup","The spoon is for eating soup."],
+ ["The scissors","Cut the paper","The scissors are for cutting paper."],
+ ["The umbrella","Stay dry in the rain","The umbrella is for staying dry in the rain."],
+ ["The pencil","Write and draw","The pencil is for writing and drawing."],
+ ["The soap","Wash your hands","The soap is for washing your hands."],
+ ["The bicycle","Go for a ride and exercise","The bicycle is for riding and exercising."]],
+ca:[
+ ["La clau","Obrir la porta","La clau serveix per obrir la porta."],
+ ["El raspall de dents","Rentar-se les dents","El raspall de dents serveix per rentar-se les dents."],
+ ["La cullera","Menjar la sopa","La cullera serveix per menjar la sopa."],
+ ["Les tisores","Tallar el paper","Les tisores serveixen per tallar el paper."],
+ ["El paraigua","Protegir-se de la pluja","El paraigua serveix per protegir-se de la pluja."],
+ ["El llapis","Escriure i dibuixar","El llapis serveix per escriure i dibuixar."],
+ ["El sabó","Rentar-se les mans","El sabó serveix per rentar-se les mans."],
+ ["La bicicleta","Passejar i fer esport","La bicicleta serveix per passejar i fer esport."]],
+eu:[
+ ["Giltza","Atea ireki","Giltza atea irekitzeko da."],
+ ["Hortzetako eskuila","Hortzak garbitu","Hortzetako eskuila hortzak garbitzeko da."],
+ ["Koilara","Zopa jan","Koilara zopa jateko da."],
+ ["Guraizeak","Papera moztu","Guraizeak papera mozteko dira."],
+ ["Euritakoa","Euritik babestu","Euritakoa euritik babesteko da."],
+ ["Arkatza","Idatzi eta marraztu","Arkatza idazteko eta marrazteko da."],
+ ["Xaboia","Eskuak garbitu","Xaboia eskuak garbitzeko da."],
+ ["Bizikleta","Paseatu eta kirola egin","Bizikleta paseatzeko eta kirola egiteko da."]],
+pt:[
+ ["A chave","Abrir a porta","A chave serve para abrir a porta."],
+ ["A escova de dentes","Escovar os dentes","A escova de dentes serve para escovar os dentes."],
+ ["A colher","Comer a sopa","A colher serve para comer a sopa."],
+ ["A tesoura","Cortar o papel","A tesoura serve para cortar o papel."],
+ ["O guarda-chuva","Proteger-se da chuva","O guarda-chuva serve para proteger-se da chuva."],
+ ["O lápis","Escrever e desenhar","O lápis serve para escrever e desenhar."],
+ ["O sabonete","Lavar as mãos","O sabonete serve para lavar as mãos."],
+ ["A bicicleta","Passear e fazer desporto","A bicicleta serve para passear e fazer desporto."]],
+fr:[
+ ["La clé","Ouvrir la porte","La clé sert à ouvrir la porte."],
+ ["La brosse à dents","Se brosser les dents","La brosse à dents sert à se brosser les dents."],
+ ["La cuillère","Manger la soupe","La cuillère sert à manger la soupe."],
+ ["Les ciseaux","Couper le papier","Les ciseaux servent à couper le papier."],
+ ["Le parapluie","Se protéger de la pluie","Le parapluie sert à se protéger de la pluie."],
+ ["Le crayon","Écrire et dessiner","Le crayon sert à écrire et à dessiner."],
+ ["Le savon","Se laver les mains","Le savon sert à se laver les mains."],
+ ["Le vélo","Se promener et faire du sport","Le vélo sert à se promener et à faire du sport."]]
+};
+var UI={
+es:{title:"🔎 Parejas Lógicas",mission:"¡Sé detective de parejas! Encuentra para qué sirve cada objeto y completa las 8 parejas hasta la meta. 🏁",
+ char:"Elige tu detective",level:"Elige el nivel",lang:"Elige el idioma",start:"▶ ¡A jugar!",pdf:"🖨️ Ficha PDF para imprimir",
+ levels:[["N1 · Guiado","Pista visual y 3 opciones"],["N2 · Visual","3 opciones, sin pista"],["N3 · Reto","4 opciones, sin pista"]],
+ question:function(o){return "¿Para qué sirve "+o.toLowerCase()+"?"},
+ dropQ:"¿Para qué sirve?",
+ round:function(a,b){return a+" de "+b},points:"puntos",best:"🏆 Mejor",
+ praise:["¡Muy bien!","¡Genial!","¡Fantástico!","¡Estupendo!"],
+ wrong:"¡Casi! Prueba otra vez.",hint:"Pista: ",
+ finalTitle:"🏁 ¡Meta conseguida!",stars:function(n){return n+" de 8 estrellas"},
+ score:function(p){return p+" puntos"},review:"Parejas para repasar",
+ perfect:"¡Todas las parejas a la primera! 🎉",
+ next:function(l){return l<3?"Siguiente reto: prueba el nivel N"+(l+1)+". 💪":"¡Has superado el nivel más difícil! Prueba en otro idioma. 🌍"},
+ again:"▶ Jugar otra vez",menu:"🏠 Menú",settings:"⚙️ Ajustes",caseLabel:"Texto",caseNormal:"Normal",caseUpper:"MAYÚSCULAS",
+ fontLabel:"Tipografía",fontNormal:"Actual",imgLabel:"Imágenes",imgEmoji:"Dibujos",close:"Cerrar",
+ pdfTitle:"Parejas Lógicas",pdfInstr:"Recorta las tarjetas de abajo y pega cada una en su hueco. ✂️",pdfCut:"✂ - - - Recorta por la línea - - -",
+ pdfError:"No se pudo crear la ficha. Inténtalo otra vez."},
+gl:{title:"🔎 Parellas Lóxicas",mission:"Sé detective de parellas! Atopa para que serve cada obxecto e completa as 8 parellas ata a meta. 🏁",
+ char:"Escolle o teu detective",level:"Escolle o nivel",lang:"Escolle o idioma",start:"▶ A xogar!",pdf:"🖨️ Ficha PDF para imprimir",
+ levels:[["N1 · Guiado","Pista visual e 3 opcións"],["N2 · Visual","3 opcións, sen pista"],["N3 · Reto","4 opcións, sen pista"]],
+ question:function(o){return "Para que serve "+o.toLowerCase()+"?"},
+ dropQ:"Para que serve?",
+ round:function(a,b){return a+" de "+b},points:"puntos",best:"🏆 Mellor",
+ praise:["Parabéns!","Xenial!","Fantástico!","Estupendo!"],
+ wrong:"Case! Proba outra vez.",hint:"Pista: ",
+ finalTitle:"🏁 Meta conseguida!",stars:function(n){return n+" de 8 estrelas"},
+ score:function(p){return p+" puntos"},review:"Parellas para repasar",
+ perfect:"Todas as parellas á primeira! 🎉",
+ next:function(l){return l<3?"Seguinte reto: proba o nivel N"+(l+1)+". 💪":"Superaches o nivel máis difícil! Proba noutro idioma. 🌍"},
+ again:"▶ Xogar outra vez",menu:"🏠 Menú",settings:"⚙️ Axustes",caseLabel:"Texto",caseNormal:"Normal",caseUpper:"MAIÚSCULAS",
+ fontLabel:"Tipografía",fontNormal:"Actual",imgLabel:"Imaxes",imgEmoji:"Debuxos",close:"Pechar",
+ pdfTitle:"Parellas Lóxicas",pdfInstr:"Recorta as tarxetas de abaixo e pega cada unha no seu oco. ✂️",pdfCut:"✂ - - - Recorta pola liña - - -",
+ pdfError:"Non se puido crear a ficha. Inténtao outra vez."},
+en:{title:"🔎 Logical Pairs",mission:"Be a pair detective! Find what each object is for and complete all 8 pairs to reach the finish. 🏁",
+ char:"Choose your detective",level:"Choose the level",lang:"Choose the language",start:"▶ Let's play!",pdf:"🖨️ Printable PDF worksheet",
+ levels:[["N1 · Guided","Picture clue and 3 choices"],["N2 · Visual","3 choices, no clue"],["N3 · Challenge","4 choices, no clue"]],
+ question:function(o){return "What is "+o.toLowerCase()+" for?"},
+ dropQ:"What is it for?",
+ round:function(a,b){return a+" of "+b},points:"points",best:"🏆 Best",
+ praise:["Well done!","Great job!","Fantastic!","Brilliant!"],
+ wrong:"Nearly! Try again.",hint:"Clue: ",
+ finalTitle:"🏁 You reached the finish!",stars:function(n){return n+" of 8 stars"},
+ score:function(p){return p+" points"},review:"Pairs to review",
+ perfect:"Every pair right first time! 🎉",
+ next:function(l){return l<3?"Next challenge: try level N"+(l+1)+". 💪":"You beat the hardest level! Try another language. 🌍"},
+ again:"▶ Play again",menu:"🏠 Menu",settings:"⚙️ Settings",caseLabel:"Text",caseNormal:"Normal",caseUpper:"UPPERCASE",
+ fontLabel:"Font",fontNormal:"Current",imgLabel:"Images",imgEmoji:"Pictures",close:"Close",
+ pdfTitle:"Logical Pairs",pdfInstr:"Cut out the cards below and stick each one in its box. ✂️",pdfCut:"✂ - - - Cut along the line - - -",
+ pdfError:"The worksheet could not be created. Please try again."},
+ca:{title:"🔎 Parelles Lògiques",mission:"Sigues detectiu de parelles! Troba per a què serveix cada objecte i completa les 8 parelles fins a la meta. 🏁",
+ char:"Tria el teu detectiu",level:"Tria el nivell",lang:"Tria l'idioma",start:"▶ A jugar!",pdf:"🖨️ Fitxa PDF per imprimir",
+ levels:[["N1 · Guiat","Pista visual i 3 opcions"],["N2 · Visual","3 opcions, sense pista"],["N3 · Repte","4 opcions, sense pista"]],
+ question:function(o){return "Per a què serveix "+o.toLowerCase()+"?"},
+ dropQ:"Per a què serveix?",
+ round:function(a,b){return a+" de "+b},points:"punts",best:"🏆 Millor",
+ praise:["Molt bé!","Genial!","Fantàstic!","Estupend!"],
+ wrong:"Gairebé! Torna-ho a provar.",hint:"Pista: ",
+ finalTitle:"🏁 Meta aconseguida!",stars:function(n){return n+" de 8 estrelles"},
+ score:function(p){return p+" punts"},review:"Parelles per repassar",
+ perfect:"Totes les parelles a la primera! 🎉",
+ next:function(l){return l<3?"Següent repte: prova el nivell N"+(l+1)+". 💪":"Has superat el nivell més difícil! Prova-ho en un altre idioma. 🌍"},
+ again:"▶ Jugar una altra vegada",menu:"🏠 Menú",settings:"⚙️ Ajustos",caseLabel:"Text",caseNormal:"Normal",caseUpper:"MAJÚSCULES",
+ fontLabel:"Tipografia",fontNormal:"Actual",imgLabel:"Imatges",imgEmoji:"Dibuixos",close:"Tancar",
+ pdfTitle:"Parelles Lògiques",pdfInstr:"Retalla les targetes de baix i enganxa cadascuna al seu buit. ✂️",pdfCut:"✂ - - - Retalla per la línia - - -",
+ pdfError:"No s'ha pogut crear la fitxa. Torna-ho a provar."},
+eu:{title:"🔎 Bikote Logikoak",mission:"Izan bikote-detektibea! Aurkitu objektu bakoitza zertarako den eta osatu 8 bikoteak helmugara iristeko. 🏁",
+ char:"Aukeratu zure detektibea",level:"Aukeratu maila",lang:"Aukeratu hizkuntza",start:"▶ Jolas gaitezen!",pdf:"🖨️ Inprimatzeko PDF fitxa",
+ levels:[["N1 · Gidatua","Ikusizko pista eta 3 aukera"],["N2 · Bisuala","3 aukera, pistarik gabe"],["N3 · Erronka","4 aukera, pistarik gabe"]],
+ question:function(o){return "Zertarako da "+o.toLowerCase()+"?"},
+ dropQ:"Zertarako da?",
+ round:function(a,b){return a+" / "+b},points:"puntu",best:"🏆 Onena",
+ praise:["Oso ondo!","Primeran!","Fantastikoa!","Bikain!"],
+ wrong:"Ia! Saiatu berriro.",hint:"Pista: ",
+ finalTitle:"🏁 Helmugara iritsi zara!",stars:function(n){return n+" / 8 izar"},
+ score:function(p){return p+" puntu"},review:"Berrikusteko bikoteak",
+ perfect:"Bikote guztiak lehenengoan! 🎉",
+ next:function(l){return l<3?"Hurrengo erronka: probatu N"+(l+1)+" maila. 💪":"Mailarik zailena gainditu duzu! Probatu beste hizkuntza batean. 🌍"},
+ again:"▶ Berriro jolastu",menu:"🏠 Menua",settings:"⚙️ Ezarpenak",caseLabel:"Testua",caseNormal:"Normala",caseUpper:"MAIUSKULAK",
+ fontLabel:"Tipografia",fontNormal:"Oraingoa",imgLabel:"Irudiak",imgEmoji:"Marrazkiak",close:"Itxi",
+ pdfTitle:"Bikote Logikoak",pdfInstr:"Moztu beheko txartelak eta itsatsi bakoitza bere hutsunean. ✂️",pdfCut:"✂ - - - Moztu lerrotik - - -",
+ pdfError:"Ezin izan da fitxa sortu. Saiatu berriro."},
+pt:{title:"🔎 Pares Lógicos",mission:"Sê detetive de pares! Descobre para que serve cada objeto e completa os 8 pares até à meta. 🏁",
+ char:"Escolhe o teu detetive",level:"Escolhe o nível",lang:"Escolhe o idioma",start:"▶ Vamos jogar!",pdf:"🖨️ Ficha PDF para imprimir",
+ levels:[["N1 · Guiado","Pista visual e 3 opções"],["N2 · Visual","3 opções, sem pista"],["N3 · Desafio","4 opções, sem pista"]],
+ question:function(o){return "Para que serve "+o.toLowerCase()+"?"},
+ dropQ:"Para que serve?",
+ round:function(a,b){return a+" de "+b},points:"pontos",best:"🏆 Melhor",
+ praise:["Muito bem!","Genial!","Fantástico!","Espetacular!"],
+ wrong:"Quase! Tenta outra vez.",hint:"Pista: ",
+ finalTitle:"🏁 Meta alcançada!",stars:function(n){return n+" de 8 estrelas"},
+ score:function(p){return p+" pontos"},review:"Pares para rever",
+ perfect:"Todos os pares à primeira! 🎉",
+ next:function(l){return l<3?"Próximo desafio: experimenta o nível N"+(l+1)+". 💪":"Superaste o nível mais difícil! Experimenta noutro idioma. 🌍"},
+ again:"▶ Jogar outra vez",menu:"🏠 Menu",settings:"⚙️ Definições",caseLabel:"Texto",caseNormal:"Normal",caseUpper:"MAIÚSCULAS",
+ fontLabel:"Tipografia",fontNormal:"Atual",imgLabel:"Imagens",imgEmoji:"Desenhos",close:"Fechar",
+ pdfTitle:"Pares Lógicos",pdfInstr:"Recorta os cartões de baixo e cola cada um no seu espaço. ✂️",pdfCut:"✂ - - - Recorta pela linha - - -",
+ pdfError:"Não foi possível criar a ficha. Tenta outra vez."},
+fr:{title:"🔎 Paires Logiques",mission:"Sois détective des paires ! Trouve à quoi sert chaque objet et complète les 8 paires jusqu'à l'arrivée. 🏁",
+ char:"Choisis ton détective",level:"Choisis le niveau",lang:"Choisis la langue",start:"▶ À toi de jouer !",pdf:"🖨️ Fiche PDF à imprimer",
+ levels:[["N1 · Guidé","Indice visuel et 3 choix"],["N2 · Visuel","3 choix, sans indice"],["N3 · Défi","4 choix, sans indice"]],
+ question:function(o){return "À quoi sert "+o.toLowerCase()+" ?"},
+ dropQ:"À quoi ça sert ?",
+ round:function(a,b){return a+" sur "+b},points:"points",best:"🏆 Meilleur",
+ praise:["Très bien !","Génial !","Fantastique !","Bravo !"],
+ wrong:"Presque ! Essaie encore.",hint:"Indice : ",
+ finalTitle:"🏁 Arrivée atteinte !",stars:function(n){return n+" étoiles sur 8"},
+ score:function(p){return p+" points"},review:"Paires à revoir",
+ perfect:"Toutes les paires du premier coup ! 🎉",
+ next:function(l){return l<3?"Prochain défi : essaie le niveau N"+(l+1)+". 💪":"Tu as réussi le niveau le plus difficile ! Essaie une autre langue. 🌍"},
+ again:"▶ Rejouer",menu:"🏠 Menu",settings:"⚙️ Réglages",caseLabel:"Texte",caseNormal:"Normal",caseUpper:"MAJUSCULES",
+ fontLabel:"Police",fontNormal:"Actuelle",imgLabel:"Images",imgEmoji:"Dessins",close:"Fermer",
+ pdfTitle:"Paires Logiques",pdfInstr:"Découpe les cartes du bas et colle chacune dans sa case. ✂️",pdfCut:"✂ - - - Découpe sur la ligne - - -",
+ pdfError:"La fiche n'a pas pu être créée. Réessaie."}
+};
+
+/* ================= ESTADO ================= */
+var CHARS=["🦊","🐰","🐸"];
+var state={lang:"es",upper:false,playwrite:false,images:"emoji",
+  char:0,level:1,screen:"menu",
+  order:[],round:0,options:[],disabled:{},attempts:0,solved:false,locked:false,
+  points:0,stars:0,streak:0,missed:[],best:0};
+try{state.best=parseInt(localStorage.getItem("parejas-logicas-best")||"0",10)||0}catch(e){}
+function L(){return UI[state.lang]}
+function W(i){return WORDS[state.lang][i]}
+function $(id){return document.getElementById(id)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function caseText(s){return state.upper?s.toUpperCase():s}
+function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";
+  clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},4200)}
+
+/* ================= VOZ (cola secuencial, sin cortes) ================= */
+var speechQueue=Promise.resolve();
+function voiceLang(){for(var i=0;i<LANGS.length;i++)if(LANGS[i].code===state.lang)return LANGS[i].voice;return "es-ES"}
+function speakOne(text){
+  return new Promise(function(resolve){
+    if(!("speechSynthesis" in window)||!text){setTimeout(resolve,650);return}
+    var minMs=550+text.length*68, start=Date.now(), ended=false;
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=voiceLang(); u.rate=0.92; u.pitch=1.05;
+    try{
+      var vs=speechSynthesis.getVoices()||[], pref=u.lang.slice(0,2), pick=null;
+      for(var i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.toLowerCase().indexOf(u.lang.toLowerCase())===0){pick=vs[i];break}}
+      if(!pick)for(var j=0;j<vs.length;j++){if(vs[j].lang&&vs[j].lang.toLowerCase().indexOf(pref)===0){pick=vs[j];break}}
+      if(pick)u.voice=pick;
+    }catch(e){}
+    u.onend=function(){ended=true};
+    u.onerror=function(){ended=true};
+    try{speechSynthesis.speak(u)}catch(e){ended=true}
+    var iv=setInterval(function(){
+      var el=Date.now()-start, speaking=false;
+      try{speaking=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
+      /* avanzar solo cuando la voz terminó del todo y pasó la duración mínima */
+      if((el>=minMs&&(ended||!speaking))||el>16000){clearInterval(iv);resolve()}
+    },120);
+  });
+}
+function speak(text){speechQueue=speechQueue.then(function(){return speakOne(text)});return speechQueue}
+if("speechSynthesis" in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}catch(e){}}
+
+/* ================= ARASAAC ================= */
+var arasaacCache={};
+function arasaacUrl(term){
+  if(arasaacCache[term]!==undefined&&!(arasaacCache[term]instanceof Promise))
+    return Promise.resolve(arasaacCache[term]);
+  if(arasaacCache[term]instanceof Promise)return arasaacCache[term];
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  if(ctrl)setTimeout(function(){try{ctrl.abort()}catch(e){}},7000);
+  var p=fetch("https://api.arasaac.org/v1/pictograms/es/search/"+encodeURIComponent(term),
+      ctrl?{signal:ctrl.signal}:undefined)
+    .then(function(r){return r.ok?r.json():[]})
+    .then(function(d){
+      var id=(d&&d.length)?d[0]._id:null;
+      var url=id?("https://static.arasaac.org/pictograms/"+id+"/"+id+"_300.png"):null;
+      arasaacCache[term]=url;return url;
+    })
+    .catch(function(){arasaacCache[term]=null;return null});
+  arasaacCache[term]=p;
+  return p;
+}
+function allArTerms(){var t={};ITEMS.forEach(function(it){t[it.arObj]=1;
+  it.arFunc.forEach(function(tok){if(tok[0]===tok[0].toLowerCase())t[tok[0]]=1})});return Object.keys(t)}
+function preloadArasaac(){return Promise.all(allArTerms().map(arasaacUrl))}
+
+/* Artículos junto a los pictogramas, en el idioma elegido (nunca en castellano
+   si el idioma es otro). Clave: artículo en castellano tal como va en arFunc.
+   En euskera no hay artículo separado (va como sufijo: atea, hortzak, eskuak),
+   así que no se muestra ningún texto entre los pictogramas. */
+var ARTICLES={
+ es:{EL:"el",LA:"la",LOS:"los",LAS:"las",UN:"un",UNA:"una",UNOS:"unos",UNAS:"unas"},
+ gl:{EL:"o",LA:"a",LOS:"os",LAS:"as",UN:"un",UNA:"unha",UNOS:"uns",UNAS:"unhas"},
+ en:{EL:"the",LA:"the",LOS:"the",LAS:"the",UN:"a",UNA:"a",UNOS:"some",UNAS:"some"},
+ ca:{EL:"el",LA:"la",LOS:"els",LAS:"les",UN:"un",UNA:"una",UNOS:"uns",UNAS:"unes"},
+ eu:{EL:"",LA:"",LOS:"",LAS:"",UN:"",UNA:"",UNOS:"",UNAS:""},
+ pt:{EL:"o",LA:"a",LOS:"os",LAS:"as",UN:"um",UNA:"uma",UNOS:"uns",UNAS:"umas"},
+ fr:{EL:"le",LA:"la",LOS:"les",LAS:"les",UN:"un",UNA:"une",UNOS:"des",UNAS:"des"}
+};
+/* Excepciones por objeto, para que la tira diga lo mismo que la frase de cada
+   idioma: en inglés «brush your teeth / wash your hands» y en catalán
+   «les dents» (femenino) aunque en castellano sea «los dientes». */
+var ARTICLE_EXCEPTIONS={en:{1:"your",6:"your"},ca:{1:"les"}};
+function isArticleToken(tok){return tok===tok.toUpperCase()&&tok.length<=4}
+function articleFor(spanishArticle,itemIdx){
+  var exc=ARTICLE_EXCEPTIONS[state.lang];
+  if(exc&&exc[itemIdx]!==undefined)return exc[itemIdx];
+  var map=ARTICLES[state.lang]||ARTICLES.es;
+  var art=map[spanishArticle];
+  return art===undefined?spanishArticle.toLowerCase():art;
+}
+/* Tira de pictogramas de la función: verbos/nombres como pictograma,
+   artículos como texto en el idioma elegido (clase uc: normal o MAYÚSCULAS
+   según ajustes, con la tipografía elegida). Si algo falla, emoji. */
+function funcVisualHTML(itemIdx){
+  var it=ITEMS[itemIdx];
+  if(state.images!=="arasaac")
+    return '<span class="opt-emoji" aria-hidden="true">'+it.funcEmoji+'</span>';
+  var html='<span class="picto-row" data-picto-func="'+itemIdx+'">';
+  it.arFunc.forEach(function(tok){
+    if(isArticleToken(tok[0])){
+      var art=articleFor(tok[0],itemIdx);
+      if(art)html+='<span class="article uc">'+art+'</span>';
+    }else
+      html+='<img alt="" data-term="'+tok[0]+'" hidden>';
+  });
+  return html+'</span>';
+}
+function objectVisualHTML(itemIdx,big){
+  var it=ITEMS[itemIdx];
+  if(state.images!=="arasaac")
+    return '<span class="'+(big?"object-emoji":"opt-emoji")+'" aria-hidden="true">'+it.emoji+'</span>';
+  return '<span class="picto-row"><img alt="" data-term="'+it.arObj+'" hidden></span>';
+}
+function hydratePictos(root,itemIdxForFallback){
+  if(state.images!=="arasaac")return;
+  root.querySelectorAll("img[data-term]").forEach(function(img){
+    arasaacUrl(img.getAttribute("data-term")).then(function(url){
+      if(state.images!=="arasaac")return;
+      if(url){img.src=url;img.hidden=false;
+        img.onerror=function(){img.hidden=true;fallbackEmoji(img,itemIdxForFallback)};}
+      else fallbackEmoji(img,itemIdxForFallback);
+    });
+  });
+}
+function fallbackEmoji(img,itemIdx){
+  var row=img.closest(".picto-row");if(!row||row.dataset.fbk)return;row.dataset.fbk="1";
+  var idx=itemIdx;
+  if(idx===undefined||idx===null){
+    var card=img.closest("[data-item]");
+    idx=card?parseInt(card.getAttribute("data-item"),10):state.order[state.round];
+  }
+  var isFunc=row.hasAttribute("data-picto-func");
+  row.innerHTML='<span class="opt-emoji" aria-hidden="true">'+
+    (isFunc?ITEMS[idx].funcEmoji:ITEMS[idx].emoji)+'</span>';
+}
+
+/* ================= RENDER GENERAL ================= */
+function renderMenu(){
+  var u=L();
+  document.documentElement.lang=state.lang;
+  $("menuTitle").textContent=u.title;
+  $("menuMission").textContent=u.mission;
+  $("labelChar").textContent=u.char;
+  $("labelLevel").textContent=u.level;
+  $("labelLang").textContent=u.lang;
+  $("btnStart").textContent=u.start;
+  $("btnPdfMenu").textContent=u.pdf;
+  $("btnPdfFinal").textContent=u.pdf;
+  $("btnPdfSettings").textContent=u.pdf;
+  var bp=$("bestPill");
+  if(state.best>0){bp.hidden=false;bp.textContent=u.best+": "+state.best+" "+u.points}
+  else bp.hidden=true;
+  /* personajes */
+  var cr=$("charRow");cr.innerHTML="";
+  CHARS.forEach(function(c,i){
+    var b=document.createElement("button");
+    b.className="char-btn"+(state.char===i?" sel":"");b.textContent=c;
+    b.setAttribute("aria-label",c);
+    b.onclick=function(){state.char=i;renderMenu()};
+    cr.appendChild(b);
+  });
+  /* niveles */
+  var lr=$("levelRow");lr.innerHTML="";
+  u.levels.forEach(function(lv,i){
+    var b=document.createElement("button");
+    b.className="level-btn uc"+(state.level===i+1?" sel":"");
+    b.innerHTML='<span class="lv-name"></span><span class="lv-desc"></span>';
+    b.querySelector(".lv-name").textContent=lv[0];
+    b.querySelector(".lv-desc").textContent=lv[1];
+    b.onclick=function(){state.level=i+1;renderMenu()};
+    lr.appendChild(b);
+  });
+  renderLangChips($("langRow"));
+  renderLangChips($("setLangRow"));
+  renderSettings();
+}
+function renderLangChips(row){
+  row.innerHTML="";
+  LANGS.forEach(function(lg){
+    var b=document.createElement("button");
+    b.className="chip"+(state.lang===lg.code?" sel":"");
+    b.textContent=lg.name;
+    b.onclick=function(){setLang(lg.code)};
+    row.appendChild(b);
+  });
+}
+function setLang(code){
+  if(state.lang===code)return;
+  state.lang=code;
+  renderMenu();
+  if(state.screen==="game")renderRound(false);      /* no borra progreso */
+  if(state.screen==="final")renderFinal();
+}
+function renderSettings(){
+  var u=L();
+  $("settingsTitle").textContent=u.settings;
+  $("setLangLabel").textContent=u.lang;
+  $("setCaseLabel").textContent=u.caseLabel;
+  $("setFontLabel").textContent=u.fontLabel;
+  $("setImgLabel").textContent=u.imgLabel;
+  $("btnCloseSettings").textContent=u.close;
+  var sc=$("segCase").children;
+  sc[0].textContent=u.caseNormal;sc[1].textContent=u.caseUpper;
+  sc[0].classList.toggle("sel",!state.upper);sc[1].classList.toggle("sel",state.upper);
+  var sf=$("segFont").children;
+  sf[0].textContent=u.fontNormal;
+  sf[0].classList.toggle("sel",!state.playwrite);sf[1].classList.toggle("sel",state.playwrite);
+  var si=$("segImg").children;
+  si[0].textContent="😀 "+u.imgEmoji;
+  si[0].classList.toggle("sel",state.images==="emoji");
+  si[1].classList.toggle("sel",state.images==="arasaac");
+  document.body.classList.toggle("upper",state.upper);
+  document.body.classList.toggle("playwrite",state.playwrite);
+}
+function applySettingsChange(){
+  renderSettings();renderMenu();
+  if(state.screen==="game")renderRound(false);
+  if(state.screen==="final")renderFinal();
+}
+function showScreen(name){
+  state.screen=name;
+  $("screenMenu").hidden=name!=="menu";
+  $("screenGame").hidden=name!=="game";
+  $("screenFinal").hidden=name!=="final";
+  window.scrollTo(0,0);
+}
+
+/* ================= JUEGO ================= */
+function startGame(){
+  state.order=shuffle([0,1,2,3,4,5,6,7]);
+  state.round=0;state.points=0;state.stars=0;state.streak=0;state.missed=[];
+  showScreen("game");
+  setupRound();
+}
+function setupRound(){
+  var item=state.order[state.round];
+  var nOpt=state.level===3?4:3;
+  var others=shuffle([0,1,2,3,4,5,6,7].filter(function(i){return i!==item}));
+  state.options=shuffle([item].concat(others.slice(0,nOpt-1)));
+  state.disabled={};state.attempts=0;state.solved=false;state.locked=false;
+  renderRound(true);
+  speak(L().question(W(item)[0]));
+}
+function renderRound(clearFeedback){
+  var u=L(),item=state.order[state.round];
+  $("hudChar").textContent=CHARS[state.char];
+  $("progressFill").style.width=(state.round/8*100)+"%";
+  $("hudRound").textContent=u.round(state.round+1,8);
+  $("hudStars").textContent="⭐ "+state.stars;
+  $("hudPoints").textContent="🏆 "+state.points;
+  var hs=$("hudStreak");
+  if(state.streak>=2){hs.hidden=false;hs.textContent="🔥 "+state.streak}else hs.hidden=true;
+  $("questionText").textContent=u.question(W(item)[0]);
+  /* objeto */
+  var oc=$("objectCard");
+  oc.setAttribute("data-item",item);
+  oc.innerHTML=objectVisualHTML(item,true)+'<div class="object-name uc"></div>';
+  oc.querySelector(".object-name").textContent=W(item)[0];
+  hydratePictos(oc,item);
+  /* hueco destino */
+  var dz=$("dropZone");
+  dz.classList.toggle("filled",state.solved);
+  if(state.solved){
+    dz.innerHTML=funcVisualHTML(item)+'<div class="drop-text uc"></div>';
+    dz.querySelector(".drop-text").textContent=W(item)[1];
+    hydratePictos(dz,item);
+  }else if(state.level===1){
+    /* N1 Guiado: pista visual fantasma de la función */
+    dz.innerHTML='<div class="drop-ghost" aria-hidden="true">'+ITEMS[item].funcEmoji+'</div>'+
+      '<div class="drop-q uc"></div>';
+    dz.querySelector(".drop-q").textContent=u.dropQ;
+  }else{
+    dz.innerHTML='<div class="drop-ghost" aria-hidden="true">❓</div><div class="drop-q uc"></div>';
+    dz.querySelector(".drop-q").textContent=u.dropQ;
+  }
+  /* opciones SIEMPRE en fila horizontal */
+  var box=$("options");box.innerHTML="";
+  state.options.forEach(function(optIdx){
+    var b=document.createElement("button");
+    b.className="opt"+(state.disabled[optIdx]?" disabled":"")+
+      ((state.attempts>=2&&optIdx===item&&!state.solved)?" hint-glow":"");
+    b.setAttribute("data-item",optIdx);
+    b.innerHTML=funcVisualHTML(optIdx)+'<span class="opt-text uc"></span>';
+    b.querySelector(".opt-text").textContent=W(optIdx)[1];
+    hydratePictos(b,optIdx);
+    attachPointer(b,optIdx);
+    box.appendChild(b);
+  });
+  if(clearFeedback){var f=$("feedback");f.textContent="";f.className="feedback uc"}
+}
+function setFeedback(text,kind){
+  var f=$("feedback");f.textContent=text;f.className="feedback uc "+(kind||"");
+}
+function confetti(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var colors=["#e75480","#1e9e6a","#2b7bbb","#d99a06","#8b6fd8"];
+  for(var i=0;i<42;i++){
+    var d=document.createElement("div");d.className="confetti";
+    var s=7+Math.random()*7;
+    d.style.width=s+"px";d.style.height=(s*0.6)+"px";
+    d.style.background=colors[i%colors.length];
+    d.style.left=(8+Math.random()*84)+"vw";d.style.top="-20px";
+    document.body.appendChild(d);
+    d.animate([
+      {transform:"translateY(0) rotate(0deg)",opacity:1},
+      {transform:"translateY("+(55+Math.random()*40)+"vh) rotate("+(360+Math.random()*540)+"deg)",opacity:0}
+    ],{duration:1300+Math.random()*900,easing:"cubic-bezier(.2,.7,.4,1)"})
+    .onfinish=(function(el){return function(){el.remove()}})(d);
+  }
+}
+function attempt(optIdx,cardEl){
+  if(state.locked||state.solved||state.disabled[optIdx])return;
+  var item=state.order[state.round],u=L();
+  if(optIdx===item){
+    state.solved=true;state.locked=true;
+    var first=state.attempts===0;
+    if(first){state.stars++;state.streak++}else state.streak=0;
+    state.points+=first?10:(state.attempts===1?5:2);
+    $("progressFill").style.width=((state.round+1)/8*100)+"%";
+    renderRound(false);
+    var praise=u.praise[Math.floor(Math.random()*u.praise.length)];
+    setFeedback(praise+" "+W(item)[2],"good");
+    confetti();
+    /* avanzar solo cuando la voz termine del todo */
+    speak(praise+" "+W(item)[2]).then(function(){
+      state.locked=false;
+      if(state.round>=7){finishGame()}
+      else{state.round++;setupRound()}
+    });
+  }else{
+    state.attempts++;state.streak=0;
+    state.disabled[optIdx]=true;
+    if(state.missed.indexOf(item)<0)state.missed.push(item);
+    if(cardEl){cardEl.classList.add("shake")}
+    state.locked=true;
+    var msg=u.wrong;
+    if(state.attempts>=2)msg=u.hint+W(item)[2];
+    setFeedback(msg,"bad");
+    setTimeout(function(){renderRound(false);setFeedback(msg,"bad")},480);
+    speak(msg).then(function(){state.locked=false});
+  }
+  /* refrescar HUD sin re-renderizar opciones durante el shake */
+  $("hudStars").textContent="⭐ "+state.stars;
+  $("hudPoints").textContent="🏆 "+state.points;
+  var hs=$("hudStreak");
+  if(state.streak>=2){hs.hidden=false;hs.textContent="🔥 "+state.streak}else hs.hidden=true;
+}
+/* pulsar o arrastrar (ratón y táctil, Pointer Events) */
+function attachPointer(el,optIdx){
+  var startX=0,startY=0,dragging=false,ghost=null,pid=null;
+  el.addEventListener("pointerdown",function(e){
+    if(state.locked||state.solved||state.disabled[optIdx])return;
+    pid=e.pointerId;startX=e.clientX;startY=e.clientY;dragging=false;
+    try{el.setPointerCapture(pid)}catch(err){}
+  });
+  el.addEventListener("pointermove",function(e){
+    if(e.pointerId!==pid)return;
+    var dx=e.clientX-startX,dy=e.clientY-startY;
+    if(!dragging&&Math.hypot(dx,dy)>10){
+      dragging=true;
+      var r=el.getBoundingClientRect();
+      ghost=el.cloneNode(true);
+      ghost.className="opt drag-ghost";
+      ghost.style.width=r.width+"px";ghost.style.height=r.height+"px";
+      ghost.style.left=r.left+"px";ghost.style.top=r.top+"px";
+      ghost._dx=startX-r.left;ghost._dy=startY-r.top;
+      document.body.appendChild(ghost);
+      el.style.opacity=".35";
+    }
+    if(dragging&&ghost){
+      ghost.style.left=(e.clientX-ghost._dx)+"px";
+      ghost.style.top=(e.clientY-ghost._dy)+"px";
+      var dz=$("dropZone"),zr=dz.getBoundingClientRect();
+      dz.classList.toggle("over",
+        e.clientX>=zr.left&&e.clientX<=zr.right&&e.clientY>=zr.top&&e.clientY<=zr.bottom);
+    }
+  });
+  function end(e,cancelled){
+    if(e.pointerId!==pid)return;
+    pid=null;
+    var dz=$("dropZone");dz.classList.remove("over");
+    if(dragging&&ghost){
+      var zr=dz.getBoundingClientRect();
+      var inside=e.clientX>=zr.left&&e.clientX<=zr.right&&e.clientY>=zr.top&&e.clientY<=zr.bottom;
+      ghost.remove();ghost=null;el.style.opacity="";
+      dragging=false;
+      if(inside&&!cancelled)attempt(optIdx,el);
+    }else if(!cancelled){
+      attempt(optIdx,el);   /* pulsación */
+    }
+  }
+  el.addEventListener("pointerup",function(e){end(e,false)});
+  el.addEventListener("pointercancel",function(e){end(e,true)});
+}
+function finishGame(){
+  if(state.points>state.best){
+    state.best=state.points;
+    try{localStorage.setItem("parejas-logicas-best",String(state.best))}catch(e){}
+  }
+  showScreen("final");
+  renderFinal();
+  renderMenu();
+  confetti();
+}
+function renderFinal(){
+  var u=L();
+  $("finalTitle").textContent=u.finalTitle;
+  var st="";for(var i=0;i<8;i++)st+=i<state.stars?"⭐":"☆";
+  $("finalStars").textContent=st;
+  $("finalScore").textContent=u.stars(state.stars)+" · "+u.score(state.points)+
+    (state.best>0?" · "+u.best+": "+state.best:"");
+  $("nextChallenge").textContent=(state.missed.length===0?u.perfect+" ":"")+u.next(state.level);
+  $("btnAgain").textContent=u.again;
+  $("btnMenu").textContent=u.menu;
+  var rl=$("reviewLabel"),list=$("reviewList");
+  list.innerHTML="";
+  if(state.missed.length){
+    rl.hidden=false;rl.textContent=u.review;
+    state.missed.forEach(function(item){
+      var d=document.createElement("div");d.className="review-item";
+      d.setAttribute("data-item",item);
+      d.innerHTML=objectVisualHTML(item,false)+'<span class="uc"></span>';
+      d.querySelector("span.uc").textContent=W(item)[2];
+      hydratePictos(d,item);
+      list.appendChild(d);
+    });
+  }else rl.hidden=true;
+}
+
+/* ================= PDF A4 (lienzo directo, 1 página) ================= */
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wrapLines(ctx,text,maxW){
+  var words=text.split(/\s+/),lines=[],cur="";
+  words.forEach(function(w){
+    var t=cur?cur+" "+w:w;
+    if(ctx.measureText(t).width<=maxW||!cur)cur=t;
+    else{lines.push(cur);cur=w}
+  });
+  if(cur)lines.push(cur);
+  return lines;
+}
+/* dibuja texto centrado en (cx,cy) encogiendo hasta caber en maxW x maxH */
+function drawFitted(ctx,text,cx,cy,maxW,maxH,base,family,weight,color){
+  var size=base,lines=[],lh=0;
+  while(size>13){
+    ctx.font=weight+" "+size+"px "+family;
+    lines=wrapLines(ctx,text,maxW);
+    lh=size*(state.playwrite?1.55:1.28);
+    var widest=0;lines.forEach(function(l){widest=Math.max(widest,ctx.measureText(l).width)});
+    if(widest<=maxW&&lines.length*lh<=maxH)break;
+    size-=2;
+  }
+  ctx.font=weight+" "+size+"px "+family;
+  ctx.fillStyle=color;ctx.textAlign="center";ctx.textBaseline="middle";
+  var y=cy-(lines.length-1)*lh/2;
+  lines.forEach(function(l){ctx.fillText(l,cx,y);y+=lh});
+  return size;
+}
+function loadImg(url){
+  return new Promise(function(res){
+    if(!url){res(null);return}
+    var img=new Image();img.crossOrigin="anonymous";
+    var done=false;
+    var to=setTimeout(function(){if(!done){done=true;res(null)}},5000);
+    img.onload=function(){if(!done){done=true;clearTimeout(to);res(img)}};
+    img.onerror=function(){if(!done){done=true;clearTimeout(to);res(null)}};
+    img.src=url;
+  });
+}
+function drawContain(ctx,img,cx,cy,box){
+  var s=Math.min(box/img.width,box/img.height);
+  var w=img.width*s,h=img.height*s;
+  ctx.drawImage(img,cx-w/2,cy-h/2,w,h);
+}
+function drawEmoji(ctx,emoji,cx,cy,size){
+  ctx.font=size+"px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(emoji,cx,cy);
+}
+async function makePdf(){
+  var u=L();
+  try{
+    /* esperar a las fuentes reales */
+    if(document.fonts&&document.fonts.load){
+      await Promise.race([
+        Promise.all([
+          document.fonts.load('700 60px "Fredoka"'),
+          document.fonts.load('600 40px "Fredoka"'),
+          document.fonts.load('400 40px "Playwrite ES"'),
+          document.fonts.load('600 40px "Playwrite ES"')
+        ]),
+        new Promise(function(r){setTimeout(r,3500)})
+      ]);
+    }
+    /* pictogramas ARASAAC precargados (si fallan, emoji) */
+    var pictoImgs={};
+    if(state.images==="arasaac"){
+      await preloadArasaac();
+      var terms=allArTerms();
+      var loaded=await Promise.all(terms.map(function(t){return loadImg(arasaacCache[t])}));
+      terms.forEach(function(t,i){pictoImgs[t]=loaded[i]});
+    }
+    var CW=1240,CH=1754,M=56;              /* A4 a 150 dpi */
+    var cv=document.createElement("canvas");cv.width=CW;cv.height=CH;
+    var ctx=cv.getContext("2d");
+    var family=state.playwrite?'"Playwrite ES","Fredoka",cursive':'"Fredoka","Comic Sans MS",sans-serif';
+    ctx.fillStyle="#fff6e9";ctx.fillRect(0,0,CW,CH);
+    /* título: en Playwrite algo más pequeño para no tocar las instrucciones */
+    drawFitted(ctx,caseText("🔎 "+u.pdfTitle),CW/2,74,CW-2*M-40,96,
+      state.playwrite?50:62,family,"700","#3d348b");
+    drawFitted(ctx,caseText(u.pdfInstr),CW/2,150,CW-2*M-30,64,
+      state.playwrite?36:33,family,"600","#5a5480");
+    /* rejilla de 8 objetos con su hueco: 2 columnas x 4 filas */
+    var gridTop=196,colW=(CW-2*M-24)/2,rowH=238,gapY=16;
+    for(var i=0;i<8;i++){
+      var col=i%2,row=Math.floor(i/2);
+      var x=M+col*(colW+24),y=gridTop+row*(rowH+gapY);
+      ctx.fillStyle="#ffffff";rr(ctx,x,y,colW,rowH,26);ctx.fill();
+      ctx.strokeStyle="#e7ddcb";ctx.lineWidth=3;rr(ctx,x,y,colW,rowH,26);ctx.stroke();
+      /* objeto: imagen original 20% más pequeña (110 -> 88) */
+      var ocx=x+138;
+      var oImg=pictoImgs[ITEMS[i].arObj];
+      if(state.images==="arasaac"&&oImg)drawContain(ctx,oImg,ocx,y+82,88);
+      else drawEmoji(ctx,ITEMS[i].emoji,ocx,y+82,88);
+      drawFitted(ctx,caseText(W(i)[0]),ocx,y+178,248,104,
+        state.playwrite?38:35,family,"600","#3d348b");
+      drawEmoji(ctx,"➡️",x+292,y+rowH/2,40);
+      /* hueco destino */
+      var gx=x+322,gw=colW-322-18,gy=y+26,gh=rowH-52;
+      ctx.fillStyle="#eef7ff";rr(ctx,gx,gy,gw,gh,22);ctx.fill();
+      ctx.strokeStyle="#2470a8";ctx.lineWidth=4;ctx.setLineDash([14,10]);
+      rr(ctx,gx,gy,gw,gh,22);ctx.stroke();ctx.setLineDash([]);
+      drawEmoji(ctx,"❓",gx+gw/2,gy+gh/2,54);
+    }
+    var gridBottom=gridTop+4*rowH+3*gapY;
+    /* sección recortable */
+    var cutLabelY=gridBottom+44;
+    ctx.strokeStyle="#d94f7e";ctx.lineWidth=3;ctx.setLineDash([16,12]);
+    ctx.beginPath();ctx.moveTo(M,cutLabelY-30);ctx.lineTo(CW-M,cutLabelY-30);ctx.stroke();
+    ctx.setLineDash([]);
+    drawFitted(ctx,caseText(u.pdfCut),CW/2,cutLabelY,CW-2*M-30,52,
+      state.playwrite?34:32,family,"700","#d94f7e");
+    var cutTop=cutLabelY+36,cutW=(CW-2*M-3*14)/4,cutH=198;
+    var cutOrder=shuffle([0,1,2,3,4,5,6,7]);
+    for(var k=0;k<8;k++){
+      var idx=cutOrder[k],cc=k%4,cr2=Math.floor(k/4);
+      var cx2=M+cc*(cutW+14),cy2=cutTop+cr2*(cutH+14);
+      ctx.fillStyle="#ffffff";rr(ctx,cx2,cy2,cutW,cutH,20);ctx.fill();
+      ctx.strokeStyle="#8b6fd8";ctx.lineWidth=3.5;ctx.setLineDash([12,9]);
+      rr(ctx,cx2,cy2,cutW,cutH,20);ctx.stroke();ctx.setLineDash([]);
+      /* función: emoji 20% más pequeño (56 -> 45) o pictogramas en la misma proporción */
+      var toks=ITEMS[idx].arFunc,hasPicto=state.images==="arasaac"&&
+        toks.some(function(t){return !!pictoImgs[t[0]]});
+      if(hasPicto){
+        /* artículos como texto en el idioma elegido, normal/MAYÚSCULAS y
+           tipografía según ajustes (en euskera no se dibuja artículo) */
+        var ph=62,widths=[],total=0,entries=[];
+        var artSize=state.playwrite?30:26;
+        toks.forEach(function(t){
+          if(isArticleToken(t[0])){
+            var art=caseText(articleFor(t[0],idx));
+            if(art)entries.push({text:art});
+          }else entries.push({term:t[0],text:t[0]});
+        });
+        ctx.font="700 "+artSize+"px "+family;
+        entries.forEach(function(en){
+          var w=(en.term&&pictoImgs[en.term])?ph:(ctx.measureText(en.text).width+8);
+          widths.push(w);total+=w+4;
+        });
+        total-=4;
+        var sx=cx2+cutW/2-total/2;
+        entries.forEach(function(en,ti){
+          if(en.term&&pictoImgs[en.term])drawContain(ctx,pictoImgs[en.term],sx+widths[ti]/2,cy2+52,ph);
+          else{ctx.fillStyle="#3d348b";ctx.font="700 "+artSize+"px "+family;
+            ctx.textAlign="center";ctx.textBaseline="middle";
+            ctx.fillText(en.text,sx+widths[ti]/2,cy2+52);}
+          sx+=widths[ti]+4;
+        });
+      }else{
+        drawEmoji(ctx,ITEMS[idx].funcEmoji,cx2+cutW/2,cy2+52,45);
+      }
+      drawFitted(ctx,caseText(W(idx)[1]),cx2+cutW/2,cy2+142,cutW-30,100,
+        state.playwrite?35:33,family,"600","#3d348b");
+    }
+    /* comprobación anti-blanco */
+    var data=ctx.getImageData(0,0,CW,CH).data,nonBg=0;
+    for(var p=0;p<data.length;p+=160){
+      if(Math.abs(data[p]-255)>14||Math.abs(data[p+1]-246)>14||Math.abs(data[p+2]-233)>14)nonBg++;
+    }
+    if(nonBg<400)throw new Error("blank");
+    var jpeg=cv.toDataURL("image/jpeg",0.92);
+    var blob=jpegToPdf(jpeg,CW,CH);
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="parejas-logicas-"+state.lang+".pdf";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  }catch(e){
+    if(window.console)console.error("PDF:",e);
+    toast(u.pdfError);
+  }
+}
+/* PDF de una página A4 (595x842 pt) con el lienzo a página completa */
+function jpegToPdf(dataUrl,imgW,imgH){
+  var b64=dataUrl.split(",")[1],bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  var enc=new TextEncoder(),parts=[],offsets=[],pos=0;
+  function push(x){var b=typeof x==="string"?enc.encode(x):x;parts.push(b);pos+=b.length}
+  function obj(n){offsets[n]=pos;push(n+" 0 obj\n")}
+  push("%PDF-1.4\n");
+  obj(1);push("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  obj(2);push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  obj(3);push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "+
+    "/Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+  obj(4);push("<< /Type /XObject /Subtype /Image /Width "+imgW+" /Height "+imgH+
+    " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+
+    bytes.length+" >>\nstream\n");
+  push(bytes);push("\nendstream\nendobj\n");
+  var content="q 595 0 0 842 0 0 cm /Im1 Do Q\n";
+  obj(5);push("<< /Length "+content.length+" >>\nstream\n"+content+"endstream\nendobj\n");
+  var xref=pos;
+  push("xref\n0 6\n0000000000 65535 f \n");
+  for(var n=1;n<=5;n++)push(("0000000000"+offsets[n]).slice(-10)+" 00000 n \n");
+  push("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});
+}
+
+/* ================= CONEXIONES ================= */
+$("btnStart").onclick=startGame;
+$("btnAgain").onclick=startGame;
+$("btnMenu").onclick=function(){showScreen("menu");renderMenu()};
+$("btnRepeat").onclick=function(){
+  if(state.screen==="game")speak(L().question(W(state.order[state.round])[0]));
+};
+$("btnSettings").onclick=function(){$("settingsOverlay").classList.add("open");renderSettings();renderLangChips($("setLangRow"))};
+$("btnCloseSettings").onclick=function(){$("settingsOverlay").classList.remove("open")};
+$("settingsOverlay").addEventListener("click",function(e){
+  if(e.target===this)this.classList.remove("open");
+});
+$("segCase").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  state.upper=b.getAttribute("data-val")==="upper";applySettingsChange();
+});
+$("segFont").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  state.playwrite=b.getAttribute("data-val")==="playwrite";applySettingsChange();
+});
+$("segImg").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  state.images=b.getAttribute("data-val");
+  if(state.images==="arasaac")preloadArasaac();
+  applySettingsChange();
+});
+$("btnFull").onclick=function(){
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+};
+["btnPdfMenu","btnPdfFinal","btnPdfSettings"].forEach(function(id){
+  $(id).onclick=function(){makePdf()};
+});
+renderMenu();
+</script>
+</body>
+</html>

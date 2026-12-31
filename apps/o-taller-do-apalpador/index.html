@@ -1,0 +1,1954 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>O taller do Apalpador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Playwrite+ES:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf3e3; --ink:#43307a; --ink2:#655a8f; --card:#ffffff;
+  --pink:#ffd6e8; --pink-d:#d94f7e; --mint:#c9f2dd; --mint-d:#178a5b;
+  --sky:#cdeafe; --sky-d:#2470a8; --sun:#ffe9a8; --sun-d:#b97e04;
+  --lilac:#e4dcff; --peach:#ffe0cc; --radius:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light}
+body{
+  margin:0; min-height:100dvh; background:var(--bg); color:var(--ink);
+  font-family:"Fredoka","Comic Sans MS",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  overflow-x:hidden;
+}
+body.playwrite{font-family:"Playwrite ES","Fredoka",cursive}
+body.upper .uc{text-transform:uppercase}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;min-height:44px}
+button:active{transform:scale(.96)}
+.wrap{max-width:980px;margin:0 auto;padding:10px 14px 26px}
+.topbar{display:flex;align-items:center;gap:10px;padding:6px 2px}
+.topbar .spacer{flex:1}
+.icon-btn{width:52px;height:52px;border-radius:16px;background:var(--card);font-size:26px;
+  box-shadow:0 3px 0 rgba(67,48,122,.18);display:flex;align-items:center;justify-content:center;flex:none}
+.icon-btn:active{transform:scale(.92)}
+.best-pill{background:var(--sun);color:#7a5200;border-radius:999px;padding:8px 16px;font-weight:600;font-size:17px;white-space:nowrap}
+@media (max-width:560px){.best-pill{font-size:14px;padding:7px 10px}}
+.hero{text-align:center;font-size:clamp(52px,13vw,84px);line-height:1.15;margin-top:2px}
+.hero .bob{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+h1{font-size:clamp(30px,6.4vw,50px);margin:4px 0 2px;text-align:center;line-height:1.15}
+body.playwrite h1{font-size:calc(clamp(28px,5.8vw,46px)*1.14);line-height:1.45}
+.mission{text-align:center;font-size:clamp(17px,3.6vw,22px);color:var(--ink2);margin:4px auto 14px;max-width:660px;line-height:1.35}
+body.playwrite .mission{font-size:calc(clamp(16px,3.4vw,21px)*1.14);line-height:1.6}
+.section-label{text-align:center;font-weight:600;font-size:clamp(17px,3.6vw,21px);margin:16px 0 8px}
+body.playwrite .section-label{font-size:calc(clamp(16px,3.4vw,20px)*1.14);line-height:1.55}
+.char-row{display:flex;justify-content:center;gap:14px}
+.char-btn{width:92px;height:92px;border-radius:26px;background:var(--card);font-size:54px;
+  box-shadow:0 4px 0 rgba(67,48,122,.15);border:4px solid transparent;transition:transform .15s}
+.char-btn.sel{border-color:var(--pink-d);background:var(--pink);transform:scale(1.06)}
+.level-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.level-btn{flex:1 1 150px;max-width:280px;background:var(--card);border-radius:20px;padding:12px 10px;
+  border:4px solid transparent;box-shadow:0 4px 0 rgba(67,48,122,.15);text-align:center}
+.level-btn.sel{border-color:var(--sky-d);background:var(--sky)}
+.level-btn .lv-name{font-weight:700;font-size:clamp(18px,4vw,23px);display:block;line-height:1.25}
+.level-btn .lv-desc{font-size:clamp(14px,3.2vw,17px);color:var(--ink2);display:block;margin-top:3px;line-height:1.3}
+body.playwrite .level-btn .lv-name{font-size:calc(clamp(17px,3.8vw,22px)*1.12);line-height:1.5}
+body.playwrite .level-btn .lv-desc{font-size:calc(clamp(13px,3vw,16px)*1.12);line-height:1.55}
+.lang-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chip{background:var(--card);border-radius:999px;padding:9px 15px;font-size:16px;font-weight:500;
+  box-shadow:0 3px 0 rgba(67,48,122,.15);border:3px solid transparent;min-height:44px}
+.chip.sel{border-color:var(--mint-d);background:var(--mint)}
+body.playwrite .chip{font-size:18px;padding:10px 16px;line-height:1.5}
+.big-btn{display:block;margin:22px auto 8px;background:var(--mint-d);color:#fff;font-weight:700;
+  font-size:clamp(23px,5vw,32px);padding:16px 46px;border-radius:999px;box-shadow:0 6px 0 #0f6440;line-height:1.25}
+body.playwrite .big-btn{font-size:calc(clamp(21px,4.6vw,30px)*1.14);line-height:1.55;padding:18px 44px}
+.pdf-btn{display:block;margin:12px auto 0;background:var(--card);color:var(--ink);font-weight:600;
+  font-size:clamp(16px,3.8vw,20px);padding:12px 26px;border-radius:999px;box-shadow:0 4px 0 rgba(67,48,122,.18);line-height:1.3}
+body.playwrite .pdf-btn{font-size:calc(clamp(15px,3.5vw,19px)*1.14);line-height:1.6}
+.attrib{text-align:center;color:var(--ink2);font-size:13px;margin-top:12px}
+/* ---- juego ---- */
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pill{background:var(--card);border-radius:999px;padding:7px 15px;font-weight:600;font-size:clamp(15px,3.6vw,19px);
+  box-shadow:0 3px 0 rgba(67,48,122,.14);line-height:1.3}
+body.playwrite .pill{font-size:calc(clamp(14px,3.3vw,18px)*1.14);line-height:1.55}
+.progress{flex:1 1 120px;height:20px;background:#f3e7d3;border-radius:999px;overflow:hidden;min-width:90px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#7fd8ae,#2bb673);border-radius:999px;transition:width .5s ease}
+.instruction{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px;text-align:center}
+.instruction .q{font-size:clamp(20px,4.8vw,30px);font-weight:600;line-height:1.3}
+body.playwrite .instruction .q{font-size:calc(clamp(18px,4.3vw,27px)*1.14);line-height:1.6}
+.stage{display:flex;align-items:stretch;justify-content:center;gap:12px;margin:10px auto 4px;max-width:780px}
+.stim-card{flex:1.25 1 0;background:var(--card);border-radius:26px;box-shadow:0 5px 0 rgba(67,48,122,.15);
+  padding:14px 8px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:204px}
+.stim-name{font-size:clamp(20px,4.8vw,30px);font-weight:600;line-height:1.3;margin-top:6px}
+body.playwrite .stim-name{font-size:calc(clamp(18px,4.3vw,27px)*1.14);line-height:1.6}
+.gift-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:132px}
+.gift-wrap svg{display:block}
+.badge{position:absolute;right:-16px;bottom:-8px;width:58px;height:58px;border-radius:50%;background:#fff;
+  border:4px solid var(--sun-d);font-size:34px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 0 rgba(67,48,122,.2);animation:bob 2s ease-in-out infinite}
+.color-ring{border-radius:50%;padding:10px;display:inline-flex}
+.picto-stim{object-fit:contain}
+.seq{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;min-height:132px;max-width:340px}
+.seq .seq-item{font-size:clamp(34px,8vw,50px);line-height:1.2}
+.seq img{width:clamp(40px,9vw,56px);height:clamp(40px,9vw,56px);object-fit:contain}
+.seq .seq-q{width:clamp(42px,9.5vw,58px);height:clamp(42px,9.5vw,58px);border:4px dashed var(--sky-d);
+  border-radius:16px;background:#eef7ff;color:var(--sky-d);font-weight:700;
+  font-size:clamp(24px,6vw,36px);display:flex;align-items:center;justify-content:center}
+.seq .seq-q.done{border-style:solid;border-color:var(--mint-d);background:var(--mint)}
+.arrow{align-self:center;font-size:clamp(28px,7vw,44px);flex:none;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+.drop-zone{flex:1 1 0;border:4px dashed var(--sky-d);background:#eef7ff;border-radius:26px;
+  padding:14px 8px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  min-height:204px;transition:background .2s,border-color .2s}
+.drop-zone.over{background:var(--sky);border-color:var(--mint-d)}
+.drop-zone.filled{border-style:solid;border-color:var(--mint-d);background:var(--mint)}
+.drop-ghost{opacity:.3;filter:grayscale(.3);display:flex;align-items:center;justify-content:center;min-height:76px}
+.drop-q{font-size:clamp(19px,4.6vw,28px);font-weight:600;color:var(--sky-d);line-height:1.3}
+body.playwrite .drop-q{font-size:calc(clamp(17px,4.1vw,25px)*1.14);line-height:1.6}
+.drop-visual{display:flex;align-items:center;justify-content:center;min-height:76px}
+.drop-text{font-size:clamp(18px,4.4vw,26px);font-weight:600;line-height:1.3}
+body.playwrite .drop-text{font-size:calc(clamp(16px,4vw,23px)*1.14);line-height:1.6}
+.options{display:flex;flex-direction:row;flex-wrap:nowrap;gap:12px;justify-content:center;margin:18px auto 4px;max-width:920px}
+.opt{flex:1 1 0;min-width:0;background:var(--card);border-radius:22px;box-shadow:0 5px 0 rgba(67,48,122,.16);
+  border:4px solid transparent;padding:12px 6px 10px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:142px;transition:opacity .25s,transform .15s}
+.opt .opt-visual{display:flex;align-items:center;justify-content:center;min-height:64px;pointer-events:none}
+.opt .opt-emoji{line-height:1.15;pointer-events:none}
+.opt .opt-text{font-size:clamp(13px,3.4vw,21px);font-weight:600;line-height:1.28;pointer-events:none;overflow-wrap:anywhere;max-width:100%}
+body.playwrite .opt{min-height:160px}
+body.playwrite .opt .opt-text{font-size:calc(clamp(10px,2.65vw,19px)*1.14);line-height:1.58}
+.opt.hint-glow{border-color:var(--sun-d);background:var(--sun);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 5px 0 rgba(67,48,122,.16),0 0 0 0 rgba(217,153,6,.55)}50%{box-shadow:0 5px 0 rgba(67,48,122,.16),0 0 0 12px rgba(217,153,6,0)}}
+.opt.disabled{opacity:.32;pointer-events:none;filter:grayscale(.7)}
+.opt.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+.picto-row{display:flex;align-items:center;justify-content:center;gap:2px;pointer-events:none;flex-wrap:wrap}
+.picto-row img{width:clamp(34px,8vw,50px);height:clamp(34px,8vw,50px);object-fit:contain}
+.picto-row .article{font-weight:700;font-size:clamp(13px,3.2vw,18px);padding:0 2px}
+body.playwrite .picto-row .article{font-size:calc(clamp(13px,3.2vw,18px)*1.14);line-height:1.55}
+.drop-zone .picto-row img{width:clamp(44px,10vw,64px);height:clamp(44px,10vw,64px)}
+.feedback{min-height:64px;text-align:center;font-size:clamp(19px,4.6vw,27px);font-weight:600;line-height:1.35;margin:10px auto 0;max-width:720px}
+body.playwrite .feedback{font-size:calc(clamp(17px,4.1vw,24px)*1.14);line-height:1.6;min-height:80px}
+.feedback.good{color:var(--mint-d)} .feedback.bad{color:var(--pink-d)}
+.drag-ghost{position:fixed;z-index:60;pointer-events:none;opacity:.92;box-shadow:0 14px 28px rgba(67,48,122,.35)}
+.confetti{position:fixed;z-index:70;pointer-events:none;border-radius:3px}
+/* ---- taller: cinta de madera, brazo steampunk e saco ---- */
+.workshop{position:relative;max-width:860px;height:500px;margin:12px auto 4px;border-radius:26px;overflow:hidden;
+  border:6px solid #8a5a33;box-shadow:0 6px 0 rgba(67,48,122,.18),inset 0 0 0 3px #c98d54;
+  background:
+    repeating-linear-gradient(0deg,rgba(138,90,51,.16) 0 2px,transparent 2px 54px),
+    repeating-linear-gradient(90deg,rgba(138,90,51,.07) 0 2px,transparent 2px 118px),
+    linear-gradient(180deg,#fdeed3 0%,#fbe3bd 62%,#f3d3a4 100%)}
+.garland{position:absolute;left:0;right:0;top:0;height:34px;z-index:5;pointer-events:none;
+  background:
+    radial-gradient(circle 6px at 26px 16px,#e23b3b 98%,transparent),
+    radial-gradient(circle 6px at 78px 24px,#f2b705 98%,transparent),
+    radial-gradient(circle 6px at 130px 16px,#1e9e6a 98%,transparent),
+    radial-gradient(circle 6px at 182px 24px,#2b7bbb 98%,transparent),
+    radial-gradient(circle 6px at 234px 16px,#e75480 98%,transparent);
+  background-size:260px 34px;background-repeat:repeat-x;
+  filter:drop-shadow(0 2px 3px rgba(185,126,4,.55));animation:twinkle 1.8s ease-in-out infinite alternate}
+.garland::before{content:"";position:absolute;left:0;right:0;top:-14px;height:30px;
+  border-bottom:5px solid #2e7d4f;border-radius:50%;opacity:.75}
+@keyframes twinkle{from{opacity:.82}to{opacity:1}}
+/* riel de madeira e latón fixado ao teito do taller */
+.ceiling-rail{position:absolute;left:8%;right:8%;top:20px;height:30px;z-index:3;border-radius:10px;
+  border:4px solid #6e4525;pointer-events:none;
+  background:
+    radial-gradient(circle 4px at 34px 50%,#f0d48a 98%,transparent),
+    radial-gradient(circle 4px at calc(100% - 34px) 50%,#f0d48a 98%,transparent),
+    repeating-linear-gradient(90deg,rgba(110,69,37,.18) 0 2px,transparent 2px 64px),
+    linear-gradient(180deg,#c98d54,#96622f);
+  box-shadow:0 4px 0 rgba(110,69,37,.45)}
+.ceiling-rail::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:7px;margin-top:-4px;
+  border-radius:4px;background:linear-gradient(90deg,#9a742a,#f0d48a,#9a742a)}
+.rail-gear{position:absolute;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;
+  border:7px dashed #c99b3f;background:#b07a45;box-shadow:inset 0 0 0 3px #6e4525;
+  animation:roll 9s linear infinite}
+.rail-gear.left{left:-10px}
+.rail-gear.right{right:-10px;animation-direction:reverse}
+.belt{position:absolute;left:3%;bottom:34px;width:63%;z-index:1}
+.workshop.pattern-mode .belt{width:74%}
+.belt-surface{height:26px;border-radius:13px;border:4px solid #6e4525;
+  background:repeating-linear-gradient(90deg,#a9713f 0 34px,#8a5a33 34px 40px,#bd8450 40px 74px,#8a5a33 74px 80px);
+  animation:beltmove 1.1s linear infinite;box-shadow:0 4px 0 rgba(110,69,37,.45)}
+@keyframes beltmove{from{background-position:0 0}to{background-position:-80px 0}}
+.belt-rollers{display:flex;justify-content:space-between;padding:3px 12px 0}
+.roller{width:26px;height:26px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 50% 50%,#e8c476 0 22%,#b98a2f 23% 34%,#8a5a33 35% 62%,#6e4525 63% 100%);
+  border:3px solid #6e4525;animation:roll 1.1s linear infinite;position:relative}
+.roller::after{content:"";position:absolute;left:50%;top:8%;width:4px;height:84%;margin-left:-2px;
+  background:rgba(110,69,37,.65);border-radius:2px}
+@keyframes roll{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.belt-legs{display:flex;justify-content:space-between;padding:0 26px}
+.belt-legs span{width:16px;height:30px;background:linear-gradient(90deg,#8a5a33,#6e4525);border-radius:0 0 5px 5px}
+.belt-gift{position:absolute;left:calc(28% - 112px);bottom:82px;width:224px;z-index:2;text-align:center}
+.workshop.pattern-mode .belt-gift{left:2%;width:60%;z-index:4}
+.belt-gift.arrive{animation:arrive .85s cubic-bezier(.25,.8,.35,1)}
+@keyframes arrive{from{transform:translateX(-120px);opacity:0}to{transform:translateX(0);opacity:1}}
+.belt-gift .gift-wrap{min-height:0}
+.belt-gift svg{max-width:36vw;height:auto}
+.belt-gift .picto-stim{max-width:36vw;max-height:150px}
+.belt-gift .seq{max-width:100%;margin:0 auto;flex-wrap:nowrap;min-height:0;background:rgba(255,248,236,.94);border:3px solid #8a5a33;border-radius:18px;padding:7px 8px;box-shadow:0 3px 0 rgba(110,69,37,.4)}
+.belt-gift .seq .seq-item{font-size:clamp(36px,7vw,46px)}
+.belt-gift .seq img{width:clamp(38px,7.4vw,48px);height:clamp(38px,7.4vw,48px)}
+.belt-gift .seq .seq-q{width:clamp(40px,7.8vw,52px);height:clamp(40px,7.8vw,52px)}
+.name-plaque{display:block;width:max-content;max-width:216px;margin:4px auto 0;background:#fff8ec;border:3px solid #8a5a33;border-radius:12px;
+  padding:3px 14px;font-size:clamp(18px,4.2vw,26px);font-weight:600;line-height:1.3;max-width:100%;
+  box-shadow:0 3px 0 rgba(110,69,37,.4)}
+body.playwrite .name-plaque{font-size:calc(clamp(16px,3.8vw,23px)*1.14);line-height:1.6}
+.arm-wrap{position:absolute;left:50%;top:6px;width:min(300px,76vw);transform:translateX(-50%);z-index:6;pointer-events:none}
+.arm-wrap svg{display:block;width:100%;height:auto;overflow:visible}
+.sack-zone{position:absolute;left:calc(72% - 78px);bottom:16px;width:156px;z-index:4;text-align:center;
+  transition:transform .2s}
+.workshop.pattern-mode .sack-zone{visibility:hidden}
+.sack-zone svg{display:block;margin:0 auto;width:118px;height:auto;filter:drop-shadow(0 4px 3px rgba(110,69,37,.35))}
+.sack-zone.over{transform:scale(1.07)}
+.sack-zone.over svg{filter:drop-shadow(0 0 10px rgba(30,158,106,.8))}
+.sack-zone.filled{animation:sackbounce .55s ease}
+@keyframes sackbounce{0%{transform:scale(1)}40%{transform:scale(1.1,.9)}70%{transform:scale(.96,1.05)}100%{transform:scale(1)}}
+.sack-label{background:#fff8ec;border:3px solid #8a5a33;border-radius:12px;padding:4px 8px;margin-top:-16px;
+  position:relative;box-shadow:0 3px 0 rgba(110,69,37,.4);min-height:44px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.sack-label .drop-q{font-size:clamp(16px,3.8vw,22px)}
+body.playwrite .sack-label .drop-q{font-size:calc(clamp(13px,3.2vw,17px)*1.14);line-height:1.55}
+.sack-label .drop-text{font-size:clamp(15px,3.6vw,21px)}
+body.playwrite .sack-label .drop-text{font-size:calc(clamp(13px,3.2vw,18px)*1.14);line-height:1.6}
+.sack-label .drop-ghost{min-height:0}
+.sack-label .drop-visual{min-height:0}
+.sack-label .picto-row img{width:clamp(28px,6vw,40px);height:clamp(28px,6vw,40px)}
+.carried{position:fixed;z-index:65;pointer-events:none;transform:translate(-50%,-50%);
+  display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 10px 10px rgba(110,69,37,.4))}
+.carried .picto-row img{width:52px;height:52px}
+/* tarxetas destino: placas de madeira con remaches de latón */
+.opt{border-color:#8a5a33;
+  background:
+    radial-gradient(circle 5px at 13px 13px,#e8c476 98%,transparent),
+    radial-gradient(circle 5px at calc(100% - 13px) 13px,#e8c476 98%,transparent),
+    radial-gradient(circle 5px at 13px calc(100% - 13px),#e8c476 98%,transparent),
+    radial-gradient(circle 5px at calc(100% - 13px) calc(100% - 13px),#e8c476 98%,transparent),
+    repeating-linear-gradient(0deg,rgba(138,90,51,.10) 0 2px,transparent 2px 30px),
+    linear-gradient(180deg,#fdf0d8,#f7dfba);
+  box-shadow:0 5px 0 rgba(110,69,37,.45)}
+.opt.hint-glow{background:
+    radial-gradient(circle 5px at 13px 13px,#e8c476 98%,transparent),
+    radial-gradient(circle 5px at calc(100% - 13px) 13px,#e8c476 98%,transparent),
+    radial-gradient(circle 5px at 13px calc(100% - 13px),#e8c476 98%,transparent),
+    radial-gradient(circle 5px at calc(100% - 13px) calc(100% - 13px),#e8c476 98%,transparent),
+    linear-gradient(180deg,#ffe9a8,#ffdf87)}
+@media (max-width:560px){
+  .workshop{height:408px;border-width:5px}
+  .ceiling-rail{left:6%;right:6%;top:16px;height:26px}
+  .belt{bottom:26px}
+  .belt-gift{left:calc(28% - 76px);width:152px;bottom:70px}
+  .workshop.pattern-mode .belt-gift{left:1%;width:68%}
+  .belt-gift .seq .seq-item{font-size:29px}
+  .belt-gift .seq img{width:30px;height:30px}
+  .belt-gift .seq .seq-q{width:34px;height:34px;font-size:20px}
+  .arm-wrap{width:min(252px,72vw)}
+  .sack-zone{left:calc(72% - 56px);width:112px;bottom:10px}
+  .sack-zone svg{width:88px}
+  .roller{width:20px;height:20px}
+}
+/* chimenea de pedra/ladrillo con leña ardendo, ao fondo do taller:
+   detrás da cinta, do brazo e do saco, sen tapalos nin baixar contraste */
+.fireplace{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:min(580px,99%);z-index:0;pointer-events:none;opacity:.97}
+.fireplace svg{display:block;width:100%;height:auto}
+.flame{transform-box:fill-box;transform-origin:50% 100%}
+.flame-a{animation:flick 1.6s ease-in-out infinite alternate}
+.flame-b{animation:flick 1.15s ease-in-out infinite alternate-reverse}
+.flame-c{animation:flick 2.1s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scaleY(.93) skewX(-2.2deg)}to{transform:scaleY(1.07) skewX(2.4deg)}}
+.fire-glow{animation:glowpulse 2.4s ease-in-out infinite alternate}
+@keyframes glowpulse{from{opacity:.5}to{opacity:.85}}
+.ember{animation:emberrise 3.4s ease-in infinite}
+.ember.e2{animation-duration:4.3s;animation-delay:1.1s}
+.ember.e3{animation-duration:2.9s;animation-delay:2s}
+@keyframes emberrise{0%{transform:translateY(0);opacity:0}18%{opacity:.95}
+  100%{transform:translateY(-64px);opacity:0}}
+.smoke-wisp{animation:smokerise 5.5s ease-in-out infinite}
+.smoke-wisp.s2{animation-duration:7s;animation-delay:2.4s}
+@keyframes smokerise{0%{transform:translateY(6px);opacity:0}30%{opacity:.2}
+  100%{transform:translateY(-30px);opacity:0}}
+@media (max-width:560px){.fireplace{width:134%}}
+@media (prefers-reduced-motion:reduce){
+  .garland,.belt-surface,.roller,.rail-gear,.belt-gift.arrive,.sack-zone.filled,
+  .flame-a,.flame-b,.flame-c,.fire-glow,.ember,.smoke-wisp{animation:none}
+  .ember,.smoke-wisp{opacity:.35}
+}
+/* ---- final ---- */
+.final-stars{text-align:center;font-size:clamp(24px,6vw,40px);letter-spacing:2px;line-height:1.45;overflow-wrap:break-word;max-width:640px;margin:0 auto}
+.final-score{text-align:center;font-size:clamp(21px,5vw,30px);font-weight:700;line-height:1.35}
+body.playwrite .final-score{font-size:calc(clamp(19px,4.5vw,27px)*1.14);line-height:1.6}
+.next-challenge{text-align:center;font-size:clamp(17px,4vw,22px);color:var(--ink2);margin:8px auto;max-width:600px;line-height:1.4}
+body.playwrite .next-challenge{font-size:calc(clamp(16px,3.7vw,20px)*1.14);line-height:1.65}
+.review{max-width:640px;margin:14px auto 0;display:flex;flex-direction:column;gap:10px}
+.review-item{background:var(--card);border-radius:18px;padding:12px 16px;box-shadow:0 3px 0 rgba(67,48,122,.13);
+  display:flex;align-items:center;gap:12px;font-size:clamp(16px,4vw,21px);font-weight:500;line-height:1.35}
+body.playwrite .review-item{font-size:calc(clamp(15px,3.6vw,19px)*1.14);line-height:1.6}
+.review-item .r-visual{flex:none;display:flex;align-items:center;justify-content:center;min-width:56px}
+.review-item .r-emoji{font-size:38px}
+.review-item img{width:52px;height:52px;object-fit:contain}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.btn-row .big-btn{margin:0}
+.menu-btn{background:var(--card);font-weight:600;font-size:clamp(18px,4.4vw,24px);padding:14px 30px;border-radius:999px;
+  box-shadow:0 5px 0 rgba(67,48,122,.18);line-height:1.3}
+body.playwrite .menu-btn{font-size:calc(clamp(16px,4vw,21px)*1.14);line-height:1.6}
+/* ---- ajustes ---- */
+.overlay{position:fixed;inset:0;background:rgba(67,48,122,.45);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.panel{background:var(--bg);border-radius:26px;max-width:560px;width:100%;max-height:94dvh;overflow-y:auto;padding:16px 20px 18px}
+.panel h2{text-align:center;margin:2px 0 12px;font-size:clamp(23px,5.4vw,30px);line-height:1.3}
+body.playwrite .panel h2{font-size:calc(clamp(21px,4.9vw,27px)*1.14);line-height:1.6}
+.setting{margin-bottom:12px}
+body.playwrite .setting{margin-bottom:9px}
+.setting .s-label{font-weight:600;font-size:clamp(16px,4vw,19px);margin-bottom:7px;line-height:1.35}
+body.playwrite .setting .s-label{font-size:calc(clamp(15px,3.6vw,17px)*1.14);line-height:1.6}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;background:var(--card);border-radius:14px;padding:11px 10px;font-size:16px;font-weight:500;
+  border:3px solid transparent;box-shadow:0 3px 0 rgba(67,48,122,.14);line-height:1.3}
+.seg button.sel{border-color:var(--sky-d);background:var(--sky)}
+body.playwrite .seg button{font-size:18px;line-height:1.55}
+.close-btn{display:block;margin:6px auto 0;background:var(--mint-d);color:#fff;font-weight:700;font-size:19px;
+  padding:13px 38px;border-radius:999px;box-shadow:0 5px 0 #0f6440;line-height:1.3}
+body.playwrite .close-btn{font-size:21px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:13px 20px;font-size:16px;
+  z-index:90;display:none;max-width:90vw;text-align:center;line-height:1.4}
+[hidden]{display:none!important}
+@media (max-width:420px){
+  .wrap{padding:10px 8px 26px}
+  .char-btn{width:80px;height:80px;font-size:46px}
+  .options{gap:6px}
+  .opt{padding:10px 2px 8px;min-height:134px;border-width:3px}
+  body.playwrite .opt{min-height:154px}
+  .stage{gap:7px}
+  .stim-card,.drop-zone{min-height:188px}
+  .badge{width:50px;height:50px;font-size:29px;right:-10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .arrow,.opt.hint-glow,.hero .bob,.badge{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="icon-btn" id="btnSettings" aria-label="Axustes">⚙️</button>
+    <span class="best-pill uc" id="bestPill" hidden></span>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="btnFull" aria-label="Pantalla completa">⛶</button>
+  </div>
+
+  <!-- MENÚ -->
+  <section id="screenMenu">
+    <div class="hero" aria-hidden="true"><span class="bob">👴</span> 🎁 <span class="bob">🎄</span></div>
+    <h1 class="uc" id="menuTitle">🎁 O taller do Apalpador</h1>
+    <p class="mission uc" id="menuMission"></p>
+    <div class="section-label uc" id="labelChar"></div>
+    <div class="char-row" id="charRow"></div>
+    <div class="section-label uc" id="labelLevel"></div>
+    <div class="level-row" id="levelRow"></div>
+    <div class="section-label uc" id="labelLang"></div>
+    <div class="lang-row" id="langRow"></div>
+    <button class="big-btn uc" id="btnStart"></button>
+    <button class="pdf-btn uc" id="btnPdfMenu"></button>
+    <p class="attrib">Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA</p>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="screenGame" hidden>
+    <div class="hud">
+      <span class="pill" id="hudChar"></span>
+      <div class="progress" aria-hidden="true"><div id="progressFill"></div></div>
+      <span class="pill uc" id="hudRound"></span>
+      <span class="pill" id="hudStars"></span>
+      <span class="pill" id="hudPoints"></span>
+      <span class="pill" id="hudStreak" hidden></span>
+    </div>
+    <div class="instruction">
+      <span class="q uc" id="questionText"></span>
+      <button class="icon-btn" id="btnRepeat" aria-label="Escoitar">🔊</button>
+    </div>
+    <div class="workshop" id="workshop">
+      <div class="garland" aria-hidden="true"></div>
+      <div class="fireplace" aria-hidden="true">
+        <svg viewBox="0 0 470 372" role="img" aria-label="">
+          <defs>
+            <radialGradient id="fireGlow" cx=".5" cy=".7" r=".58">
+              <stop offset="0" stop-color="#ffb347" stop-opacity=".9"/>
+              <stop offset=".55" stop-color="#ff8c42" stop-opacity=".42"/>
+              <stop offset="1" stop-color="#ff8c42" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eed6b2"/><stop offset="1" stop-color="#e0ba8c"/>
+            </linearGradient>
+          </defs>
+          <!-- corpo ancho de pedra/ladrillo pastel, parede do fondo -->
+          <path d="M38 372 L38 92 Q38 58 74 58 L396 58 Q432 58 432 92 L432 372 Z"
+            fill="url(#stone)" stroke="#a9743f" stroke-width="5"/>
+          <g stroke="#c79a63" stroke-width="3" opacity=".6">
+            <path d="M38 112 H432 M38 160 H432 M38 208 H432 M38 256 H432 M38 304 H432"/>
+            <path d="M116 58 V112 M235 58 V112 M354 58 V112 M76 112 V160 M176 112 V160 M294 112 V160 M394 112 V160"/>
+            <path d="M76 208 V256 M394 208 V256 M76 304 V372 M394 304 V372"/>
+          </g>
+          <g fill="#e3a37c" opacity=".5">
+            <rect x="46" y="66" width="58" height="38" rx="7"/><rect x="366" y="66" width="58" height="38" rx="7"/>
+            <rect x="46" y="214" width="24" height="34" rx="6"/><rect x="400" y="214" width="24" height="34" rx="6"/>
+            <rect x="46" y="312" width="24" height="40" rx="6"/><rect x="400" y="312" width="24" height="40" rx="6"/>
+          </g>
+          <!-- repisa de madeira -->
+          <rect x="14" y="36" width="442" height="27" rx="9" fill="#8a5a33" stroke="#6e4525" stroke-width="4"/>
+          <rect x="14" y="36" width="442" height="9" rx="4" fill="#b07a45"/>
+          <!-- guirnalda e calcetíns aos lados da repisa -->
+          <path d="M30 68 Q130 94 235 76 Q340 94 440 68" fill="none" stroke="#2e7d4f" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="96" cy="84" r="6" fill="#e23b3b"/><circle cx="180" cy="82" r="6" fill="#f2b705"/>
+          <circle cx="292" cy="82" r="6" fill="#2b7bbb"/><circle cx="376" cy="82" r="6" fill="#e75480"/>
+          <g>
+            <path d="M52 62 h27 v36 q17 4 14 18 q-3 13 -21 11 l-20 -3 Z" fill="#d94f4f" stroke="#a83232" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="50" y="58" width="31" height="11" rx="5" fill="#fff4e0" stroke="#d9c39a" stroke-width="2"/>
+            <path d="M392 62 h27 v36 q17 4 14 18 q-3 13 -21 11 l-20 -3 Z" fill="#2e9e6a" stroke="#1e7a4f" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="390" y="58" width="31" height="11" rx="5" fill="#fff4e0" stroke="#d9c39a" stroke-width="2"/>
+          </g>
+          <!-- velas na repisa -->
+          <g>
+            <rect x="34" y="10" width="13" height="27" rx="4" fill="#fff4e0" stroke="#d9c39a" stroke-width="2"/>
+            <ellipse class="flame flame-b" cx="40" cy="4" rx="5" ry="8" fill="#ffb347"/>
+            <rect x="424" y="10" width="13" height="27" rx="4" fill="#fff4e0" stroke="#d9c39a" stroke-width="2"/>
+            <ellipse class="flame flame-a" cx="430" cy="4" rx="5" ry="8" fill="#ffb347"/>
+          </g>
+          <!-- boca ampla do fogar -->
+          <path d="M96 372 L96 238 Q96 150 235 150 Q374 150 374 238 L374 372 Z"
+            fill="#4a2c1c" stroke="#8a5a33" stroke-width="6"/>
+          <path d="M110 372 L110 242 Q110 166 235 166 Q360 166 360 242 L360 372 Z" fill="#5d3620"/>
+          <ellipse class="fire-glow" cx="235" cy="292" rx="150" ry="104" fill="url(#fireGlow)"/>
+          <!-- fume discreto -->
+          <g fill="#ffffff">
+            <circle class="smoke-wisp" cx="190" cy="196" r="15" opacity=".28"/>
+            <circle class="smoke-wisp s2" cx="282" cy="186" r="18" opacity=".24"/>
+          </g>
+          <!-- leña ancha -->
+          <g stroke="#5d3a1e" stroke-width="3">
+            <rect x="122" y="334" width="226" height="25" rx="12" fill="#8a5a33" transform="rotate(-4 235 346)"/>
+            <rect x="136" y="318" width="198" height="24" rx="12" fill="#a9713f" transform="rotate(5 235 330)"/>
+            <rect x="162" y="302" width="146" height="22" rx="11" fill="#7a4c28" transform="rotate(-2 235 313)"/>
+          </g>
+          <circle cx="130" cy="342" r="11" fill="#e8c9a0" stroke="#8a5a33" stroke-width="3"/>
+          <circle cx="130" cy="342" r="5" fill="none" stroke="#b98d5a" stroke-width="2"/>
+          <circle cx="340" cy="330" r="10" fill="#e8c9a0" stroke="#8a5a33" stroke-width="3"/>
+          <circle cx="340" cy="330" r="4.5" fill="none" stroke="#b98d5a" stroke-width="2"/>
+          <!-- brasas -->
+          <g fill="#ff7b2f">
+            <circle cx="162" cy="354" r="7"/><circle cx="205" cy="360" r="8"/>
+            <circle cx="248" cy="358" r="7"/><circle cx="292" cy="354" r="7"/>
+            <circle cx="184" cy="346" r="5" fill="#ffb347"/><circle cx="270" cy="345" r="5" fill="#ffb347"/>
+            <circle cx="322" cy="348" r="5" fill="#ffb347"/>
+          </g>
+          <!-- lapas repartidas pola boca: vense a ambos lados do brazo -->
+          <g opacity=".95">
+            <path class="flame flame-b" fill="#f26d21" d="M158 348 C132 322 134 286 150 258 C154 276 160 282 164 266 C172 244 168 228 180 212 C196 244 198 284 186 314 C178 334 168 346 158 348 Z"/>
+            <path class="flame flame-a" fill="#ff9e2c" d="M202 350 C176 320 180 278 198 246 C202 266 208 272 213 254 C222 228 218 208 232 188 C250 226 252 272 238 308 C228 334 216 348 202 350 Z"/>
+            <path class="flame flame-c" fill="#f26d21" d="M248 350 C224 322 226 282 242 252 C246 270 252 276 257 260 C265 236 262 218 274 200 C290 234 292 278 280 312 C270 336 260 348 248 350 Z"/>
+            <path class="flame flame-a" fill="#ff9e2c" d="M300 348 C276 324 278 290 293 264 C297 280 302 285 306 270 C313 250 310 234 321 220 C335 248 337 286 326 314 C318 334 310 346 300 348 Z"/>
+            <path class="flame flame-b" fill="#ffd166" d="M178 350 C162 330 164 302 176 282 C180 296 184 300 188 288 C194 270 192 256 200 244 C212 268 213 300 204 324 C197 340 188 349 178 350 Z"/>
+            <path class="flame flame-c" fill="#ffd166" d="M272 350 C257 332 259 306 270 288 C274 300 278 303 282 292 C288 276 286 262 293 252 C304 274 305 304 296 326 C289 341 281 349 272 350 Z"/>
+            <path class="flame flame-a" fill="#fff3c4" d="M226 352 C212 336 214 312 224 294 C228 306 232 308 236 298 C242 282 240 268 247 258 C258 282 258 310 249 330 C242 345 234 352 226 352 Z"/>
+          </g>
+          <!-- faíscas -->
+          <g fill="#ffcf6e">
+            <circle class="ember" cx="176" cy="292" r="3.6"/>
+            <circle class="ember e2" cx="262" cy="282" r="3"/>
+            <circle class="ember e3" cx="322" cy="296" r="2.6"/>
+            <circle class="ember e2" cx="216" cy="300" r="2.4"/>
+          </g>
+          <!-- soleira -->
+          <rect x="76" y="356" width="318" height="16" rx="7" fill="#c79a63" stroke="#a9743f" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="belt" aria-hidden="true">
+        <div class="belt-surface"></div>
+        <div class="belt-rollers"><span class="roller"></span><span class="roller"></span><span class="roller"></span><span class="roller"></span><span class="roller"></span><span class="roller"></span></div>
+        <div class="belt-legs"><span></span><span></span></div>
+      </div>
+      <div class="belt-gift" id="beltGift"></div>
+      <div class="ceiling-rail" aria-hidden="true"><span class="rail-gear left"></span><span class="rail-gear right"></span></div>
+      <div class="arm-wrap" aria-hidden="true">
+        <svg id="armSvg" viewBox="0 0 320 292" role="img" aria-label="">
+          <defs>
+            <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#c98d54"/><stop offset=".5" stop-color="#b07a45"/><stop offset="1" stop-color="#96622f"/>
+            </linearGradient>
+            <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f0d48a"/><stop offset=".55" stop-color="#c99b3f"/><stop offset="1" stop-color="#9a742a"/>
+            </linearGradient>
+          </defs>
+          <!-- carro que corre polo riel do teito -->
+          <g id="carriage">
+            <!-- vapor -->
+            <g id="steam" fill="#ffffff" opacity="0">
+              <circle id="steam1" cx="228" cy="20" r="10" opacity=".75"/>
+              <circle id="steam2" cx="242" cy="8" r="7" opacity=".6"/>
+              <circle id="steam3" cx="216" cy="4" r="6" opacity=".5"/>
+            </g>
+            <!-- rodas-engranaxe sobre o riel -->
+            <g id="wheelL">
+              <circle cx="132" cy="30" r="14" fill="none" stroke="url(#brass)" stroke-width="9" stroke-dasharray="7 6"/>
+              <circle cx="132" cy="30" r="9" fill="url(#wood)" stroke="#6e4525" stroke-width="2.5"/>
+              <circle cx="132" cy="30" r="3.6" fill="url(#brass)" stroke="#7a5a1e" stroke-width="1.4"/>
+            </g>
+            <g id="wheelR">
+              <circle cx="188" cy="30" r="14" fill="none" stroke="url(#brass)" stroke-width="9" stroke-dasharray="7 6"/>
+              <circle cx="188" cy="30" r="9" fill="url(#wood)" stroke="#6e4525" stroke-width="2.5"/>
+              <circle cx="188" cy="30" r="3.6" fill="url(#brass)" stroke="#7a5a1e" stroke-width="1.4"/>
+            </g>
+            <!-- pistón e cadeas telescópicas: baixan o brazo dende o carro -->
+            <rect id="dropRod" x="154" y="82" width="12" height="14" rx="5" fill="url(#brass)" stroke="#7a5a1e" stroke-width="2"/>
+            <line id="chainL" x1="146" y1="94" x2="146" y2="100" stroke="#9a742a" stroke-width="3.4" stroke-dasharray="4 4" stroke-linecap="round"/>
+            <line id="chainR" x1="174" y1="94" x2="174" y2="100" stroke="#9a742a" stroke-width="3.4" stroke-dasharray="4 4" stroke-linecap="round"/>
+            <!-- corpo do carro: tablóns con bandas e remaches de latón -->
+            <rect x="112" y="36" width="96" height="42" rx="10" fill="url(#wood)" stroke="#6e4525" stroke-width="4"/>
+            <path d="M116 50 L204 50 M116 64 L204 64" stroke="#6e4525" stroke-width="2.5" opacity=".5"/>
+            <rect x="112" y="36" width="96" height="11" rx="5" fill="url(#brass)" stroke="#7a5a1e" stroke-width="2"/>
+            <circle cx="126" cy="41" r="3" fill="#7a5a1e"/><circle cx="160" cy="41" r="3" fill="#7a5a1e"/><circle cx="194" cy="41" r="3" fill="#7a5a1e"/>
+            <!-- engranaxes laterais do carro -->
+            <g id="gearSideL">
+              <circle cx="112" cy="58" r="17" fill="none" stroke="url(#brass)" stroke-width="9" stroke-dasharray="7 6"/>
+              <circle cx="112" cy="58" r="11" fill="url(#wood)" stroke="#6e4525" stroke-width="2.5"/>
+              <circle cx="112" cy="58" r="4.2" fill="url(#brass)" stroke="#7a5a1e" stroke-width="1.5"/>
+            </g>
+            <g id="gearSideR">
+              <circle cx="208" cy="58" r="17" fill="none" stroke="url(#brass)" stroke-width="9" stroke-dasharray="7 6"/>
+              <circle cx="208" cy="58" r="11" fill="url(#wood)" stroke="#6e4525" stroke-width="2.5"/>
+              <circle cx="208" cy="58" r="4.2" fill="url(#brass)" stroke="#7a5a1e" stroke-width="1.5"/>
+            </g>
+            <!-- tubo de vapor -->
+            <path d="M202 46 L222 46 L222 30" fill="none" stroke="url(#brass)" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="222" cy="28" r="6.5" fill="url(#brass)" stroke="#7a5a1e" stroke-width="2"/>
+            <!-- estrela de Nadal no carro -->
+            <path d="M160 52 l3.4 7 7.7 1.1 -5.6 5.4 1.3 7.6 -6.8 -3.6 -6.8 3.6 1.3 -7.6 -5.6 -5.4 7.7 -1.1 Z"
+              fill="#f2b705" stroke="#b97e04" stroke-width="1.8" stroke-linejoin="round"/>
+            <!-- guirnalda no carro -->
+            <path d="M120 72 Q160 86 200 72" fill="none" stroke="#2e7d4f" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="140" cy="79" r="4.2" fill="#e23b3b"/><circle cx="160" cy="82" r="4.2" fill="#f2b705"/>
+            <circle cx="180" cy="79" r="4.2" fill="#2b7bbb"/>
+            <!-- manga telescópica da que colga o brazo -->
+            <rect x="144" y="72" width="32" height="26" rx="6" fill="url(#wood)" stroke="#6e4525" stroke-width="3.5"/>
+            <rect x="144" y="72" width="32" height="8" rx="4" fill="url(#brass)" stroke="#7a5a1e" stroke-width="1.8"/>
+          </g>
+          <!-- brazo colgante: ombreiro -> cóbado -> pinza, baixa co pistón -->
+          <g id="armDrop">
+            <g id="gearMain">
+              <circle cx="160" cy="88" r="26" fill="none" stroke="url(#brass)" stroke-width="12" stroke-dasharray="9 7"/>
+              <circle cx="160" cy="88" r="19" fill="url(#wood)" stroke="#6e4525" stroke-width="3"/>
+              <circle cx="160" cy="88" r="7.5" fill="url(#brass)" stroke="#7a5a1e" stroke-width="2"/>
+            </g>
+            <circle id="shoulderMark" cx="160" cy="88" r="1" fill="none"/>
+            <g id="armShoulder">
+              <rect x="146" y="84" width="28" height="86" rx="12" fill="url(#wood)" stroke="#6e4525" stroke-width="4"/>
+              <path d="M155 98 L155 158 M166 98 L166 158" stroke="#8a5a33" stroke-width="2.5" opacity=".6"/>
+              <rect x="143" y="128" width="34" height="12" rx="5" fill="url(#brass)" stroke="#7a5a1e" stroke-width="2"/>
+              <circle cx="151" cy="134" r="3" fill="#7a5a1e"/><circle cx="169" cy="134" r="3" fill="#7a5a1e"/>
+              <path d="M147 112 Q160 124 173 112" fill="none" stroke="#2e7d4f" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="154" cy="118" r="4.2" fill="#e23b3b"/><circle cx="167" cy="118" r="4.2" fill="#f2b705"/>
+              <g id="armElbow">
+                <rect x="148" y="162" width="24" height="82" rx="11" fill="url(#wood)" stroke="#6e4525" stroke-width="4"/>
+                <path d="M156 176 L156 232 M165 176 L165 232" stroke="#8a5a33" stroke-width="2.5" opacity=".6"/>
+                <rect x="146" y="196" width="28" height="11" rx="5" fill="url(#brass)" stroke="#7a5a1e" stroke-width="2"/>
+                <circle cx="153" cy="201" r="2.8" fill="#7a5a1e"/><circle cx="167" cy="201" r="2.8" fill="#7a5a1e"/>
+                <!-- pinza de madeira -->
+                <g id="clawL">
+                  <path d="M154 238 C134 244 126 264 135 284 C138 291 148 289 147 279 C145 263 149 252 158 245 Z"
+                    fill="url(#wood)" stroke="#6e4525" stroke-width="3.5" stroke-linejoin="round"/>
+                </g>
+                <g id="clawR">
+                  <path d="M166 238 C186 244 194 264 185 284 C182 291 172 289 173 279 C175 263 171 252 162 245 Z"
+                    fill="url(#wood)" stroke="#6e4525" stroke-width="3.5" stroke-linejoin="round"/>
+                </g>
+                <circle id="clawMark" cx="160" cy="266" r="1" fill="none"/>
+                <!-- engranaxe do pulso -->
+                <circle cx="160" cy="240" r="14" fill="none" stroke="url(#brass)" stroke-width="8" stroke-dasharray="7 6"/>
+                <circle cx="160" cy="240" r="10" fill="url(#wood)" stroke="#6e4525" stroke-width="2.5"/>
+                <circle cx="160" cy="240" r="4.2" fill="url(#brass)" stroke="#7a5a1e" stroke-width="1.6"/>
+              </g>
+              <!-- engranaxe do cóbado -->
+              <g id="gearElbow">
+                <circle cx="160" cy="166" r="20" fill="none" stroke="url(#brass)" stroke-width="10" stroke-dasharray="8 7"/>
+                <circle cx="160" cy="166" r="14" fill="url(#wood)" stroke="#6e4525" stroke-width="3"/>
+                <circle cx="160" cy="166" r="5.2" fill="url(#brass)" stroke="#7a5a1e" stroke-width="1.8"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="sack-zone" id="sackZone">
+        <svg viewBox="0 0 120 132" aria-hidden="true">
+          <path d="M38 34 C22 50 13 82 21 106 C27 124 93 124 99 106 C107 82 98 50 82 34 C72 42 48 42 38 34 Z"
+            fill="#d9b382" stroke="#8a5a33" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M34 58 C48 66 72 66 86 58 M30 88 C46 96 74 96 90 88" fill="none" stroke="#b98d5a" stroke-width="3" stroke-dasharray="6 5"/>
+          <path d="M42 36 C46 22 56 14 60 14 C64 14 74 22 78 36 C68 42 52 42 42 36 Z"
+            fill="#c9a26b" stroke="#8a5a33" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="40" y="32" width="40" height="11" rx="5" fill="#b03a3a" stroke="#7e2626" stroke-width="2.5"/>
+          <circle cx="60" cy="37" r="4" fill="#f2b705" stroke="#b97e04" stroke-width="1.6"/>
+          <path d="M84 92 l3 6.2 6.8 1 -4.9 4.8 1.2 6.8 -6.1 -3.2 -6.1 3.2 1.2 -6.8 -4.9 -4.8 6.8 -1 Z"
+            fill="#2e7d4f" opacity=".85"/>
+        </svg>
+        <div class="sack-label" id="sackLabel"></div>
+      </div>
+    </div>
+    <div class="options" id="options"></div>
+    <p class="feedback uc" id="feedback" aria-live="polite"></p>
+  </section>
+
+  <!-- FINAL -->
+  <section id="screenFinal" hidden>
+    <div class="hero" aria-hidden="true">👴 🎁 🦌</div>
+    <h1 class="uc" id="finalTitle"></h1>
+    <div class="final-stars" id="finalStars"></div>
+    <p class="final-score uc" id="finalScore"></p>
+    <p class="next-challenge uc" id="nextChallenge"></p>
+    <div class="section-label uc" id="reviewLabel" hidden></div>
+    <div class="review" id="reviewList"></div>
+    <div class="btn-row">
+      <button class="big-btn uc" id="btnAgain"></button>
+      <button class="menu-btn uc" id="btnMenu"></button>
+    </div>
+    <button class="pdf-btn uc" id="btnPdfFinal"></button>
+  </section>
+</div>
+
+<!-- AJUSTES -->
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true">
+  <div class="panel">
+    <h2 class="uc" id="settingsTitle">⚙️</h2>
+    <div class="setting">
+      <div class="s-label uc" id="setLangLabel"></div>
+      <div class="lang-row" id="setLangRow" style="justify-content:flex-start"></div>
+    </div>
+    <div class="setting">
+      <div class="s-label uc" id="setCaseLabel"></div>
+      <div class="seg" id="segCase">
+        <button data-val="normal" class="uc"></button>
+        <button data-val="upper" class="uc"></button>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="s-label uc" id="setFontLabel"></div>
+      <div class="seg" id="segFont">
+        <button data-val="normal" class="uc"></button>
+        <button data-val="playwrite">Playwrite</button>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="s-label uc" id="setImgLabel"></div>
+      <div class="seg" id="segImg">
+        <button data-val="emoji" class="uc"></button>
+        <button data-val="arasaac">ARASAAC</button>
+      </div>
+    </div>
+    <button class="pdf-btn uc" id="btnPdfSettings"></button>
+    <button class="close-btn uc" id="btnCloseSettings"></button>
+    <p class="attrib">Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="alert"></div>
+<script>
+"use strict";
+/* ================= DATOS ================= */
+/* Clasificar agasallos por tamaño, cor e destinatario + series nas fitas.
+   Termos ARASAAC sempre en castellano, verbos en infinitivo.
+   Na tira de pictogramas os artigos van como texto (sen pictograma)
+   traducidos ao idioma elixido e respectando normal/MAIÚSCULAS: ver articleFor(). */
+var COLORS={red:"#e23b3b",blue:"#2b7bbb",green:"#1e9e6a",yellow:"#f2b705",pink:"#ef7fb2",purple:"#8b5cc7",orange:"#f28c28",neutral:"#8b6fd8"};
+var SIZE_PX={xbig:148,big:124,med:96,small:70,xsmall:50};       /* estímulo */
+var BOX_PX={xbig:58,big:48,med:38,small:30,xsmall:24};          /* opción 📦 */
+var OPTS={
+ xbig:{emoji:"📦",ar:[["UNA"],["caja"],["grande"]]},
+ big:{emoji:"📦",ar:[["UNA"],["caja"],["grande"]]},
+ med:{emoji:"📦",ar:[["UNA"],["caja"],["mediano"]]},
+ small:{emoji:"📦",ar:[["UNA"],["caja"],["pequeño"]]},
+ xsmall:{emoji:"📦",ar:[["UNA"],["caja"],["pequeño"]]},
+ red:{gift:"red",ar:[["LA"],["caja"],["rojo"]]},
+ blue:{gift:"blue",ar:[["LA"],["caja"],["azul"]]},
+ green:{gift:"green",ar:[["LA"],["caja"],["verde"]]},
+ yellow:{gift:"yellow",ar:[["LA"],["caja"],["amarillo"]]},
+ pink:{gift:"pink",ar:[["LA"],["caja"],["rosa"]]},
+ purple:{gift:"purple",ar:[["LA"],["caja"],["morado"]]},
+ orange:{gift:"orange",ar:[["LA"],["caja"],["naranja"]]},
+ boy:{emoji:"👦",ar:[["EL"],["niño"]]},
+ girl:{emoji:"👧",ar:[["LA"],["niña"]]},
+ baby:{emoji:"👶",ar:[["EL"],["bebé"]]},
+ grandma:{emoji:"👵",ar:[["LA"],["abuela"]]},
+ grandpa:{emoji:"👴",ar:[["EL"],["abuelo"]]},
+ mother:{emoji:"👩",ar:[["LA"],["madre"]]},
+ father:{emoji:"👨",ar:[["EL"],["padre"]]},
+ star:{emoji:"⭐",ar:[["LA"],["estrella"]]},
+ circle:{emoji:"🔴",ar:[["EL"],["círculo"]]},
+ heart:{emoji:"❤️",ar:[["EL"],["corazón"]]},
+ bell:{emoji:"🔔",ar:[["LA"],["campana"]]},
+ tree:{emoji:"🎄",ar:[["EL"],["árbol de Navidad"]]},
+ snow:{emoji:"❄️",ar:[["EL"],["copo de nieve"]]},
+ candy:{emoji:"🍬",ar:[["EL"],["caramelo"]]},
+ sock:{emoji:"🧦",ar:[["EL"],["calcetín"]]}
+};
+var LANGS=[
+ {code:"es",name:"Castellano",voice:"es-ES"},
+ {code:"gl",name:"Galego",voice:"gl-ES"},
+ {code:"en",name:"English",voice:"en-GB"},
+ {code:"ca",name:"Català",voice:"ca-ES"},
+ {code:"eu",name:"Euskara",voice:"eu-ES"},
+ {code:"pt",name:"Português",voice:"pt-PT"},
+ {code:"fr",name:"Français",voice:"fr-FR"}
+];
+/* Frases das opcións, genuinamente localizadas en cada idioma */
+var PH={
+es:{xbig:"una caja muy grande",big:"una caja grande",med:"una caja mediana",small:"una caja pequeña",xsmall:"una caja muy pequeña",
+ red:"la caja roja",blue:"la caja azul",green:"la caja verde",yellow:"la caja amarilla",
+ boy:"el niño",girl:"la niña",baby:"el bebé",grandma:"la abuela",
+ star:"la estrella",circle:"el círculo",heart:"el corazón",bell:"la campana",pink:"la caja rosa",purple:"la caja morada",orange:"la caja naranja",grandpa:"el abuelo",mother:"la madre",father:"el padre",tree:"el árbol de Navidad",snow:"el copo de nieve",candy:"el caramelo",sock:"el calcetín"},
+gl:{xbig:"unha caixa moi grande",big:"unha caixa grande",med:"unha caixa mediana",small:"unha caixa pequena",xsmall:"unha caixa moi pequena",
+ red:"a caixa vermella",blue:"a caixa azul",green:"a caixa verde",yellow:"a caixa amarela",
+ boy:"o neno",girl:"a nena",baby:"o bebé",grandma:"a avoa",
+ star:"a estrela",circle:"o círculo",heart:"o corazón",bell:"a campá",pink:"a caixa rosa",purple:"a caixa morada",orange:"a caixa laranxa",grandpa:"o avó",mother:"a nai",father:"o pai",tree:"a árbore de Nadal",snow:"a folerpa de neve",candy:"o caramelo",sock:"o calcetín"},
+en:{xbig:"a very big box",big:"a big box",med:"a medium box",small:"a small box",xsmall:"a very small box",
+ red:"the red box",blue:"the blue box",green:"the green box",yellow:"the yellow box",
+ boy:"the boy",girl:"the girl",baby:"the baby",grandma:"the grandma",
+ star:"the star",circle:"the circle",heart:"the heart",bell:"the bell",pink:"the pink box",purple:"the purple box",orange:"the orange box",grandpa:"the grandpa",mother:"the mother",father:"the father",tree:"the Christmas tree",snow:"the snowflake",candy:"the sweet",sock:"the sock"},
+ca:{xbig:"una caixa molt gran",big:"una caixa gran",med:"una caixa mitjana",small:"una caixa petita",xsmall:"una caixa molt petita",
+ red:"la caixa vermella",blue:"la caixa blava",green:"la caixa verda",yellow:"la caixa groga",
+ boy:"el nen",girl:"la nena",baby:"el nadó",grandma:"l'àvia",
+ star:"l'estrella",circle:"el cercle",heart:"el cor",bell:"la campana",pink:"la caixa rosa",purple:"la caixa morada",orange:"la caixa taronja",grandpa:"l'avi",mother:"la mare",father:"el pare",tree:"l'arbre de Nadal",snow:"el floc de neu",candy:"el caramel",sock:"el mitjó"},
+eu:{xbig:"kutxa oso handia",big:"kutxa handia",med:"kutxa ertaina",small:"kutxa txikia",xsmall:"kutxa oso txikia",
+ red:"kutxa gorria",blue:"kutxa urdina",green:"kutxa berdea",yellow:"kutxa horia",
+ boy:"mutila",girl:"neska",baby:"haurtxoa",grandma:"amona",
+ star:"izarra",circle:"zirkulua",heart:"bihotza",bell:"kanpaia",pink:"kutxa arrosa",purple:"kutxa morea",orange:"kutxa laranja",grandpa:"aitona",mother:"ama",father:"aita",tree:"Gabonetako zuhaitza",snow:"elur-maluta",candy:"gozokia",sock:"galtzerdia"},
+pt:{xbig:"uma caixa muito grande",big:"uma caixa grande",med:"uma caixa média",small:"uma caixa pequena",xsmall:"uma caixa muito pequena",
+ red:"a caixa vermelha",blue:"a caixa azul",green:"a caixa verde",yellow:"a caixa amarela",
+ boy:"o menino",girl:"a menina",baby:"o bebé",grandma:"a avó",
+ star:"a estrela",circle:"o círculo",heart:"o coração",bell:"o sino",pink:"a caixa cor-de-rosa",purple:"a caixa roxa",orange:"a caixa laranja",grandpa:"o avô",mother:"a mãe",father:"o pai",tree:"a árvore de Natal",snow:"o floco de neve",candy:"o rebuçado",sock:"a meia"},
+fr:{xbig:"une très grande boîte",big:"une grande boîte",med:"une boîte moyenne",small:"une petite boîte",xsmall:"une très petite boîte",
+ red:"la boîte rouge",blue:"la boîte bleue",green:"la boîte verte",yellow:"la boîte jaune",
+ boy:"le garçon",girl:"la fille",baby:"le bébé",grandma:"la mamie",
+ star:"l'étoile",circle:"le cercle",heart:"le cœur",bell:"la cloche",pink:"la boîte rose",purple:"la boîte violette",orange:"la boîte orange",grandpa:"le papy",mother:"la maman",father:"le papa",tree:"le sapin de Noël",snow:"le flocon de neige",candy:"le bonbon",sock:"la chaussette"}
+};
+/* Nome do estímulo: neutro (N2/N3) e descritivo con andamiaxe (N1) */
+var STIM={
+es:{gift:"El regalo",ribbon:"La cinta",big:"El regalo grande",small:"El regalo pequeño",red:"El regalo rojo",blue:"El regalo azul",girl:"Para la niña",boy:"Para el niño",med:"El regalo mediano",xbig:"El regalo muy grande",xsmall:"El regalo muy pequeño",green:"El regalo verde",yellow:"El regalo amarillo",pink:"El regalo rosa",purple:"El regalo morado",baby:"Para el bebé",grandma:"Para la abuela",grandpa:"Para el abuelo"},
+gl:{gift:"O agasallo",ribbon:"A fita",big:"O agasallo grande",small:"O agasallo pequeno",red:"O agasallo vermello",blue:"O agasallo azul",girl:"Para a nena",boy:"Para o neno",med:"O agasallo mediano",xbig:"O agasallo moi grande",xsmall:"O agasallo moi pequeno",green:"O agasallo verde",yellow:"O agasallo amarelo",pink:"O agasallo rosa",purple:"O agasallo morado",baby:"Para o bebé",grandma:"Para a avoa",grandpa:"Para o avó"},
+en:{gift:"The present",ribbon:"The ribbon",big:"The big present",small:"The small present",red:"The red present",blue:"The blue present",girl:"For the girl",boy:"For the boy",med:"The medium present",xbig:"The very big present",xsmall:"The very small present",green:"The green present",yellow:"The yellow present",pink:"The pink present",purple:"The purple present",baby:"For the baby",grandma:"For the grandma",grandpa:"For the grandpa"},
+ca:{gift:"El regal",ribbon:"La cinta",big:"El regal gran",small:"El regal petit",red:"El regal vermell",blue:"El regal blau",girl:"Per a la nena",boy:"Per al nen",med:"El regal mitjà",xbig:"El regal molt gran",xsmall:"El regal molt petit",green:"El regal verd",yellow:"El regal groc",pink:"El regal rosa",purple:"El regal morat",baby:"Per al nadó",grandma:"Per a l'àvia",grandpa:"Per a l'avi"},
+eu:{gift:"Oparia",ribbon:"Zinta",big:"Opari handia",small:"Opari txikia",red:"Opari gorria",blue:"Opari urdina",girl:"Neskarentzat",boy:"Mutilarentzat",med:"Opari ertaina",xbig:"Opari oso handia",xsmall:"Opari oso txikia",green:"Opari berdea",yellow:"Opari horia",pink:"Opari arrosa",purple:"Opari morea",baby:"Haurtxoarentzat",grandma:"Amonarentzat",grandpa:"Aitonarentzat"},
+pt:{gift:"O presente",ribbon:"A fita",big:"O presente grande",small:"O presente pequeno",red:"O presente vermelho",blue:"O presente azul",girl:"Para a menina",boy:"Para o menino",med:"O presente médio",xbig:"O presente muito grande",xsmall:"O presente muito pequeno",green:"O presente verde",yellow:"O presente amarelo",pink:"O presente cor-de-rosa",purple:"O presente roxo",baby:"Para o bebé",grandma:"Para a avó",grandpa:"Para o avô"},
+fr:{gift:"Le cadeau",ribbon:"Le ruban",big:"Le grand cadeau",small:"Le petit cadeau",red:"Le cadeau rouge",blue:"Le cadeau bleu",girl:"Pour la fille",boy:"Pour le garçon",med:"Le cadeau moyen",xbig:"Le très grand cadeau",xsmall:"Le très petit cadeau",green:"Le cadeau vert",yellow:"Le cadeau jaune",pink:"Le cadeau rose",purple:"Le cadeau violet",baby:"Pour le bébé",grandma:"Pour la mamie",grandpa:"Pour le papy"}
+};
+/* Frase de acerto/pista: {o} = frase da opción correcta */
+var SENT={
+es:{box:"Va en {o}.",pattern:"La serie sigue con {o}.",boy:"Es para el niño.",girl:"Es para la niña.",baby:"Es para el bebé.",grandma:"Es para la abuela.",grandpa:"Es para el abuelo.",mother:"Es para la madre.",father:"Es para el padre."},
+gl:{box:"Vai n{o}.",pattern:"A serie segue con {o}.",star:"A serie segue coa estrela.",circle:"A serie segue co círculo.",boy:"É para o neno.",girl:"É para a nena.",heart:"A serie segue co corazón.",bell:"A serie segue coa campá.",tree:"A serie segue coa árbore de Nadal.",snow:"A serie segue coa folerpa de neve.",candy:"A serie segue co caramelo.",sock:"A serie segue co calcetín.",baby:"É para o bebé.",grandma:"É para a avoa.",grandpa:"É para o avó.",mother:"É para a nai.",father:"É para o pai."},
+en:{box:"It goes in {o}.",pattern:"The pattern continues with {o}.",boy:"It is for the boy.",girl:"It is for the girl.",baby:"It is for the baby.",grandma:"It is for the grandma.",grandpa:"It is for the grandpa.",mother:"It is for the mother.",father:"It is for the father."},
+ca:{box:"Va a {o}.",pattern:"La sèrie continua amb {o}.",boy:"És per al nen.",girl:"És per a la nena.",baby:"És per al nadó.",grandma:"És per a l'àvia.",grandpa:"És per a l'avi.",mother:"És per a la mare.",father:"És per al pare."},
+eu:{box:"Kutxa: {o}.",pattern:"Jarraian: {o}.",boy:"Mutilarentzat da.",girl:"Neskarentzat da.",baby:"Haurtxoarentzat da.",grandma:"Amonarentzat da.",grandpa:"Aitonarentzat da.",mother:"Amarentzat da.",father:"Aitarentzat da."},
+pt:{box:"Vai para {o}.",pattern:"A sequência continua com {o}.",boy:"É para o menino.",girl:"É para a menina.",baby:"É para o bebé.",grandma:"É para a avó.",grandpa:"É para o avô.",mother:"É para a mãe.",father:"É para o pai."},
+fr:{box:"Il va dans {o}.",pattern:"La suite continue avec {o}.",boy:"C'est pour le garçon.",girl:"C'est pour la fille.",baby:"C'est pour le bébé.",grandma:"C'est pour la mamie.",grandpa:"C'est pour le papy.",mother:"C'est pour la maman.",father:"C'est pour le papa."}
+};
+var UI={
+es:{title:"🎁 El taller del Apalpador",mission:"¡Ayuda al Apalpador a preparar los regalos antes de la Nochebuena! Clasifícalos por tamaño, color y destinatario, y completa las cintas. 🎄",
+ char:"Elige tu ayudante",level:"Elige el nivel",lang:"Elige el idioma",start:"▶ ¡A jugar!",pdf:"🖨️ Ficha PDF para imprimir",
+ levels:[["N1 · Guiado","Pista visual y 3 opciones"],["N2 · Visual","3 opciones, sin pista"],["N3 · Reto","4 opciones, sin pista"]],
+ q:{size:"Mira el tamaño del regalo. ¿En qué caja va?",color:"Mira el color del regalo. ¿En qué caja va?",
+    who:"Mira la etiqueta. ¿Para quién es el regalo?",pattern:"Mira la serie de la cinta. ¿Qué sigue?"},
+ dropQ:"Ponlo aquí",round:function(a,b){return a+" de "+b},points:"puntos",best:"🏆 Mejor",
+ praise:["¡Muy bien!","¡Genial!","¡Fantástico!","¡Estupendo!"],
+ wrong:"¡Casi! Prueba otra vez.",hint:"Pista: ",
+ finalTitle:"🎄 ¡Regalos preparados!",stars:function(n){return n+" de 20 estrellas"},
+ score:function(p){return p+" puntos"},review:"Regalos para repasar",
+ perfect:"¡Todos los regalos a la primera! 🎉",
+ next:function(l){return l<3?"Siguiente reto: prueba el nivel N"+(l+1)+". 💪":"¡Has superado el nivel más difícil! Prueba en otro idioma. 🌍"},
+ again:"▶ Jugar otra vez",menu:"🏠 Menú",settings:"⚙️ Ajustes",caseLabel:"Texto",caseNormal:"Normal",caseUpper:"MAYÚSCULAS",
+ fontLabel:"Tipografía",fontNormal:"Actual",imgLabel:"Imágenes",imgEmoji:"Dibujos",close:"Cerrar",
+ pdfTitle:"El taller del Apalpador",pdfInstr:"Recorta las tarjetas de abajo y pega cada una en su hueco. ✂️",pdfCut:"✂ - - - Recorta por la línea - - -",
+ pdfError:"No se pudo crear la ficha. Inténtalo otra vez."},
+gl:{title:"🎁 O taller do Apalpador",mission:"Axuda ao Apalpador a preparar os agasallos antes da Noiteboa! Clasifícaos por tamaño, cor e destinatario, e completa as fitas. 🎄",
+ char:"Escolle o teu axudante",level:"Escolle o nivel",lang:"Escolle o idioma",start:"▶ A xogar!",pdf:"🖨️ Ficha PDF para imprimir",
+ levels:[["N1 · Guiado","Pista visual e 3 opcións"],["N2 · Visual","3 opcións, sen pista"],["N3 · Reto","4 opcións, sen pista"]],
+ q:{size:"Mira o tamaño do agasallo. En que caixa vai?",color:"Mira a cor do agasallo. En que caixa vai?",
+    who:"Mira a etiqueta. Para quen é o agasallo?",pattern:"Mira a serie da fita. Que segue?"},
+ dropQ:"Pono aquí",round:function(a,b){return a+" de "+b},points:"puntos",best:"🏆 Mellor",
+ praise:["Parabéns!","Xenial!","Fantástico!","Estupendo!"],
+ wrong:"Case! Proba outra vez.",hint:"Pista: ",
+ finalTitle:"🎄 Agasallos preparados!",stars:function(n){return n+" de 20 estrelas"},
+ score:function(p){return p+" puntos"},review:"Agasallos para repasar",
+ perfect:"Todos os agasallos á primeira! 🎉",
+ next:function(l){return l<3?"Seguinte reto: proba o nivel N"+(l+1)+". 💪":"Superaches o nivel máis difícil! Proba noutro idioma. 🌍"},
+ again:"▶ Xogar outra vez",menu:"🏠 Menú",settings:"⚙️ Axustes",caseLabel:"Texto",caseNormal:"Normal",caseUpper:"MAIÚSCULAS",
+ fontLabel:"Tipografía",fontNormal:"Actual",imgLabel:"Imaxes",imgEmoji:"Debuxos",close:"Pechar",
+ pdfTitle:"O taller do Apalpador",pdfInstr:"Recorta as tarxetas de abaixo e pega cada unha no seu oco. ✂️",pdfCut:"✂ - - - Recorta pola liña - - -",
+ pdfError:"Non se puido crear a ficha. Inténtao outra vez."},
+en:{title:"🎁 The Apalpador's Workshop",mission:"Help the Apalpador get the presents ready before Christmas Eve! Sort them by size, colour and who they are for, and finish the ribbons. 🎄",
+ char:"Choose your helper",level:"Choose the level",lang:"Choose the language",start:"▶ Let's play!",pdf:"🖨️ Printable PDF worksheet",
+ levels:[["N1 · Guided","Picture clue and 3 choices"],["N2 · Visual","3 choices, no clue"],["N3 · Challenge","4 choices, no clue"]],
+ q:{size:"Look at the size of the present. Which box does it go in?",color:"Look at the colour of the present. Which box does it go in?",
+    who:"Look at the tag. Who is the present for?",pattern:"Look at the ribbon pattern. What comes next?"},
+ dropQ:"Put it here",round:function(a,b){return a+" of "+b},points:"points",best:"🏆 Best",
+ praise:["Well done!","Great job!","Fantastic!","Brilliant!"],
+ wrong:"Nearly! Try again.",hint:"Clue: ",
+ finalTitle:"🎄 Presents ready!",stars:function(n){return n+" of 20 stars"},
+ score:function(p){return p+" points"},review:"Presents to review",
+ perfect:"Every present right first time! 🎉",
+ next:function(l){return l<3?"Next challenge: try level N"+(l+1)+". 💪":"You beat the hardest level! Try another language. 🌍"},
+ again:"▶ Play again",menu:"🏠 Menu",settings:"⚙️ Settings",caseLabel:"Text",caseNormal:"Normal",caseUpper:"UPPERCASE",
+ fontLabel:"Font",fontNormal:"Current",imgLabel:"Images",imgEmoji:"Pictures",close:"Close",
+ pdfTitle:"The Apalpador's Workshop",pdfInstr:"Cut out the cards below and stick each one in its box. ✂️",pdfCut:"✂ - - - Cut along the line - - -",
+ pdfError:"The worksheet could not be created. Please try again."},
+ca:{title:"🎁 El taller de l'Apalpador",mission:"Ajuda l'Apalpador a preparar els regals abans de la Nit de Nadal! Classifica'ls per mida, color i destinatari, i completa les cintes. 🎄",
+ char:"Tria el teu ajudant",level:"Tria el nivell",lang:"Tria l'idioma",start:"▶ A jugar!",pdf:"🖨️ Fitxa PDF per imprimir",
+ levels:[["N1 · Guiat","Pista visual i 3 opcions"],["N2 · Visual","3 opcions, sense pista"],["N3 · Repte","4 opcions, sense pista"]],
+ q:{size:"Mira la mida del regal. En quina caixa va?",color:"Mira el color del regal. En quina caixa va?",
+    who:"Mira l'etiqueta. Per a qui és el regal?",pattern:"Mira la sèrie de la cinta. Què segueix?"},
+ dropQ:"Posa-ho aquí",round:function(a,b){return a+" de "+b},points:"punts",best:"🏆 Millor",
+ praise:["Molt bé!","Genial!","Fantàstic!","Estupend!"],
+ wrong:"Gairebé! Torna-ho a provar.",hint:"Pista: ",
+ finalTitle:"🎄 Regals preparats!",stars:function(n){return n+" de 20 estrelles"},
+ score:function(p){return p+" punts"},review:"Regals per repassar",
+ perfect:"Tots els regals a la primera! 🎉",
+ next:function(l){return l<3?"Següent repte: prova el nivell N"+(l+1)+". 💪":"Has superat el nivell més difícil! Prova-ho en un altre idioma. 🌍"},
+ again:"▶ Jugar una altra vegada",menu:"🏠 Menú",settings:"⚙️ Ajustos",caseLabel:"Text",caseNormal:"Normal",caseUpper:"MAJÚSCULES",
+ fontLabel:"Tipografia",fontNormal:"Actual",imgLabel:"Imatges",imgEmoji:"Dibuixos",close:"Tancar",
+ pdfTitle:"El taller de l'Apalpador",pdfInstr:"Retalla les targetes de baix i enganxa cadascuna al seu buit. ✂️",pdfCut:"✂ - - - Retalla per la línia - - -",
+ pdfError:"No s'ha pogut crear la fitxa. Torna-ho a provar."},
+eu:{title:"🎁 Apalpadorearen tailerra",mission:"Lagundu Apalpadoreari opariak Gabon-gaurako prestatzen! Sailkatu tamainaren, kolorearen eta hartzailearen arabera, eta osatu zintak. 🎄",
+ char:"Aukeratu zure laguntzailea",level:"Aukeratu maila",lang:"Aukeratu hizkuntza",start:"▶ Jolas gaitezen!",pdf:"🖨️ Inprimatzeko PDF fitxa",
+ levels:[["N1 · Gidatua","Ikusizko pista eta 3 aukera"],["N2 · Bisuala","3 aukera, pistarik gabe"],["N3 · Erronka","4 aukera, pistarik gabe"]],
+ q:{size:"Begiratu opariaren tamaina. Zein kutxatan doa?",color:"Begiratu opariaren kolorea. Zein kutxatan doa?",
+    who:"Begiratu etiketa. Norentzat da oparia?",pattern:"Begiratu zintaren segida. Zer dator gero?"},
+ dropQ:"Jarri hemen",round:function(a,b){return a+" / "+b},points:"puntu",best:"🏆 Onena",
+ praise:["Oso ondo!","Primeran!","Fantastikoa!","Bikain!"],
+ wrong:"Ia! Saiatu berriro.",hint:"Pista: ",
+ finalTitle:"🎄 Opariak prest!",stars:function(n){return n+" / 20 izar"},
+ score:function(p){return p+" puntu"},review:"Berrikusteko opariak",
+ perfect:"Opari guztiak lehenengoan! 🎉",
+ next:function(l){return l<3?"Hurrengo erronka: probatu N"+(l+1)+" maila. 💪":"Mailarik zailena gainditu duzu! Probatu beste hizkuntza batean. 🌍"},
+ again:"▶ Berriro jolastu",menu:"🏠 Menua",settings:"⚙️ Ezarpenak",caseLabel:"Testua",caseNormal:"Normala",caseUpper:"MAIUSKULAK",
+ fontLabel:"Tipografia",fontNormal:"Oraingoa",imgLabel:"Irudiak",imgEmoji:"Marrazkiak",close:"Itxi",
+ pdfTitle:"Apalpadorearen tailerra",pdfInstr:"Moztu beheko txartelak eta itsatsi bakoitza bere hutsunean. ✂️",pdfCut:"✂ - - - Moztu lerrotik - - -",
+ pdfError:"Ezin izan da fitxa sortu. Saiatu berriro."},
+pt:{title:"🎁 A oficina do Apalpador",mission:"Ajuda o Apalpador a preparar os presentes antes da Noite de Natal! Classifica-os por tamanho, cor e destinatário, e completa as fitas. 🎄",
+ char:"Escolhe o teu ajudante",level:"Escolhe o nível",lang:"Escolhe o idioma",start:"▶ Vamos jogar!",pdf:"🖨️ Ficha PDF para imprimir",
+ levels:[["N1 · Guiado","Pista visual e 3 opções"],["N2 · Visual","3 opções, sem pista"],["N3 · Desafio","4 opções, sem pista"]],
+ q:{size:"Olha para o tamanho do presente. Em que caixa vai?",color:"Olha para a cor do presente. Em que caixa vai?",
+    who:"Olha para a etiqueta. Para quem é o presente?",pattern:"Olha para a sequência da fita. O que vem a seguir?"},
+ dropQ:"Põe aqui",round:function(a,b){return a+" de "+b},points:"pontos",best:"🏆 Melhor",
+ praise:["Muito bem!","Genial!","Fantástico!","Espetacular!"],
+ wrong:"Quase! Tenta outra vez.",hint:"Pista: ",
+ finalTitle:"🎄 Presentes prontos!",stars:function(n){return n+" de 20 estrelas"},
+ score:function(p){return p+" pontos"},review:"Presentes para rever",
+ perfect:"Todos os presentes à primeira! 🎉",
+ next:function(l){return l<3?"Próximo desafio: experimenta o nível N"+(l+1)+". 💪":"Superaste o nível mais difícil! Experimenta noutro idioma. 🌍"},
+ again:"▶ Jogar outra vez",menu:"🏠 Menu",settings:"⚙️ Definições",caseLabel:"Texto",caseNormal:"Normal",caseUpper:"MAIÚSCULAS",
+ fontLabel:"Tipografia",fontNormal:"Atual",imgLabel:"Imagens",imgEmoji:"Desenhos",close:"Fechar",
+ pdfTitle:"A oficina do Apalpador",pdfInstr:"Recorta os cartões de baixo e cola cada um no seu espaço. ✂️",pdfCut:"✂ - - - Recorta pela linha - - -",
+ pdfError:"Não foi possível criar a ficha. Tenta outra vez."},
+fr:{title:"🎁 L'atelier de l'Apalpador",mission:"Aide l'Apalpador à préparer les cadeaux avant le réveillon de Noël ! Classe-les par taille, couleur et destinataire, et termine les rubans. 🎄",
+ char:"Choisis ton aide",level:"Choisis le niveau",lang:"Choisis la langue",start:"▶ À toi de jouer !",pdf:"🖨️ Fiche PDF à imprimer",
+ levels:[["N1 · Guidé","Indice visuel et 3 choix"],["N2 · Visuel","3 choix, sans indice"],["N3 · Défi","4 choix, sans indice"]],
+ q:{size:"Regarde la taille du cadeau. Dans quelle boîte va-t-il ?",color:"Regarde la couleur du cadeau. Dans quelle boîte va-t-il ?",
+    who:"Regarde l'étiquette. Pour qui est le cadeau ?",pattern:"Regarde la suite du ruban. Que vient ensuite ?"},
+ dropQ:"Mets-le ici",round:function(a,b){return a+" sur "+b},points:"points",best:"🏆 Meilleur",
+ praise:["Très bien !","Génial !","Fantastique !","Bravo !"],
+ wrong:"Presque ! Essaie encore.",hint:"Indice : ",
+ finalTitle:"🎄 Cadeaux prêts !",stars:function(n){return n+" étoiles sur 20"},
+ score:function(p){return p+" points"},review:"Cadeaux à revoir",
+ perfect:"Tous les cadeaux du premier coup ! 🎉",
+ next:function(l){return l<3?"Prochain défi : essaie le niveau N"+(l+1)+". 💪":"Tu as réussi le niveau le plus difficile ! Essaie une autre langue. 🌍"},
+ again:"▶ Rejouer",menu:"🏠 Menu",settings:"⚙️ Réglages",caseLabel:"Texte",caseNormal:"Normal",caseUpper:"MAJUSCULES",
+ fontLabel:"Police",fontNormal:"Actuelle",imgLabel:"Images",imgEmoji:"Dessins",close:"Fermer",
+ pdfTitle:"L'atelier de l'Apalpador",pdfInstr:"Découpe les cartes du bas et colle chacune dans sa case. ✂️",pdfCut:"✂ - - - Découpe sur la ligne - - -",
+ pdfError:"La fiche n'a pas pu être créée. Réessaie."}
+};
+
+/* 20 rondas por partida: 5 bloques de 4 (tamaño, cor, destinatario e
+   serie en cada bloque), dificultade crecente de bloque en bloque e
+   sen repetir resposta: 5 tamaños, 5 cores, 5 destinatarios e
+   5 formas de serie, todos distintos. N1: pista fantasma e
+   distractores afastados; N2: 3 opcións próximas, sen pista;
+   N3: 4 opcións próximas, sen pista e series máis longas. */
+function buildRounds(level){
+  function R(type,answer,o1,o2,o3,seq,seqHard){
+    return {type:type,answer:answer,
+      options:level===1?o1:(level===2?o2:o3),
+      seq:(level===3&&seqHard)?seqHard:seq};
+  }
+  return [
+   /* bloque 1 · o máis doado */
+   R("size","big",["big","small","xsmall"],["big","med","small"],["xbig","big","med","small"]),
+   R("color","red",["red","blue","green"],["red","orange","pink"],["red","orange","pink","purple"]),
+   R("who","girl",["girl","boy","baby"],["girl","boy","mother"],["girl","boy","baby","grandma"]),
+   R("pattern","star",["star","circle","heart"],["star","circle","bell"],["star","circle","heart","bell"],
+     ["circle","star","circle","star","circle"],
+     ["circle","circle","star","circle","circle"]),
+   /* bloque 2 */
+   R("size","small",["small","big","xbig"],["small","med","big"],["med","small","xsmall","big"]),
+   R("color","blue",["blue","yellow","red"],["blue","green","purple"],["blue","green","purple","pink"]),
+   R("who","boy",["boy","girl","grandpa"],["boy","girl","baby"],["boy","girl","baby","father"]),
+   R("pattern","heart",["heart","bell","star"],["heart","bell","circle"],["heart","bell","star","circle"],
+     ["bell","heart","bell","heart","bell"],
+     ["bell","bell","heart","bell","bell"]),
+   /* bloque 3 · tamaño mediano, bebé e serie AAB */
+   R("size","med",["med","xbig","xsmall"],["med","big","small"],["big","med","small","xsmall"]),
+   R("color","green",["green","pink","orange"],["green","yellow","blue"],["green","yellow","blue","purple"]),
+   R("who","baby",["baby","grandma","grandpa"],["baby","boy","girl"],["baby","boy","girl","mother"]),
+   R("pattern","snow",["snow","tree","candy"],["snow","tree","sock"],["snow","tree","candy","sock"],
+     level===1?["tree","snow","tree","snow","tree"]:["tree","tree","snow","tree","tree"],
+     ["tree","tree","snow","snow","tree","tree"]),
+   /* bloque 4 · moi grande, rosa, avoa e serie ABC */
+   R("size","xbig",["xbig","small","med"],["xbig","big","med"],["xbig","big","med","small"]),
+   R("color","pink",["pink","green","blue"],["pink","red","purple"],["pink","red","purple","orange"]),
+   R("who","grandma",["grandma","baby","boy"],["grandma","mother","girl"],["grandma","mother","girl","grandpa"]),
+   R("pattern","tree",["tree","candy","sock"],["tree","candy","snow"],["tree","candy","sock","snow"],
+     level===1?["candy","tree","candy","tree","candy"]:["candy","sock","tree","candy","sock"],
+     ["candy","sock","tree","star","candy","sock"]),
+   /* bloque 5 · o máis difícil: moi pequeno, morado, avó e AAB longa */
+   R("size","xsmall",["xsmall","big","med"],["xsmall","small","med"],["big","med","small","xsmall"]),
+   R("color","purple",["purple","yellow","green"],["purple","pink","blue"],["purple","pink","blue","orange"]),
+   R("who","grandpa",["grandpa","girl","baby"],["grandpa","father","boy"],["grandpa","father","boy","grandma"]),
+   R("pattern","circle",["circle","candy","bell"],["circle","candy","star"],["circle","candy","bell","star"],
+     level===1?["candy","circle","candy","circle","candy"]:["candy","candy","circle","candy","candy"],
+     ["candy","candy","circle","bell","candy","candy"])
+  ];
+}
+
+/* ================= ESTADO ================= */
+var CHARS=["🦌","🦉","🐿️"];
+var state={lang:"gl",upper:false,playwrite:false,images:"emoji",
+  char:0,level:1,screen:"menu",
+  rounds:[],order:[],round:0,options:[],disabled:{},attempts:0,solved:false,locked:false,
+  giftTaken:false,sackFilled:false,placed:false,
+  points:0,stars:0,streak:0,missed:[],best:0};
+try{state.best=parseInt(localStorage.getItem("o-taller-do-apalpador-best")||"0",10)||0}catch(e){}
+function L(){return UI[state.lang]}
+function $(id){return document.getElementById(id)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function caseText(s){return state.upper?s.toUpperCase():s}
+function phrase(key){return PH[state.lang][key]}
+function sentenceFor(rd){
+  var s=SENT[state.lang];
+  if(rd.type==="who")return s[rd.answer];
+  if(rd.type==="pattern"&&s[rd.answer])return s[rd.answer];
+  if(rd.type==="pattern")return s.pattern.replace("{o}",phrase(rd.answer));
+  return s.box.replace("{o}",phrase(rd.answer));
+}
+function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";
+  clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},4200)}
+
+/* ================= VOZ (cola secuencial, sen cortes) ================= */
+var speechQueue=Promise.resolve();
+function voiceLang(){for(var i=0;i<LANGS.length;i++)if(LANGS[i].code===state.lang)return LANGS[i].voice;return "es-ES"}
+function speakOne(text){
+  return new Promise(function(resolve){
+    if(!("speechSynthesis" in window)||!text){setTimeout(resolve,650);return}
+    var minMs=550+text.length*68, start=Date.now(), ended=false;
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=voiceLang(); u.rate=0.92; u.pitch=1.05;
+    try{
+      var vs=speechSynthesis.getVoices()||[], pref=u.lang.slice(0,2), pick=null;
+      for(var i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.toLowerCase().indexOf(u.lang.toLowerCase())===0){pick=vs[i];break}}
+      if(!pick)for(var j=0;j<vs.length;j++){if(vs[j].lang&&vs[j].lang.toLowerCase().indexOf(pref)===0){pick=vs[j];break}}
+      if(pick)u.voice=pick;
+    }catch(e){}
+    u.onend=function(){ended=true};
+    u.onerror=function(){ended=true};
+    try{speechSynthesis.speak(u)}catch(e){ended=true}
+    var iv=setInterval(function(){
+      var el=Date.now()-start, speaking=false;
+      try{speaking=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
+      /* avanzar só cando a voz rematou de todo e pasou a duración mínima */
+      if((el>=minMs&&(ended||!speaking))||el>16000){clearInterval(iv);resolve()}
+    },120);
+  });
+}
+function speak(text){speechQueue=speechQueue.then(function(){return speakOne(text)});return speechQueue}
+if("speechSynthesis" in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}catch(e){}}
+
+/* ================= ARASAAC ================= */
+var arasaacCache={};
+var COLOR_TERMS={rojo:1,azul:1,verde:1,amarillo:1,rosa:1,morado:1,naranja:1};
+function arasaacUrl(term){
+  if(arasaacCache[term]!==undefined&&!(arasaacCache[term]instanceof Promise))
+    return Promise.resolve(arasaacCache[term]);
+  if(arasaacCache[term]instanceof Promise)return arasaacCache[term];
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  if(ctrl)setTimeout(function(){try{ctrl.abort()}catch(e){}},7000);
+  var p=fetch("https://api.arasaac.org/v1/pictograms/es/search/"+encodeURIComponent(term),
+      ctrl?{signal:ctrl.signal}:undefined)
+    .then(function(r){return r.ok?r.json():[]})
+    .then(function(d){
+      var pick=(d&&d.length)?d[0]:null;
+      /* «rosa» e «naranja» tamén son flor/froita: quedarse coa cor */
+      if(pick&&COLOR_TERMS[term]){
+        for(var i=0;i<d.length;i++){
+          if(d[i].tags&&d[i].tags.indexOf("color")>=0){pick=d[i];break}
+        }
+      }
+      var id=pick?pick._id:null;
+      var url=id?("https://static.arasaac.org/pictograms/"+id+"/"+id+"_300.png"):null;
+      arasaacCache[term]=url;return url;
+    })
+    .catch(function(){arasaacCache[term]=null;return null});
+  arasaacCache[term]=p;
+  return p;
+}
+function allArTerms(){
+  var t={"regalo":1};
+  Object.keys(OPTS).forEach(function(k){OPTS[k].ar.forEach(function(tok){
+    if(tok[0]===tok[0].toLowerCase())t[tok[0]]=1})});
+  return Object.keys(t);
+}
+function preloadArasaac(){return Promise.all(allArTerms().map(arasaacUrl))}
+
+/* Artigos xunto aos pictogramas, no idioma elixido (nunca en castellano
+   se o idioma é outro: en galego OS/AS/A/UNHA, nunca LOS/LA/UNA).
+   En euskera non hai artigo separado (vai como sufixo), así que non se
+   mostra texto entre os pictogramas. */
+var ARTICLES={
+ es:{EL:"el",LA:"la",LOS:"los",LAS:"las",UN:"un",UNA:"una",UNOS:"unos",UNAS:"unas"},
+ gl:{EL:"o",LA:"a",LOS:"os",LAS:"as",UN:"un",UNA:"unha",UNOS:"uns",UNAS:"unhas"},
+ en:{EL:"the",LA:"the",LOS:"the",LAS:"the",UN:"a",UNA:"a",UNOS:"some",UNAS:"some"},
+ ca:{EL:"el",LA:"la",LOS:"els",LAS:"les",UN:"un",UNA:"una",UNOS:"uns",UNAS:"unes"},
+ eu:{EL:"",LA:"",LOS:"",LAS:"",UN:"",UNA:"",UNOS:"",UNAS:""},
+ pt:{EL:"o",LA:"a",LOS:"os",LAS:"as",UN:"um",UNA:"uma",UNOS:"uns",UNAS:"umas"},
+ fr:{EL:"le",LA:"la",LOS:"les",LAS:"les",UN:"un",UNA:"une",UNOS:"des",UNAS:"des"}
+};
+/* Excepcións por opción: «l'àvia» en catalán, «o sino»/«a meia» en
+   portugués, «la chaussette» en francés (xénero distinto ao castelán) */
+var ARTICLE_EXCEPTIONS={gl:{tree:"a",snow:"a"},ca:{grandma:"l'",grandpa:"l'",star:"l'",tree:"l'"},pt:{bell:"o",tree:"a",sock:"a"},fr:{star:"l'",sock:"la"}};
+function isArticleToken(tok){return tok===tok.toUpperCase()&&tok.length<=4}
+function articleFor(spanishArticle,optKey){
+  var exc=ARTICLE_EXCEPTIONS[state.lang];
+  if(exc&&exc[optKey]!==undefined)return exc[optKey];
+  var map=ARTICLES[state.lang]||ARTICLES.es;
+  var art=map[spanishArticle];
+  return art===undefined?spanishArticle.toLowerCase():art;
+}
+/* Texto que acompaña á tira ARASAAC: o artigo xa vai como texto na
+   propia tira, así que o pé non o repite («o» + pictograma + «corazón»,
+   nunca «O O CORAZÓN»). Sen tira (debuxos ou PDF sen pictogramas) o pé
+   leva a frase completa co seu artigo, unha soa vez. En euskera non
+   hai artigo separado e a frase vai enteira. */
+function captionPhrase(key,withStrip){
+  var p=phrase(key);
+  if(!withStrip)return p;
+  var toks=OPTS[key].ar;
+  if(!toks.length||!isArticleToken(toks[0][0]))return p;
+  var art=articleFor(toks[0][0],key);
+  if(!art)return p;
+  if(p.toLowerCase().indexOf(art.toLowerCase())===0){
+    var rest=p.slice(art.length).replace(/^\s+/,"");
+    if(rest)return rest;
+  }
+  return p;
+}
+
+/* ================= VISUAIS ================= */
+function giftSVG(colorKey,px){
+  var c=COLORS[colorKey]||COLORS.neutral;
+  return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 100 100" aria-hidden="true">'+
+    '<ellipse cx="38" cy="16" rx="13" ry="8" fill="#ffd166" transform="rotate(-24 38 16)"/>'+
+    '<ellipse cx="62" cy="16" rx="13" ry="8" fill="#ffd166" transform="rotate(24 62 16)"/>'+
+    '<rect x="14" y="26" width="72" height="16" rx="5" fill="'+c+'"/>'+
+    '<rect x="19" y="42" width="62" height="50" rx="5" fill="'+c+'" opacity="0.82"/>'+
+    '<rect x="44" y="26" width="12" height="66" fill="#ffd166"/>'+
+    '<circle cx="50" cy="19" r="6" fill="#f2b705"/></svg>';
+}
+/* hideArticle: pista fantasma do saco e resumo final, onde o artigo
+   xa vai na frase que acompaña («Pono aquí», «Vai na caixa rosa») e
+   non debe repetirse diante dela («UNHA PONO AQUÍ») */
+function optVisualHTML(key,hideArticle){
+  var o=OPTS[key];
+  if(state.images==="arasaac"){
+    var html='<span class="picto-row" data-picto-opt="'+key+'"'+
+      (hideArticle?' data-hide-article="1"':"")+'>';
+    o.ar.forEach(function(tok){
+      if(isArticleToken(tok[0])){
+        var art=hideArticle?"":articleFor(tok[0],key);
+        if(art)html+='<span class="article uc">'+art+'</span>';
+      }else html+='<img alt="" data-term="'+tok[0]+'" hidden>';
+    });
+    return html+'</span>';
+  }
+  if(o.gift)return giftSVG(o.gift,58);
+  var px=BOX_PX[key]||50;
+  return '<span class="opt-emoji" style="font-size:'+px+'px" aria-hidden="true">'+o.emoji+'</span>';
+}
+function hydratePictos(root){
+  if(state.images!=="arasaac")return;
+  root.querySelectorAll("img[data-term]").forEach(function(img){
+    arasaacUrl(img.getAttribute("data-term")).then(function(url){
+      if(state.images!=="arasaac")return;
+      if(url){img.src=url;img.hidden=false;
+        img.onerror=function(){img.hidden=true;fallbackVisual(img)};}
+      else fallbackVisual(img);
+    });
+  });
+}
+function fallbackVisual(img){
+  var row=img.closest("[data-picto-opt],[data-stim-picto]");
+  if(!row||row.dataset.fbk)return;row.dataset.fbk="1";
+  if(row.hasAttribute("data-picto-opt")){
+    var key=row.getAttribute("data-picto-opt"),o=OPTS[key];
+    /* se o pictograma falla, o artigo queda xunto ao debuxo de reserva:
+       o pé xa non o leva e debe verse unha soa vez */
+    var art="";
+    if(!row.hasAttribute("data-hide-article")&&o.ar.length&&isArticleToken(o.ar[0][0])){
+      var a=articleFor(o.ar[0][0],key);
+      if(a)art='<span class="article uc">'+a+'</span>';
+    }
+    row.innerHTML=art+(o.gift?giftSVG(o.gift,58):
+      '<span class="opt-emoji" style="font-size:'+(BOX_PX[key]||50)+'px" aria-hidden="true">'+o.emoji+'</span>');
+  }else{
+    var rd=currentRound();
+    row.innerHTML=stimEmojiHTML(rd);
+  }
+}
+function currentRound(){return state.rounds[state.order[state.round]]}
+function stimLabel(rd){
+  var s=STIM[state.lang];
+  if(rd.type==="pattern")return s.ribbon;
+  if(state.level===1&&s[rd.answer])return s[rd.answer];
+  return s.gift;
+}
+/* estímulo con debuxos (emoji/SVG): a pista de tamaño/cor/etiqueta/serie vese sempre */
+function stimEmojiHTML(rd){
+  if(rd.type==="pattern"){
+    var h='<span class="seq">';
+    rd.seq.forEach(function(k){h+='<span class="seq-item" aria-hidden="true">'+OPTS[k].emoji+'</span>'});
+    h+='<span class="seq-q'+(state.placed?" done":"")+'">'+
+      (state.placed?OPTS[rd.answer].emoji:"?")+'</span></span>';
+    return h;
+  }
+  if(rd.type==="size")
+    return '<span class="gift-wrap">'+giftSVG("neutral",SIZE_PX[rd.answer])+'</span>';
+  if(rd.type==="color")
+    return '<span class="gift-wrap">'+giftSVG(rd.answer,116)+'</span>';
+  /* who: agasallo coa etiqueta do destinatario */
+  return '<span class="gift-wrap">'+giftSVG("neutral",112)+
+    '<span class="badge" aria-hidden="true">'+OPTS[rd.answer].emoji+'</span></span>';
+}
+function stimVisualHTML(rd){
+  if(state.images!=="arasaac")return stimEmojiHTML(rd);
+  if(rd.type==="pattern"){
+    var h='<span class="seq" data-stim-picto="1">';
+    rd.seq.forEach(function(k){
+      h+='<img alt="" data-term="'+OPTS[k].ar[1][0]+'" hidden>';
+    });
+    h+='<span class="seq-q'+(state.placed?" done":"")+'">'+
+      (state.placed?OPTS[rd.answer].emoji:"?")+'</span></span>';
+    return h;
+  }
+  var px=rd.type==="size"?SIZE_PX[rd.answer]:116;
+  var inner='<img class="picto-stim" alt="" data-term="regalo" hidden '+
+    'style="width:'+px+'px;height:'+px+'px">';
+  if(rd.type==="color")
+    inner='<span class="color-ring" style="background:'+COLORS[rd.answer]+'33;'+
+      'border:6px solid '+COLORS[rd.answer]+'">'+inner+'</span>';
+  var badge=rd.type==="who"?
+    '<span class="badge" aria-hidden="true">'+OPTS[rd.answer].emoji+'</span>':"";
+  return '<span class="gift-wrap" data-stim-picto="1">'+inner+badge+'</span>';
+}
+
+/* ================= RENDER XERAL ================= */
+function renderMenu(){
+  var u=L();
+  document.documentElement.lang=state.lang;
+  $("menuTitle").textContent=u.title;
+  $("menuMission").textContent=u.mission;
+  $("labelChar").textContent=u.char;
+  $("labelLevel").textContent=u.level;
+  $("labelLang").textContent=u.lang;
+  $("btnStart").textContent=u.start;
+  $("btnPdfMenu").textContent=u.pdf;
+  $("btnPdfFinal").textContent=u.pdf;
+  $("btnPdfSettings").textContent=u.pdf;
+  var bp=$("bestPill");
+  if(state.best>0){bp.hidden=false;bp.textContent=u.best+": "+state.best+" "+u.points}
+  else bp.hidden=true;
+  var cr=$("charRow");cr.innerHTML="";
+  CHARS.forEach(function(c,i){
+    var b=document.createElement("button");
+    b.className="char-btn"+(state.char===i?" sel":"");b.textContent=c;
+    b.setAttribute("aria-label",c);
+    b.onclick=function(){state.char=i;renderMenu()};
+    cr.appendChild(b);
+  });
+  var lr=$("levelRow");lr.innerHTML="";
+  u.levels.forEach(function(lv,i){
+    var b=document.createElement("button");
+    b.className="level-btn uc"+(state.level===i+1?" sel":"");
+    b.innerHTML='<span class="lv-name"></span><span class="lv-desc"></span>';
+    b.querySelector(".lv-name").textContent=lv[0];
+    b.querySelector(".lv-desc").textContent=lv[1];
+    b.onclick=function(){state.level=i+1;renderMenu()};
+    lr.appendChild(b);
+  });
+  renderLangChips($("langRow"));
+  renderLangChips($("setLangRow"));
+  renderSettings();
+}
+function renderLangChips(row){
+  row.innerHTML="";
+  LANGS.forEach(function(lg){
+    var b=document.createElement("button");
+    b.className="chip"+(state.lang===lg.code?" sel":"");
+    b.textContent=lg.name;
+    b.onclick=function(){setLang(lg.code)};
+    row.appendChild(b);
+  });
+}
+function setLang(code){
+  if(state.lang===code)return;
+  state.lang=code;
+  renderMenu();
+  if(state.screen==="game")renderRound(false);      /* non borra o progreso */
+  if(state.screen==="final")renderFinal();
+}
+function renderSettings(){
+  var u=L();
+  $("settingsTitle").textContent=u.settings;
+  $("setLangLabel").textContent=u.lang;
+  $("setCaseLabel").textContent=u.caseLabel;
+  $("setFontLabel").textContent=u.fontLabel;
+  $("setImgLabel").textContent=u.imgLabel;
+  $("btnCloseSettings").textContent=u.close;
+  var sc=$("segCase").children;
+  sc[0].textContent=u.caseNormal;sc[1].textContent=u.caseUpper;
+  sc[0].classList.toggle("sel",!state.upper);sc[1].classList.toggle("sel",state.upper);
+  var sf=$("segFont").children;
+  sf[0].textContent=u.fontNormal;
+  sf[0].classList.toggle("sel",!state.playwrite);sf[1].classList.toggle("sel",state.playwrite);
+  var si=$("segImg").children;
+  si[0].textContent="😀 "+u.imgEmoji;
+  si[0].classList.toggle("sel",state.images==="emoji");
+  si[1].classList.toggle("sel",state.images==="arasaac");
+  document.body.classList.toggle("upper",state.upper);
+  document.body.classList.toggle("playwrite",state.playwrite);
+}
+function applySettingsChange(){
+  renderSettings();renderMenu();
+  if(state.screen==="game")renderRound(false);
+  if(state.screen==="final")renderFinal();
+}
+function showScreen(name){
+  state.screen=name;
+  $("screenMenu").hidden=name!=="menu";
+  $("screenGame").hidden=name!=="game";
+  $("screenFinal").hidden=name!=="final";
+  window.scrollTo(0,0);
+}
+
+/* ================= XOGO ================= */
+function startGame(){
+  state.rounds=buildRounds(state.level);
+  /* mestura dentro de cada bloque de 4: variedade sen perder a
+     dificultade crecente bloque a bloque */
+  state.order=[];
+  for(var b=0;b<5;b++){
+    var block=shuffle([b*4,b*4+1,b*4+2,b*4+3]);
+    state.order=state.order.concat(block);
+  }
+  state.round=0;state.points=0;state.stars=0;state.streak=0;state.missed=[];
+  showScreen("game");
+  setupRound();
+}
+function setupRound(){
+  var rd=currentRound();
+  state.options=shuffle(rd.options);
+  state.disabled={};state.attempts=0;state.solved=false;state.locked=false;
+  state.giftTaken=false;state.sackFilled=false;state.placed=false;
+  resetArm();
+  renderRound(true);
+  /* o agasallo chega pola cinta de madeira */
+  var bg=$("beltGift");
+  bg.classList.remove("arrive");void bg.offsetWidth;bg.classList.add("arrive");
+  speak(L().q[rd.type]);
+}
+function renderRound(clearFeedback){
+  var u=L(),rd=currentRound();
+  $("hudChar").textContent=CHARS[state.char];
+  $("progressFill").style.width=(state.round/20*100)+"%";
+  $("hudRound").textContent=u.round(state.round+1,20);
+  $("hudStars").textContent="⭐ "+state.stars;
+  $("hudPoints").textContent="🏆 "+state.points;
+  var hs=$("hudStreak");
+  if(state.streak>=2){hs.hidden=false;hs.textContent="🔥 "+state.streak}else hs.hidden=true;
+  $("questionText").textContent=u.q[rd.type];
+  var ws=$("workshop");
+  ws.classList.toggle("pattern-mode",rd.type==="pattern");
+  var bg=$("beltGift");
+  bg.style.visibility=state.giftTaken?"hidden":"visible";
+  bg.innerHTML=stimVisualHTML(rd)+'<div><span class="name-plaque uc"></span></div>';
+  bg.querySelector(".name-plaque").textContent=stimLabel(rd);
+  hydratePictos(bg);
+  var sz=$("sackZone"),sl=$("sackLabel");
+  sz.classList.toggle("filled",state.sackFilled);
+  if(state.sackFilled){
+    sl.innerHTML='<div class="drop-visual">'+optVisualHTML(rd.answer)+
+      '</div><div class="drop-text uc"></div>';
+    sl.querySelector(".drop-text").textContent=
+      captionPhrase(rd.answer,state.images==="arasaac");
+    hydratePictos(sl);
+  }else if(state.level===1&&rd.type!=="pattern"){
+    /* N1 Guiado: pista visual fantasma da resposta na etiqueta do saco,
+       sen artigo diante de «Pono aquí» */
+    sl.innerHTML='<div class="drop-ghost" aria-hidden="true">'+optVisualHTML(rd.answer,true)+
+      '</div><div class="drop-q uc"></div>';
+    sl.querySelector(".drop-q").textContent=u.dropQ;
+    hydratePictos(sl);
+  }else{
+    sl.innerHTML='<div class="drop-q uc"></div>';
+    sl.querySelector(".drop-q").textContent=u.dropQ;
+  }
+  /* opcións SEMPRE en fila horizontal */
+  var box=$("options");box.innerHTML="";
+  state.options.forEach(function(key){
+    var b=document.createElement("button");
+    b.className="opt"+(state.disabled[key]?" disabled":"")+
+      ((state.attempts>=2&&key===rd.answer&&!state.solved)?" hint-glow":"");
+    b.setAttribute("data-key",key);
+    b.innerHTML='<span class="opt-visual">'+optVisualHTML(key)+
+      '</span><span class="opt-text uc"></span>';
+    b.querySelector(".opt-text").textContent=
+      captionPhrase(key,state.images==="arasaac");
+    hydratePictos(b);
+    attachPointer(b,key);
+    box.appendChild(b);
+  });
+  if(clearFeedback){var f=$("feedback");f.textContent="";f.className="feedback uc"}
+}
+function setFeedback(text,kind){
+  var f=$("feedback");f.textContent=text;f.className="feedback uc "+(kind||"");
+}
+function confetti(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var colors=["#e75480","#1e9e6a","#2b7bbb","#d99a06","#8b6fd8"];
+  for(var i=0;i<42;i++){
+    var d=document.createElement("div");d.className="confetti";
+    var s=7+Math.random()*7;
+    d.style.width=s+"px";d.style.height=(s*0.6)+"px";
+    d.style.background=colors[i%colors.length];
+    d.style.left=(8+Math.random()*84)+"vw";d.style.top="-20px";
+    document.body.appendChild(d);
+    d.animate([
+      {transform:"translateY(0) rotate(0deg)",opacity:1},
+      {transform:"translateY("+(55+Math.random()*40)+"vh) rotate("+(360+Math.random()*540)+"deg)",opacity:0}
+    ],{duration:1300+Math.random()*900,easing:"cubic-bezier(.2,.7,.4,1)"})
+    .onfinish=(function(el){return function(){el.remove()}})(d);
+  }
+}
+/* ================= BRAZO ROBÓTICO DE MADEIRA =================
+   Animación por fotogramas clave (ombreiro/cóbado/pinza + peza levada),
+   sincronizada coa voz sen cortala: avanzar espera a ambas.
+   Con prefers-reduced-motion a animación acúrtase moito. */
+function reducedMotion(){
+  return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+var ARM_REST={sh:-24,el:52,claw:15}; /* brazo pregado colgando do carro, en repouso no centro do riel */
+function setArm(sh,el,claw,cx,dy){
+  cx=cx||0;dy=dy||0;
+  $("carriage").setAttribute("transform","translate("+cx+" 0)");
+  $("armDrop").setAttribute("transform","translate("+cx+" "+dy+")");
+  $("dropRod").setAttribute("height",String(14+dy));
+  $("chainL").setAttribute("y2",String(100+dy));
+  $("chainR").setAttribute("y2",String(100+dy));
+  $("armShoulder").setAttribute("transform","rotate("+sh+" 160 88)");
+  $("armElbow").setAttribute("transform","rotate("+el+" 160 166)");
+  $("clawL").setAttribute("transform","rotate("+(-claw)+" 160 240)");
+  $("clawR").setAttribute("transform","rotate("+claw+" 160 240)");
+  $("gearMain").setAttribute("transform","rotate("+(sh*2.6+cx*1.3)+" 160 88)");
+  $("gearElbow").setAttribute("transform","rotate("+(-(sh+el)*3.4)+" 160 166)");
+  $("wheelL").setAttribute("transform","rotate("+(cx*2.4)+" 132 30)");
+  $("wheelR").setAttribute("transform","rotate("+(cx*2.4)+" 188 30)");
+  $("gearSideL").setAttribute("transform","rotate("+(-cx*3)+" 112 58)");
+  $("gearSideR").setAttribute("transform","rotate("+(-cx*3)+" 208 58)");
+}
+function resetArm(){
+  setArm(ARM_REST.sh,ARM_REST.el,ARM_REST.claw,0,0);
+  $("steam").setAttribute("opacity","0");
+  var c=document.querySelector(".carried");if(c)c.remove();
+}
+function rectCenter(el){
+  var r=el.getBoundingClientRect();
+  return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height,
+          top:r.top,left:r.left,right:r.right,bottom:r.bottom};
+}
+/* desprazamento do carro polo riel (cx) e baixada telescópica (dy),
+   en unidades do SVG, para que a pinza estendida chegue a un punto */
+function armTarget(pt){
+  var r=$("armSvg").getBoundingClientRect();
+  var scale=(r.width/320)||1;
+  var x0=r.left+160*scale,y0=r.top+266*scale; /* pinza co brazo estendido no centro */
+  return {cx:(pt.x-x0)/scale,dy:Math.max(0,(pt.y-y0)/scale),
+          dyPx:Math.max(0,pt.y-y0),x:x0,y:y0};
+}
+function steamPuff(strength){
+  var g=$("steam");
+  g.setAttribute("opacity",String(strength));
+  g.setAttribute("transform","translate(0 "+(-strength*16)+")");
+}
+/* liña de tempo: frames [{t,sh,el,claw,x,y,scale,opacity,gx}], eventos [{t,fn}] */
+function runTimeline(duration,frames,events,carried){
+  return new Promise(function(resolve){
+    var start=null,fired={};
+    function frameAt(p){
+      var a=frames[0],b=frames[frames.length-1];
+      for(var i=0;i<frames.length-1;i++){
+        if(p>=frames[i].t&&p<=frames[i+1].t){a=frames[i];b=frames[i+1];break}
+      }
+      var span=(b.t-a.t)||1,u=Math.max(0,Math.min(1,(p-a.t)/span));
+      u=u*u*(3-2*u); /* suavizado */
+      var out={};
+      ["sh","el","claw","cx","dy","x","y","scale","opacity","gx"].forEach(function(k){
+        var va=(a[k]!==undefined?a[k]:0),vb=(b[k]!==undefined?b[k]:va);
+        out[k]=va+(vb-va)*u;
+      });
+      return out;
+    }
+    function step(ts){
+      if(start===null)start=ts;
+      var p=Math.min(1,(ts-start)/duration);
+      var f=frameAt(p);
+      setArm(f.sh,f.el,f.claw,f.cx,f.dy);
+      steamPuff(p>0.06&&p<0.94?0.35+0.4*Math.abs(Math.sin(p*Math.PI*3)):0);
+      if(carried){
+        carried.style.left=f.x+"px";carried.style.top=f.y+"px";
+        carried.style.opacity=f.opacity;
+        carried.style.transform="translate(-50%,-50%) scale("+f.scale+")";
+      }
+      if(f.gx!==undefined)$("beltGift").style.transform="translateX("+f.gx+"px)";
+      (events||[]).forEach(function(ev,i){
+        if(p>=ev.t&&!fired[i]){fired[i]=1;try{ev.fn()}catch(e){}}
+      });
+      if(p<1)requestAnimationFrame(step);
+      else{
+        steamPuff(0);
+        $("beltGift").style.transform="";
+        resolve();
+      }
+    }
+    requestAnimationFrame(step);
+  });
+}
+function makeCarried(html,w){
+  var d=document.createElement("div");
+  d.className="carried";d.style.width=w+"px";d.style.opacity="0";
+  d.innerHTML=html;document.body.appendChild(d);
+  hydratePictos(d);
+  return d;
+}
+/* acerto: o carro corre polo riel do teito, o brazo desenvólvese e baixa,
+   agarra o agasallo da cinta, súbeo, o carro desprázase ao saco e sótao dentro;
+   nas series baixa a peza elixida e colócaa no oco da fita */
+function animateCorrect(rd,cardEl){
+  var T=reducedMotion()?520:2450;
+  var ws=rectCenter($("workshop"));
+  var R=ARM_REST;
+  if(rd.type==="pattern"){
+    var slotEl=document.querySelector("#beltGift .seq-q");
+    var slot=slotEl?rectCenter(slotEl):{x:ws.x,y:ws.y};
+    var tgt=armTarget(slot);
+    var piece=makeCarried(optVisualHTML(rd.answer),84);
+    var frames=[
+      {t:0,sh:R.sh,el:R.el,claw:15,cx:0,dy:0,x:tgt.x,y:tgt.y,scale:.9,opacity:0},
+      {t:.14,sh:0,el:0,claw:19,cx:0,dy:0,x:tgt.x,y:tgt.y,scale:.9,opacity:0},
+      {t:.2,sh:0,el:0,claw:3,cx:0,dy:0,x:tgt.x,y:tgt.y,scale:.95,opacity:1},
+      {t:.38,sh:(tgt.cx<0?-7:7),el:9,claw:3,cx:tgt.cx,dy:0,x:slot.x,y:tgt.y,scale:1,opacity:1},
+      {t:.48,sh:0,el:0,claw:3,cx:tgt.cx,dy:0,x:slot.x,y:tgt.y,scale:1,opacity:1},
+      {t:.68,sh:0,el:0,claw:3,cx:tgt.cx,dy:tgt.dy,x:slot.x,y:slot.y,scale:1,opacity:1},
+      {t:.76,sh:0,el:0,claw:19,cx:tgt.cx,dy:tgt.dy,x:slot.x,y:slot.y,scale:.92,opacity:1},
+      {t:.84,sh:-10,el:24,claw:16,cx:tgt.cx,dy:0,x:slot.x,y:slot.y,scale:.92,opacity:0},
+      {t:1,sh:R.sh,el:R.el,claw:15,cx:0,dy:0,x:slot.x,y:slot.y,scale:.92,opacity:0}
+    ];
+    return runTimeline(T,frames,[
+      {t:.77,fn:function(){
+        state.placed=true;renderRound(false);confetti();
+      }}
+    ],piece).then(function(){piece.remove();renderRound(false)});
+  }
+  var giftEl=$("beltGift").querySelector(".gift-wrap")||$("beltGift");
+  var gift=rectCenter(giftEl);
+  var sack=rectCenter($("sackZone"));
+  var mouth={x:sack.x,y:sack.top+44};
+  var tgtG=armTarget({x:gift.x,y:gift.y-8});
+  var tgtS=armTarget(mouth);
+  var carried=makeCarried(
+    giftEl.cloneNode(true).outerHTML,Math.max(64,gift.w));
+  var liftY=gift.y-tgtG.dyPx,overSackY=mouth.y-tgtS.dyPx;
+  var frames2=[
+    {t:0,sh:R.sh,el:R.el,claw:15,cx:0,dy:0,x:gift.x,y:gift.y,scale:1,opacity:0},
+    {t:.16,sh:0,el:0,claw:19,cx:tgtG.cx,dy:0,x:gift.x,y:gift.y,scale:1,opacity:0},
+    {t:.3,sh:0,el:0,claw:19,cx:tgtG.cx,dy:tgtG.dy,x:gift.x,y:gift.y,scale:1,opacity:0},
+    {t:.36,sh:0,el:0,claw:3,cx:tgtG.cx,dy:tgtG.dy,x:gift.x,y:gift.y,scale:1,opacity:0},
+    {t:.39,sh:0,el:0,claw:3,cx:tgtG.cx,dy:tgtG.dy,x:gift.x,y:gift.y,scale:1,opacity:1},
+    {t:.52,sh:0,el:0,claw:3,cx:tgtG.cx,dy:0,x:gift.x,y:liftY,scale:1,opacity:1},
+    {t:.61,sh:7,el:9,claw:3,cx:(tgtG.cx+tgtS.cx)/2,dy:0,x:(gift.x+mouth.x)/2,y:(liftY+overSackY)/2,scale:1,opacity:1},
+    {t:.7,sh:0,el:0,claw:3,cx:tgtS.cx,dy:0,x:mouth.x,y:overSackY,scale:1,opacity:1},
+    {t:.82,sh:0,el:0,claw:3,cx:tgtS.cx,dy:tgtS.dy,x:mouth.x,y:mouth.y+6,scale:.92,opacity:1},
+    {t:.88,sh:0,el:0,claw:19,cx:tgtS.cx,dy:tgtS.dy,x:mouth.x,y:mouth.y+34,scale:.55,opacity:.9},
+    {t:.94,sh:-10,el:24,claw:16,cx:tgtS.cx,dy:0,x:mouth.x,y:mouth.y+34,scale:.45,opacity:0},
+    {t:1,sh:R.sh,el:R.el,claw:15,cx:0,dy:0,x:mouth.x,y:mouth.y+34,scale:.45,opacity:0}
+  ];
+  return runTimeline(T,frames2,[
+    {t:.375,fn:function(){
+      state.giftTaken=true;$("beltGift").style.visibility="hidden";
+    }},
+    {t:.885,fn:function(){
+      state.sackFilled=true;renderRound(false);confetti();
+    }}
+  ],carried).then(function(){carried.remove();renderRound(false)});
+}
+/* fallo: o carro achégase e o brazo baixa un pouco, dubida coa pinza
+   e volve ao centro do riel sen agarrar nin soltar o agasallo */
+function animateDoubt(rd){
+  var T=reducedMotion()?380:1250;
+  var ws=rectCenter($("workshop"));
+  var target=rd.type==="pattern"
+    ?(function(){var q=document.querySelector("#beltGift .seq-q");
+        return q?rectCenter(q):{x:ws.x,y:ws.y}})()
+    :rectCenter($("beltGift").querySelector(".gift-wrap")||$("beltGift"));
+  var tgt=armTarget({x:target.x,y:target.y-8});
+  var R=ARM_REST;
+  var frames=[
+    {t:0,sh:R.sh,el:R.el,claw:15,cx:0,dy:0,gx:0},
+    {t:.3,sh:0,el:0,claw:19,cx:tgt.cx*.94,dy:tgt.dy*.45,gx:0},
+    {t:.46,sh:6,el:6,claw:7,cx:tgt.cx*.94-6,dy:tgt.dy*.55,gx:-4},
+    {t:.62,sh:-5,el:-4,claw:18,cx:tgt.cx*.9+5,dy:tgt.dy*.5,gx:3},
+    {t:.8,sh:-12,el:26,claw:15,cx:tgt.cx*.35,dy:0,gx:0},
+    {t:1,sh:R.sh,el:R.el,claw:15,cx:0,dy:0,gx:0}
+  ];
+  return runTimeline(T,frames,[],null);
+}
+function attempt(key,cardEl){
+  if(state.locked||state.solved||state.disabled[key])return;
+  var rd=currentRound(),u=L();
+  if(key===rd.answer){
+    state.solved=true;state.locked=true;
+    var first=state.attempts===0;
+    if(first){state.stars++;state.streak++}else state.streak=0;
+    state.points+=first?10:(state.attempts===1?5:2);
+    $("progressFill").style.width=((state.round+1)/20*100)+"%";
+    if(cardEl)cardEl.classList.add("pop");
+    var praise=u.praise[Math.floor(Math.random()*u.praise.length)];
+    setFeedback(praise+" "+sentenceFor(rd),"good");
+    /* o brazo leva o agasallo ao saco (ou coloca a peza na serie);
+       avanzar só cando rematen a animación E a voz, sen cortar ningunha */
+    var anim=animateCorrect(rd,cardEl);
+    var voice=speak(praise+" "+sentenceFor(rd));
+    Promise.all([anim,voice]).then(function(){
+      state.locked=false;
+      if(state.round>=19){finishGame()}
+      else{state.round++;setupRound()}
+    });
+  }else{
+    state.attempts++;state.streak=0;
+    state.disabled[key]=true;
+    if(state.missed.indexOf(state.order[state.round])<0)
+      state.missed.push(state.order[state.round]);
+    if(cardEl){cardEl.classList.add("shake")}
+    state.locked=true;
+    var msg=u.wrong;
+    if(state.attempts>=2)msg=u.hint+sentenceFor(rd);
+    setFeedback(msg,"bad");
+    /* o brazo dubida e volve sen soltar o agasallo; reintento despois */
+    var anim=animateDoubt(rd);
+    setTimeout(function(){renderRound(false);setFeedback(msg,"bad")},480);
+    Promise.all([anim,speak(msg)]).then(function(){state.locked=false});
+  }
+  $("hudStars").textContent="⭐ "+state.stars;
+  $("hudPoints").textContent="🏆 "+state.points;
+  var hs=$("hudStreak");
+  if(state.streak>=2){hs.hidden=false;hs.textContent="🔥 "+state.streak}else hs.hidden=true;
+}
+/* pulsar ou arrastrar (rato e táctil, Pointer Events) */
+function attachPointer(el,key){
+  var startX=0,startY=0,dragging=false,ghost=null,pid=null;
+  el.addEventListener("pointerdown",function(e){
+    if(state.locked||state.solved||state.disabled[key])return;
+    pid=e.pointerId;startX=e.clientX;startY=e.clientY;dragging=false;
+    try{el.setPointerCapture(pid)}catch(err){}
+  });
+  el.addEventListener("pointermove",function(e){
+    if(e.pointerId!==pid)return;
+    var dx=e.clientX-startX,dy=e.clientY-startY;
+    if(!dragging&&Math.hypot(dx,dy)>10){
+      dragging=true;
+      var r=el.getBoundingClientRect();
+      ghost=el.cloneNode(true);
+      ghost.className="opt drag-ghost";
+      ghost.style.width=r.width+"px";ghost.style.height=r.height+"px";
+      ghost.style.left=r.left+"px";ghost.style.top=r.top+"px";
+      ghost._dx=startX-r.left;ghost._dy=startY-r.top;
+      document.body.appendChild(ghost);
+      el.style.opacity=".35";
+    }
+    if(dragging&&ghost){
+      ghost.style.left=(e.clientX-ghost._dx)+"px";
+      ghost.style.top=(e.clientY-ghost._dy)+"px";
+      var dz=$("workshop"),zr=dz.getBoundingClientRect();
+      $("sackZone").classList.toggle("over",
+        e.clientX>=zr.left&&e.clientX<=zr.right&&e.clientY>=zr.top&&e.clientY<=zr.bottom);
+    }
+  });
+  function end(e,cancelled){
+    if(e.pointerId!==pid)return;
+    pid=null;
+    var dz=$("workshop");$("sackZone").classList.remove("over");
+    if(dragging&&ghost){
+      var zr=dz.getBoundingClientRect();
+      var inside=e.clientX>=zr.left&&e.clientX<=zr.right&&e.clientY>=zr.top&&e.clientY<=zr.bottom;
+      ghost.remove();ghost=null;el.style.opacity="";
+      dragging=false;
+      if(inside&&!cancelled)attempt(key,el);
+    }else if(!cancelled){
+      attempt(key,el);   /* pulsación */
+    }
+  }
+  el.addEventListener("pointerup",function(e){end(e,false)});
+  el.addEventListener("pointercancel",function(e){end(e,true)});
+}
+function finishGame(){
+  if(state.points>state.best){
+    state.best=state.points;
+    try{localStorage.setItem("o-taller-do-apalpador-best",String(state.best))}catch(e){}
+  }
+  showScreen("final");
+  renderFinal();
+  renderMenu();
+  confetti();
+}
+function renderFinal(){
+  var u=L();
+  $("finalTitle").textContent=u.finalTitle;
+  var st="";for(var i=0;i<20;i++)st+=i<state.stars?"⭐":"☆";
+  $("finalStars").textContent=st;
+  $("finalScore").textContent=u.stars(state.stars)+" · "+u.score(state.points)+
+    (state.best>0?" · "+u.best+": "+state.best:"");
+  $("nextChallenge").textContent=(state.missed.length===0?u.perfect+" ":"")+u.next(state.level);
+  $("btnAgain").textContent=u.again;
+  $("btnMenu").textContent=u.menu;
+  var rl=$("reviewLabel"),list=$("reviewList");
+  list.innerHTML="";
+  if(state.missed.length){
+    rl.hidden=false;rl.textContent=u.review;
+    state.missed.forEach(function(ri){
+      var rd=state.rounds[ri];
+      var d=document.createElement("div");d.className="review-item";
+      d.innerHTML='<span class="r-visual">'+optVisualHTML(rd.answer,true)+
+        '</span><span class="r-text uc"></span>';
+      d.querySelector(".r-text").textContent=stimLabel(rd)+" → "+sentenceFor(rd);
+      hydratePictos(d);
+      list.appendChild(d);
+    });
+  }else rl.hidden=true;
+}
+
+/* ================= PDF A4 (lenzo directo, 1 páxina) ================= */
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wrapLines(ctx,text,maxW){
+  var words=text.split(/\s+/),lines=[],cur="";
+  words.forEach(function(w){
+    var t=cur?cur+" "+w:w;
+    if(ctx.measureText(t).width<=maxW||!cur)cur=t;
+    else{lines.push(cur);cur=w}
+  });
+  if(cur)lines.push(cur);
+  return lines;
+}
+/* debuxa texto centrado en (cx,cy) encollendo ata caber en maxW x maxH */
+function drawFitted(ctx,text,cx,cy,maxW,maxH,base,family,weight,color){
+  var size=base,lines=[],lh=0;
+  while(size>13){
+    ctx.font=weight+" "+size+"px "+family;
+    lines=wrapLines(ctx,text,maxW);
+    lh=size*(state.playwrite?1.55:1.28);
+    var widest=0;lines.forEach(function(l){widest=Math.max(widest,ctx.measureText(l).width)});
+    if(widest<=maxW&&lines.length*lh<=maxH)break;
+    size-=2;
+  }
+  ctx.font=weight+" "+size+"px "+family;
+  ctx.fillStyle=color;ctx.textAlign="center";ctx.textBaseline="middle";
+  var y=cy-(lines.length-1)*lh/2;
+  lines.forEach(function(l){ctx.fillText(l,cx,y);y+=lh});
+  return size;
+}
+function loadImg(url){
+  return new Promise(function(res){
+    if(!url){res(null);return}
+    var img=new Image();img.crossOrigin="anonymous";
+    var done=false;
+    var to=setTimeout(function(){if(!done){done=true;res(null)}},5000);
+    img.onload=function(){if(!done){done=true;clearTimeout(to);res(img)}};
+    img.onerror=function(){if(!done){done=true;clearTimeout(to);res(null)}};
+    img.src=url;
+  });
+}
+function drawContain(ctx,img,cx,cy,box){
+  var s=Math.min(box/img.width,box/img.height);
+  var w=img.width*s,h=img.height*s;
+  ctx.drawImage(img,cx-w/2,cy-h/2,w,h);
+}
+function drawEmoji(ctx,emoji,cx,cy,size){
+  ctx.font=size+"px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(emoji,cx,cy);
+}
+function drawGiftCanvas(ctx,cx,cy,px,colorKey){
+  var c=COLORS[colorKey]||COLORS.neutral,u=px/100,x=cx-px/2,y=cy-px/2;
+  ctx.fillStyle="#ffd166";
+  ctx.beginPath();ctx.ellipse(x+38*u,y+16*u,13*u,8*u,-0.42,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(x+62*u,y+16*u,13*u,8*u,0.42,0,7);ctx.fill();
+  ctx.fillStyle=c;rr(ctx,x+14*u,y+26*u,72*u,16*u,5*u);ctx.fill();
+  ctx.globalAlpha=0.82;rr(ctx,x+19*u,y+42*u,62*u,50*u,5*u);ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle="#ffd166";ctx.fillRect(x+44*u,y+26*u,12*u,66*u);
+  ctx.fillStyle="#f2b705";ctx.beginPath();ctx.arc(x+50*u,y+19*u,6*u,0,7);ctx.fill();
+}
+/* estímulo no PDF: imaxe orixinal 20% máis pequena, axustada á cela */
+function drawStimPdf(ctx,rd,cx,cy,pictoImgs,w,h){
+  var giftImg=pictoImgs["regalo"];
+  if(rd.type==="pattern"){
+    var items=rd.seq.concat(["?"]),step=Math.min(40,w/items.length);
+    var sx=cx-(items.length-1)*step/2;
+    items.forEach(function(k,i){
+      if(k==="?"){drawEmoji(ctx,"❓",sx+i*step,cy,Math.min(34,step*0.85));return}
+      var img=pictoImgs[OPTS[k].ar[1][0]];
+      if(state.images==="arasaac"&&img)drawContain(ctx,img,sx+i*step,cy,step*0.92);
+      else drawEmoji(ctx,OPTS[k].emoji,sx+i*step,cy,Math.min(36,step*0.88));
+    });
+    return;
+  }
+  if(rd.type==="size"){
+    var px={xbig:86,big:74,med:60,small:46,xsmall:34}[rd.answer]||60;
+    px=Math.min(px,h);
+    if(state.images==="arasaac"&&giftImg)drawContain(ctx,giftImg,cx,cy,px);
+    else drawGiftCanvas(ctx,cx,cy,px,"neutral");
+    return;
+  }
+  if(rd.type==="color"){
+    var px2=Math.min(76,h);
+    if(state.images==="arasaac"&&giftImg){
+      ctx.fillStyle=COLORS[rd.answer]+"33";
+      ctx.beginPath();ctx.arc(cx,cy,px2*0.58,0,7);ctx.fill();
+      ctx.strokeStyle=COLORS[rd.answer];ctx.lineWidth=5;
+      ctx.beginPath();ctx.arc(cx,cy,px2*0.58,0,7);ctx.stroke();
+      drawContain(ctx,giftImg,cx,cy,px2*0.88);
+    }else drawGiftCanvas(ctx,cx,cy,px2,rd.answer);
+    return;
+  }
+  /* who */
+  var px3=Math.min(76,h);
+  if(state.images==="arasaac"&&giftImg)drawContain(ctx,giftImg,cx,cy,px3);
+  else drawGiftCanvas(ctx,cx,cy,px3,"neutral");
+  ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(cx+36,cy+30,23,0,7);ctx.fill();
+  ctx.strokeStyle="#b97e04";ctx.lineWidth=4;ctx.stroke();
+  drawEmoji(ctx,OPTS[rd.answer].emoji,cx+36,cy+32,30);
+}
+async function makePdf(){
+  var u=L();
+  try{
+    /* esperar ás fontes reais */
+    if(document.fonts&&document.fonts.load){
+      await Promise.race([
+        Promise.all([
+          document.fonts.load('700 60px "Fredoka"'),
+          document.fonts.load('600 40px "Fredoka"'),
+          document.fonts.load('400 40px "Playwrite ES"'),
+          document.fonts.load('600 40px "Playwrite ES"')
+        ]),
+        new Promise(function(r){setTimeout(r,3500)})
+      ]);
+    }
+    var pictoImgs={};
+    if(state.images==="arasaac"){
+      await preloadArasaac();
+      var terms=allArTerms();
+      var loaded=await Promise.all(terms.map(function(t){return loadImg(arasaacCache[t])}));
+      terms.forEach(function(t,i){pictoImgs[t]=loaded[i]});
+    }
+    var rounds=buildRounds(state.level);
+    var CW=1240,CH=1754,M=56;              /* A4 a 150 dpi */
+    var cv=document.createElement("canvas");cv.width=CW;cv.height=CH;
+    var ctx=cv.getContext("2d");
+    var family=state.playwrite?'"Playwrite ES","Fredoka",cursive':'"Fredoka","Comic Sans MS",sans-serif';
+    ctx.fillStyle="#fdf3e3";ctx.fillRect(0,0,CW,CH);
+    /* título: en Playwrite algo máis pequeno para non tocar as instrucións */
+    drawFitted(ctx,caseText("🎁 "+u.pdfTitle),CW/2,62,CW-2*M-40,88,
+      state.playwrite?48:58,family,"700","#43307a");
+    drawFitted(ctx,caseText(u.pdfInstr),CW/2,124,CW-2*M-30,56,
+      state.playwrite?34:32,family,"600","#655a8f");
+    /* grella das 20 actividades co seu oco: 4 columnas x 5 filas */
+    var gridTop=156,colW=(CW-2*M-3*14)/4,rowH=166,gapY=12;
+    for(var i=0;i<20;i++){
+      var rd=rounds[i],col=i%4,row=Math.floor(i/4);
+      var x=M+col*(colW+14),y=gridTop+row*(rowH+gapY);
+      ctx.fillStyle="#ffffff";rr(ctx,x,y,colW,rowH,22);ctx.fill();
+      ctx.strokeStyle="#ead9bd";ctx.lineWidth=3;rr(ctx,x,y,colW,rowH,22);ctx.stroke();
+      /* número da actividade */
+      ctx.fillStyle="#ffe9a8";ctx.beginPath();ctx.arc(x+24,y+24,17,0,7);ctx.fill();
+      ctx.strokeStyle="#b97e04";ctx.lineWidth=2.5;ctx.stroke();
+      ctx.fillStyle="#7a5200";ctx.font="700 21px "+family;
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(String(i+1),x+24,y+25);
+      drawStimPdf(ctx,rd,x+colW/2+(rd.type==="pattern"?14:0),y+46,pictoImgs,colW-(rd.type==="pattern"?58:30),86);
+      drawFitted(ctx,caseText(stimLabel(rd)),x+colW/2,y+104,colW-28,44,
+        state.playwrite?31:30,family,"600","#43307a");
+      var gx=x+46,gw=colW-92,gy=y+124,gh=34;
+      ctx.fillStyle="#eef7ff";rr(ctx,gx,gy,gw,gh,14);ctx.fill();
+      ctx.strokeStyle="#2470a8";ctx.lineWidth=3.5;ctx.setLineDash([11,8]);
+      rr(ctx,gx,gy,gw,gh,14);ctx.stroke();ctx.setLineDash([]);
+      drawEmoji(ctx,"❓",gx+gw/2,gy+gh/2,24);
+    }
+    var gridBottom=gridTop+5*rowH+4*gapY;
+    /* sección recortable: as 20 respostas, 5 columnas x 4 filas */
+    var cutLabelY=gridBottom+40;
+    ctx.strokeStyle="#d94f7e";ctx.lineWidth=3;ctx.setLineDash([16,12]);
+    ctx.beginPath();ctx.moveTo(M,cutLabelY-28);ctx.lineTo(CW-M,cutLabelY-28);ctx.stroke();
+    ctx.setLineDash([]);
+    drawFitted(ctx,caseText(u.pdfCut),CW/2,cutLabelY,CW-2*M-30,48,
+      state.playwrite?33:31,family,"700","#d94f7e");
+    var cutTop=cutLabelY+32,cutW=(CW-2*M-4*14)/5,cutH=136;
+    var cutOrder=shuffle(rounds.map(function(r){return r.answer}));
+    for(var k=0;k<20;k++){
+      var key=cutOrder[k],cc=k%5,cr2=Math.floor(k/5);
+      var cx2=M+cc*(cutW+14),cy2=cutTop+cr2*(cutH+12);
+      ctx.fillStyle="#ffffff";rr(ctx,cx2,cy2,cutW,cutH,18);ctx.fill();
+      ctx.strokeStyle="#8b6fd8";ctx.lineWidth=3.5;ctx.setLineDash([11,8]);
+      rr(ctx,cx2,cy2,cutW,cutH,18);ctx.stroke();ctx.setLineDash([]);
+      /* resposta: imaxe 20% máis pequena (56 -> 45) ou pictogramas
+         na mesma proporción */
+      var toks=OPTS[key].ar,hasPicto=state.images==="arasaac"&&
+        toks.some(function(t){return !!pictoImgs[t[0]]});
+      if(hasPicto){
+        /* artigos como texto no idioma elixido, normal/MAIÚSCULAS e
+           tipografía segundo axustes (en euskera non se debuxa artigo) */
+        var ph=45,widths=[],total=0,entries=[];
+        var artSize=state.playwrite?27:24;
+        toks.forEach(function(t){
+          if(isArticleToken(t[0])){
+            var art=caseText(articleFor(t[0],key));
+            if(art)entries.push({text:art});
+          }else entries.push({term:t[0],text:t[0]});
+        });
+        ctx.font="700 "+artSize+"px "+family;
+        entries.forEach(function(en){
+          var w=(en.term&&pictoImgs[en.term])?ph:(ctx.measureText(en.text).width+8);
+          widths.push(w);total+=w+4;
+        });
+        total-=4;
+        if(total>cutW-18){ /* encolle a tira enteira se non cabe */
+          var sc=(cutW-18)/total;ph=Math.floor(ph*sc);
+          widths=widths.map(function(w){return w*sc});total=cutW-18;
+        }
+        var sx2=cx2+cutW/2-total/2;
+        entries.forEach(function(en,ti){
+          if(en.term&&pictoImgs[en.term])drawContain(ctx,pictoImgs[en.term],sx2+widths[ti]/2,cy2+36,ph);
+          else{ctx.fillStyle="#43307a";ctx.font="700 "+artSize+"px "+family;
+            ctx.textAlign="center";ctx.textBaseline="middle";
+            ctx.fillText(en.text,sx2+widths[ti]/2,cy2+36);}
+          sx2+=widths[ti]+4;
+        });
+      }else if(OPTS[key].gift){
+        drawGiftCanvas(ctx,cx2+cutW/2,cy2+36,46,key);
+      }else{
+        var epx=BOX_PX[key]?Math.max(26,Math.round(BOX_PX[key]*0.8)):45;
+        drawEmoji(ctx,OPTS[key].emoji,cx2+cutW/2,cy2+36,epx);
+      }
+      /* coa tira de pictogramas o artigo xa vai nela: o pé non o repite;
+         sen pictogramas o pé leva a frase completa */
+      drawFitted(ctx,caseText(captionPhrase(key,hasPicto)),cx2+cutW/2,cy2+96,cutW-22,70,
+        state.playwrite?32:30,family,"600","#43307a");
+    }
+    /* comprobación anti-branco */
+    var data=ctx.getImageData(0,0,CW,CH).data,nonBg=0;
+    for(var p=0;p<data.length;p+=160){
+      if(Math.abs(data[p]-253)>14||Math.abs(data[p+1]-243)>14||Math.abs(data[p+2]-227)>14)nonBg++;
+    }
+    if(nonBg<400)throw new Error("blank");
+    var jpeg=cv.toDataURL("image/jpeg",0.92);
+    var blob=jpegToPdf(jpeg,CW,CH);
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="o-taller-do-apalpador-"+state.lang+".pdf";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  }catch(e){
+    if(window.console)console.error("PDF:",e);
+    toast(u.pdfError);
+  }
+}
+/* PDF dunha páxina A4 (595x842 pt) co lenzo a páxina completa */
+function jpegToPdf(dataUrl,imgW,imgH){
+  var b64=dataUrl.split(",")[1],bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  var enc=new TextEncoder(),parts=[],offsets=[],pos=0;
+  function push(x){var b=typeof x==="string"?enc.encode(x):x;parts.push(b);pos+=b.length}
+  function obj(n){offsets[n]=pos;push(n+" 0 obj\n")}
+  push("%PDF-1.4\n");
+  obj(1);push("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  obj(2);push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  obj(3);push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "+
+    "/Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+  obj(4);push("<< /Type /XObject /Subtype /Image /Width "+imgW+" /Height "+imgH+
+    " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+
+    bytes.length+" >>\nstream\n");
+  push(bytes);push("\nendstream\nendobj\n");
+  var content="q 595 0 0 842 0 0 cm /Im1 Do Q\n";
+  obj(5);push("<< /Length "+content.length+" >>\nstream\n"+content+"endstream\nendobj\n");
+  var xref=pos;
+  push("xref\n0 6\n0000000000 65535 f \n");
+  for(var n=1;n<=5;n++)push(("0000000000"+offsets[n]).slice(-10)+" 00000 n \n");
+  push("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});
+}
+
+/* ================= CONEXIÓNS ================= */
+$("btnStart").onclick=startGame;
+$("btnAgain").onclick=startGame;
+$("btnMenu").onclick=function(){showScreen("menu");renderMenu()};
+$("btnRepeat").onclick=function(){
+  if(state.screen==="game")speak(L().q[currentRound().type]);
+};
+$("btnSettings").onclick=function(){$("settingsOverlay").classList.add("open");renderSettings();renderLangChips($("setLangRow"))};
+$("btnCloseSettings").onclick=function(){$("settingsOverlay").classList.remove("open")};
+$("settingsOverlay").addEventListener("click",function(e){
+  if(e.target===this)this.classList.remove("open");
+});
+$("segCase").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  state.upper=b.getAttribute("data-val")==="upper";applySettingsChange();
+});
+$("segFont").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  state.playwrite=b.getAttribute("data-val")==="playwrite";applySettingsChange();
+});
+$("segImg").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  state.images=b.getAttribute("data-val");
+  if(state.images==="arasaac")preloadArasaac();
+  applySettingsChange();
+});
+$("btnFull").onclick=function(){
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+};
+["btnPdfMenu","btnPdfFinal","btnPdfSettings"].forEach(function(id){
+  $(id).onclick=function(){makePdf()};
+});
+renderMenu();
+</script>
+</body>
+</html>
