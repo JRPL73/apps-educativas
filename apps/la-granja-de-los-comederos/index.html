@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>La granja de los comederos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#3d348b; --ink-soft:#5a54a6; --card:#ffffff; --accent:#f4845f; --accent2:#2a9d8f;
+  --corral0:#ffe3d3; --corral1:#dcf2d0; --corral2:#fff3bf;
+  --border0:#f4a261; --border1:#74c69d; --border2:#e9c46a;
+  --fs:17px; --ls:0em; --shadow:0 6px 18px rgba(61,52,139,.16);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0; font-family:"Baloo 2","Comic Sans MS",system-ui,sans-serif; color:var(--ink);
+  font-size:var(--fs); letter-spacing:var(--ls);
+  background:linear-gradient(180deg,#bde7f5 0%,#dff6e3 46%,#b7e4a8 47%,#8fd07a 100%);
+  overflow:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+body.playwrite, body.playwrite button, body.playwrite select, body.playwrite textarea, body.playwrite input{
+  font-family:"Playwrite ES","Baloo 2",cursive;
+}
+body.playwrite{--fs-scale:1.12}
+body.hc{--ink:#14103d; --ink-soft:#241d6b; --card:#ffffff; --corral0:#ffd9c2; --corral1:#c8edb4; --corral2:#ffe98a; --border0:#c75109; --border1:#1b7a43; --border2:#9a7400}
+body.hc .corral, body.hc .animal-card, body.hc .panel{border-width:4px}
+button{font:inherit; color:inherit; cursor:pointer; min-height:44px; min-width:44px}
+button:disabled{opacity:.38; cursor:default}
+.corral:disabled{opacity:1}
+:focus-visible{outline:4px solid #4361ee; outline-offset:2px; border-radius:12px}
+#app{height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))); max-width:1120px; margin:0 auto; display:flex; flex-direction:column; padding:8px 12px 10px; position:relative}
+.sun{position:absolute; top:52px; right:26px; font-size:52px; pointer-events:none; filter:drop-shadow(0 0 14px #ffe66d)}
+.cloud{position:absolute; font-size:44px; opacity:.9; pointer-events:none; animation:drift 26s linear infinite alternate}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(46px)}}
+/* ---------- top bar ---------- */
+#topbar{display:flex; align-items:center; gap:10px; z-index:30}
+.icon-btn{
+  width:52px; height:52px; border-radius:50%; border:3px solid #fff; background:var(--card);
+  font-size:26px; display:grid; place-items:center; box-shadow:var(--shadow); flex:0 0 auto; padding:0;
+}
+#progressWrap{flex:1; display:flex; align-items:center; justify-content:center; gap:10px; min-width:0}
+#dots{display:flex; gap:5px; flex-wrap:wrap; justify-content:center}
+.dot{width:13px; height:13px; border-radius:50%; background:#ffffff99; border:2px solid #fff}
+.dot.done{background:var(--accent2)}
+.dot.now{background:var(--accent); transform:scale(1.35)}
+#levelBadge{background:#fff; border-radius:999px; padding:4px 14px; font-weight:800; box-shadow:var(--shadow); white-space:nowrap}
+#countBadge{font-weight:800; background:#ffffffcc; border-radius:999px; padding:4px 12px; white-space:nowrap}
+/* ---------- screens ---------- */
+.screen{flex:1; display:none; flex-direction:column; min-height:0; position:relative; z-index:2}
+.screen.on{display:flex}
+/* start */
+#startScreen{align-items:center; justify-content:center; gap:14px; text-align:center; overflow-y:auto; padding:10px 4px}
+h1{margin:0; font-size:clamp(30px,6vw,52px); line-height:1.08; color:#2b6a4b; text-shadow:0 2px 0 #fff}
+.barn{font-size:clamp(56px,12vw,92px); line-height:1}
+.choose-label{font-weight:800; font-size:1.15em; margin:2px 0 -4px}
+.choice-row{display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+.choice{
+  width:104px; height:104px; border-radius:26px; border:4px solid #fff; background:var(--card);
+  font-size:58px; display:grid; place-items:center; box-shadow:var(--shadow); padding:0;
+  transition:transform .15s;
+}
+.choice.sel{border-color:var(--accent); background:#fff1e8; transform:scale(1.07)}
+.level-row{display:flex; gap:10px; justify-content:center}
+.level-btn{
+  width:58px; height:58px; border-radius:50%; border:4px solid #fff; background:var(--card);
+  font-size:26px; font-weight:800; box-shadow:var(--shadow); padding:0;
+}
+.level-btn.sel{background:var(--accent2); color:#fff; border-color:#fff}
+#playBtn{
+  font-size:1.5em; font-weight:800; color:#fff; background:var(--accent); border:4px solid #fff;
+  border-radius:999px; padding:12px 52px; box-shadow:var(--shadow);
+}
+/* ---------- corrals ---------- */
+#corrals{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:4px}
+.corral{
+  /* Fixed, compact height: the feeders must never grow as animals collect
+     inside them, or they push the animal card off the bottom of the screen.
+     Tall enough for the big name plate plus the collected-animals row. */
+  position:relative; border-radius:22px; border:4px solid; padding:7px 6px 8px;
+  height:clamp(168px,27dvh,212px);
+  display:flex; flex-direction:column; align-items:center; gap:1px; overflow:hidden; text-align:center;
+  box-shadow:var(--shadow); transition:transform .15s, box-shadow .15s;
+}
+.corral.c0{background:var(--corral0); border-color:var(--border0)}
+.corral.c1{background:var(--corral1); border-color:var(--border1)}
+.corral.c2{background:var(--corral2); border-color:var(--border2)}
+.corral::after{ /* fence */
+  content:""; position:absolute; left:0; right:0; bottom:0; height:30%;
+  background:
+    linear-gradient(180deg,transparent 18%,#b08968 18%,#b08968 30%,transparent 30%,transparent 62%,#b08968 62%,#b08968 74%,transparent 74%),
+    repeating-linear-gradient(90deg,#c9a27e 0 14px,transparent 14px 44px);
+  opacity:.55; pointer-events:none;
+}
+/* The feeder reference is ONE big plate inside each feeder, always on top:
+   the category name in large letters, its pictogram/icon large under it,
+   and the food written underneath. It is a real block (never an inline
+   pill), the name may wrap onto two lines instead of being clipped by the
+   feeder's overflow, and it never hides behind the collected animals,
+   which sit in the bottom row. Visible in every level and image mode,
+   with no need to open settings. */
+.corral .sign{
+  display:flex; flex-direction:column; align-items:center; gap:1px;
+  background:#fff; color:var(--ink); border:3px solid; border-radius:18px;
+  padding:6px 4px 5px; z-index:3; width:100%; max-width:100%;
+  flex:0 0 auto; text-align:center; box-shadow:0 3px 8px rgba(61,52,139,.20);
+}
+.corral.c0 .sign{border-color:var(--border0)}
+.corral.c1 .sign{border-color:var(--border1)}
+.corral.c2 .sign{border-color:var(--border2)}
+.corral .sign-name{
+  display:block; width:100%; font-weight:800;
+  font-size:clamp(19px,4.6vw,32px); line-height:1.05;
+  white-space:normal; overflow-wrap:anywhere; text-align:center;
+}
+body.playwrite .corral .sign-name{font-size:clamp(16px,4vw,27px)}
+.corral .bowl{
+  font-size:clamp(34px,7vw,46px); line-height:1; z-index:2; flex:0 0 auto;
+  min-width:64px; height:54px; padding:2px 8px; white-space:nowrap;
+  display:grid; place-items:center;
+}
+.corral .bowl img{height:52px; width:auto; max-width:84px; object-fit:contain; display:block}
+.corral .sign-food{
+  display:block; width:100%; font-weight:800; color:var(--ink-soft);
+  font-size:clamp(13px,3.4vw,17px); line-height:1.1;
+  white-space:normal; overflow-wrap:anywhere; text-align:center;
+}
+/* One single row pinned to the bottom: collected animals can never wrap
+   onto a second row and stretch the feeder. */
+.corral .residents{display:flex; flex-wrap:nowrap; gap:2px; justify-content:center; align-items:flex-end; z-index:2; width:100%; min-height:32px; margin-top:auto; overflow:hidden}
+.resident{font-size:26px; line-height:1; animation:pop .35s ease}
+.resident img{width:30px; height:30px; object-fit:contain; display:block}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.corral.hot{transform:scale(1.035); box-shadow:0 0 0 5px #4361ee, var(--shadow)}
+.corral.scan-on{box-shadow:0 0 0 6px #4361ee, var(--shadow)}
+.corral.help-glow{animation:glow 1s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 7px #ffd166, var(--shadow)}}
+/* ---------- prompt ---------- */
+#promptRow{display:flex; align-items:center; justify-content:center; gap:12px; margin:8px 0 0; z-index:3}
+#promptText{font-size:clamp(22px,4.6vw,34px); font-weight:800; color:#2b6a4b; text-shadow:0 2px 0 #fff; white-space:nowrap}
+.round-btn{
+  width:56px; height:56px; border-radius:50%; border:3px solid #fff; background:var(--card);
+  font-size:27px; display:grid; place-items:center; box-shadow:var(--shadow); padding:0; flex:0 0 auto;
+}
+.round-btn.scan-on{box-shadow:0 0 0 6px #4361ee, var(--shadow)}
+#feedbackText{
+  min-height:1.5em; text-align:center; font-weight:700; font-size:1.12em; color:var(--ink);
+  background:#ffffffd9; border-radius:14px; padding:2px 16px; margin:4px auto 0; max-width:92%;
+  display:none;
+}
+#feedbackText.on{display:block}
+#scanHint{display:none; text-align:center; font-weight:700; background:#4361ee; color:#fff; border-radius:999px; padding:2px 16px; margin:4px auto 0; width:fit-content}
+#scanHint.on{display:block}
+/* ---------- stage / path ---------- */
+/* min-height:0 so a short screen shrinks the stage instead of clipping
+   the animal card below the fold (body overflow is hidden). */
+#stage{flex:1; position:relative; min-height:0}
+#path{
+  position:absolute; left:4%; right:4%; bottom:6%; height:64%;
+  background:radial-gradient(ellipse at 50% 60%, #f2d8a7 0%, #eac98f 55%, transparent 72%);
+  border-radius:50%;
+}
+#farmerBox{position:absolute; left:2%; bottom:6%; text-align:center; z-index:4; background:none; border:none; padding:6px 10px; border-radius:26px; cursor:pointer}
+#farmerBox:disabled{opacity:.85; cursor:default}
+#farmerBox.scan-on{box-shadow:0 0 0 6px #4361ee}
+#helperBubble{
+  position:absolute; top:-8px; right:-2px; background:#fff; border-radius:50%;
+  width:46px; height:46px; display:grid; place-items:center; font-size:24px;
+  box-shadow:var(--shadow); animation:bob 1.8s ease-in-out infinite; pointer-events:none;
+}
+#farmerBox.helping #farmerEmoji{animation:helperWave .5s ease-in-out 4}
+@keyframes helperWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg) scale(1.06)}}
+.corral.discarded .sign-name,.corral.discarded .sign-food{text-decoration:line-through; opacity:.7}
+.corral.discarded .bowl{filter:grayscale(1); opacity:.4}
+.corral.discarded::before{
+  content:"✖"; position:absolute; top:6px; right:6px; z-index:4; width:34px; height:34px;
+  display:grid; place-items:center; background:#fff; color:#b23a48; border-radius:50%;
+  font-size:20px; font-weight:800; box-shadow:0 3px 8px rgba(61,52,139,.25);
+}
+#farmerEmoji{font-size:clamp(56px,min(16vw,17dvh),104px); line-height:1; display:block}
+#companionEmoji{font-size:clamp(32px,min(9vw,9dvh),56px); line-height:1; display:block; margin-top:-14px; animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#animalWrap{position:absolute; left:50%; bottom:12%; transform:translateX(-50%); z-index:5; text-align:center}
+#animalWrap.walking{animation:walkIn 1.15s ease-out}
+@keyframes walkIn{from{transform:translateX(56vw)}to{transform:translateX(-50%)}}
+.animal-card{
+  position:relative; background:var(--card); border:4px solid #fff; border-radius:30px;
+  padding:10px 22px 6px; box-shadow:var(--shadow); cursor:grab; touch-action:none; user-select:none;
+  display:flex; flex-direction:column; align-items:center; min-width:170px;
+}
+.animal-card:active{cursor:grabbing}
+.animal-card .face{font-size:clamp(64px,min(19vw,22dvh),124px); line-height:1.05; display:block; pointer-events:none}
+.animal-card .face img{width:clamp(80px,min(23vw,22dvh),150px); height:clamp(80px,min(23vw,22dvh),150px); object-fit:contain; display:block}
+.animal-card .article-chip{
+  background:var(--accent2); color:#fff; font-weight:800; border-radius:999px; padding:0 14px;
+  font-size:1.05em; letter-spacing:.06em; pointer-events:none;
+}
+.animal-card .word{
+  font-size:clamp(26px,min(7vw,7dvh),44px); font-weight:800; line-height:1.15; white-space:nowrap; pointer-events:none;
+}
+.animal-card .bobbing{animation:bob 1.4s ease-in-out infinite}
+.animal-card.shake .face{animation:shake .55s ease}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-13deg)}75%{transform:rotate(13deg)}}
+.animal-card.eating .face{animation:eat .45s ease 3}
+@keyframes eat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(12px) scale(1.06)}}
+#thought{
+  position:absolute; top:-34px; right:-46px; background:#fff; border-radius:50%; width:74px; height:74px;
+  display:none; place-items:center; font-size:34px; box-shadow:var(--shadow); z-index:6; pointer-events:none;
+}
+#thought::after{content:""; position:absolute; left:-4px; bottom:-2px; width:18px; height:18px; background:#fff; border-radius:50%}
+#thought.on{display:grid}
+.mystery{font-size:clamp(64px,min(19vw,22dvh),124px); line-height:1.05}
+/* confetti */
+.confetti{position:fixed; top:-16px; width:12px; height:18px; border-radius:3px; z-index:80; pointer-events:none; animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108dvh) rotate(660deg); opacity:.15}}
+.pulse{animation:pulse .32s ease}
+@keyframes pulse{40%{transform:scale(1.13)}}
+/* ---------- summary ---------- */
+#summaryScreen{align-items:center; justify-content:flex-start; gap:12px; overflow-y:auto; padding:14px 4px 20px; text-align:center}
+#summaryScreen h2{margin:0; font-size:clamp(30px,6vw,46px); color:#2b6a4b; text-shadow:0 2px 0 #fff}
+#stars{font-size:52px; letter-spacing:8px; line-height:1}
+.sum-cols{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; width:100%; max-width:860px}
+.sum-box{background:#ffffffee; border-radius:22px; padding:12px 16px; flex:1 1 280px; box-shadow:var(--shadow)}
+.sum-box h3{margin:0 0 8px; font-size:1.25em}
+.sum-list{display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
+.sum-item{display:flex; flex-direction:column; align-items:center; background:#f4fbf0; border-radius:16px; padding:6px 10px; min-width:86px}
+.sum-box.review .sum-item{background:#fff6e8}
+.sum-item .face{font-size:44px; line-height:1.1}
+.sum-item .face img{width:52px; height:52px; object-fit:contain; display:block}
+.sum-item .w{font-weight:800; white-space:nowrap}
+.big-btn{
+  font-size:1.3em; font-weight:800; color:#fff; background:var(--accent); border:4px solid #fff;
+  border-radius:999px; padding:10px 40px; box-shadow:var(--shadow);
+}
+.big-btn.secondary{background:var(--accent2)}
+/* ---------- settings ---------- */
+#settingsOverlay{
+  position:fixed; inset:0; background:rgba(43,36,99,.45); z-index:60; display:none;
+}
+#settingsOverlay.on{display:block}
+#settingsPanel{
+  position:absolute; top:0; right:0; bottom:0; width:min(420px,94vw); background:#fdfaff;
+  border-radius:24px 0 0 24px; padding:16px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  overflow-y:auto; box-shadow:-8px 0 30px rgba(0,0,0,.25);
+}
+#settingsPanel h2{margin:0 0 6px; font-size:1.5em}
+.set-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:2px dashed #e6e2f7}
+.set-row label{font-weight:700; flex:1}
+.set-row select{font:inherit; font-weight:700; border:3px solid #d9d2f5; border-radius:12px; padding:6px 8px; background:#fff; max-width:56%}
+.seg{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+.seg button{
+  border:3px solid #d9d2f5; background:#fff; border-radius:999px; padding:5px 14px; font-weight:800;
+}
+.seg button.sel{background:var(--accent2); color:#fff; border-color:var(--accent2)}
+.switch{display:flex; align-items:center; gap:8px; font-weight:800}
+.switch input{width:30px; height:30px; accent-color:var(--accent2); margin:0}
+input[type=range]{width:150px; accent-color:var(--accent); height:36px}
+#customVocab{width:100%; font:inherit; border:3px solid #d9d2f5; border-radius:14px; padding:8px; min-height:96px}
+.help-text{font-size:.88em; color:var(--ink-soft); margin:4px 0}
+#pdfBtn{width:100%; margin-top:14px}
+#closeSettings{position:absolute; top:12px; right:12px}
+#settingsMsg{text-align:center; font-weight:700; min-height:1.4em; color:#b23a48}
+/* reduce motion */
+body.rm *, body.rm *::before, body.rm *::after{animation:none !important; transition:none !important}
+@media (prefers-reduced-motion:reduce){
+  .cloud,#playBtn,#companionEmoji,#helperBubble,.animal-card .bobbing{animation:none}
+}
+@media (max-width:640px){
+  #app{padding:6px 8px 8px}
+  #dots{display:none}
+  #startScreen{gap:8px; justify-content:flex-start; padding-top:4px}
+  .barn{font-size:46px}
+  h1{font-size:31px}
+  .choose-label{font-size:1.02em}
+  .level-btn{width:50px;height:50px;font-size:22px}
+  #playBtn{padding:9px 44px; font-size:1.35em}
+  #corrals{gap:7px}
+  .corral{height:clamp(158px,26dvh,182px); border-radius:17px; padding:6px 3px 7px}
+  .corral .sign{padding:5px 3px 4px; border-radius:15px}
+  .corral .sign-name{font-size:clamp(16px,4.5vw,20px)}
+  body.playwrite .corral .sign-name{font-size:clamp(14px,4vw,18px)}
+  .corral .bowl{height:48px; min-width:58px; padding:1px 6px; font-size:32px}
+  .corral .bowl img{height:46px; max-width:76px}
+  .corral .sign-food{font-size:14px}
+  .corral .residents{min-height:26px}
+  /* Sized by vw so all four collected animals always fit in one row. */
+  .resident{font-size:min(23px,5.6vw)}.resident img{width:min(24px,5.6vw);height:min(24px,5.6vw)}
+  .choice{width:78px;height:78px;font-size:44px}
+  #farmerBox{left:0; padding:4px 6px}
+  #helperBubble{width:38px;height:38px;font-size:20px;top:-4px;right:0}
+  .animal-card{min-width:148px; padding:8px 14px 4px}
+  #thought{right:-26px; width:62px; height:62px; font-size:28px}
+  .sun{display:none}
+}
+/* Narrow split-screen / embedded window: the plate stays large and the
+   name wraps instead of being clipped away. */
+@media (max-width:360px){
+  #corrals{gap:5px}
+  .corral{padding:5px 2px 6px; border-width:3px}
+  .corral .sign{padding:4px 2px 3px; border-width:2px; border-radius:13px}
+  .corral .sign-name{font-size:clamp(14px,4.6vw,17px)}
+  body.playwrite .corral .sign-name{font-size:clamp(13px,4.4vw,16px)}
+  .corral .bowl{height:42px; min-width:48px; font-size:27px; padding:1px 3px}
+  .corral .bowl img{height:40px; max-width:64px}
+  .corral .sign-food{font-size:12.5px}
+}
+/* Short screens (landscape phone/tablet, split-screen, embedded window):
+   compact feeders and prompt so corrals + question + animal all fit in
+   one screen, plate still fully readable. */
+@media (max-height:640px){
+  .corral{height:clamp(132px,38dvh,152px); padding:5px 4px 6px; border-radius:17px}
+  .corral .sign{padding:4px 3px 3px; border-radius:14px}
+  .corral .sign-name{font-size:clamp(15px,4vw,20px)}
+  body.playwrite .corral .sign-name{font-size:clamp(13px,3.8vw,17px)}
+  .corral .bowl{font-size:25px; height:36px; min-width:50px; padding:1px 5px}
+  .corral .bowl img{height:34px; max-width:60px}
+  .corral .sign-food{font-size:12.5px}
+  .corral .residents{min-height:22px}
+  .resident{font-size:min(21px,5.6vw)}.resident img{width:min(24px,5.6vw);height:min(24px,5.6vw)}
+  .corral.discarded::before{top:4px; right:4px; width:30px; height:30px; font-size:17px}
+  #promptRow{margin-top:5px}
+  #promptText{font-size:21px}
+  .round-btn{width:46px; height:46px; font-size:22px}
+  #animalWrap{bottom:3%}
+  .animal-card{padding:6px 18px 3px}
+  #thought{width:56px; height:56px; font-size:26px; top:-26px; right:-30px}
+  #startScreen{gap:7px; justify-content:flex-start}
+  .barn{font-size:40px}
+  h1{font-size:29px}
+  .choice{width:72px; height:72px; font-size:40px}
+  .level-btn{width:48px; height:48px; font-size:21px}
+  #playBtn{padding:8px 42px; font-size:1.3em}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="sun" aria-hidden="true">☀️</div>
+  <div class="cloud" style="top:64px;left:5%" aria-hidden="true">☁️</div>
+  <div class="cloud" style="top:110px;left:38%;animation-delay:-9s" aria-hidden="true">☁️</div>
+
+  <div id="topbar">
+    <button id="settingsBtn" class="icon-btn" aria-label="Ajustes">⚙️</button>
+    <div id="progressWrap">
+      <span id="levelBadge">⭐ 1</span>
+      <div id="dots" aria-hidden="true"></div>
+      <span id="countBadge">0/12</span>
+    </div>
+    <button id="fsBtn" class="icon-btn" aria-label="Pantalla completa">⛶</button>
+  </div>
+
+  <!-- START -->
+  <section id="startScreen" class="screen on">
+    <div class="barn" aria-hidden="true">🏡</div>
+    <h1 id="titleText">La granja de los comederos</h1>
+    <p class="choose-label" id="chooseFarmerLabel">Elige granjero o granjera</p>
+    <div class="choice-row" id="farmerRow">
+      <button class="choice sel" data-farmer="👩‍🌾" aria-label="Granjera">👩‍🌾</button>
+      <button class="choice" data-farmer="👨‍🌾" aria-label="Granjero">👨‍🌾</button>
+    </div>
+    <p class="choose-label" id="chooseFriendLabel">Elige un amigo</p>
+    <div class="choice-row" id="friendRow">
+      <button class="choice sel" data-friend="🐶" aria-label="Perro">🐶</button>
+      <button class="choice" data-friend="🐱" aria-label="Gato">🐱</button>
+      <button class="choice" data-friend="🦆" aria-label="Pato">🦆</button>
+    </div>
+    <p class="choose-label" id="levelLabelStart">Nivel</p>
+    <div class="level-row" id="levelRowStart"></div>
+    <button id="playBtn">▶ Jugar</button>
+  </section>
+
+  <!-- GAME -->
+  <section id="gameScreen" class="screen">
+    <div id="corrals"></div>
+    <div id="promptRow">
+      <span id="promptText">¿Dónde come?</span>
+      <button id="listenBtn" class="round-btn" aria-label="Escuchar">🔊</button>
+      <button id="hintBtn" class="round-btn" aria-label="Pista">💡</button>
+    </div>
+    <div id="feedbackText" aria-live="polite"></div>
+    <div id="scanHint">Pulsa espacio para elegir</div>
+    <div id="stage">
+      <div id="path"></div>
+      <button type="button" id="farmerBox" aria-label="Pedir ayuda"><span id="helperBubble" aria-hidden="true">💬</span><span id="farmerEmoji" aria-hidden="true">👩‍🌾</span><span id="companionEmoji" aria-hidden="true">🐶</span></button>
+      <div id="animalWrap">
+        <div id="animalCard" class="animal-card" role="button" tabindex="0" aria-label="Animal">
+          <div id="thought"></div>
+          <span id="articleChip" class="article-chip" style="display:none"></span>
+          <span id="animalFace" class="face bobbing">🐄</span>
+          <span id="animalWord" class="word">vaca</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section id="summaryScreen" class="screen">
+    <h2 id="summaryTitle">¡Granja completa!</h2>
+    <div id="stars">⭐⭐⭐</div>
+    <div class="sum-cols">
+      <div class="sum-box"><h3 id="hitsTitle">✅ Aciertos</h3><div class="sum-list" id="hitsList"></div></div>
+      <div class="sum-box review"><h3 id="reviewTitle">🔁 A repasar</h3><div class="sum-list" id="reviewList"></div></div>
+    </div>
+    <button id="againBtn" class="big-btn">🔄 Jugar otra vez</button>
+    <button id="summaryPdfBtn" class="big-btn secondary">🖨️ Ficha PDF A4</button>
+  </section>
+</div>
+
+<!-- SETTINGS -->
+<div id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div id="settingsPanel">
+    <button id="closeSettings" class="icon-btn" aria-label="Cerrar">✖️</button>
+    <h2 id="settingsTitle">⚙️ Ajustes</h2>
+    <div id="settingsBody"></div>
+    <button id="pdfBtn" class="big-btn secondary">🖨️ Ficha PDF A4</button>
+    <p id="settingsMsg" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= DATA ================= */
+var CATS_ICON = ["🍖", "🌿", "🍖🌿"];
+/* ARASAAC pictograms for the feeder names, searched in Spanish with the
+   exact keywords carnívoro / herbívoro / omnívoro and checked visually:
+   animal with meat, animal with a plant, animal with meat and plants. */
+var CATS_ARA = [8062, 8133, 8180];
+var ANIMALS = [
+ {id:"leon", emoji:"🦁", cat:0, ara:25187, gender:"m",
+  names:{es:"león",gl:"león",en:"lion",ca:"lleó",eu:"lehoia",pt:"leão",fr:"lion"},
+  phrases:{es:"el león",gl:"o león",en:"the lion",ca:"el lleó",eu:"lehoia",pt:"o leão",fr:"le lion"}},
+ {id:"lobo", emoji:"🐺", cat:0, ara:5892, gender:"m",
+  names:{es:"lobo",gl:"lobo",en:"wolf",ca:"llop",eu:"otsoa",pt:"lobo",fr:"loup"},
+  phrases:{es:"el lobo",gl:"o lobo",en:"the wolf",ca:"el llop",eu:"otsoa",pt:"o lobo",fr:"le loup"}},
+ {id:"tigre", emoji:"🐯", cat:0, ara:2590, gender:"m",
+  names:{es:"tigre",gl:"tigre",en:"tiger",ca:"tigre",eu:"tigrea",pt:"tigre",fr:"tigre"},
+  phrases:{es:"el tigre",gl:"o tigre",en:"the tiger",ca:"el tigre",eu:"tigrea",pt:"o tigre",fr:"le tigre"}},
+ {id:"cocodrilo", emoji:"🐊", cat:0, ara:2343, gender:"m",
+  names:{es:"cocodrilo",gl:"crocodilo",en:"crocodile",ca:"cocodril",eu:"krokodiloa",pt:"crocodilo",fr:"crocodile"},
+  phrases:{es:"el cocodrilo",gl:"o crocodilo",en:"the crocodile",ca:"el cocodril",eu:"krokodiloa",pt:"o crocodilo",fr:"le crocodile"}},
+ {id:"vaca", emoji:"🐄", cat:1, ara:2609, gender:"f",
+  names:{es:"vaca",gl:"vaca",en:"cow",ca:"vaca",eu:"behia",pt:"vaca",fr:"vache"},
+  phrases:{es:"la vaca",gl:"a vaca",en:"the cow",ca:"la vaca",eu:"behia",pt:"a vaca",fr:"la vache"}},
+ {id:"caballo", emoji:"🐴", cat:1, ara:2294, gender:"m",
+  names:{es:"caballo",gl:"cabalo",en:"horse",ca:"cavall",eu:"zaldia",pt:"cavalo",fr:"cheval"},
+  phrases:{es:"el caballo",gl:"o cabalo",en:"the horse",ca:"el cavall",eu:"zaldia",pt:"o cavalo",fr:"le cheval"}},
+ {id:"conejo", emoji:"🐰", cat:1, ara:2351, gender:"m",
+  names:{es:"conejo",gl:"coello",en:"rabbit",ca:"conill",eu:"untxia",pt:"coelho",fr:"lapin"},
+  phrases:{es:"el conejo",gl:"o coello",en:"the rabbit",ca:"el conill",eu:"untxia",pt:"o coelho",fr:"le lapin"}},
+ {id:"oveja", emoji:"🐑", cat:1, ara:2489, gender:"f",
+  names:{es:"oveja",gl:"ovella",en:"sheep",ca:"ovella",eu:"ardia",pt:"ovelha",fr:"brebis"},
+  phrases:{es:"la oveja",gl:"a ovella",en:"the sheep",ca:"l'ovella",eu:"ardia",pt:"a ovelha",fr:"la brebis"}},
+ {id:"cerdo", emoji:"🐷", cat:2, ara:24972, gender:"m",
+  names:{es:"cerdo",gl:"porco",en:"pig",ca:"porc",eu:"txerria",pt:"porco",fr:"cochon"},
+  phrases:{es:"el cerdo",gl:"o porco",en:"the pig",ca:"el porc",eu:"txerria",pt:"o porco",fr:"le cochon"}},
+ {id:"oso", emoji:"🐻", cat:2, ara:2488, gender:"m",
+  names:{es:"oso",gl:"oso",en:"bear",ca:"ós",eu:"hartza",pt:"urso",fr:"ours"},
+  phrases:{es:"el oso",gl:"o oso",en:"the bear",ca:"l'ós",eu:"hartza",pt:"o urso",fr:"l'ours"}},
+ {id:"gallina", emoji:"🐔", cat:2, ara:2403, gender:"f",
+  names:{es:"gallina",gl:"galiña",en:"hen",ca:"gallina",eu:"oiloa",pt:"galinha",fr:"poule"},
+  phrases:{es:"la gallina",gl:"a galiña",en:"the hen",ca:"la gallina",eu:"oiloa",pt:"a galinha",fr:"la poule"}},
+ {id:"mono", emoji:"🐵", cat:2, ara:2477, gender:"m",
+  names:{es:"mono",gl:"mono",en:"monkey",ca:"mico",eu:"tximinoa",pt:"macaco",fr:"singe"},
+  phrases:{es:"el mono",gl:"o mono",en:"the monkey",ca:"el mico",eu:"tximinoa",pt:"o macaco",fr:"le singe"}}
+];
+/* ARASAAC ids above were verified against the ARASAAC API searching in
+   Spanish (león, lobo, tigre, cocodrilo, vaca, caballo, conejo, oveja,
+   cerdo, oso, gallina, mono) and each pictogram depicts its animal. */
+
+var LANGS = {
+es:{code:"es-ES", label:"Castellano",
+ cats:["Carnívoro","Herbívoro","Omnívoro"], catAdj:["carnívoro","herbívoro","omnívoro"],
+ food:["carne","hierba y plantas","carne y plantas"],
+ praise:["¡Muy bien!","¡Genial!","¡Estupendo!"],
+ correct:"{praise} {Phrase} es un animal {cat}. Come {food}.",
+ wrong:"Casi. {Phrase} come {food}. Busca su comedero.",
+ hint:"Pista: come {food}. ¿Qué comedero tiene esa comida?",
+ intro:"{Phrase}. ¿Dónde come?", mystery:"Escucha: {phrase}. ¿Dónde come?",
+ ui:{title:"La granja de los comederos",chooseFarmer:"Elige granjero o granjera",chooseFriend:"Elige un amigo",play:"Jugar",level:"Nivel",where:"¿Dónde come?",settings:"Ajustes",language:"Idioma",textCase:"Texto",normal:"Normal",upper:"MAYÚSCULAS",font:"Letra",images:"Imágenes",imgDefault:"Dibujos",textFeedback:"Feedback en texto",fontSize:"Tamaño de letra",spacing:"Espaciado",contrast:"Alto contraste",motion:"Reducir movimiento",voiceSpeed:"Velocidad de la voz",keyboard:"Teclado (1·2·3)",scanning:"Barrido para pulsador",scanSpeed:"Velocidad del barrido",customVocab:"Vocabulario del docente",useCustom:"Usar mi vocabulario",customHelp:"Una línea por animal: palabra;carnívoro;🦁 (máx. 4 por grupo). Categorías: carnívoro, herbívoro, omnívoro.",apply:"Aplicar",pdf:"Ficha PDF A4",close:"Cerrar",summary:"¡Granja completa!",hits:"Aciertos",review:"A repasar",again:"Jugar otra vez",pdfInstr:"Recorta los animales y pega cada uno en su comedero.",cutHere:"✂ Recorta por aquí",name:"Nombre",small:"Pequeño",medium:"Mediano",large:"Grande",slow:"Lento",fast:"Rápido",scanHint:"Pulsa espacio para elegir",mystery:"¿Quién es?",listen:"Escuchar",hintBtn:"Pista",fullscreen:"Pantalla completa",pdfError:"No se pudo crear el PDF. Inténtalo otra vez.",customError:"Revisa el vocabulario: hacen falta al menos 3 animales válidos.",customOk:"Vocabulario aplicado para la próxima partida."}},
+gl:{code:"gl-ES", label:"Galego",
+ cats:["Carnívoro","Herbívoro","Omnívoro"], catAdj:["carnívoro","herbívoro","omnívoro"],
+ food:["carne","herba e plantas","carne e plantas"],
+ praise:["Parabéns!","Ben feito!","Fantástico!"],
+ correct:"{praise} {Phrase} é un animal {cat}. Come {food}.",
+ wrong:"Case. {Phrase} come {food}. Busca o seu comedeiro.",
+ hint:"Pista: come {food}. Que comedeiro ten esa comida?",
+ intro:"{Phrase}. Onde come?", mystery:"Escoita: {phrase}. Onde come?",
+ ui:{title:"A granxa dos comedeiros",chooseFarmer:"Escolle granxeiro ou granxeira",chooseFriend:"Escolle un amigo",play:"Xogar",level:"Nivel",where:"Onde come?",settings:"Axustes",language:"Idioma",textCase:"Texto",normal:"Normal",upper:"MAIÚSCULAS",font:"Letra",images:"Imaxes",imgDefault:"Debuxos",textFeedback:"Feedback en texto",fontSize:"Tamaño da letra",spacing:"Espazado",contrast:"Alto contraste",motion:"Reducir movemento",voiceSpeed:"Velocidade da voz",keyboard:"Teclado (1·2·3)",scanning:"Varrido para pulsador",scanSpeed:"Velocidade do varrido",customVocab:"Vocabulario do docente",useCustom:"Usar o meu vocabulario",customHelp:"Unha liña por animal: palabra;carnívoro;🦁 (máx. 4 por grupo). Categorías: carnívoro, herbívoro, omnívoro.",apply:"Aplicar",pdf:"Ficha PDF A4",close:"Pechar",summary:"Granxa completa!",hits:"Acertos",review:"A repasar",again:"Xogar outra vez",pdfInstr:"Recorta os animais e pega cada un no seu comedeiro.",cutHere:"✂ Recorta por aquí",name:"Nome",small:"Pequeno",medium:"Mediano",large:"Grande",slow:"Lento",fast:"Rápido",scanHint:"Preme espazo para escoller",mystery:"Quen é?",listen:"Escoitar",hintBtn:"Pista",fullscreen:"Pantalla completa",pdfError:"Non se puido crear o PDF. Inténtao outra vez.",customError:"Revisa o vocabulario: fan falta polo menos 3 animais válidos.",customOk:"Vocabulario aplicado para a próxima partida."}},
+en:{code:"en-GB", label:"English",
+ cats:["Carnivore","Herbivore","Omnivore"], catAdj:["carnivore","herbivore","omnivore"],
+ food:["meat","grass and plants","meat and plants"],
+ praise:["Well done!","Great job!","Excellent!"],
+ correct:"{praise} {Phrase} is {a} {cat}. It eats {food}.",
+ wrong:"Almost. {Phrase} eats {food}. Find its feeder.",
+ hint:"Hint: it eats {food}. Which feeder has that food?",
+ intro:"{Phrase}. Where does it eat?", mystery:"Listen: {phrase}. Where does it eat?",
+ ui:{title:"The Feeding Farm",chooseFarmer:"Choose a farmer",chooseFriend:"Choose a friend",play:"Play",level:"Level",where:"Where does it eat?",settings:"Settings",language:"Language",textCase:"Text",normal:"Normal",upper:"UPPERCASE",font:"Font",images:"Images",imgDefault:"Pictures",textFeedback:"Text feedback",fontSize:"Font size",spacing:"Spacing",contrast:"High contrast",motion:"Reduce motion",voiceSpeed:"Voice speed",keyboard:"Keyboard (1·2·3)",scanning:"Switch scanning",scanSpeed:"Scanning speed",customVocab:"Teacher vocabulary",useCustom:"Use my vocabulary",customHelp:"One line per animal: word;carnivore;🦁 (max 4 per group). Groups: carnivore, herbivore, omnivore.",apply:"Apply",pdf:"A4 PDF worksheet",close:"Close",summary:"Farm complete!",hits:"Correct",review:"To practise",again:"Play again",pdfInstr:"Cut out the animals and stick each one in its feeder.",cutHere:"✂ Cut here",name:"Name",small:"Small",medium:"Medium",large:"Large",slow:"Slow",fast:"Fast",scanHint:"Press space to choose",mystery:"Who is it?",listen:"Listen",hintBtn:"Hint",fullscreen:"Fullscreen",pdfError:"The PDF could not be created. Try again.",customError:"Check the vocabulary: at least 3 valid animals are needed.",customOk:"Vocabulary applied for the next game."}},
+ca:{code:"ca-ES", label:"Català",
+ cats:["Carnívor","Herbívor","Omnívor"], catAdj:["carnívor","herbívor","omnívor"],
+ food:["carn","herba i plantes","carn i plantes"],
+ praise:["Molt bé!","Fantàstic!","Ben fet!"],
+ correct:"{praise} {Phrase} és un animal {cat}. Menja {food}.",
+ wrong:"Gairebé. {Phrase} menja {food}. Busca la seva menjadora.",
+ hint:"Pista: menja {food}. Quina menjadora té aquest menjar?",
+ intro:"{Phrase}. On menja?", mystery:"Escolta: {phrase}. On menja?",
+ ui:{title:"La granja de les menjadores",chooseFarmer:"Tria pagès o pagesa",chooseFriend:"Tria un amic",play:"Jugar",level:"Nivell",where:"On menja?",settings:"Ajustos",language:"Idioma",textCase:"Text",normal:"Normal",upper:"MAJÚSCULES",font:"Lletra",images:"Imatges",imgDefault:"Dibuixos",textFeedback:"Feedback en text",fontSize:"Mida de la lletra",spacing:"Espaiat",contrast:"Alt contrast",motion:"Reduir moviment",voiceSpeed:"Velocitat de la veu",keyboard:"Teclat (1·2·3)",scanning:"Escombratge per pulsador",scanSpeed:"Velocitat de l'escombratge",customVocab:"Vocabulari del docent",useCustom:"Fer servir el meu vocabulari",customHelp:"Una línia per animal: paraula;carnívor;🦁 (màx. 4 per grup). Grups: carnívor, herbívor, omnívor.",apply:"Aplica",pdf:"Fitxa PDF A4",close:"Tanca",summary:"Granja completa!",hits:"Encerts",review:"A repassar",again:"Jugar una altra vegada",pdfInstr:"Retalla els animals i enganxa cadascun a la seva menjadora.",cutHere:"✂ Retalla per aquí",name:"Nom",small:"Petit",medium:"Mitjà",large:"Gran",slow:"Lent",fast:"Ràpid",scanHint:"Prem espai per triar",mystery:"Qui és?",listen:"Escoltar",hintBtn:"Pista",fullscreen:"Pantalla completa",pdfError:"No s'ha pogut crear el PDF. Torna-ho a provar.",customError:"Revisa el vocabulari: calen com a mínim 3 animals vàlids.",customOk:"Vocabulari aplicat per a la propera partida."}},
+eu:{code:"eu-ES", label:"Euskara",
+ cats:["Haragijalea","Belarjalea","Orojalea"], catAdj:["haragijalea","belarjalea","orojalea"],
+ food:["haragia","belarra","haragia eta belarra"],
+ praise:["Oso ondo!","Bikain!","Ederki!"],
+ correct:"{praise} {Phrase} {cat} da. {Food} jaten {verb}.",
+ wrong:"Ia. {Phrase}: {food} jaten {verb}. Bilatu bere jantokia.",
+ hint:"Pista: {food} jaten {verb}. Zein jantokik du janari hori?",
+ intro:"{Phrase}. Non jaten du?", mystery:"Entzun: {phrase}. Non jaten du?",
+ ui:{title:"Jantokien baserria",chooseFarmer:"Aukeratu baserritarra",chooseFriend:"Aukeratu lagun bat",play:"Jolastu",level:"Maila",where:"Non jaten du?",settings:"Ezarpenak",language:"Hizkuntza",textCase:"Testua",normal:"Normala",upper:"MAIUSKULAK",font:"Letra",images:"Irudiak",imgDefault:"Marrazkiak",textFeedback:"Testu-feedbacka",fontSize:"Letra-tamaina",spacing:"Tartea",contrast:"Kontraste handia",motion:"Mugimendua murriztu",voiceSpeed:"Ahots-abiadura",keyboard:"Teklatua (1·2·3)",scanning:"Pultsadore-ekorketa",scanSpeed:"Ekorketa-abiadura",customVocab:"Irakaslearen hiztegia",useCustom:"Nire hiztegia erabili",customHelp:"Lerro bat animalia bakoitzeko: hitza;haragijalea;🦁 (gehienez 4 taldeko). Taldeak: haragijalea, belarjalea, orojalea.",apply:"Aplikatu",pdf:"A4 PDF fitxa",close:"Itxi",summary:"Baserria osatuta!",hits:"Zuzenak",review:"Berrikusteko",again:"Berriro jolastu",pdfInstr:"Moztu animaliak eta itsatsi bakoitza bere jantokian.",cutHere:"✂ Moztu hemendik",name:"Izena",small:"Txikia",medium:"Ertaina",large:"Handia",slow:"Motela",fast:"Azkarra",scanHint:"Sakatu espazioa aukeratzeko",mystery:"Nor da?",listen:"Entzun",hintBtn:"Pista",fullscreen:"Pantaila osoa",pdfError:"Ezin izan da PDFa sortu. Saiatu berriro.",customError:"Berrikusi hiztegia: gutxienez 3 animalia baliozko behar dira.",customOk:"Hiztegia hurrengo partidarako aplikatu da."}},
+pt:{code:"pt-PT", label:"Português",
+ cats:["Carnívoro","Herbívoro","Omnívoro"], catAdj:["carnívoro","herbívoro","omnívoro"],
+ food:["carne","erva e plantas","carne e plantas"],
+ praise:["Muito bem!","Fantástico!","Boa!"],
+ correct:"{praise} {Phrase} é um animal {cat}. Come {food}.",
+ wrong:"Quase. {Phrase} come {food}. Procura o seu comedouro.",
+ hint:"Pista: come {food}. Que comedouro tem essa comida?",
+ intro:"{Phrase}. Onde come?", mystery:"Ouve: {phrase}. Onde come?",
+ ui:{title:"A quinta dos comedouros",chooseFarmer:"Escolhe o agricultor ou a agricultora",chooseFriend:"Escolhe um amigo",play:"Jogar",level:"Nível",where:"Onde come?",settings:"Definições",language:"Idioma",textCase:"Texto",normal:"Normal",upper:"MAIÚSCULAS",font:"Letra",images:"Imagens",imgDefault:"Desenhos",textFeedback:"Feedback em texto",fontSize:"Tamanho da letra",spacing:"Espaçamento",contrast:"Alto contraste",motion:"Reduzir movimento",voiceSpeed:"Velocidade da voz",keyboard:"Teclado (1·2·3)",scanning:"Varrimento por comutador",scanSpeed:"Velocidade do varrimento",customVocab:"Vocabulário do docente",useCustom:"Usar o meu vocabulário",customHelp:"Uma linha por animal: palavra;carnívoro;🦁 (máx. 4 por grupo). Grupos: carnívoro, herbívoro, omnívoro.",apply:"Aplicar",pdf:"Ficha PDF A4",close:"Fechar",summary:"Quinta completa!",hits:"Acertos",review:"A rever",again:"Jogar outra vez",pdfInstr:"Recorta os animais e cola cada um no seu comedouro.",cutHere:"✂ Recorta por aqui",name:"Nome",small:"Pequeno",medium:"Médio",large:"Grande",slow:"Lento",fast:"Rápido",scanHint:"Prime espaço para escolher",mystery:"Quem é?",listen:"Ouvir",hintBtn:"Pista",fullscreen:"Ecrã inteiro",pdfError:"Não foi possível criar o PDF. Tenta outra vez.",customError:"Verifica o vocabulário: são precisos pelo menos 3 animais válidos.",customOk:"Vocabulário aplicado para o próximo jogo."}},
+fr:{code:"fr-FR", label:"Français",
+ cats:["Carnivore","Herbivore","Omnivore"], catAdj:["carnivore","herbivore","omnivore"],
+ food:["de la viande","de l'herbe et des plantes","de la viande et des plantes"],
+ praise:["Bravo !","Super !","Excellent !"],
+ correct:"{praise} {Phrase} est {cat}. {Pron} mange {food}.",
+ wrong:"Presque. {Phrase} mange {food}. Cherche sa mangeoire.",
+ hint:"Indice : nourriture, {food}. Quelle mangeoire a cette nourriture ?",
+ intro:"{Phrase}. Où est sa mangeoire ?", mystery:"Écoute : {phrase}. Où est sa mangeoire ?",
+ ui:{title:"La ferme des mangeoires",chooseFarmer:"Choisis un fermier ou une fermière",chooseFriend:"Choisis un ami",play:"Jouer",level:"Niveau",where:"Où est sa mangeoire ?",settings:"Réglages",language:"Langue",textCase:"Texte",normal:"Normal",upper:"MAJUSCULES",font:"Écriture",images:"Images",imgDefault:"Dessins",textFeedback:"Retour en texte",fontSize:"Taille des lettres",spacing:"Espacement",contrast:"Contraste élevé",motion:"Réduire les mouvements",voiceSpeed:"Vitesse de la voix",keyboard:"Clavier (1·2·3)",scanning:"Balayage contacteur",scanSpeed:"Vitesse du balayage",customVocab:"Vocabulaire de l'enseignant",useCustom:"Utiliser mon vocabulaire",customHelp:"Une ligne par animal : mot;carnivore;🦁 (max 4 par groupe). Groupes : carnivore, herbivore, omnivore.",apply:"Appliquer",pdf:"Fiche PDF A4",close:"Fermer",summary:"Ferme terminée !",hits:"Réussites",review:"À revoir",again:"Rejouer",pdfInstr:"Découpe les animaux et colle chacun dans sa mangeoire.",cutHere:"✂ Découpe ici",name:"Nom",small:"Petit",medium:"Moyen",large:"Grand",slow:"Lent",fast:"Rapide",scanHint:"Appuie sur espace pour choisir",mystery:"Qui est-ce ?",listen:"Écouter",hintBtn:"Indice",fullscreen:"Plein écran",pdfError:"Impossible de créer le PDF. Réessaie.",customError:"Vérifie le vocabulaire : il faut au moins 3 animaux valides.",customOk:"Vocabulaire appliqué pour la prochaine partie."}}
+};
+</script>
+<script>
+"use strict";
+/* ================= STATE ================= */
+var S = {
+  lang:"es", upper:false, playwrite:false, images:"default", level:1,
+  textFeedback:false, fontSize:"medium", spacing:"small", contrast:false,
+  reduceMotion: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  voiceRate:0.95, keyboard:true, scanning:false, scanSpeed:"medium",
+  useCustom:false, customText:"",
+  farmer:"👩‍🌾", friend:"🐶"
+};
+var G = { queue:[], idx:0, current:null, errors:0, busy:false, started:false,
+          hits:[], review:[], residents:[[],[],[]], praiseIdx:0, revealed:false,
+          helpStep:0, helpOrder:[], helpSpeaking:false };
+/* The helper farmer speaks in a different voice and rules out one wrong
+   feeder at a time: "El tigre no es herbívoro". Feminine adjective forms
+   included; the hidden variant never names the animal (level 4). */
+var HELPER = {
+ es:{label:"Pedir ayuda", neg:"{Phrase} no es {catNeg}.", hidden:"No es {catNeg}.",
+     adjF:["carnívora","herbívora","omnívora"]},
+ gl:{label:"Pedir axuda", neg:"{Phrase} non é {catNeg}.", hidden:"Non é {catNeg}.",
+     adjF:["carnívora","herbívora","omnívora"]},
+ en:{label:"Ask for help", neg:"{Phrase} is not {aNeg} {catNeg}.", hidden:"It is not {aNeg} {catNeg}.",
+     adjF:["carnivore","herbivore","omnivore"]},
+ ca:{label:"Demanar ajuda", neg:"{Phrase} no és {catNeg}.", hidden:"No és {catNeg}.",
+     adjF:["carnívora","herbívora","omnívora"]},
+ eu:{label:"Laguntza eskatu", neg:"{Phrase} ez da {catNeg}.", hidden:"Ez da {catNeg}.",
+     adjF:["haragijalea","belarjalea","orojalea"]},
+ pt:{label:"Pedir ajuda", neg:"{Phrase} não é {catNeg}.", hidden:"Não é {catNeg}.",
+     adjF:["carnívora","herbívora","omnívora"]},
+ fr:{label:"Demander de l'aide", neg:"{Phrase} n'est pas {catNeg}.", hidden:"Pas {catNeg} !",
+     adjF:["carnivore","herbivore","omnivore"]}
+};
+function fillHelper(tpl, a, negCat){
+  var adj = (a.gender==="f") ? HELPER[S.lang].adjF[negCat] : L().catAdj[negCat];
+  return tpl
+    .replace("{Phrase}", cap(animalPhrase(a)))
+    .replace("{aNeg}", negCat===2 ? "an" : "a")
+    .replace("{catNeg}", adj);
+}
+var araCache = {};   /* spanish term -> pictogram id or null */
+var araImgCache = {};/* id -> HTMLImageElement (loaded) */
+
+function $(id){ return document.getElementById(id); }
+function L(){ return LANGS[S.lang]; }
+function ui(k){ return L().ui[k]; }
+function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+function applyCase(s){ return S.upper ? String(s).toUpperCase() : s; }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+function animalName(a){ return a.custom ? a.customName : a.names[S.lang]; }
+function animalPhrase(a){ return a.custom ? a.customName : a.phrases[S.lang]; }
+function articleOf(a){
+  if(a.custom || S.lang==="eu") return "";
+  var p = a.phrases[S.lang];
+  if(p.indexOf("l'")===0) return "L'";
+  return p.split(" ")[0].toUpperCase();
+}
+function fill(tpl, a){
+  var phrase = animalPhrase(a), food = L().food[a.cat];
+  return tpl
+    .replace("{praise}", L().praise[G.praiseIdx % L().praise.length])
+    .replace("{Phrase}", cap(phrase))
+    .replace("{phrase}", phrase)
+    .replace("{cat}", L().catAdj[a.cat])
+    .replace("{a}", a.cat===2 ? "an" : "a")
+    .replace("{Food}", cap(food))
+    .replace("{food}", food)
+    .replace("{verb}", a.cat===2 ? "ditu" : "du")
+    .replace("{Pron}", a.gender==="f" ? "Elle" : "Il");
+}
+
+/* ================= SPEECH (sequential queue, never cancelled) ================= */
+var speechChain = Promise.resolve();
+function speak(text, opts){
+  speechChain = speechChain.then(function(){ return speakNow(text, opts); });
+  return speechChain;
+}
+function speakNow(text, opts){
+  return new Promise(function(resolve){
+    if(!("speechSynthesis" in window) || !text){ resolve(); return; }
+    var done=false;
+    function finish(){ if(!done){ done=true; resolve(); } }
+    try{
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = L().code;
+      /* helper: lower pitch and slightly slower, still following the
+         voice-speed setting; narrator keeps the usual voice */
+      u.rate = S.voiceRate * ((opts && opts.rateFactor) || 1);
+      u.pitch = (opts && opts.pitch) || 1.05;
+      var voices = window.speechSynthesis.getVoices() || [];
+      var pref = S.lang==="gl" ? ["gl","es"] : [S.lang];
+      for(var p=0;p<pref.length && !u.voice;p++){
+        var group = voices.filter(function(v){
+          return v.lang && v.lang.toLowerCase().indexOf(pref[p])===0;
+        });
+        if(group.length){
+          /* helper takes a second voice of the same language when the
+             device offers one, so it never reads Galician with a
+             Spanish voice just to sound different */
+          var pick = (opts && opts.altVoice && group.length>1) ? group[1] : group[0];
+          try{ u.voice=pick; }catch(e2){}
+        }
+      }
+      u.onend = finish; u.onerror = finish;
+      window.speechSynthesis.speak(u);
+      /* safety net only if onend never fires; generous so speech is not cut */
+      setTimeout(finish, Math.max(3500, text.length*260/Math.max(u.rate,.5)));
+    }catch(e){ finish(); }
+  });
+}
+if("speechSynthesis" in window){ window.speechSynthesis.getVoices(); }
+
+/* ================= ARASAAC ================= */
+var ARA_BUNDLED = {25187:1,5892:1,2590:1,2343:1,2609:1,2294:1,2351:1,2489:1,24972:1,2488:1,2403:1,2477:1,8062:1,8133:1,8180:1};
+function araUrl(id){
+  /* the farm and feeder-name pictograms ship inside the app so they always load;
+     teacher-vocabulary pictograms come from ARASAAC after a Spanish lookup */
+  if(ARA_BUNDLED[id]) return "assets/arasaac/"+id+".png";
+  return "https://static.arasaac.org/pictograms/"+id+"/"+id+"_300.png";
+}
+function araIdFor(a){
+  if(a.ara) return Promise.resolve(a.ara);
+  var term = (a.custom ? a.customName : a.names.es).toLowerCase();
+  if(term in araCache) return Promise.resolve(araCache[term]);
+  return fetch("https://api.arasaac.org/api/pictograms/es/search/"+encodeURIComponent(term))
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(list){
+      var best=null;
+      (list||[]).forEach(function(item){
+        (item.keywords||[]).forEach(function(k){
+          if(!best && k.keyword && k.keyword.toLowerCase()===term) best=item._id;
+        });
+      });
+      if(!best && list && list[0]) best=list[0]._id;
+      araCache[term]=best; return best;
+    })
+    .catch(function(){ araCache[term]=null; return null; });
+}
+function loadAraImage(id){
+  if(araImgCache[id]) return Promise.resolve(araImgCache[id]);
+  return new Promise(function(resolve){
+    var img=new Image(); img.crossOrigin="anonymous";
+    img.onload=function(){ araImgCache[id]=img; resolve(img); };
+    img.onerror=function(){ resolve(null); };
+    img.src=araUrl(id);
+  });
+}
+/* Render an animal face into an element: ARASAAC pictogram with emoji fallback. */
+function renderFace(el, a){
+  el.innerHTML="";
+  if(S.images!=="arasaac"){ el.textContent=a.emoji; return; }
+  el.textContent=a.emoji; /* instant fallback while loading */
+  araIdFor(a).then(function(id){
+    if(!id) return;
+    var img=document.createElement("img");
+    img.alt=animalName(a);
+    img.onerror=function(){ el.textContent=a.emoji; };
+    img.onload=function(){ el.innerHTML=""; el.appendChild(img); };
+    img.src=araUrl(id);
+  });
+}
+
+/* ================= SCREENS / RENDER ================= */
+function showScreen(name){
+  ["startScreen","gameScreen","summaryScreen"].forEach(function(id){
+    $(id).classList.toggle("on", id===name);
+  });
+}
+function buildCorrales(){
+  var wrap=$("corrals"); wrap.innerHTML="";
+  for(var c=0;c<3;c++){
+    (function(c){
+      var b=document.createElement("button");
+      b.className="corral c"+c; b.dataset.cat=c;
+      b.setAttribute("aria-label", applyCase(L().cats[c]));
+      /* one big reference plate inside the feeder: name + pictogram + food */
+      b.innerHTML='<span class="sign"><span class="sign-name"></span>'+
+                  '<span class="bowl" aria-hidden="true"></span>'+
+                  '<span class="sign-food"></span></span>'+
+                  '<span class="residents"></span>';
+      b.addEventListener("click", function(){ pulse(b); answer(c); });
+      wrap.appendChild(b);
+    })(c);
+  }
+  renderCorrales();
+}
+function renderCorrales(){
+  var nodes=document.querySelectorAll(".corral");
+  nodes.forEach(function(node,c){
+    var sign=node.querySelector(".sign-name");
+    /* feeder name large on its plate, in the chosen language and case,
+       with the food written under the pictogram: always visible, in
+       every level and image mode, without opening settings */
+    sign.textContent=applyCase(L().cats[c]);
+    node.querySelector(".sign-food").textContent=applyCase(cap(L().food[c]));
+    node.setAttribute("aria-label", applyCase(L().cats[c])+". "+applyCase(cap(L().food[c])));
+    /* its pictogram: real ARASAAC in ARASAAC mode, clear food icon otherwise */
+    var bowl=node.querySelector(".bowl");
+    var mode=S.images+"-"+c;
+    if(bowl.dataset.mode!==mode){
+      bowl.dataset.mode=mode; bowl.innerHTML="";
+      if(S.images==="arasaac"){
+        var pic=document.createElement("img");
+        pic.alt="";
+        pic.onerror=function(){ bowl.textContent=CATS_ICON[c]; };
+        pic.src=araUrl(CATS_ARA[c]);
+        bowl.appendChild(pic);
+      }else{
+        bowl.textContent=CATS_ICON[c];
+      }
+    }
+    var res=node.querySelector(".residents"); res.innerHTML="";
+    G.residents[c].forEach(function(a){
+      var s=document.createElement("span"); s.className="resident";
+      renderFace(s,a); res.appendChild(s);
+    });
+    fitText(sign);
+  });
+}
+function fitText(el){
+  if(!el) return;
+  el.style.fontSize="";
+  /* never shrink against a hidden (zero-width) layout, and never below a
+     readable floor: a feeder name must stay visible on one line */
+  if(!el.clientWidth) return;
+  var guard=0;
+  while(el.scrollWidth>el.clientWidth+2 && guard<14){
+    var cur=parseFloat(getComputedStyle(el).fontSize);
+    if(cur<=13) break; /* readable floor: wrap instead of shrinking away */
+    el.style.fontSize=Math.max(13,cur-1)+"px"; guard++;
+  }
+}
+function renderProgress(){
+  var total=G.queue.length||12;
+  $("countBadge").textContent=Math.min(G.idx+(G.started?1:0),total)+"/"+total;
+  $("levelBadge").textContent="⭐ "+ui("level")+" "+S.level;
+  var dots=$("dots"); dots.innerHTML="";
+  for(var i=0;i<total;i++){
+    var d=document.createElement("span");
+    d.className="dot"+(i<G.idx?" done":(i===G.idx&&G.started?" now":""));
+    dots.appendChild(d);
+  }
+}
+function renderStaticTexts(){
+  document.documentElement.lang=S.lang;
+  $("titleText").textContent=applyCase(ui("title"));
+  $("chooseFarmerLabel").textContent=applyCase(ui("chooseFarmer"));
+  $("chooseFriendLabel").textContent=applyCase(ui("chooseFriend"));
+  $("levelLabelStart").textContent=applyCase(ui("level"));
+  $("playBtn").textContent="▶ "+applyCase(ui("play"));
+  $("promptText").textContent=applyCase(ui("where"));
+  $("listenBtn").setAttribute("aria-label",ui("listen"));
+  $("farmerBox").setAttribute("aria-label",HELPER[S.lang].label);
+  $("farmerBox").title=HELPER[S.lang].label;
+  $("hintBtn").setAttribute("aria-label",ui("hintBtn"));
+  $("settingsBtn").setAttribute("aria-label",ui("settings"));
+  $("fsBtn").setAttribute("aria-label",ui("fullscreen"));
+  $("scanHint").textContent=ui("scanHint");
+  $("summaryTitle").textContent=applyCase(ui("summary"));
+  $("hitsTitle").textContent="✅ "+applyCase(ui("hits"));
+  $("reviewTitle").textContent="🔁 "+applyCase(ui("review"));
+  $("againBtn").textContent="🔄 "+applyCase(ui("again"));
+  $("summaryPdfBtn").textContent="🖨️ "+applyCase(ui("pdf"));
+  $("pdfBtn").textContent="🖨️ "+applyCase(ui("pdf"));
+  $("settingsTitle").textContent="⚙️ "+applyCase(ui("settings"));
+  $("closeSettings").setAttribute("aria-label",ui("close"));
+  document.title=ui("title");
+  renderCorrales(); renderProgress(); buildSettings(); renderLevelRows();
+  if(G.current) renderAnimal(false);
+}
+function renderLevelRows(){
+  [["levelRowStart"]].forEach(function(pair){
+    var row=$(pair[0]); if(!row) return; row.innerHTML="";
+    for(var n=1;n<=4;n++){
+      (function(n){
+        var b=document.createElement("button");
+        b.className="level-btn"+(S.level===n?" sel":"");
+        b.textContent=n; b.setAttribute("aria-label",ui("level")+" "+n);
+        b.addEventListener("click",function(){ pulse(b); setLevel(n); });
+        row.appendChild(b);
+      })(n);
+    }
+  });
+}
+function setLevel(n){
+  S.level=n; renderLevelRows(); buildSettings(); renderProgress();
+  if(G.current && !G.busy) renderAnimal(false);
+}
+
+/* animal display per level:
+   1 image+word+voice+food thought · 2 image+word · 3 image only · 4 voice only */
+function renderAnimal(animate){
+  var a=G.current; if(!a) return;
+  var card=$("animalCard"), face=$("animalFace"), word=$("animalWord"),
+      chip=$("articleChip"), thought=$("thought"), wrap=$("animalWrap");
+  card.classList.remove("shake","eating");
+  card.style.transform=""; card.style.transition="";
+  var hidden = (S.level===4 && !G.revealed);
+  if(hidden){
+    face.innerHTML='<span class="mystery">❓</span>';
+    word.textContent=applyCase(ui("mystery"));
+    chip.style.display="none";
+  }else{
+    renderFace(face,a);
+    if(S.level===3){
+      word.textContent=""; word.style.display="none"; chip.style.display="none";
+    }else{
+      word.style.display=""; word.textContent=applyCase(animalName(a));
+      var art = (S.images==="arasaac") ? articleOf(a) : "";
+      if(art){ chip.textContent=art; chip.style.display=""; } else chip.style.display="none";
+    }
+  }
+  thought.className = (S.level===1 && !hidden) ? "on" : "";
+  thought.id="thought";
+  thought.textContent = CATS_ICON[a.cat];
+  card.setAttribute("aria-label", hidden ? ui("mystery") : animalName(a));
+  fitText(word);
+  if(animate && !S.reduceMotion){
+    wrap.classList.remove("walking"); void wrap.offsetWidth; wrap.classList.add("walking");
+  }
+}
+function setBusy(b){
+  G.busy=b;
+  $("listenBtn").disabled=b; $("hintBtn").disabled=b;
+  $("farmerBox").disabled = b || G.helpSpeaking;
+  document.querySelectorAll(".corral").forEach(function(n){ n.disabled=b; });
+}
+function showFeedback(text){
+  var el=$("feedbackText");
+  if(S.textFeedback && text){ el.textContent=applyCase(text); el.classList.add("on"); }
+  else { el.textContent=""; el.classList.remove("on"); }
+}
+function pulse(el){
+  if(S.reduceMotion) return;
+  el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse");
+}
+function confetti(){
+  if(S.reduceMotion) return;
+  var colors=["#f4845f","#2a9d8f","#e9c46a","#90e0a8","#a8c8ec","#f7a8c4"];
+  for(var i=0;i<42;i++){
+    var p=document.createElement("div"); p.className="confetti";
+    p.style.left=(Math.random()*100)+"vw";
+    p.style.background=colors[i%colors.length];
+    p.style.animationDuration=(1.6+Math.random()*1.4)+"s";
+    p.style.animationDelay=(Math.random()*.35)+"s";
+    document.body.appendChild(p);
+    (function(p){ setTimeout(function(){ p.remove(); },3600); })(p);
+  }
+}
+
+/* ================= GAME FLOW ================= */
+function parseCustomVocab(){
+  var byCat=[[],[],[]];
+  var catWords={c:0,h:1,o:2,"carnívoro":0,"carnivoro":0,"carnivore":0,"carnívor":0,"haragijalea":0,
+                "herbívoro":1,"herbivoro":1,"herbivore":1,"herbívor":1,"belarjalea":1,
+                "omnívoro":2,"omnivoro":2,"omnivore":2,"omnívor":2,"orojalea":2};
+  S.customText.split(/\n+/).forEach(function(line){
+    var parts=line.split(/[;,\t]/).map(function(x){ return x.trim(); }).filter(Boolean);
+    if(parts.length<2) return;
+    var key=parts[1].toLowerCase();
+    var cat = (key in catWords) ? catWords[key] : catWords[key.charAt(0)];
+    if(cat===undefined || byCat[cat].length>=4) return;
+    byCat[cat].push({id:"custom-"+parts[0], custom:true, customName:parts[0].toLowerCase(),
+                     emoji:parts[2]||"🐾", cat:cat, ara:null, gender:"m"});
+  });
+  return byCat[0].concat(byCat[1],byCat[2]);
+}
+function buildQueue(){
+  if(S.useCustom){
+    var custom=parseCustomVocab();
+    if(custom.length>=3) return shuffle(custom);
+  }
+  var pool=[];
+  [0,1,2].forEach(function(c){
+    pool=pool.concat(shuffle(ANIMALS.filter(function(a){ return a.cat===c; })).slice(0,4));
+  });
+  return shuffle(pool);
+}
+function startGame(){
+  G.queue=buildQueue(); G.idx=0; G.hits=[]; G.review=[];
+  G.residents=[[],[],[]]; G.started=true;
+  $("farmerEmoji").textContent=S.farmer;
+  $("companionEmoji").textContent=S.friend;
+  showScreen("gameScreen");
+  renderCorrales();
+  nextAnimal();
+  restartScanning();
+}
+function nextAnimal(){
+  if(G.idx>=G.queue.length){ finishGame(); return; }
+  G.current=G.queue[G.idx]; G.errors=0; G.revealed=false;
+  G.helpStep=0;
+  G.helpOrder=shuffle([0,1,2].filter(function(c){ return c!==G.current.cat; }));
+  document.querySelectorAll(".corral").forEach(function(n){ n.classList.remove("help-glow","hot","discarded"); });
+  showFeedback("");
+  renderProgress(); renderAnimal(true);
+  setBusy(true);
+  var wait = S.reduceMotion ? 60 : 1150;
+  setTimeout(function(){
+    setBusy(false);
+    if(S.level===1) speak(fill(L().intro,G.current));
+    else if(S.level===4) speak(fill(L().mystery,G.current));
+  }, wait);
+}
+function answer(cat){
+  var a=G.current;
+  if(!a || G.busy || !$("gameScreen").classList.contains("on")) return;
+  if(cat===a.cat){ correctAnswer(); }
+  else{
+    G.errors++;
+    var card=$("animalCard");
+    card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+    var msg=fill(L().wrong,a);
+    showFeedback(msg); speak(msg);
+    if(G.errors>=2){
+      var node=document.querySelectorAll(".corral")[a.cat];
+      if(node) node.classList.add("help-glow");
+    }
+  }
+}
+function correctAnswer(){
+  var a=G.current;
+  setBusy(true);
+  G.revealed=true; renderAnimal(false);
+  if(G.errors===0) G.hits.push(a); else G.review.push(a);
+  var card=$("animalCard");
+  var corral=document.querySelectorAll(".corral")[a.cat];
+  corral.classList.remove("help-glow");
+  var msg=fill(L().correct,a); G.praiseIdx++;
+  showFeedback(msg);
+  confetti();
+  var speechDone=speak(msg);
+  /* fly into the corral, then eat */
+  var flyMs = S.reduceMotion ? 0 : 750;
+  if(flyMs && corral){
+    var cr=card.getBoundingClientRect(), tr=corral.getBoundingClientRect();
+    var dx=(tr.left+tr.width/2)-(cr.left+cr.width/2);
+    var dy=(tr.top+tr.height*0.62)-(cr.top+cr.height/2);
+    card.style.transition="transform "+flyMs+"ms ease-in-out";
+    card.style.transform="translate("+dx+"px,"+dy+"px) scale(.42)";
+  }
+  setTimeout(function(){
+    card.classList.add("eating");
+    G.residents[a.cat].push(a); renderCorrales();
+  }, flyMs+40);
+  var animDone=new Promise(function(r){ setTimeout(r, flyMs+900); });
+  Promise.all([speechDone, animDone]).then(function(){
+    G.idx++; renderProgress();
+    nextAnimal();
+  });
+}
+/* Clicking the helper farmer: 1st press rules out one wrong feeder,
+   2nd rules out the other, 3rd gives the food hint. It never names the
+   correct feeder outright, and at level 4 it does not name the animal. */
+function helperHelp(){
+  var a=G.current;
+  if(!a || G.busy || G.helpSpeaking || !$("gameScreen").classList.contains("on")) return;
+  var box=$("farmerBox");
+  pulse(box); box.classList.add("helping");
+  var msg;
+  if(G.helpStep < G.helpOrder.length){
+    var neg=G.helpOrder[G.helpStep];
+    var hidden = (S.level===4 && !G.revealed);
+    msg=fillHelper(hidden ? HELPER[S.lang].hidden : HELPER[S.lang].neg, a, neg);
+    var node=document.querySelectorAll(".corral")[neg];
+    if(node) node.classList.add("discarded");
+  }else{
+    msg=fill(L().hint, a);
+  }
+  G.helpStep++;
+  showFeedback(msg);
+  G.helpSpeaking=true; box.disabled=true;
+  speak(msg, {pitch:0.78, rateFactor:0.92, altVoice:true}).then(function(){
+    G.helpSpeaking=false;
+    box.classList.remove("helping");
+    if(!G.busy) box.disabled=false;
+  });
+}
+function finishGame(){
+  G.current=null; G.started=false; stopScanning();
+  showScreen("summaryScreen"); renderProgress();
+  var total=G.hits.length+G.review.length;
+  var ratio= total? G.hits.length/total : 0;
+  $("stars").textContent = ratio>=0.9 ? "⭐⭐⭐" : (ratio>=0.6 ? "⭐⭐" : "⭐");
+  fillSummaryList($("hitsList"), G.hits);
+  fillSummaryList($("reviewList"), G.review);
+  speak(L().praise[0]+" "+ui("summary"));
+  confetti();
+}
+function fillSummaryList(el, list){
+  el.innerHTML="";
+  if(!list.length){ el.innerHTML='<span class="sum-item"><span class="face">🌈</span><span class="w">—</span></span>'; return; }
+  list.forEach(function(a){
+    var item=document.createElement("span"); item.className="sum-item";
+    var art=(S.images==="arasaac")?articleOf(a):"";
+    item.innerHTML='<span class="face"></span>'+(art?'<span class="w">'+art+'</span>':"")+'<span class="w"></span>';
+    renderFace(item.querySelector(".face"), a);
+    item.querySelectorAll(".w")[art?1:0].textContent=applyCase(animalName(a));
+    el.appendChild(item);
+  });
+}
+</script>
+<script>
+"use strict";
+/* ================= SETTINGS ================= */
+var playwriteLoaded=false;
+function loadPlaywrite(){
+  if(playwriteLoaded) return Promise.resolve();
+  playwriteLoaded=true;
+  return new Promise(function(resolve){
+    var link=document.createElement("link");
+    link.rel="stylesheet";
+    link.href="https://fonts.googleapis.com/css2?family=Playwrite+ES:wght@400&display=swap";
+    link.onload=function(){
+      if(document.fonts && document.fonts.load){
+        document.fonts.load('400 32px "Playwrite ES"').then(function(){ resolve(); },function(){ resolve(); });
+      } else resolve();
+    };
+    link.onerror=function(){ resolve(); };
+    document.head.appendChild(link);
+    setTimeout(resolve, 3500);
+  });
+}
+function applySettings(){
+  document.body.classList.toggle("hc", S.contrast);
+  document.body.classList.toggle("rm", S.reduceMotion);
+  var sizes={small:"15px",medium:"17px",large:"20px"};
+  var base=parseFloat(sizes[S.fontSize]);
+  if(S.playwrite) base*=1.12;
+  document.documentElement.style.setProperty("--fs", base+"px");
+  var spacings={small:"0em",medium:"0.045em",large:"0.09em"};
+  document.documentElement.style.setProperty("--ls", spacings[S.spacing]);
+  if(S.playwrite){
+    loadPlaywrite().then(function(){
+      document.body.classList.add("playwrite");
+      if(G.current) renderAnimal(false);
+      renderCorrales();
+    });
+  }else{
+    document.body.classList.remove("playwrite");
+    if(G.current) renderAnimal(false);
+    renderCorrales();
+  }
+  $("scanHint").classList.toggle("on", S.scanning && $("gameScreen").classList.contains("on"));
+  restartScanning();
+}
+function segRow(label, options, current, onPick){
+  var row=document.createElement("div"); row.className="set-row";
+  var lab=document.createElement("label"); lab.textContent=label; row.appendChild(lab);
+  var seg=document.createElement("div"); seg.className="seg";
+  options.forEach(function(opt){
+    var b=document.createElement("button");
+    b.textContent=opt.label;
+    if(String(opt.value)===String(current)) b.classList.add("sel");
+    b.addEventListener("click",function(){ pulse(b); onPick(opt.value); });
+    seg.appendChild(b);
+  });
+  row.appendChild(seg); return row;
+}
+function checkRow(label, checked, onChange){
+  var row=document.createElement("div"); row.className="set-row";
+  var lab=document.createElement("label"); lab.className="switch";
+  var input=document.createElement("input"); input.type="checkbox"; input.checked=!!checked;
+  input.addEventListener("change",function(){ onChange(input.checked); });
+  var span=document.createElement("span"); span.textContent=label;
+  lab.appendChild(input); lab.appendChild(span); row.appendChild(lab);
+  return row;
+}
+function selectRow(label, options, current, onPick){
+  var row=document.createElement("div"); row.className="set-row";
+  var lab=document.createElement("label"); lab.textContent=label; row.appendChild(lab);
+  var sel=document.createElement("select"); sel.setAttribute("aria-label",label);
+  options.forEach(function(opt){
+    var o=document.createElement("option"); o.value=opt.value; o.textContent=opt.label;
+    if(String(opt.value)===String(current)) o.selected=true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener("change",function(){ onPick(sel.value); });
+  row.appendChild(sel); return row;
+}
+function buildSettings(){
+  var body=$("settingsBody"); if(!body) return;
+  body.innerHTML="";
+  /* language */
+  body.appendChild(selectRow(ui("language"),
+    Object.keys(LANGS).map(function(k){ return {value:k,label:LANGS[k].label}; }),
+    S.lang, function(v){ S.lang=v; renderStaticTexts(); }));
+  /* level */
+  body.appendChild(segRow(ui("level"),
+    [1,2,3,4].map(function(n){ return {value:n,label:String(n)}; }),
+    S.level, function(v){ setLevel(Number(v)); }));
+  /* case */
+  body.appendChild(segRow(ui("textCase"),
+    [{value:"normal",label:ui("normal")},{value:"upper",label:ui("upper")}],
+    S.upper?"upper":"normal",
+    function(v){ S.upper=(v==="upper"); renderStaticTexts(); buildSettings(); }));
+  /* font */
+  body.appendChild(segRow(ui("font"),
+    [{value:"normal",label:ui("normal")},{value:"playwrite",label:"Playwrite"}],
+    S.playwrite?"playwrite":"normal",
+    function(v){ S.playwrite=(v==="playwrite"); applySettings(); buildSettings(); }));
+  /* images */
+  body.appendChild(segRow(ui("images"),
+    [{value:"default",label:ui("imgDefault")},{value:"arasaac",label:"ARASAAC"}],
+    S.images,
+    function(v){ S.images=v; if(G.current) renderAnimal(false); renderCorrales();
+                 if($("summaryScreen").classList.contains("on")){ fillSummaryList($("hitsList"),G.hits); fillSummaryList($("reviewList"),G.review); }
+                 buildSettings(); }));
+  /* text feedback */
+  body.appendChild(checkRow(ui("textFeedback"), S.textFeedback, function(v){
+    S.textFeedback=v; if(!v) showFeedback("");
+  }));
+  /* font size + spacing */
+  body.appendChild(segRow(ui("fontSize"),
+    [{value:"small",label:ui("small")},{value:"medium",label:ui("medium")},{value:"large",label:ui("large")}],
+    S.fontSize, function(v){ S.fontSize=v; applySettings(); buildSettings(); }));
+  body.appendChild(segRow(ui("spacing"),
+    [{value:"small",label:ui("small")},{value:"medium",label:ui("medium")},{value:"large",label:ui("large")}],
+    S.spacing, function(v){ S.spacing=v; applySettings(); buildSettings(); }));
+  /* contrast + motion */
+  body.appendChild(checkRow(ui("contrast"), S.contrast, function(v){ S.contrast=v; applySettings(); }));
+  body.appendChild(checkRow(ui("motion"), S.reduceMotion, function(v){ S.reduceMotion=v; applySettings(); }));
+  /* voice speed */
+  var vrow=document.createElement("div"); vrow.className="set-row";
+  var vlab=document.createElement("label"); vlab.textContent=ui("voiceSpeed"); vrow.appendChild(vlab);
+  var range=document.createElement("input");
+  range.type="range"; range.min="0.7"; range.max="1.3"; range.step="0.05"; range.value=S.voiceRate;
+  range.setAttribute("aria-label",ui("voiceSpeed"));
+  range.addEventListener("input",function(){ S.voiceRate=parseFloat(range.value); });
+  vrow.appendChild(range); body.appendChild(vrow);
+  /* keyboard + scanning */
+  body.appendChild(checkRow(ui("keyboard"), S.keyboard, function(v){ S.keyboard=v; }));
+  body.appendChild(checkRow(ui("scanning"), S.scanning, function(v){
+    S.scanning=v; applySettings();
+  }));
+  body.appendChild(segRow(ui("scanSpeed"),
+    [{value:"slow",label:ui("slow")},{value:"medium",label:ui("medium")},{value:"fast",label:ui("fast")}],
+    S.scanSpeed, function(v){ S.scanSpeed=v; restartScanning(); buildSettings(); }));
+  /* custom vocabulary */
+  var crow=document.createElement("div"); crow.className="set-row"; crow.style.display="block";
+  var clab=document.createElement("label"); clab.textContent="✏️ "+ui("customVocab"); clab.style.fontWeight="800";
+  crow.appendChild(clab);
+  var help=document.createElement("p"); help.className="help-text"; help.textContent=ui("customHelp");
+  crow.appendChild(help);
+  var ta=document.createElement("textarea"); ta.id="customVocab"; ta.value=S.customText;
+  ta.placeholder="zorro;carnívoro;🦊\noveja;herbívoro;🐑\ncerdo;omnívoro;🐷";
+  ta.setAttribute("aria-label",ui("customVocab"));
+  crow.appendChild(ta);
+  var useRow=checkRow(ui("useCustom"), S.useCustom, function(v){ S.useCustom=v; });
+  crow.appendChild(useRow);
+  var applyBtn=document.createElement("button");
+  applyBtn.className="big-btn secondary"; applyBtn.style.fontSize="1.05em"; applyBtn.style.padding="6px 28px";
+  applyBtn.textContent=ui("apply");
+  applyBtn.addEventListener("click",function(){
+    S.customText=ta.value;
+    if(S.useCustom && parseCustomVocab().length<3){
+      $("settingsMsg").textContent=ui("customError");
+    }else{
+      $("settingsMsg").textContent=ui("customOk");
+      setTimeout(function(){ $("settingsMsg").textContent=""; },3500);
+    }
+  });
+  crow.appendChild(applyBtn);
+  body.appendChild(crow);
+  var credit=document.createElement("p"); credit.className="help-text";
+  credit.textContent="Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA";
+  body.appendChild(credit);
+}
+function openSettings(){ buildSettings(); $("settingsOverlay").classList.add("on"); }
+function closeSettings(){ $("settingsOverlay").classList.remove("on"); }
+
+/* ================= INPUT: drag, keyboard, scanning ================= */
+(function initDrag(){
+  var card=$("animalCard"), dragging=false, startX=0, startY=0, moved=false;
+  card.addEventListener("pointerdown",function(e){
+    if(G.busy || !G.current) return;
+    dragging=true; moved=false; startX=e.clientX; startY=e.clientY;
+    try{ card.setPointerCapture(e.pointerId); }catch(err){}
+    card.style.transition="none"; card.style.zIndex=20;
+  });
+  card.addEventListener("pointermove",function(e){
+    if(!dragging) return;
+    var dx=e.clientX-startX, dy=e.clientY-startY;
+    if(Math.abs(dx)+Math.abs(dy)>8) moved=true;
+    if(moved){
+      card.style.transform="translate("+dx+"px,"+dy+"px) scale(1.05)";
+      document.querySelectorAll(".corral").forEach(function(node){
+        var r=node.getBoundingClientRect();
+        node.classList.toggle("hot", e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom);
+      });
+    }
+  });
+  function end(e){
+    if(!dragging) return; dragging=false;
+    document.querySelectorAll(".corral").forEach(function(n){ n.classList.remove("hot"); });
+    if(!moved){
+      card.style.transform=""; pulse(card);
+      if(G.current) speak(fill(L().intro,G.current));
+      return;
+    }
+    var target=null;
+    document.querySelectorAll(".corral").forEach(function(node){
+      var r=node.getBoundingClientRect();
+      if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom) target=Number(node.dataset.cat);
+    });
+    if(target!==null && G.current && target===G.current.cat){
+      /* correctAnswer animates from current position */
+      answer(target);
+    }else{
+      card.style.transition="transform .35s ease"; card.style.transform="";
+      if(target!==null) answer(target);
+    }
+  }
+  card.addEventListener("pointerup",end);
+  card.addEventListener("pointercancel",function(){ dragging=false; card.style.transform=""; });
+  card.addEventListener("keydown",function(e){
+    if((e.key==="Enter"||e.key===" ") && G.current && !S.scanning){
+      e.preventDefault(); speak(fill(L().intro,G.current));
+    }
+  });
+})();
+
+var scanTimer=null, scanIdx=-1;
+function scanTargets(){
+  var t=[$("farmerBox"),$("listenBtn"),$("hintBtn")];
+  document.querySelectorAll(".corral").forEach(function(n){ t.push(n); });
+  return t;
+}
+function clearScan(){
+  scanTargets().forEach(function(n){ n.classList.remove("scan-on"); });
+  scanIdx=-1;
+}
+function stopScanning(){
+  if(scanTimer){ clearInterval(scanTimer); scanTimer=null; }
+  clearScan();
+  $("scanHint").classList.remove("on");
+}
+function restartScanning(){
+  stopScanning();
+  if(!S.scanning || !$("gameScreen").classList.contains("on")) return;
+  $("scanHint").classList.add("on");
+  var speeds={slow:2200,medium:1500,fast:950};
+  var step=function(){
+    var t=scanTargets();
+    t.forEach(function(n){ n.classList.remove("scan-on"); });
+    scanIdx=(scanIdx+1)%t.length;
+    if(t[scanIdx]) t[scanIdx].classList.add("scan-on");
+  };
+  step();
+  scanTimer=setInterval(step, speeds[S.scanSpeed]||1500);
+}
+function scanSelect(){
+  var t=scanTargets(); var el=t[scanIdx];
+  if(!el || el.disabled || G.busy) return;
+  pulse(el); el.click();
+}
+document.addEventListener("keydown",function(e){
+  var tag=(e.target && e.target.tagName)||"";
+  if(tag==="TEXTAREA"||tag==="INPUT"||tag==="SELECT") return;
+  if(S.scanning && $("gameScreen").classList.contains("on") && (e.key===" "||e.key==="Enter")){
+    e.preventDefault(); scanSelect(); return;
+  }
+  if(!S.keyboard || !$("gameScreen").classList.contains("on")) return;
+  if(e.key==="1"||e.key==="2"||e.key==="3"){ answer(Number(e.key)-1); }
+  else if(e.key==="l"||e.key==="L"){ $("listenBtn").click(); }
+  else if(e.key==="h"||e.key==="H"){ $("hintBtn").click(); }
+  else if(e.key==="a"||e.key==="A"||e.key==="?"){ helperHelp(); }
+  else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+    var nodes=Array.prototype.slice.call(document.querySelectorAll(".corral"));
+    var i=nodes.indexOf(document.activeElement);
+    var next = e.key==="ArrowRight" ? (i+1)%3 : (i+2)%3;
+    if(i<0) next=0;
+    nodes[next].focus(); e.preventDefault();
+  }
+});
+
+/* ================= EVENTS ================= */
+$("settingsBtn").addEventListener("click",function(){ pulse(this); openSettings(); });
+$("closeSettings").addEventListener("click",closeSettings);
+$("settingsOverlay").addEventListener("click",function(e){ if(e.target===this) closeSettings(); });
+$("fsBtn").addEventListener("click",function(){
+  pulse(this);
+  if(document.fullscreenElement){ document.exitFullscreen().catch(function(){}); }
+  else if(document.documentElement.requestFullscreen){
+    document.documentElement.requestFullscreen().catch(function(){});
+  }
+});
+document.addEventListener("fullscreenchange",function(){
+  $("fsBtn").textContent=document.fullscreenElement?"🗗":"⛶";
+});
+$("farmerRow").addEventListener("click",function(e){
+  var b=e.target.closest("[data-farmer]"); if(!b) return;
+  S.farmer=b.dataset.farmer; pulse(b);
+  this.querySelectorAll(".choice").forEach(function(n){ n.classList.toggle("sel",n===b); });
+});
+$("friendRow").addEventListener("click",function(e){
+  var b=e.target.closest("[data-friend]"); if(!b) return;
+  S.friend=b.dataset.friend; pulse(b);
+  this.querySelectorAll(".choice").forEach(function(n){ n.classList.toggle("sel",n===b); });
+});
+$("playBtn").addEventListener("click",function(){ pulse(this); startGame(); });
+$("againBtn").addEventListener("click",function(){ pulse(this); startGame(); });
+$("listenBtn").addEventListener("click",function(){
+  if(G.busy||!G.current) return; pulse(this);
+  speak(fill(S.level===4&&!G.revealed?L().mystery:L().intro,G.current));
+});
+$("farmerBox").addEventListener("click",function(){ helperHelp(); });
+$("hintBtn").addEventListener("click",function(){
+  if(G.busy||!G.current) return; pulse(this);
+  var msg=fill(L().hint,G.current);
+  showFeedback(msg); speak(msg);
+});
+window.addEventListener("resize",function(){
+  renderCorrales(); if(G.current) fitText($("animalWord"));
+});
+</script>
+<script>
+"use strict";
+/* ================= PDF A4 WORKSHEET =================
+   Drawn directly on an A4 canvas (1240x1754 @150dpi) and embedded as a
+   JPEG in a one-page PDF. Guide slots are exactly cut-out size, so the
+   4 cut-outs of each group fit its box in a 2x2 grid without overlap. */
+function pdfPool(){
+  if(S.useCustom){
+    var custom=parseCustomVocab();
+    if(custom.length>=3) return custom;
+  }
+  return ANIMALS.slice();
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function fitFont(ctx,text,weight,size,family,maxWidth){
+  var s=size;
+  ctx.font=weight+" "+s+"px "+family;
+  while(ctx.measureText(text).width>maxWidth && s>12){
+    s-=2; ctx.font=weight+" "+s+"px "+family;
+  }
+  return s;
+}
+function makePdfBlob(){
+  var pool=pdfPool();
+  var cutouts=shuffle(pool);
+  var family = S.playwrite ? '"Playwrite ES","Baloo 2",cursive' : '"Baloo 2",system-ui,sans-serif';
+  var weight = S.playwrite ? "400" : "800";
+  var emojiFont = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  var fontReady = Promise.resolve();
+  if(document.fonts && document.fonts.load){
+    fontReady = Promise.all([
+      document.fonts.load(weight+' 40px '+(S.playwrite?'"Playwrite ES"':'"Baloo 2"')),
+      document.fonts.load('700 40px "Baloo 2"')
+    ]).catch(function(){});
+    if(S.playwrite){ var baseReady=fontReady; fontReady=loadPlaywrite().then(function(){ return baseReady; }); }
+  }
+  /* preload ARASAAC images when that mode is on */
+  var imgReady = Promise.resolve({});
+  if(S.images==="arasaac"){
+    imgReady = Promise.all(pool.map(function(a){
+      return araIdFor(a).then(function(id){
+        return id ? loadAraImage(id) : null;
+      }).then(function(img){ return [a.id,img]; });
+    }).concat(CATS_ARA.map(function(id,c){
+      return loadAraImage(id).then(function(img){ return ["cat"+c,img]; });
+    }))).then(function(pairs){
+      var map={}; pairs.forEach(function(p){ map[p[0]]=p[1]; }); return map;
+    });
+  }
+  return Promise.all([fontReady,imgReady]).then(function(res){
+    var araImgs=res[1];
+    var W=1240,H=1754,M=48,CW=W-2*M;
+    var canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
+    var ctx=canvas.getContext("2d");
+    ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#dff6e3"; ctx.fillRect(0,0,W,196);
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    /* title */
+    ctx.fillStyle="#2b6a4b";
+    fitFont(ctx,applyCase(ui("title")),weight,S.playwrite?62:66,family,CW-40);
+    ctx.fillText(applyCase(ui("title")),W/2,74);
+    /* name line + instruction */
+    ctx.fillStyle="#3d348b"; ctx.textAlign="left";
+    fitFont(ctx,ui("name")+":",weight,34,family,300);
+    ctx.fillText(ui("name")+":",M+6,152);
+    ctx.strokeStyle="#3d348b"; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(M+6+ctx.measureText(ui("name")+":").width+18,168);
+    ctx.lineTo(M+470,168); ctx.stroke();
+    ctx.textAlign="right";
+    fitFont(ctx,applyCase(ui("pdfInstr")),S.playwrite?"400":"700",S.playwrite?30:32,family,CW-520);
+    ctx.fillText(applyCase(ui("pdfInstr")),W-M-6,152);
+    ctx.textAlign="center";
+    /* geometry */
+    var gap=24, boxW=(CW-2*gap)/3, boxY=246;
+    var slotW=160, slotH=280;                 /* cut-out size == slot size */
+    var labelH=88, boxH=labelH+2*slotH+16+18; /* 682 */
+    var fills=["#ffe3d3","#dcf2d0","#fff3bf"], borders=["#f4a261","#74c69d","#e9c46a"];
+    var counts=[0,0,0]; pool.forEach(function(a){ counts[a.cat]++; });
+    for(var c=0;c<3;c++){
+      var bx=M+c*(boxW+gap);
+      ctx.fillStyle=fills[c]; ctx.strokeStyle=borders[c]; ctx.lineWidth=6;
+      roundRect(ctx,bx,boxY,boxW,boxH,30); ctx.fill(); ctx.stroke();
+      /* name plate: feeder name on one line with its pictogram/icon */
+      var signText=applyCase(L().cats[c]);
+      var signW=boxW-28, signX=bx+(boxW-signW)/2, signY=boxY+10;
+      ctx.fillStyle="#ffffff";
+      roundRect(ctx,signX,signY,signW,68,34); ctx.fill();
+      var iconZone=92, iconCx=signX+iconZone/2+4;
+      var catImg=araImgs["cat"+c];
+      if(catImg){
+        var cs=Math.min(58/catImg.width,58/catImg.height);
+        ctx.drawImage(catImg,iconCx-catImg.width*cs/2,signY+34-catImg.height*cs/2,
+                      catImg.width*cs,catImg.height*cs);
+      }else{
+        var iconSize=44;
+        ctx.font=iconSize+"px "+emojiFont;
+        while(ctx.measureText(CATS_ICON[c]).width>80 && iconSize>24){
+          iconSize-=4; ctx.font=iconSize+"px "+emojiFont;
+        }
+        ctx.fillText(CATS_ICON[c],iconCx,signY+36);
+      }
+      ctx.fillStyle="#3d348b";
+      fitFont(ctx,signText,weight,S.playwrite?40:44,family,signW-iconZone-22);
+      ctx.fillText(signText,signX+iconZone+(signW-iconZone)/2,signY+36);
+      /* guide slots: 2x2, exactly cut-out size */
+      var slotsX=bx+(boxW-(2*slotW+14))/2, slotsY=boxY+labelH;
+      ctx.strokeStyle="#8d86c9"; ctx.lineWidth=3; ctx.setLineDash([12,9]);
+      for(var s=0;s<counts[c];s++){
+        var sx=slotsX+(s%2)*(slotW+14), sy=slotsY+Math.floor(s/2)*(slotH+16);
+        roundRect(ctx,sx,sy,slotW,slotH,18); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    /* cut-out section */
+    var cutLabelY=boxY+boxH+56;
+    ctx.strokeStyle="#b23a48"; ctx.lineWidth=3; ctx.setLineDash([16,12]);
+    ctx.beginPath(); ctx.moveTo(M,cutLabelY-26); ctx.lineTo(W-M,cutLabelY-26); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle="#b23a48";
+    fitFont(ctx,applyCase(ui("cutHere")),weight,34,family,CW);
+    ctx.fillText(applyCase(ui("cutHere")),W/2,cutLabelY+8);
+    var cols=6, rows=Math.ceil(cutouts.length/cols);
+    var gapX=(CW-cols*slotW)/(cols-1), gapY=20;
+    var gridY=cutLabelY+44;
+    cutouts.forEach(function(a,i){
+      var x=M+(i%cols)*(slotW+gapX), y=gridY+Math.floor(i/cols)*(slotH+gapY);
+      ctx.fillStyle="#ffffff"; ctx.strokeStyle="#5a54a6"; ctx.lineWidth=3;
+      ctx.setLineDash([12,9]);
+      roundRect(ctx,x,y,slotW,slotH,18); ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+      var art=(S.images==="arasaac")?articleOf(a):"";
+      var img=araImgs[a.id];
+      var imgSize=120; /* 150 base, 20% smaller */
+      if(img){
+        var scale=Math.min(imgSize/img.width,imgSize/img.height);
+        var iw=img.width*scale, ih=img.height*scale;
+        ctx.drawImage(img,x+(slotW-iw)/2,y+26+(imgSize-ih)/2,iw,ih);
+      }else{
+        ctx.font=imgSize+"px "+emojiFont;
+        ctx.fillText(a.emoji,x+slotW/2,y+26+imgSize/2+6);
+      }
+      var ty=y+26+imgSize+34;
+      if(art){
+        ctx.fillStyle="#2a9d8f";
+        fitFont(ctx,art,weight,30,family,slotW-24);
+        ctx.fillText(art,x+slotW/2,ty); ty+=44;
+      }
+      ctx.fillStyle="#3d348b";
+      var word=applyCase(animalName(a));
+      fitFont(ctx,word,weight,S.playwrite?46:42,family,slotW-20);
+      ctx.fillText(word,x+slotW/2,Math.min(ty,y+slotH-40));
+    });
+    if(S.images==="arasaac"){
+      ctx.fillStyle="#5a54a6"; ctx.font='700 24px "Baloo 2",sans-serif';
+      ctx.fillText("Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA",W/2,H-52);
+    }
+    /* anti-blank check */
+    var data=ctx.getImageData(0,0,W,H).data, nonWhite=0;
+    for(var p=0;p<data.length;p+=4*997){
+      if(data[p]<242||data[p+1]<242||data[p+2]<242) nonWhite++;
+    }
+    if(nonWhite<40) throw new Error("blank worksheet");
+    var jpeg=canvas.toDataURL("image/jpeg",0.92);
+    return jpegToPdfBlob(jpeg,W,H);
+  });
+}
+function jpegToPdfBlob(dataUrl,imgW,imgH){
+  var b64=dataUrl.split(",")[1];
+  var bin=atob(b64), bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  var pageW=595.28,pageH=841.89;
+  var content="q "+pageW+" 0 0 "+pageH+" 0 0 cm /Im0 Do Q";
+  var objects=[];
+  objects[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  objects[2]="<< /Type /Pages /Kids [3 0 R] /Count 1 >>";
+  objects[3]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pageW+" "+pageH+"] "+
+             "/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>";
+  objects[5]="<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream";
+  var enc=new TextEncoder();
+  var parts=[], offsets={}, pos=0;
+  function push(chunk){
+    var b=(typeof chunk==="string")?enc.encode(chunk):chunk;
+    parts.push(b); pos+=b.length;
+  }
+  push("%PDF-1.4\n");
+  [1,2,3].forEach(function(n){ offsets[n]=pos; push(n+" 0 obj\n"+objects[n]+"\nendobj\n"); });
+  offsets[4]=pos;
+  push("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+imgW+" /Height "+imgH+
+       " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bytes.length+" >>\nstream\n");
+  push(bytes);
+  push("\nendstream\nendobj\n");
+  offsets[5]=pos; push("5 0 obj\n"+objects[5]+"\nendobj\n");
+  var xrefPos=pos;
+  var xref="xref\n0 6\n0000000000 65535 f \n";
+  for(var n=1;n<=5;n++){
+    xref+=("0000000000"+offsets[n]).slice(-10)+" 00000 n \n";
+  }
+  push(xref+"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});
+}
+function downloadPdf(){
+  makePdfBlob().then(function(blob){
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download="la-granja-de-los-comederos.pdf";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+  }).catch(function(){
+    $("settingsMsg").textContent=ui("pdfError");
+    if(!$("settingsOverlay").classList.contains("on")) openSettings();
+  });
+}
+$("pdfBtn").addEventListener("click",function(){ pulse(this); downloadPdf(); });
+$("summaryPdfBtn").addEventListener("click",function(){ pulse(this); downloadPdf(); });
+
+/* ================= INIT ================= */
+buildCorrales();
+applySettings();
+renderStaticTexts();
+showScreen("startScreen");
+window.__granja={S:S,G:G,answer:answer,startGame:startGame,setLevel:setLevel,
+  makePdfBlob:makePdfBlob,parseCustomVocab:parseCustomVocab,buildQueue:buildQueue,
+  renderStaticTexts:renderStaticTexts,applySettings:applySettings,speak:speak,
+  helperHelp:helperHelp,fillHelper:fillHelper,HELPER:HELPER};
+</script>
+</body>
+</html>

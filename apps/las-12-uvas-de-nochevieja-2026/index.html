@@ -1,0 +1,1562 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Las 12 uvas de Nochevieja 2026</title>
+<style>
+  /* Escena nocturna fija: manda la temática de Nochevieja. */
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% -10%, #1d3268 0%, transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% 110%, #14264f 0%, transparent 55%),
+      #060d24;
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #fff7e0;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #escena {
+    position: relative;
+    margin: 0 auto;
+    width: min(100vw, calc(100dvh * 0.72), 640px);
+    height: calc(100dvh - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    box-shadow: 0 0 70px rgba(0,0,0,.65);
+  }
+  canvas#juego {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* Marcador superior */
+  #hud {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    pointer-events: none; z-index: 5;
+  }
+  .pastilla {
+    background: rgba(8, 18, 46, .72);
+    border: 1.5px solid rgba(245, 197, 66, .55);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-weight: 800; font-size: 17px; letter-spacing: .02em;
+    color: #ffe9a8; white-space: nowrap;
+    min-height: 38px; display: inline-flex; align-items: center;
+  }
+  #hud .pastilla { visibility: hidden; }
+  body.jugando #hud .pastilla { visibility: visible; }
+  #btn-silencio {
+    pointer-events: auto;
+    width: 44px; height: 44px; min-height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(245, 197, 66, .65);
+    background: rgba(8, 18, 46, .78);
+    font-size: 20px; cursor: pointer; color: #ffe9a8;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: none;
+  }
+  #btn-silencio:active { transform: scale(.93); }
+  button:focus-visible { outline: 3px solid #f5c542; outline-offset: 2px; }
+
+  /* Paneles de inicio y final */
+  .panel {
+    position: absolute; inset: 0; z-index: 4;
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px;
+  }
+  .panel.oculto { display: none; }
+  .tarjeta {
+    width: min(100%, 460px);
+    max-height: calc(100% - 8px);
+    overflow-y: auto;
+    background: rgba(9, 20, 52, .9);
+    border: 2px solid rgba(245, 197, 66, .8);
+    border-radius: 26px;
+    padding: 22px 22px 20px;
+    text-align: center;
+    box-shadow: 0 18px 50px rgba(0,0,0,.55), inset 0 0 0 4px rgba(245,197,66,.12);
+  }
+  .uvas-deco { font-size: 30px; letter-spacing: 6px; line-height: 1; }
+  h1 {
+    margin: 8px 0 2px;
+    font-size: clamp(34px, 9vw, 50px);
+    line-height: 1.02; font-weight: 900; letter-spacing: .01em;
+    background: linear-gradient(180deg, #fff3c4 0%, #f5c542 55%, #d9930d 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 0 rgba(90, 50, 0, .55));
+  }
+  .subtitulo {
+    margin: 0 0 4px; font-size: clamp(17px, 4.6vw, 22px); font-weight: 800; color: #ffd9d9;
+  }
+  .anio { color: #9be15d; }
+  .instrucciones {
+    margin: 14px auto 4px; padding: 0; list-style: none;
+    text-align: left; font-size: 16.5px; line-height: 1.45; color: #eef2ff;
+    max-width: 380px;
+  }
+  .instrucciones li { margin: 7px 0; padding-left: 2px; }
+  .instrucciones b { color: #ffe9a8; }
+  .etiqueta-dificultad {
+    margin: 16px 0 8px; font-weight: 800; font-size: 14px;
+    letter-spacing: .14em; text-transform: uppercase; color: #b9c8ff;
+  }
+  .dificultades { display: flex; gap: 8px; justify-content: center; }
+  .btn-dificultad {
+    flex: 1; max-width: 128px; min-height: 56px;
+    border-radius: 16px; cursor: pointer;
+    border: 2px solid rgba(185, 200, 255, .4);
+    background: rgba(23, 42, 92, .85); color: #eef2ff;
+    font-family: inherit; font-weight: 800; font-size: 16px; line-height: 1.2;
+    padding: 7px 4px;
+  }
+  .btn-dificultad small { display: block; font-weight: 600; font-size: 12.5px; color: #b9c8ff; margin-top: 2px; }
+  .btn-dificultad[aria-pressed="true"] {
+    border-color: #f5c542; background: #7a4d00; color: #fff3c4;
+    box-shadow: 0 0 0 2px rgba(245,197,66,.35), 0 6px 16px rgba(0,0,0,.4);
+  }
+  .btn-dificultad[aria-pressed="true"] small { color: #ffe9a8; }
+  .btn-principal {
+    margin-top: 18px; width: 100%; min-height: 60px;
+    border: none; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 23px; font-weight: 900; letter-spacing: .02em;
+    color: #4a2c00;
+    background: linear-gradient(180deg, #ffe082, #f5c542 55%, #e09a00);
+    box-shadow: 0 8px 0 #9a6200, 0 16px 28px rgba(0,0,0,.45);
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .btn-principal:active { transform: translateY(5px); box-shadow: 0 3px 0 #9a6200, 0 8px 16px rgba(0,0,0,.45); }
+  .btn-secundario {
+    margin-top: 12px; min-height: 48px; padding: 8px 22px;
+    border-radius: 999px; cursor: pointer;
+    border: 2px solid rgba(185,200,255,.55); background: transparent;
+    color: #dbe4ff; font-family: inherit; font-size: 16px; font-weight: 800;
+  }
+  .record { margin: 14px 0 0; font-size: 15.5px; color: #b9c8ff; font-weight: 700; }
+  .record b { color: #ffe9a8; }
+
+  /* Pantalla final */
+  #final-uvas { font-size: 44px; font-weight: 900; margin: 4px 0 0; color: #fff3c4; }
+  #final-mensaje {
+    margin: 6px 0 2px; font-size: clamp(24px, 6.4vw, 32px); font-weight: 900; line-height: 1.15;
+    background: linear-gradient(180deg, #fff3c4, #f5c542 60%, #d9930d);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .final-stats {
+    display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px;
+  }
+  .final-stats .dato {
+    background: rgba(23, 42, 92, .85); border: 1.5px solid rgba(185,200,255,.35);
+    border-radius: 16px; padding: 9px 12px; min-width: 96px;
+  }
+  .final-stats .dato b { display: block; font-size: 22px; color: #ffe9a8; }
+  .final-stats .dato span { font-size: 12.5px; font-weight: 700; color: #b9c8ff; text-transform: uppercase; letter-spacing: .06em; }
+  #final-record-nuevo {
+    display: none; margin: 12px auto 0; width: fit-content;
+    background: #b71c1c; color: #fff; font-weight: 900; font-size: 16px;
+    padding: 6px 16px; border-radius: 999px; transform: rotate(-2deg);
+    box-shadow: 0 6px 16px rgba(0,0,0,.4);
+  }
+  .sr-solo {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  @media (max-height: 560px) {
+    .tarjeta { padding: 14px 16px; }
+    .instrucciones { font-size: 15px; }
+    .btn-principal { min-height: 52px; font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="escena">
+  <canvas id="juego" aria-label="Juego de las 12 uvas: apunta con el ratón o el dedo y toca para lanzar cada uva a la boca del niño al ritmo de las campanadas"></canvas>
+
+  <div id="hud">
+    <span class="pastilla" id="hud-puntos">⭐ 0</span>
+    <span class="pastilla" id="hud-campanadas">🔔 0/12</span>
+    <button id="btn-silencio" type="button" aria-label="Silenciar el sonido" aria-pressed="false">🔊</button>
+  </div>
+
+  <!-- Pantalla de inicio -->
+  <section class="panel" id="pantalla-inicio" aria-label="Pantalla de inicio">
+    <div class="tarjeta">
+      <div class="uvas-deco" aria-hidden="true">🍇🔔🍇</div>
+      <h1>Las 12 uvas</h1>
+      <p class="subtitulo">de Nochevieja <span class="anio">2026 → 2027</span></p>
+      <ul class="instrucciones">
+        <li>🎯 <b>Apunta</b> con el ratón o el dedo: la uva rebota en las paredes.</li>
+        <li>🔔 <b>Toca para lanzar</b> justo cuando suene cada campanada y el anillo dorado se cierre sobre el plato.</li>
+        <li>🍇 Mete las <b>12 uvas</b> en la boca del niño… ¡que no para de moverse!</li>
+      </ul>
+      <p class="etiqueta-dificultad" id="etiqueta-dificultad">Dificultad</p>
+      <div class="dificultades" role="group" aria-labelledby="etiqueta-dificultad">
+        <button class="btn-dificultad" type="button" data-dificultad="facil" aria-pressed="false">Fácil<small>campanada cada 1,5 s</small></button>
+        <button class="btn-dificultad" type="button" data-dificultad="normal" aria-pressed="true">Normal<small>campanada cada 1,2 s</small></button>
+        <button class="btn-dificultad" type="button" data-dificultad="dificil" aria-pressed="false">Difícil<small>campanada cada 0,9 s</small></button>
+      </div>
+      <button class="btn-principal" id="btn-empezar" type="button">▶ ¡A por las uvas!</button>
+      <p class="record" id="record-inicio"></p>
+    </div>
+  </section>
+
+  <!-- Pantalla final -->
+  <section class="panel oculto" id="pantalla-final" aria-label="Resultado final">
+    <div class="tarjeta">
+      <div class="uvas-deco" aria-hidden="true">🎉🍇🎆</div>
+      <p id="final-uvas">12 / 12</p>
+      <p id="final-mensaje">¡Año nuevo, suerte total!</p>
+      <p id="final-record-nuevo">🏆 ¡Nuevo récord!</p>
+      <div class="final-stats">
+        <div class="dato"><b id="final-puntos">0</b><span>puntos</span></div>
+        <div class="dato"><b id="final-ritmo">0</b><span>a tiempo</span></div>
+        <div class="dato"><b id="final-racha">0</b><span>mejor racha</span></div>
+      </div>
+      <p class="record" id="record-final"></p>
+      <button class="btn-principal" id="btn-otra-vez" type="button">↻ Jugar otra vez</button>
+      <br />
+      <button class="btn-secundario" id="btn-cambiar" type="button">Cambiar dificultad</button>
+    </div>
+  </section>
+
+  <p class="sr-solo" id="avisos" aria-live="polite"></p>
+</div>
+
+<script>
+'use strict';
+
+/* ===== Constantes y estado general ===== */
+var canvas = document.getElementById('juego');
+var ctx = canvas.getContext('2d');
+var escena = document.getElementById('escena');
+
+var DIFICULTADES = {
+  facil:   { intervalo: 1.5, ventana: 0.38, velocidadNino: 0.8 },
+  normal:  { intervalo: 1.2, ventana: 0.32, velocidadNino: 1.0 },
+  dificil: { intervalo: 0.9, ventana: 0.26, velocidadNino: 1.25 }
+};
+var COLORES_UVA = [
+  { base: '#7b2d8b', claro: '#b45cc4', oscuro: '#4c1459' },  /* morada */
+  { base: '#7cb518', claro: '#b5e048', oscuro: '#4c7308' }   /* verde */
+];
+var COLORES_CONFETI = ['#f5c542', '#e63946', '#7cb518', '#b45cc4', '#4cc9f0', '#ff8fab'];
+var CLAVE_RECORD = 'las-12-uvas-mejor-puntuacion';
+
+var estado = 'inicio';            /* inicio | cuenta | jugando | celebracion | final */
+var dificultad = 'normal';
+var W = 390, H = 700;             /* tamaño lógico del canvas */
+var tiempo = 0;                   /* reloj global de animación */
+var angulo = -Math.PI / 2;        /* dirección de puntería */
+var silenciado = false;
+var mejorPuntuacion = leerRecord();
+var movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Estado de la partida */
+var tiempoJuego = 0, cuentaAtras = 0, ultimoNumeroCuenta = 4;
+var puntuacion = 0, aciertos = 0, racha = 0, mejorRacha = 0, aTiempo = 0;
+var campanadasSonadas = 0, nuevoRecord = false;
+var uvas = [];                    /* estado de cada una de las 12 uvas */
+var uvasVolando = [], particulas = [], textos = [], manchas = [], fuegos = [];
+var balanceoCampana = 0, destelloCampanada = 0, tiempoCelebracion = 0, proximoFuego = 0;
+var sacudidaLanzador = 0;
+
+/* El niño */
+var nino = {
+  x: 195, y: 220, vx: 90, objetivoVx: 90,
+  temporizadorDireccion: 1, salto: 0, saltoActivo: false,
+  cara: 'normal', temporizadorCara: 0, parpadeo: 0, proximoParpadeo: 2.4
+};
+
+/* Estrellas y confeti de fondo */
+var estrellas = [], confeti = [];
+for (var i = 0; i < 110; i++) {
+  estrellas.push({ x: Math.random(), y: Math.random() * 0.75, r: 0.7 + Math.random() * 1.7, fase: Math.random() * 6.28 });
+}
+for (var j = 0; j < (movimientoReducido ? 18 : 70); j++) confeti.push(nuevoConfeti(true));
+
+function nuevoConfeti(enPantalla) {
+  return {
+    x: Math.random(), y: enPantalla ? Math.random() : -0.03,
+    vy: 0.018 + Math.random() * 0.035, vaiven: Math.random() * 6.28,
+    giro: Math.random() * 6.28, vGiro: (Math.random() - 0.5) * 5,
+    ancho: 5 + Math.random() * 6, alto: 3 + Math.random() * 5,
+    color: COLORES_CONFETI[(Math.random() * COLORES_CONFETI.length) | 0]
+  };
+}
+
+/* ===== Medidas según el tamaño de la pantalla ===== */
+function radioCabeza() { return Math.max(44, Math.min(72, W * 0.155)); }
+function baseNinoY() { return H * 0.305; }
+function lanzadorX() { return W / 2; }
+function lanzadorY() { return H - 88; }
+function radioUva() { return Math.max(12, Math.min(17, W * 0.04)); }
+
+function ajustarCanvas() {
+  var rect = escena.getBoundingClientRect();
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = Math.max(280, rect.width);
+  H = Math.max(380, rect.height);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  nino.x = Math.max(radioCabeza() + 12, Math.min(W - radioCabeza() - 12, nino.x));
+}
+window.addEventListener('resize', ajustarCanvas);
+
+/* ===== Récord en localStorage ===== */
+function leerRecord() {
+  try { return parseInt(localStorage.getItem(CLAVE_RECORD), 10) || 0; }
+  catch (e) { return 0; }
+}
+function guardarRecord() {
+  try { localStorage.setItem(CLAVE_RECORD, String(mejorPuntuacion)); } catch (e) { /* sin almacenamiento */ }
+}
+function mostrarRecord() {
+  var texto = mejorPuntuacion > 0 ? '🏆 Mejor puntuación: <b>' + mejorPuntuacion + '</b> puntos' : 'Aún no hay récord… ¡a por él!';
+  document.getElementById('record-inicio').innerHTML = texto;
+  document.getElementById('record-final').innerHTML = texto;
+}
+
+/* ===== Audio con Web Audio API ===== */
+var audioCtx = null, gananciaMaestra = null;
+function iniciarAudio() {
+  if (!audioCtx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    gananciaMaestra = audioCtx.createGain();
+    gananciaMaestra.gain.value = silenciado ? 0 : 0.9;
+    gananciaMaestra.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function tono(frecuencia, duracion, tipo, volumen, frecuenciaFinal, retraso) {
+  if (!audioCtx) return;
+  var t0 = audioCtx.currentTime + (retraso || 0);
+  var osc = audioCtx.createOscillator(), gan = audioCtx.createGain();
+  osc.type = tipo || 'sine';
+  osc.frequency.setValueAtTime(frecuencia, t0);
+  if (frecuenciaFinal) osc.frequency.exponentialRampToValueAtTime(Math.max(30, frecuenciaFinal), t0 + duracion);
+  gan.gain.setValueAtTime(0, t0);
+  gan.gain.linearRampToValueAtTime(volumen || 0.2, t0 + 0.012);
+  gan.gain.exponentialRampToValueAtTime(0.0001, t0 + duracion);
+  osc.connect(gan); gan.connect(gananciaMaestra);
+  osc.start(t0); osc.stop(t0 + duracion + 0.05);
+}
+function ruido(duracion, frecuenciaFiltro, volumen, retraso, tipoFiltro) {
+  if (!audioCtx) return;
+  var t0 = audioCtx.currentTime + (retraso || 0);
+  var muestras = Math.max(1, (audioCtx.sampleRate * duracion) | 0);
+  var buffer = audioCtx.createBuffer(1, muestras, audioCtx.sampleRate);
+  var datos = buffer.getChannelData(0);
+  for (var k = 0; k < muestras; k++) datos[k] = (Math.random() * 2 - 1) * (1 - k / muestras);
+  var fuente = audioCtx.createBufferSource(); fuente.buffer = buffer;
+  var filtro = audioCtx.createBiquadFilter();
+  filtro.type = tipoFiltro || 'lowpass'; filtro.frequency.value = frecuenciaFiltro;
+  var gan = audioCtx.createGain(); gan.gain.value = volumen;
+  fuente.connect(filtro); filtro.connect(gan); gan.connect(gananciaMaestra);
+  fuente.start(t0);
+}
+
+/* Campana grave con decaimiento largo y armónicos */
+function playBell() {
+  if (!audioCtx) return;
+  var parciales = [ [164.8, 0.5, 1.9], [329.6, 0.28, 1.3], [494, 0.16, 0.9], [659, 0.09, 0.6], [988, 0.04, 0.35] ];
+  for (var p = 0; p < parciales.length; p++) {
+    tono(parciales[p][0], parciales[p][2], 'sine', parciales[p][1]);
+  }
+  ruido(0.06, 2600, 0.1, 0, 'bandpass');   /* golpe del badajo */
+}
+function sonidoLanzar() {
+  tono(420, 0.16, 'sine', 0.14, 920);
+  ruido(0.12, 1800, 0.05, 0, 'bandpass');
+}
+function sonidoNam() {
+  /* Dos «ñam» de masticar: zumbido nasal + chasquido */
+  for (var m = 0; m < 2; m++) {
+    var r = m * 0.19;
+    tono(210, 0.13, 'triangle', 0.22, 120, r);
+    tono(420, 0.09, 'sine', 0.1, 260, r + 0.02);
+    ruido(0.05, 700, 0.14, r + 0.05);
+  }
+  tono(660, 0.16, 'sine', 0.1, 880, 0.42);  /* «¡mmm!» de gusto */
+}
+function sonidoFallo() {
+  ruido(0.18, 500, 0.22);                                  /* ¡plaf! */
+  tono(300, 0.22, 'sine', 0.14, 90);
+  tono(620, 0.09, 'sawtooth', 0.045, 520, 0.14);           /* risita */
+  tono(700, 0.09, 'sawtooth', 0.045, 580, 0.26);
+  tono(620, 0.12, 'sawtooth', 0.04, 460, 0.38);
+}
+function sonidoPerdida() {
+  tono(392, 0.18, 'triangle', 0.14, 392);
+  tono(311, 0.3, 'triangle', 0.14, 262, 0.16);
+}
+function sonidoCuenta(final) {
+  tono(final ? 880 : 587, final ? 0.4 : 0.16, 'triangle', 0.2);
+}
+function fanfarria() {
+  var notas = [523, 659, 784, 1047, 784, 1047];
+  for (var n = 0; n < notas.length; n++) tono(notas[n], 0.42, 'triangle', 0.18, null, n * 0.14);
+}
+function sonidoFuego() {
+  ruido(0.35, 900, 0.16, 0, 'highpass');
+  tono(90, 0.4, 'sine', 0.22, 45);
+}
+
+/* ===== Ritmo de campanadas =====
+   La campanada i suena en intervalo*(i+1). Su uva puede lanzarse
+   desde el límite de la anterior hasta 0,55 intervalos después. */
+function intervalo() { return DIFICULTADES[dificultad].intervalo; }
+function momentoCampanada(i) { return intervalo() * (i + 1); }
+function limiteUva(i) { return momentoCampanada(i) + intervalo() * 0.55; }
+
+/* Uva que toca lanzar ahora, o -1 si hay que esperar */
+function uvaActiva() {
+  if (estado !== 'jugando') return -1;
+  for (var i = 0; i < 12; i++) {
+    if (tiempoJuego <= limiteUva(i)) {
+      return (uvas[i] === 'pendiente') ? i : -1;
+    }
+  }
+  return -1;
+}
+function multiplicadorPara(rachaTrasAcierto) {
+  if (rachaTrasAcierto >= 5) return 3;
+  if (rachaTrasAcierto >= 3) return 2;
+  return 1;
+}
+
+/* ===== Flujo de la partida ===== */
+function startGame() {
+  iniciarAudio();
+  puntuacion = 0; aciertos = 0; racha = 0; mejorRacha = 0; aTiempo = 0;
+  campanadasSonadas = 0; tiempoJuego = 0; nuevoRecord = false;
+  uvas = [];
+  for (var i = 0; i < 12; i++) uvas.push('pendiente');
+  uvasVolando = []; textos = []; manchas = []; fuegos = [];
+  nino.x = W / 2; nino.vx = 90; nino.objetivoVx = 90;
+  nino.cara = 'normal'; nino.temporizadorCara = 0; nino.saltoActivo = false;
+  angulo = -Math.PI / 2;
+  document.getElementById('pantalla-inicio').classList.add('oculto');
+  document.getElementById('pantalla-final').classList.add('oculto');
+  document.body.classList.add('jugando');
+  actualizarMarcador();
+  estado = 'cuenta';
+  cuentaAtras = 3; ultimoNumeroCuenta = 4;
+  anunciar('Cuenta atrás: prepárate para lanzar las 12 uvas.');
+}
+
+function endGame() {
+  estado = 'celebracion';
+  tiempoCelebracion = 0; proximoFuego = 0;
+  document.body.classList.remove('jugando');
+  if (puntuacion > mejorPuntuacion) {
+    mejorPuntuacion = puntuacion; nuevoRecord = true; guardarRecord();
+  }
+  fanfarria();
+  lanzarFuego(); lanzarFuego(); lanzarFuego();
+  var mensaje;
+  if (aciertos === 12) mensaje = '¡Año nuevo, suerte total!';
+  else if (aciertos >= 8) mensaje = '¡Buen comienzo de 2027!';
+  else if (aciertos >= 4) mensaje = 'Va a ser un año interesante…';
+  else mensaje = 'El niño se ha quedado con hambre…';
+  document.getElementById('final-uvas').textContent = '🍇 ' + aciertos + ' / 12';
+  document.getElementById('final-mensaje').textContent = mensaje;
+  document.getElementById('final-puntos').textContent = puntuacion;
+  document.getElementById('final-ritmo').textContent = aTiempo;
+  document.getElementById('final-racha').textContent = mejorRacha;
+  document.getElementById('final-record-nuevo').style.display = nuevoRecord ? 'block' : 'none';
+  mostrarRecord();
+  anunciar('Fin del juego. ' + aciertos + ' uvas de 12. ' + mensaje + ' Puntuación: ' + puntuacion + '.');
+}
+
+function mostrarFinal() {
+  estado = 'final';
+  document.getElementById('pantalla-final').classList.remove('oculto');
+  document.getElementById('btn-otra-vez').focus();
+}
+
+function anunciar(texto) {
+  document.getElementById('avisos').textContent = texto;
+}
+function actualizarMarcador() {
+  var mult = multiplicadorPara(racha + 1);
+  document.getElementById('hud-puntos').textContent =
+    '⭐ ' + puntuacion + (racha >= 2 ? '  🔥×' + mult : '');
+  document.getElementById('hud-campanadas').textContent = '🔔 ' + campanadasSonadas + '/12';
+}
+
+/* ===== Lanzar una uva ===== */
+function launchGrape() {
+  var i = uvaActiva();
+  if (i < 0) {
+    if (estado === 'jugando') {
+      sacudidaLanzador = 0.3;
+      anadirTexto(lanzadorX(), H * 0.6, '¡Espera a la campanada!', '#b9c8ff', 17);
+    }
+    return;
+  }
+  var diferencia = tiempoJuego - momentoCampanada(i);
+  var ventana = DIFICULTADES[dificultad].ventana;
+  var ritmo;
+  if (Math.abs(diferencia) <= 0.13) ritmo = 'perfecto';
+  else if (Math.abs(diferencia) <= ventana) ritmo = 'atiempo';
+  else ritmo = 'tarde';
+
+  var velocidad = Math.max(880, H * 1.45);
+  var origenX = lanzadorX() + Math.cos(angulo) * 42;
+  var origenY = lanzadorY() - 14 + Math.sin(angulo) * 42;
+  uvasVolando.push({
+    x: origenX, y: origenY,
+    vx: Math.cos(angulo) * velocidad,
+    vy: Math.sin(angulo) * velocidad,
+    r: radioUva(), indice: i, ritmo: ritmo,
+    giro: 0, color: COLORES_UVA[i % 2]
+  });
+  uvas[i] = 'volando';
+  sonidoLanzar();
+  if (ritmo === 'perfecto') anadirTexto(lanzadorX(), H * 0.6, '¡Perfecto! 🔔', '#9be15d', 24);
+  else if (ritmo === 'atiempo') anadirTexto(lanzadorX(), H * 0.6, '¡A tiempo! 🔔', '#9be15d', 22);
+  else anadirTexto(lanzadorX(), H * 0.6, 'Tarde…', '#ffb3ab', 20);
+  estallido(origenX, origenY, ['#f5c542', '#fff3c4'], 8, 130);
+}
+
+/* Boca del niño como elipse: centro y radios */
+function boca() {
+  var R = radioCabeza();
+  var apertura = 1;
+  if (nino.cara === 'masticando') apertura = 0.35 + 0.3 * Math.abs(Math.sin(tiempo * 16));
+  else if (nino.cara === 'risa') apertura = 0.95;
+  else if (nino.cara === 'decepcion') apertura = 0.32;
+  else {
+    /* Abre más la boca si una uva se acerca */
+    for (var k = 0; k < uvasVolando.length; k++) {
+      var d = Math.hypot(uvasVolando[k].x - nino.x, uvasVolando[k].y - (nino.y + R * 0.4));
+      if (d < R * 2.6) apertura = 1.18;
+    }
+    apertura *= 1 + 0.05 * Math.sin(tiempo * 5);
+  }
+  return { x: nino.x, y: nino.y + R * 0.4, rx: R * 0.44, ry: R * 0.34 * apertura };
+}
+
+/* Colisión círculo (uva) contra elipse (boca) y contra la cara */
+function checkCollision(uva) {
+  var b = boca();
+  var nx = (uva.x - b.x) / (b.rx + uva.r * 0.55);
+  var ny = (uva.y - b.y) / (b.ry + uva.r * 0.55);
+  if (nx * nx + ny * ny <= 1) { resolverAcierto(uva); return true; }
+
+  var R = radioCabeza();
+  /* Se estrella en la cara si llega a la altura de la boca sin entrar */
+  if (uva.y <= b.y + 4) {
+    var hx = (uva.x - nino.x) / (R * 0.98);
+    var hy = (uva.y - nino.y) / (R * 1.05);
+    if (hx * hx + hy * hy <= 1) { resolverFallo(uva, true); return true; }
+  }
+  /* O se estrella contra el fondo, por encima de la cabeza */
+  if (uva.y < nino.y - R - 14) { resolverFallo(uva, false); return true; }
+  return false;
+}
+
+function resolverAcierto(uva) {
+  uvas[uva.indice] = 'acierto';
+  aciertos++; racha++; mejorRacha = Math.max(mejorRacha, racha);
+  var enRitmo = uva.ritmo !== 'tarde';
+  if (enRitmo) aTiempo++;
+  var base = enRitmo ? 150 : 60;              /* 100 de la uva + 50 de ritmo; fuera de ritmo vale menos */
+  var mult = multiplicadorPara(racha);
+  var puntos = base * mult;
+  puntuacion += puntos;
+  nino.cara = 'masticando'; nino.temporizadorCara = 0.95;
+  sonidoNam();
+  var b = boca();
+  anadirTexto(b.x, b.y - radioCabeza() - 26,
+    '¡Ñam! +' + puntos + (mult > 1 ? '  ×' + mult : ''), '#9be15d', 25);
+  estallido(b.x, b.y, ['#9be15d', '#f5c542', '#ff8fab', '#fff3c4'], 16, 190);
+  actualizarMarcador();
+  anunciar('Uva dentro. ' + aciertos + ' de 12. Puntuación ' + puntuacion + '.');
+}
+
+function resolverFallo(uva, enLaCara) {
+  uvas[uva.indice] = 'fallo';
+  racha = 0;
+  nino.cara = Math.random() < 0.55 ? 'risa' : 'decepcion';
+  nino.temporizadorCara = 0.95;
+  sonidoFallo();
+  manchas.push({ x: uva.x, y: uva.y, color: uva.color.base, t: 0, r: uva.r });
+  anadirTexto(uva.x, uva.y - 34, enLaCara ? '¡Plas! 😆' : '¡Se escapó!', '#ffb3ab', 21);
+  estallido(uva.x, uva.y, [uva.color.base, uva.color.claro], 12, 160);
+  actualizarMarcador();
+}
+
+function campanadaPerdida(i) {
+  uvas[i] = 'perdida';
+  racha = 0;
+  nino.cara = 'decepcion'; nino.temporizadorCara = 0.9;
+  sonidoPerdida();
+  anadirTexto(W / 2, H * 0.55, '¡Campanada perdida!', '#ffb3ab', 21);
+  actualizarMarcador();
+  anunciar('Campanada ' + (i + 1) + ' perdida: no lanzaste la uva.');
+}
+
+/* ===== Partículas, textos y fuegos artificiales ===== */
+function estallido(x, y, colores, cantidad, velocidad) {
+  for (var i = 0; i < cantidad; i++) {
+    var a = Math.random() * 6.283, v = velocidad * (0.35 + Math.random() * 0.85);
+    particulas.push({
+      x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60,
+      vida: 0, duracion: 0.55 + Math.random() * 0.5,
+      r: 2.5 + Math.random() * 3.5,
+      color: colores[(Math.random() * colores.length) | 0]
+    });
+  }
+}
+function anadirTexto(x, y, texto, color, tamano) {
+  textos.push({ x: x, y: y, texto: texto, color: color, tamano: tamano, t: 0 });
+}
+function lanzarFuego() {
+  fuegos.push({
+    x: W * (0.15 + Math.random() * 0.7), y: H * 0.85,
+    vy: -(H * 0.75 + Math.random() * H * 0.25),
+    destinoY: H * (0.1 + Math.random() * 0.3),
+    color: COLORES_CONFETI[(Math.random() * COLORES_CONFETI.length) | 0],
+    explotado: false, chispas: []
+  });
+  sonidoFuego();
+}
+
+/* ===== Actualización ===== */
+function update(dt) {
+  tiempo += dt;
+  balanceoCampana = Math.max(0, balanceoCampana - dt * 0.55);
+  destelloCampanada = Math.max(0, destelloCampanada - dt * 2.2);
+  sacudidaLanzador = Math.max(0, sacudidaLanzador - dt);
+
+  /* Confeti cayendo */
+  for (var c = 0; c < confeti.length; c++) {
+    var p = confeti[c];
+    p.y += p.vy * dt; p.vaiven += dt * 2.2; p.giro += p.vGiro * dt;
+    if (p.y > 1.04) confeti[c] = nuevoConfeti(false);
+  }
+  /* Partículas y textos flotantes */
+  particulas = particulas.filter(function (q) {
+    q.vida += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 420 * dt;
+    return q.vida < q.duracion;
+  });
+  textos = textos.filter(function (t) { t.t += dt; t.y -= 42 * dt; return t.t < 1.25; });
+  manchas = manchas.filter(function (m) { m.t += dt; return m.t < 1.3; });
+
+  actualizarNino(dt);
+  actualizarFuegos(dt);
+
+  if (estado === 'cuenta') {
+    cuentaAtras -= dt;
+    var numero = Math.ceil(cuentaAtras);
+    if (numero !== ultimoNumeroCuenta && numero >= 1) {
+      ultimoNumeroCuenta = numero; sonidoCuenta(false);
+    }
+    if (cuentaAtras <= 0) {
+      estado = 'jugando'; tiempoJuego = 0;
+      sonidoCuenta(true);
+      anadirTexto(W / 2, H * 0.52, '¡Atención a la campanada! 🔔', '#ffe9a8', 23);
+    }
+    return;
+  }
+
+  if (estado === 'celebracion') {
+    tiempoCelebracion += dt;
+    proximoFuego -= dt;
+    if (proximoFuego <= 0) { lanzarFuego(); proximoFuego = 0.45 + Math.random() * 0.5; }
+    if (tiempoCelebracion > 1.7) mostrarFinal();
+    return;
+  }
+  if (estado === 'final') {
+    proximoFuego -= dt;
+    if (proximoFuego <= 0) { lanzarFuego(); proximoFuego = 0.9 + Math.random() * 0.9; }
+    return;
+  }
+  if (estado !== 'jugando') return;
+
+  var antes = tiempoJuego;
+  tiempoJuego += dt;
+
+  /* Campanadas que suenan en este instante */
+  for (var i = 0; i < 12; i++) {
+    if (antes < momentoCampanada(i) && tiempoJuego >= momentoCampanada(i)) {
+      campanadasSonadas = i + 1;
+      balanceoCampana = 1; destelloCampanada = 1;
+      playBell();
+      actualizarMarcador();
+    }
+    /* Uva no lanzada a tiempo: campanada perdida */
+    if (antes <= limiteUva(i) && tiempoJuego > limiteUva(i) && uvas[i] === 'pendiente') {
+      campanadaPerdida(i);
+    }
+  }
+
+  /* Uvas en vuelo, con subpasos para no atravesar la boca */
+  uvasVolando = uvasVolando.filter(function (uva) {
+    var pasos = 4, sigue = true;
+    for (var s = 0; s < pasos && sigue; s++) {
+      uva.x += uva.vx * dt / pasos;
+      uva.y += uva.vy * dt / pasos;
+      uva.giro += dt * 6 / pasos * (uva.vx >= 0 ? 1 : -1);
+      /* Rebote en las paredes laterales */
+      if (uva.x < uva.r) { uva.x = uva.r; uva.vx = Math.abs(uva.vx); tono(520, 0.07, 'sine', 0.07, 700); }
+      if (uva.x > W - uva.r) { uva.x = W - uva.r; uva.vx = -Math.abs(uva.vx); tono(520, 0.07, 'sine', 0.07, 700); }
+      if (checkCollision(uva)) sigue = false;
+    }
+    if (sigue && Math.random() < 0.55) {
+      particulas.push({ x: uva.x, y: uva.y + uva.r * 0.6, vx: 0, vy: 40,
+        vida: 0, duracion: 0.32, r: 2.2, color: uva.color.claro });
+    }
+    return sigue;
+  });
+
+  /* Fin: tras la última campanada y sin uvas en el aire */
+  if (tiempoJuego > limiteUva(11) + 0.35 && uvasVolando.length === 0) endGame();
+  else if (tiempoJuego > limiteUva(11) + 1.8) { uvasVolando = []; endGame(); }
+}
+
+function actualizarNino(dt) {
+  var R = radioCabeza();
+  var enJuego = estado === 'jugando' || estado === 'cuenta';
+  var progreso = enJuego ? campanadasSonadas / 12 : 0;
+  var velocidadBase = W * 0.27 * DIFICULTADES[dificultad].velocidadNino * (enJuego ? 1 + progreso * 0.9 : 0.45);
+
+  nino.temporizadorDireccion -= dt;
+  if (nino.temporizadorDireccion <= 0) {
+    /* Cambios de velocidad y de sentido cada vez más impredecibles */
+    var sentido = Math.random() < 0.72 ? Math.sign(nino.objetivoVx || 1) : -Math.sign(nino.objetivoVx || 1);
+    nino.objetivoVx = sentido * velocidadBase * (0.55 + Math.random() * 0.95);
+    nino.temporizadorDireccion = (enJuego ? 0.55 + Math.random() * 0.85 : 1.4 + Math.random()) * (1 - progreso * 0.35);
+    if (enJuego && Math.random() < 0.3 && !nino.saltoActivo) { nino.saltoActivo = true; nino.salto = 0; }
+  }
+  nino.vx += (nino.objetivoVx - nino.vx) * Math.min(1, dt * 3.2);
+  nino.x += nino.vx * dt;
+  if (nino.x < R + 12) { nino.x = R + 12; nino.vx = Math.abs(nino.vx); nino.objetivoVx = Math.abs(nino.objetivoVx); }
+  if (nino.x > W - R - 12) { nino.x = W - R - 12; nino.vx = -Math.abs(nino.vx); nino.objetivoVx = -Math.abs(nino.objetivoVx); }
+
+  /* Oscilación vertical y saltitos */
+  var saltoY = 0;
+  if (nino.saltoActivo) {
+    nino.salto += dt * 2.6;
+    saltoY = -Math.sin(Math.min(Math.PI, nino.salto)) * R * 0.34;
+    if (nino.salto >= Math.PI) nino.saltoActivo = false;
+  }
+  nino.y = baseNinoY() + Math.sin(tiempo * 2.3) * 7 + saltoY;
+
+  if (nino.temporizadorCara > 0) {
+    nino.temporizadorCara -= dt;
+    if (nino.temporizadorCara <= 0) nino.cara = 'normal';
+  }
+  nino.proximoParpadeo -= dt;
+  if (nino.proximoParpadeo <= 0) { nino.parpadeo = 0.13; nino.proximoParpadeo = 1.8 + Math.random() * 2.4; }
+  nino.parpadeo = Math.max(0, nino.parpadeo - dt);
+}
+
+function actualizarFuegos(dt) {
+  fuegos = fuegos.filter(function (f) {
+    if (!f.explotado) {
+      f.y += f.vy * dt;
+      particulas.push({ x: f.x, y: f.y + 8, vx: (Math.random() - 0.5) * 30, vy: 60,
+        vida: 0, duracion: 0.3, r: 2, color: '#ffe9a8' });
+      if (f.y <= f.destinoY) {
+        f.explotado = true;
+        for (var i = 0; i < 46; i++) {
+          var a = (i / 46) * 6.283 + Math.random() * 0.15;
+          var v = 130 + Math.random() * 190;
+          f.chispas.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 0 });
+        }
+      }
+      return true;
+    }
+    var vivas = false;
+    for (var k = 0; k < f.chispas.length; k++) {
+      var ch = f.chispas[k];
+      ch.vida += dt; ch.x += ch.vx * dt; ch.y += ch.vy * dt;
+      ch.vy += 150 * dt; ch.vx *= (1 - dt * 0.7);
+      if (ch.vida < 1.15) vivas = true;
+    }
+    return vivas;
+  });
+}
+
+/* ===== Dibujo ===== */
+function draw() {
+  dibujarFondo();
+  dibujarTorre();
+  dibujarConfeti();
+  dibujarNino();
+  dibujarManchas();
+  if (estado === 'jugando' || estado === 'cuenta') dibujarPunteria();
+  for (var i = 0; i < uvasVolando.length; i++) {
+    var u = uvasVolando[i];
+    dibujarUva(u.x, u.y, u.r, u.color, u.giro);
+  }
+  dibujarParticulas();
+  dibujarFuegos();
+  dibujarLanzador();
+  if (estado === 'jugando' || estado === 'cuenta') {
+    dibujarIndicadorUvas();
+    dibujarAvisoRitmo();
+  }
+  dibujarTextos();
+  if (estado === 'cuenta') dibujarCuentaAtras();
+  if (estado === 'celebracion') dibujarAnioNuevo();
+}
+
+function dibujarFondo() {
+  var g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0a173d');
+  g.addColorStop(0.55, '#10245c');
+  g.addColorStop(1, '#1a2f6e');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  /* Estrellas parpadeantes */
+  for (var i = 0; i < estrellas.length; i++) {
+    var e = estrellas[i];
+    ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(tiempo * 1.6 + e.fase));
+    ctx.fillStyle = '#fff6d8';
+    ctx.beginPath(); ctx.arc(e.x * W, e.y * H, e.r, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  /* Luna creciente */
+  var lunaX = W - 52, lunaY = 118;
+  ctx.fillStyle = '#f7e7b4';
+  ctx.beginPath(); ctx.arc(lunaX, lunaY, 21, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#0c1c48';
+  ctx.beginPath(); ctx.arc(lunaX + 10, lunaY - 6, 18, 0, 6.283); ctx.fill();
+
+  /* Siluetas de edificios con ventanas encendidas */
+  dibujarEdificios();
+  /* Suelo de la plaza */
+  ctx.fillStyle = '#0a1430';
+  ctx.fillRect(0, H - 46, W, 46);
+  ctx.fillStyle = 'rgba(245,197,66,.35)';
+  ctx.fillRect(0, H - 46, W, 2);
+}
+
+function pseudoAleatorio(n) {
+  var x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+function dibujarEdificios() {
+  var base = H - 46;
+  ctx.fillStyle = '#0d1c46';
+  var x = -8, indice = 0;
+  while (x < W + 10) {
+    var ancho = 44 + pseudoAleatorio(indice) * 42;
+    var alto = H * (0.16 + pseudoAleatorio(indice + 40) * 0.2);
+    if (Math.abs(x + ancho / 2 - W / 2) > W * 0.24) {   /* hueco para la torre */
+      ctx.fillRect(x, base - alto, ancho, alto);
+      ctx.beginPath();                                    /* tejado */
+      ctx.moveTo(x - 3, base - alto); ctx.lineTo(x + ancho / 2, base - alto - 15);
+      ctx.lineTo(x + ancho + 3, base - alto); ctx.closePath(); ctx.fill();
+      for (var fy = 0; fy < 5; fy++) {
+        for (var fx = 0; fx < 3; fx++) {
+          if (pseudoAleatorio(indice * 31 + fy * 7 + fx) > 0.45) {
+            ctx.fillStyle = 'rgba(255,214,120,.85)';
+            ctx.fillRect(x + 8 + fx * (ancho - 16) / 3, base - alto + 12 + fy * (alto - 24) / 5, 6, 8);
+            ctx.fillStyle = '#0d1c46';
+          }
+        }
+      }
+    }
+    x += ancho + 6; indice++;
+  }
+}
+
+/* Torre del reloj de la Puerta del Sol, simplificada */
+function dibujarTorre() {
+  var cx = W / 2;
+  var anchoTorre = Math.min(W * 0.52, 300);
+  var relojY = H * 0.265;
+  var radioReloj = Math.min(W * 0.3, 128);
+  var cima = relojY - radioReloj - 58;
+  var base = H - 46;
+
+  /* Cuerpo de la torre */
+  var g = ctx.createLinearGradient(cx - anchoTorre / 2, 0, cx + anchoTorre / 2, 0);
+  g.addColorStop(0, '#16295e'); g.addColorStop(0.5, '#21397c'); g.addColorStop(1, '#14265a');
+  ctx.fillStyle = g;
+  redondeado(cx - anchoTorre / 2, cima + 34, anchoTorre, base - cima - 34, 10); ctx.fill();
+  ctx.strokeStyle = 'rgba(245,197,66,.4)'; ctx.lineWidth = 2; ctx.stroke();
+
+  /* Campanario con la campana que se balancea */
+  ctx.fillStyle = '#1b3170';
+  redondeado(cx - 44, cima, 88, 62, 8); ctx.fill();
+  ctx.strokeStyle = 'rgba(245,197,66,.55)'; ctx.stroke();
+  ctx.beginPath();   /* tejadillo */
+  ctx.moveTo(cx - 54, cima + 2); ctx.lineTo(cx, cima - 30); ctx.lineTo(cx + 54, cima + 2);
+  ctx.closePath(); ctx.fillStyle = '#8e1f2f'; ctx.fill();
+  ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(cx, cima - 30); ctx.lineTo(cx, cima - 48); ctx.stroke();
+  ctx.fillStyle = '#e63946';   /* banderín */
+  ctx.beginPath(); ctx.moveTo(cx, cima - 48); ctx.lineTo(cx + 20, cima - 42); ctx.lineTo(cx, cima - 36);
+  ctx.closePath(); ctx.fill();
+
+  ctx.save();
+  ctx.translate(cx, cima + 12);
+  ctx.rotate(Math.sin(tiempo * 9) * 0.42 * balanceoCampana);
+  ctx.fillStyle = '#c98f1b';
+  ctx.beginPath();   /* campana */
+  ctx.moveTo(-6, 0); ctx.quadraticCurveTo(-16, 8, -17, 26);
+  ctx.lineTo(-21, 34); ctx.lineTo(21, 34); ctx.lineTo(17, 26);
+  ctx.quadraticCurveTo(16, 8, 6, 0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#f5c542';
+  ctx.beginPath(); ctx.arc(0, 39, 5, 0, 6.283); ctx.fill();
+  ctx.restore();
+
+  /* Ventanas de la torre, a los lados para no tapar la trayectoria */
+  ctx.fillStyle = 'rgba(255,214,120,.9)';
+  for (var v = 0; v < 3; v++) {
+    var vy = relojY + radioReloj + 96 + v * 54;
+    if (vy < base - 90) {
+      redondeado(cx - anchoTorre / 2 + 16, vy, 20, 30, 9); ctx.fill();
+      redondeado(cx + anchoTorre / 2 - 36, vy, 20, 30, 9); ctx.fill();
+    }
+  }
+
+  /* Reloj */
+  if (destelloCampanada > 0) {
+    ctx.fillStyle = 'rgba(245,197,66,' + (0.28 * destelloCampanada) + ')';
+    ctx.beginPath(); ctx.arc(cx, relojY, radioReloj + 26 * (1 - destelloCampanada) + 8, 0, 6.283); ctx.fill();
+  }
+  ctx.fillStyle = '#f5c542';
+  ctx.beginPath(); ctx.arc(cx, relojY, radioReloj + 7, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#fff8e6';
+  ctx.beginPath(); ctx.arc(cx, relojY, radioReloj, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, relojY, radioReloj - 5, 0, 6.283); ctx.stroke();
+
+  /* Marcas de las horas */
+  ctx.fillStyle = '#26336b';
+  ctx.font = '900 ' + Math.round(radioReloj * 0.2) + 'px "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var numeros = ['XII', 'III', 'VI', 'IX'];
+  for (var n = 0; n < 4; n++) {
+    var an = n * Math.PI / 2 - Math.PI / 2;
+    ctx.fillText(numeros[n], cx + Math.cos(an) * radioReloj * 0.78, relojY + Math.sin(an) * radioReloj * 0.78);
+  }
+  for (var m = 0; m < 12; m++) {
+    if (m % 3 === 0) continue;
+    var am = m * Math.PI / 6 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(am) * radioReloj * 0.86, relojY + Math.sin(am) * radioReloj * 0.86, 3, 0, 6.283);
+    ctx.fill();
+  }
+
+  /* Agujas acercándose a las 00:00 con cada campanada */
+  var progreso = (estado === 'celebracion' || estado === 'final') ? 1 : campanadasSonadas / 12;
+  var angMinutero = -Math.PI / 2 - (1 - progreso) * 0.22;
+  var angHorario = -Math.PI / 2 - (1 - progreso) * 0.05;
+  var segundero = estado === 'jugando'
+    ? -Math.PI / 2 + ((tiempoJuego % intervalo()) / intervalo()) * 6.283
+    : -Math.PI / 2 + progreso * 6.283;
+  aguja(cx, relojY, angHorario, radioReloj * 0.5, 8, '#26336b');
+  aguja(cx, relojY, angMinutero, radioReloj * 0.76, 6, '#26336b');
+  aguja(cx, relojY, segundero, radioReloj * 0.84, 2.5, '#c1272d');
+  ctx.fillStyle = '#c1272d';
+  ctx.beginPath(); ctx.arc(cx, relojY, 6, 0, 6.283); ctx.fill();
+
+  /* Rótulo del año */
+  var terminado = estado === 'celebracion' || estado === 'final';
+  var textoAnio = terminado ? '🎉 2027 🎉' : '2026 → 2027';
+  var placaY = Math.min(relojY + radioReloj + 80, H - 212);
+  ctx.font = '900 ' + Math.round(Math.min(30, W * 0.072)) + 'px "Trebuchet MS", sans-serif';
+  var anchoPlaca = ctx.measureText(textoAnio).width + 34;
+  ctx.fillStyle = 'rgba(8,18,46,.88)';
+  redondeado(cx - anchoPlaca / 2, placaY - 19, anchoPlaca, 38, 19); ctx.fill();
+  ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = terminado ? '#9be15d' : '#ffe9a8';
+  ctx.fillText(textoAnio, cx, placaY + 1);
+}
+function aguja(cx, cy, anguloAguja, longitud, grosor, color) {
+  ctx.strokeStyle = color; ctx.lineWidth = grosor; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - Math.cos(anguloAguja) * 10, cy - Math.sin(anguloAguja) * 10);
+  ctx.lineTo(cx + Math.cos(anguloAguja) * longitud, cy + Math.sin(anguloAguja) * longitud);
+  ctx.stroke();
+}
+function redondeado(x, y, ancho, alto, radio) {
+  ctx.beginPath();
+  ctx.moveTo(x + radio, y);
+  ctx.arcTo(x + ancho, y, x + ancho, y + alto, radio);
+  ctx.arcTo(x + ancho, y + alto, x, y + alto, radio);
+  ctx.arcTo(x, y + alto, x, y, radio);
+  ctx.arcTo(x, y, x + ancho, y, radio);
+  ctx.closePath();
+}
+
+function dibujarConfeti() {
+  for (var i = 0; i < confeti.length; i++) {
+    var p = confeti[i];
+    ctx.save();
+    ctx.translate(p.x * W + Math.sin(p.vaiven) * 14, p.y * H);
+    ctx.rotate(p.giro);
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.ancho / 2, -p.alto / 2, p.ancho, p.alto * Math.abs(Math.sin(p.giro * 1.7)) + 1);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* El niño: gorro de fiesta, pelo despeinado y boca bien abierta */
+function dibujarNino() {
+  var R = radioCabeza();
+  var inclinacion = Math.max(-0.09, Math.min(0.09, nino.vx * 0.00035));
+  if (nino.cara === 'risa') inclinacion += Math.sin(tiempo * 22) * 0.05;
+  if (nino.cara === 'masticando') inclinacion += Math.sin(tiempo * 13) * 0.03;
+
+  ctx.save();
+  ctx.translate(nino.x, nino.y);
+  ctx.rotate(inclinacion);
+
+  /* Brazos levantados de fiesta */
+  var agita = Math.sin(tiempo * 6) * 0.16;
+  ctx.strokeStyle = '#c1272d'; ctx.lineWidth = R * 0.3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-R * 0.55, R * 1.35);
+  ctx.lineTo(-R * 1.25, R * (0.75 + agita)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(R * 0.55, R * 1.35);
+  ctx.lineTo(R * 1.25, R * (0.75 - agita)); ctx.stroke();
+  ctx.fillStyle = '#ffcf9e';
+  ctx.beginPath(); ctx.arc(-R * 1.28, R * (0.72 + agita), R * 0.17, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(R * 1.28, R * (0.72 - agita), R * 0.17, 0, 6.283); ctx.fill();
+
+  /* Jersey rojo con franja dorada */
+  ctx.fillStyle = '#c1272d';
+  redondeado(-R * 0.78, R * 0.92, R * 1.56, R * 1.15, R * 0.34); ctx.fill();
+  ctx.fillStyle = '#f5c542';
+  ctx.fillRect(-R * 0.78, R * 1.5, R * 1.56, R * 0.16);
+  ctx.fillStyle = '#ffcf9e';   /* cuello */
+  ctx.fillRect(-R * 0.2, R * 0.78, R * 0.4, R * 0.3);
+
+  /* Orejas y cabeza */
+  ctx.fillStyle = '#ffcf9e';
+  ctx.beginPath(); ctx.arc(-R * 0.98, R * 0.08, R * 0.2, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(R * 0.98, R * 0.08, R * 0.2, 0, 6.283); ctx.fill();
+  var g = ctx.createRadialGradient(-R * 0.3, -R * 0.35, R * 0.2, 0, 0, R * 1.15);
+  g.addColorStop(0, '#ffe0b8'); g.addColorStop(1, '#ffb877');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(0, 0, R, R * 1.05, 0, 0, 6.283); ctx.fill();
+
+  /* Pelo despeinado */
+  ctx.strokeStyle = '#5b3413'; ctx.lineWidth = R * 0.13; ctx.lineCap = 'round';
+  var mechones = [-0.85, -0.6, -0.32, -0.05, 0.25, 0.52, 0.8];
+  for (var i = 0; i < mechones.length; i++) {
+    var mx = mechones[i] * R;
+    var my = -Math.sqrt(Math.max(0, 1 - mechones[i] * mechones[i])) * R * 1.02;
+    var bamboleo = Math.sin(tiempo * 7 + i * 1.7) * R * 0.05;
+    ctx.beginPath();
+    ctx.moveTo(mx, my + R * 0.12);
+    ctx.quadraticCurveTo(mx + mechones[i] * R * 0.22 + bamboleo, my - R * 0.3,
+                         mx + mechones[i] * R * 0.4 + bamboleo * 1.6, my - R * 0.42);
+    ctx.stroke();
+  }
+
+  /* Gorro de fiesta a rayas */
+  ctx.save();
+  ctx.translate(R * 0.34, -R * 0.92);
+  ctx.rotate(0.32 + Math.sin(tiempo * 5) * 0.05);
+  var rayas = ['#e63946', '#f5c542', '#7cb518', '#f5c542'];
+  for (var s = 0; s < 4; s++) {
+    ctx.fillStyle = rayas[s];
+    ctx.beginPath();
+    var y1 = -s * R * 0.24, y2 = -(s + 1) * R * 0.24;
+    var a1 = R * 0.42 * (1 - s * 0.24), a2 = R * 0.42 * (1 - (s + 1) * 0.24);
+    ctx.moveTo(-a1, y1); ctx.lineTo(a1, y1); ctx.lineTo(a2, y2); ctx.lineTo(-a2, y2);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = '#fff3c4';   /* pompón */
+  ctx.beginPath(); ctx.arc(0, -R * 1.02, R * 0.17, 0, 6.283); ctx.fill();
+  ctx.restore();
+
+  /* Mejillas */
+  var mejilla = nino.cara === 'masticando' ? 0.24 : 0.18;
+  ctx.fillStyle = 'rgba(255,110,130,.55)';
+  ctx.beginPath(); ctx.ellipse(-R * 0.62, R * 0.34, R * mejilla, R * mejilla * 0.7, 0, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(R * 0.62, R * 0.34, R * mejilla, R * mejilla * 0.7, 0, 0, 6.283); ctx.fill();
+
+  dibujarOjos(R);
+  /* Nariz */
+  ctx.strokeStyle = '#d98a4b'; ctx.lineWidth = R * 0.06;
+  ctx.beginPath(); ctx.arc(0, R * 0.14, R * 0.11, 0.2, Math.PI - 0.4); ctx.stroke();
+
+  dibujarBoca(R);
+  ctx.restore();
+}
+
+function dibujarOjos(R) {
+  var ojoY = -R * 0.18, ojoX = R * 0.38;
+  ctx.lineCap = 'round';
+  if (nino.cara === 'masticando' || nino.cara === 'risa') {
+    /* Ojos felices en arco (o cerrados de risa) */
+    ctx.strokeStyle = '#3a2410'; ctx.lineWidth = R * 0.085;
+    [-ojoX, ojoX].forEach(function (ex) {
+      ctx.beginPath();
+      if (nino.cara === 'risa') {   /* ojos > < */
+        var dir = ex < 0 ? 1 : -1;
+        ctx.moveTo(ex - dir * R * 0.14, ojoY - R * 0.13);
+        ctx.lineTo(ex + dir * R * 0.1, ojoY);
+        ctx.lineTo(ex - dir * R * 0.14, ojoY + R * 0.13);
+      } else {
+        ctx.arc(ex, ojoY + R * 0.06, R * 0.16, Math.PI * 1.12, Math.PI * 1.88);
+      }
+      ctx.stroke();
+    });
+    return;
+  }
+  /* Pupilas que miran hacia el lanzador o la uva que viene */
+  var miradaX = Math.cos(angulo) * R * 0.06, miradaY = R * 0.07;
+  if (uvasVolando.length) {
+    var u = uvasVolando[0];
+    miradaX = Math.max(-R * 0.09, Math.min(R * 0.09, (u.x - nino.x) * 0.0012 * R));
+    miradaY = Math.max(-R * 0.05, Math.min(R * 0.1, (u.y - nino.y) * 0.0008 * R));
+  }
+  [-ojoX, ojoX].forEach(function (ex) {
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(ex, ojoY, R * 0.17, R * 0.2, 0, 0, 6.283); ctx.fill();
+    if (nino.parpadeo > 0) {
+      ctx.strokeStyle = '#3a2410'; ctx.lineWidth = R * 0.07;
+      ctx.beginPath(); ctx.moveTo(ex - R * 0.15, ojoY); ctx.lineTo(ex + R * 0.15, ojoY); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#3a2410';
+      ctx.beginPath(); ctx.arc(ex + miradaX, ojoY + miradaY, R * 0.095, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(ex + miradaX + R * 0.035, ojoY + miradaY - R * 0.04, R * 0.032, 0, 6.283); ctx.fill();
+    }
+    /* Cejas: levantadas si está decepcionado */
+    ctx.strokeStyle = '#5b3413'; ctx.lineWidth = R * 0.07;
+    var cejaY = ojoY - R * (nino.cara === 'decepcion' ? 0.34 : 0.27);
+    var inclinada = nino.cara === 'decepcion' ? (ex < 0 ? -R * 0.07 : R * 0.07) : 0;
+    ctx.beginPath();
+    ctx.moveTo(ex - R * 0.16, cejaY + inclinada);
+    ctx.quadraticCurveTo(ex, cejaY - R * 0.07, ex + R * 0.16, cejaY - inclinada);
+    ctx.stroke();
+  });
+}
+
+function dibujarBoca(R) {
+  var b = boca();
+  var bx = 0, by = R * 0.4;   /* coordenadas locales de la cabeza */
+  if (nino.cara === 'decepcion') {
+    ctx.strokeStyle = '#8e3b2f'; ctx.lineWidth = R * 0.08; ctx.lineCap = 'round';
+    ctx.beginPath();   /* boca torcida de decepción */
+    ctx.moveTo(bx - R * 0.3, by + R * 0.08);
+    ctx.quadraticCurveTo(bx - R * 0.12, by - R * 0.05, bx, by + R * 0.06);
+    ctx.quadraticCurveTo(bx + R * 0.14, by + R * 0.16, bx + R * 0.3, by);
+    ctx.stroke();
+    return;
+  }
+  /* Boca abierta: interior, lengua y dientes */
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(bx, by, b.rx, b.ry, 0, 0, 6.283); ctx.clip();
+  ctx.fillStyle = '#7a1622';
+  ctx.fillRect(bx - b.rx, by - b.ry, b.rx * 2, b.ry * 2);
+  ctx.fillStyle = '#ff7d9c';   /* lengua */
+  ctx.beginPath(); ctx.ellipse(bx, by + b.ry * 0.85, b.rx * 0.72, b.ry * 0.62, 0, 0, 6.283); ctx.fill();
+  if (nino.cara === 'risa') {  /* lengua fuera de risa */
+    ctx.beginPath(); ctx.ellipse(bx + b.rx * 0.35, by + b.ry * 1.05, b.rx * 0.34, b.ry * 0.55, 0.3, 0, 6.283); ctx.fill();
+  }
+  ctx.fillStyle = '#ffffff';   /* dientes de arriba */
+  ctx.fillRect(bx - b.rx * 0.8, by - b.ry, b.rx * 1.6, b.ry * 0.42);
+  ctx.restore();
+  ctx.strokeStyle = '#b84a5a'; ctx.lineWidth = R * 0.055;
+  ctx.beginPath(); ctx.ellipse(bx, by, b.rx, b.ry, 0, 0, 6.283); ctx.stroke();
+}
+
+function dibujarManchas() {
+  for (var i = 0; i < manchas.length; i++) {
+    var m = manchas[i];
+    ctx.globalAlpha = Math.max(0, 0.85 - m.t * 0.65);
+    ctx.fillStyle = m.color;
+    for (var k = 0; k < 6; k++) {
+      var a = k * 1.05 + m.x;
+      var d = m.r * (0.5 + pseudoAleatorio(k + m.y) * 0.8);
+      ctx.beginPath();
+      ctx.arc(m.x + Math.cos(a) * d, m.y + Math.sin(a) * d + m.t * 26,
+              m.r * (0.32 + pseudoAleatorio(k * 3 + m.x) * 0.3), 0, 6.283);
+      ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(m.x, m.y + m.t * 18, m.r * 0.62, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* Uva con brillo y hojita */
+function dibujarUva(x, y, r, color, giro) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(giro || 0);
+  var g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.15, 0, 0, r * 1.15);
+  g.addColorStop(0, color.claro); g.addColorStop(0.55, color.base); g.addColorStop(1, color.oscuro);
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)';   /* brillo */
+  ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.42, r * 0.26, r * 0.15, -0.6, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = '#5b3413'; ctx.lineWidth = Math.max(2, r * 0.14); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -r * 0.92);
+  ctx.quadraticCurveTo(r * 0.12, -r * 1.22, r * 0.34, -r * 1.3); ctx.stroke();
+  ctx.fillStyle = '#4c9a2a';   /* hoja */
+  ctx.beginPath();
+  ctx.ellipse(r * 0.42, -r * 1.12, r * 0.34, r * 0.17, 0.55, 0, 6.283);
+  ctx.fill();
+  ctx.restore();
+}
+
+/* Línea de puntería punteada y corta, con rebote en la pared */
+function dibujarPunteria() {
+  var activa = uvaActiva();
+  var disponible = estado === 'cuenta' || activa >= 0;
+  var x = lanzadorX() + Math.cos(angulo) * 52;
+  var y = lanzadorY() - 14 + Math.sin(angulo) * 52;
+  var dx = Math.cos(angulo), dy = Math.sin(angulo);
+  var restante = Math.min(150, H * 0.24);
+  ctx.save();
+  ctx.globalAlpha = disponible ? 0.95 : 0.3;
+  ctx.fillStyle = '#ffe9a8';
+  var paso = 17, recorrido = 0;
+  while (recorrido < restante) {
+    var avance = Math.min(paso, restante - recorrido);
+    /* Si el siguiente punto choca con la pared, rebota */
+    if (x + dx * avance < 8 || x + dx * avance > W - 8) {
+      var hastaPared = dx > 0 ? (W - 8 - x) / dx : (8 - x) / dx;
+      x += dx * hastaPared; y += dy * hastaPared;
+      recorrido += hastaPared; dx = -dx;
+      continue;
+    }
+    x += dx * avance; y += dy * avance; recorrido += avance;
+    var r = 4.2 - (recorrido / restante) * 1.8;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* Plato-cañón de uvas con anillo de ritmo que se contrae */
+function dibujarLanzador() {
+  var cx = lanzadorX(), cy = lanzadorY();
+  var temblor = sacudidaLanzador > 0 ? Math.sin(tiempo * 70) * 3 * sacudidaLanzador : 0;
+  cx += temblor;
+
+  /* Anillo que se contrae hasta el momento exacto de la campanada */
+  if (estado === 'jugando') {
+    var anillo = estadoAnillo();
+    if (anillo) {
+      ctx.save();
+      ctx.strokeStyle = anillo.color;
+      ctx.lineWidth = anillo.grosor;
+      ctx.globalAlpha = anillo.alpha;
+      if (anillo.punteado) ctx.setLineDash([7, 8]);
+      ctx.beginPath(); ctx.arc(cx, cy - 8, anillo.radio, 0, 6.283); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+  }
+
+  /* Racimo de uvas de reserva a los lados del plato */
+  var restantes = 0;
+  for (var i = 0; i < 12; i++) if (uvas[i] === 'pendiente') restantes++;
+  if (estado === 'inicio' || estado === 'final' || estado === 'celebracion') restantes = 12;
+  var posiciones = [[-58, 16], [-42, 24], [-70, 26], [58, 16], [42, 24], [70, 26], [-52, 4], [52, 4]];
+  for (var p = 0; p < Math.min(restantes, posiciones.length); p++) {
+    dibujarUva(cx + posiciones[p][0], cy + posiciones[p][1], 11, COLORES_UVA[p % 2], 0);
+  }
+
+  /* Cañón orientado según la puntería */
+  ctx.save();
+  ctx.translate(cx, cy - 14);
+  ctx.rotate(angulo);
+  var g = ctx.createLinearGradient(0, -17, 0, 17);
+  g.addColorStop(0, '#e63946'); g.addColorStop(0.5, '#b71c1c'); g.addColorStop(1, '#7f1010');
+  ctx.fillStyle = g;
+  redondeado(-6, -16, 52, 32, 13); ctx.fill();
+  ctx.fillStyle = '#f5c542';
+  ctx.fillRect(30, -17, 8, 34);            /* aro dorado de la boca */
+  ctx.fillRect(6, -17, 6, 34);
+  ctx.fillStyle = '#5d0d0d';
+  ctx.beginPath(); ctx.ellipse(47, 0, 5, 13, 0, 0, 6.283); ctx.fill();
+  ctx.restore();
+
+  /* Base y plato dorado */
+  ctx.fillStyle = '#8a5a00';
+  ctx.beginPath();
+  ctx.moveTo(cx - 30, cy + 34); ctx.lineTo(cx - 14, cy - 2);
+  ctx.lineTo(cx + 14, cy - 2); ctx.lineTo(cx + 30, cy + 34);
+  ctx.closePath(); ctx.fill();
+  var gp = ctx.createLinearGradient(cx - 84, 0, cx + 84, 0);
+  gp.addColorStop(0, '#c98f1b'); gp.addColorStop(0.5, '#ffe082'); gp.addColorStop(1, '#c98f1b');
+  ctx.fillStyle = gp;
+  ctx.beginPath(); ctx.ellipse(cx, cy + 36, 86, 15, 0, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = 2; ctx.stroke();
+
+  /* Uva cargada, lista para salir */
+  var activa = uvaActiva();
+  if (estado === 'cuenta' || activa >= 0) {
+    var indice = activa >= 0 ? activa : campanadasSonadas;
+    var ux = cx + Math.cos(angulo) * 52, uy = cy - 14 + Math.sin(angulo) * 52;
+    var pulso = 1 + 0.07 * Math.sin(tiempo * 7);
+    dibujarUva(ux, uy, radioUva() * pulso, COLORES_UVA[indice % 2], Math.sin(tiempo * 3) * 0.15);
+  }
+}
+
+/* Radio y color del anillo según el momento del ritmo */
+function estadoAnillo() {
+  var activa = uvaActiva();
+  var indice;
+  if (activa >= 0) indice = activa;
+  else {
+    /* Esperando: el anillo ya anuncia la siguiente campanada */
+    indice = -1;
+    for (var i = 0; i < 12; i++) if (tiempoJuego <= limiteUva(i)) { indice = i; break; }
+    if (indice < 0) return null;
+  }
+  var falta = momentoCampanada(indice) - tiempoJuego;
+  var ventana = DIFICULTADES[dificultad].ventana;
+  if (activa >= 0 && Math.abs(falta) <= ventana) {
+    return { radio: 46 + Math.sin(tiempo * 14) * 3, color: '#9be15d', grosor: 6, alpha: 1, punteado: false };
+  }
+  if (falta > 0) {
+    var progreso = Math.max(0, Math.min(1, 1 - falta / intervalo()));
+    return {
+      radio: 108 - progreso * 62,
+      color: activa >= 0 ? '#f5c542' : '#8fa3d9',
+      grosor: 4, alpha: activa >= 0 ? 0.95 : 0.55, punteado: activa < 0
+    };
+  }
+  /* Ya sonó: anillo rojo que se abre, aún se puede lanzar tarde */
+  var pasado = -falta;
+  return { radio: 46 + pasado * 55, color: '#ff7b6b', grosor: 4,
+           alpha: Math.max(0, 0.9 - pasado * 1.1), punteado: false };
+}
+
+function dibujarAvisoRitmo() {
+  var texto, color;
+  if (estado === 'cuenta') { texto = 'Apunta a la boca…'; color = '#dbe4ff'; }
+  else {
+    var activa = uvaActiva();
+    if (activa < 0) { texto = 'Prepárate…'; color = '#b9c8ff'; }
+    else {
+      var falta = momentoCampanada(activa) - tiempoJuego;
+      var ventana = DIFICULTADES[dificultad].ventana;
+      if (Math.abs(falta) <= ventana) { texto = '¡AHORA! 🔔'; color = '#9be15d'; }
+      else if (falta > 0) { texto = 'Espera a la campanada…'; color = '#ffe9a8'; }
+      else { texto = '¡Tarde, pero aún vale!'; color = '#ffb3ab'; }
+    }
+  }
+  ctx.font = '800 17px "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var ancho = ctx.measureText(texto).width + 28;
+  var y = H - 168;
+  ctx.fillStyle = 'rgba(8,18,46,.72)';
+  redondeado(W / 2 - ancho / 2, y - 16, ancho, 32, 16); ctx.fill();
+  ctx.fillStyle = color;
+  ctx.fillText(texto, W / 2, y + 1);
+}
+
+/* Indicador de las 12 uvas en la parte superior */
+function dibujarIndicadorUvas() {
+  var separacion = Math.min(36, (W - 36) / 12);
+  var inicioX = W / 2 - separacion * 5.5;
+  var y = 76;
+  ctx.fillStyle = 'rgba(8,18,46,.55)';
+  redondeado(inicioX - separacion * 0.72, y - 19, separacion * 12.44, 38, 19); ctx.fill();
+  var activa = uvaActiva();
+  for (var i = 0; i < 12; i++) {
+    var x = inicioX + i * separacion;
+    var estadoUva = uvas[i] || 'pendiente';
+    var r = Math.min(11.5, separacion * 0.36);
+    if (i === activa) r *= 1 + 0.16 * Math.sin(tiempo * 9);
+    if (estadoUva === 'acierto') {
+      dibujarUva(x, y, r, COLORES_UVA[i % 2], 0);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.45, y); ctx.lineTo(x - r * 0.12, y + r * 0.42);
+      ctx.lineTo(x + r * 0.55, y - r * 0.45); ctx.stroke();
+    } else if (estadoUva === 'fallo' || estadoUva === 'perdida') {
+      ctx.globalAlpha = 0.45;
+      dibujarUva(x, y, r, { base: '#6b7280', claro: '#9ca3af', oscuro: '#4b5563' }, 0);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#ff7b6b'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.5, y - r * 0.5); ctx.lineTo(x + r * 0.5, y + r * 0.5);
+      ctx.moveTo(x + r * 0.5, y - r * 0.5); ctx.lineTo(x - r * 0.5, y + r * 0.5);
+      ctx.stroke();
+    } else if (estadoUva === 'volando') {
+      ctx.globalAlpha = 0.75;
+      dibujarUva(x, y, r, COLORES_UVA[i % 2], tiempo * 4);
+      ctx.globalAlpha = 1;
+    } else {
+      /* Pendiente: silueta con borde, dorada si es la que toca */
+      ctx.fillStyle = 'rgba(255,255,255,.13)';
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = i === activa ? '#f5c542' : 'rgba(219,228,255,.55)';
+      ctx.lineWidth = i === activa ? 2.8 : 1.8;
+      ctx.stroke();
+      ctx.fillStyle = i === activa ? '#f5c542' : 'rgba(219,228,255,.5)';
+      ctx.beginPath(); ctx.ellipse(x + r * 0.3, y - r * 1.05, r * 0.34, r * 0.16, 0.55, 0, 6.283); ctx.fill();
+    }
+  }
+}
+
+function dibujarParticulas() {
+  for (var i = 0; i < particulas.length; i++) {
+    var p = particulas[i];
+    ctx.globalAlpha = Math.max(0, 1 - p.vida / p.duracion);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function dibujarFuegos() {
+  for (var i = 0; i < fuegos.length; i++) {
+    var f = fuegos[i];
+    if (!f.explotado) {
+      ctx.fillStyle = '#ffe9a8';
+      ctx.beginPath(); ctx.arc(f.x, f.y, 3.4, 0, 6.283); ctx.fill();
+      continue;
+    }
+    ctx.fillStyle = f.color;
+    for (var k = 0; k < f.chispas.length; k++) {
+      var ch = f.chispas[k];
+      ctx.globalAlpha = Math.max(0, 1 - ch.vida / 1.15);
+      ctx.beginPath(); ctx.arc(ch.x, ch.y, 2.6, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+function dibujarTextos() {
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (var i = 0; i < textos.length; i++) {
+    var t = textos[i];
+    var escala = t.t < 0.16 ? 0.6 + (t.t / 0.16) * 0.5 : 1.1 - Math.min(0.1, (t.t - 0.16) * 0.2);
+    ctx.globalAlpha = t.t > 0.9 ? Math.max(0, 1 - (t.t - 0.9) / 0.35) : 1;
+    ctx.font = '900 ' + Math.round(t.tamano * escala) + 'px "Trebuchet MS", sans-serif';
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(6,13,36,.85)';
+    var x = Math.max(70, Math.min(W - 70, t.x));
+    ctx.strokeText(t.texto, x, t.y);
+    ctx.fillStyle = t.color;
+    ctx.fillText(t.texto, x, t.y);
+  }
+  ctx.globalAlpha = 1;
+}
+function dibujarCuentaAtras() {
+  var numero = Math.max(1, Math.ceil(cuentaAtras));
+  var fraccion = cuentaAtras - Math.floor(cuentaAtras);
+  var escala = 1.35 - fraccion * 0.35;
+  ctx.save();
+  ctx.translate(W / 2, H * 0.52);
+  ctx.scale(escala, escala);
+  ctx.font = '900 96px "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 12; ctx.strokeStyle = 'rgba(6,13,36,.8)';
+  ctx.strokeText(numero, 0, 0);
+  ctx.fillStyle = '#f5c542';
+  ctx.fillText(numero, 0, 0);
+  ctx.restore();
+  ctx.font = '800 20px "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#dbe4ff';
+  ctx.fillText('¡Prepárate! Apunta a la boca del niño', W / 2, H * 0.52 + 76);
+}
+function dibujarAnioNuevo() {
+  var escala = 1 + 0.05 * Math.sin(tiempo * 6);
+  ctx.save();
+  ctx.translate(W / 2, H * 0.5);
+  ctx.scale(escala, escala);
+  ctx.font = '900 ' + Math.round(Math.min(74, W * 0.19)) + 'px "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(6,13,36,.85)';
+  ctx.strokeText('¡2027!', 0, 0);
+  ctx.fillStyle = '#9be15d';
+  ctx.fillText('¡2027!', 0, 0);
+  ctx.restore();
+}
+
+/* ===== Controles con eventos pointer ===== */
+function apuntar(evento) {
+  var rect = canvas.getBoundingClientRect();
+  var x = evento.clientX - rect.left;
+  var y = evento.clientY - rect.top;
+  var a = Math.atan2(y - (lanzadorY() - 14), x - lanzadorX());
+  /* Solo se apunta hacia arriba, como en el Bubble Shooter */
+  var minimo = -Math.PI + 0.32, maximo = -0.32;
+  if (a > 0) a = (x < lanzadorX()) ? minimo : maximo;
+  angulo = Math.max(minimo, Math.min(maximo, a));
+}
+canvas.addEventListener('pointermove', apuntar);
+canvas.addEventListener('pointerdown', function (evento) {
+  evento.preventDefault();
+  apuntar(evento);
+  if (estado === 'jugando') { iniciarAudio(); launchGrape(); }
+});
+canvas.addEventListener('contextmenu', function (evento) { evento.preventDefault(); });
+
+/* Teclado: flechas para apuntar y espacio para lanzar */
+window.addEventListener('keydown', function (evento) {
+  if (estado !== 'jugando' && estado !== 'cuenta') return;
+  if (evento.key === 'ArrowLeft') { angulo = Math.max(-Math.PI + 0.32, angulo - 0.07); evento.preventDefault(); }
+  else if (evento.key === 'ArrowRight') { angulo = Math.min(-0.32, angulo + 0.07); evento.preventDefault(); }
+  else if (evento.key === ' ' && estado === 'jugando') { iniciarAudio(); launchGrape(); evento.preventDefault(); }
+});
+
+/* ===== Botones ===== */
+document.querySelectorAll('.btn-dificultad').forEach(function (boton) {
+  boton.addEventListener('click', function () {
+    dificultad = boton.getAttribute('data-dificultad');
+    document.querySelectorAll('.btn-dificultad').forEach(function (b) {
+      b.setAttribute('aria-pressed', b === boton ? 'true' : 'false');
+    });
+    iniciarAudio();
+    tono(660, 0.1, 'triangle', 0.12, 880);
+  });
+});
+document.getElementById('btn-empezar').addEventListener('click', startGame);
+document.getElementById('btn-otra-vez').addEventListener('click', startGame);
+document.getElementById('btn-cambiar').addEventListener('click', function () {
+  estado = 'inicio';
+  document.getElementById('pantalla-final').classList.add('oculto');
+  document.getElementById('pantalla-inicio').classList.remove('oculto');
+  mostrarRecord();
+});
+document.getElementById('btn-silencio').addEventListener('click', function () {
+  silenciado = !silenciado;
+  this.textContent = silenciado ? '🔇' : '🔊';
+  this.setAttribute('aria-pressed', silenciado ? 'true' : 'false');
+  this.setAttribute('aria-label', silenciado ? 'Activar el sonido' : 'Silenciar el sonido');
+  iniciarAudio();
+  if (gananciaMaestra) gananciaMaestra.gain.value = silenciado ? 0 : 0.9;
+});
+
+/* ===== Bucle principal con delta time ===== */
+var ultimoInstante = performance.now();
+function bucle(ahora) {
+  var dt = Math.min(0.033, (ahora - ultimoInstante) / 1000);
+  ultimoInstante = ahora;
+  update(dt);
+  draw();
+  requestAnimationFrame(bucle);
+}
+
+/* Arranque */
+ajustarCanvas();
+nino.x = W / 2;
+mostrarRecord();
+requestAnimationFrame(bucle);
+</script>
+</body>
+</html>

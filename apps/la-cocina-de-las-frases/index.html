@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>La cocina de las frases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Playwrite+ES:wght@400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Baloo 2","Comic Sans MS",system-ui,sans-serif;
+    background:linear-gradient(180deg,#dff3f7 0%,#eaf7ee 55%,#fff6df 100%);
+    color:#33414e;min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  body.playwrite,body.playwrite button,body.playwrite .cardText{font-family:"Playwrite ES",cursive;font-weight:400}
+  body.upper .up{text-transform:uppercase}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;min-height:44px}
+  button:active{transform:scale(.96)}
+  .wrap{max-width:860px;margin:0 auto;padding:10px 14px 18px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .iconBtn{width:52px;height:52px;border-radius:50%;background:#ffffffcc;font-size:26px;
+    box-shadow:0 3px 10px #5b7a8a33;display:grid;place-items:center;flex:0 0 auto;transition:transform .15s}
+  .iconBtn:hover{transform:scale(1.07)}
+  .progress{display:flex;gap:2px;justify-content:center;flex:1;flex-wrap:nowrap;overflow:hidden}
+  .progress span{font-size:clamp(15px,4.4vw,24px);opacity:.28;filter:grayscale(1);transition:all .35s}
+  .progress span.done{opacity:1;filter:none;transform:scale(1.12)}
+  .instruction{text-align:center;font-size:clamp(16px,4vw,21px);font-weight:700;color:#4a6572;margin:4px 0 8px}
+  body.playwrite .instruction{font-size:clamp(14px,3.4vw,18px)}
+  /* Sentence */
+  .sentenceCard{background:#ffffffd9;border-radius:26px;box-shadow:0 6px 20px #5b7a8a26;
+    padding:14px 16px;display:flex;align-items:center;gap:14px;justify-content:center}
+  .subjImg{width:clamp(58px,15vw,86px);height:clamp(58px,15vw,86px);flex:0 0 auto;display:grid;place-items:center;
+    background:#fff3d6;border-radius:22px;font-size:clamp(38px,10vw,58px)}
+  .subjImg img{width:92%;height:92%;object-fit:contain}
+  .sentence{font-size:clamp(24px,6.2vw,40px);font-weight:700;line-height:1.35;text-align:center}
+  body.playwrite .sentence{font-size:clamp(19px,4.8vw,31px);line-height:1.55}
+  .hl{border-radius:12px;padding:0 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .hl.subject,.hl.predicate{background:#ffedb0;box-shadow:inset 0 -4px 0 #d9a92e}
+  .tools{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0 2px}
+  .toolsTop{margin:8px 0 2px}
+  .toolBtn{background:#fff;border-radius:999px;padding:8px 20px;font-size:19px;font-weight:800;
+    box-shadow:0 3px 10px #5b7a8a2b;display:flex;align-items:center;gap:8px;transition:transform .15s}
+  .toolBtn:hover{transform:scale(1.06)}
+  /* Pots */
+  .pots{display:flex;flex-direction:row;gap:clamp(10px,4vw,44px);justify-content:center;margin-top:6px}
+  .pot{flex:1 1 0;max-width:330px;border-radius:30px;padding:6px 4px 10px;transition:transform .2s;position:relative}
+  .pot:hover{transform:translateY(-3px) scale(1.02)}
+  .pot svg{width:100%;height:auto;display:block;overflow:visible}
+  .potLabel{display:inline-block;font-size:clamp(19px,5.4vw,32px);font-weight:800;letter-spacing:.5px;
+    padding:2px 22px;border-radius:999px;color:#fff;margin-top:-8px;position:relative}
+  body.playwrite .potLabel{font-size:clamp(16px,4.4vw,26px)}
+  .pot.subject .potLabel{background:#ef8354}
+  .pot.predicate .potLabel{background:#2fa98a}
+  .pot.over{transform:scale(1.07)}
+  .pot.over svg{filter:drop-shadow(0 0 14px #ffd166)}
+  .pot.wrong{animation:shake .45s}
+  .pot.bubble svg{animation:wobble .7s}
+  .pot.bubble .bub{animation:rise .8s ease-out}
+  .bub{opacity:0}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  @keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg) scale(1.05)}60%{transform:rotate(3deg) scale(1.07)}}
+  @keyframes rise{0%{opacity:0;transform:translateY(8px)}40%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+  .steam{animation:steam 2.6s ease-in-out infinite;transform-origin:center}
+  .steam.s2{animation-delay:1.3s}
+  @keyframes steam{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:.9;transform:translateY(-5px)}}
+  /* Launcher */
+  .launcher{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-top:14px;min-height:104px}
+  .chef{font-size:clamp(52px,14vw,78px);line-height:1;animation:bob 2.8s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .dragCard{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;position:relative;z-index:5;
+    background:#fff;border:4px dashed #d9a92e;border-radius:24px;padding:14px 22px;max-width:min(78vw,520px);
+    box-shadow:0 8px 22px #5b7a8a33;display:flex;align-items:center;gap:10px;transition:box-shadow .2s}
+  .dragCard:active{cursor:grabbing}
+  .dragCard.dragging{transition:none;box-shadow:0 16px 34px #5b7a8a55}
+  .dragCard.returning{transition:transform .45s cubic-bezier(.34,1.4,.64,1)}
+  .dragCard .spoon{font-size:30px}
+  .cardText{font-size:clamp(21px,5.6vw,32px);font-weight:800;line-height:1.3;text-align:center}
+  body.playwrite .cardText{font-size:clamp(17px,4.4vw,25px);line-height:1.5}
+  .feedback{min-height:56px;text-align:center;font-size:clamp(18px,4.6vw,24px);font-weight:800;
+    color:#2f7d5f;padding:8px 10px 0;line-height:1.35}
+  body.playwrite .feedback{font-size:clamp(15px,3.8vw,20px);line-height:1.55}
+  .feedback.try{color:#c46a2d}
+  /* Summary */
+  .summary{display:none;text-align:center;background:#ffffffd9;border-radius:30px;box-shadow:0 8px 24px #5b7a8a26;
+    padding:30px 20px 34px;margin-top:18px}
+  .summary.show{display:block;animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .summary .bigStars{font-size:clamp(34px,9vw,54px);letter-spacing:4px}
+  .summary h2{font-size:clamp(28px,7vw,42px);margin:8px 0 4px}
+  body.playwrite .summary h2{font-size:clamp(23px,5.6vw,34px)}
+  .summary p{font-size:clamp(19px,5vw,26px);font-weight:700;margin:6px 0 18px}
+  .againBtn{background:#2fa98a;color:#fff;font-size:clamp(20px,5vw,26px);font-weight:800;
+    border-radius:999px;padding:14px 38px;box-shadow:0 6px 18px #2fa98a55;transition:transform .15s}
+  .againBtn:hover{transform:scale(1.06)}
+  /* Settings */
+  .overlay{display:none;position:fixed;inset:0;background:#33414e66;z-index:50;align-items:center;justify-content:center;padding:14px}
+  .overlay.show{display:flex}
+  .panel{background:#fffdf6;border-radius:28px;max-width:560px;width:100%;max-height:92dvh;overflow-y:auto;
+    padding:20px 20px 24px;box-shadow:0 18px 50px #0004;animation:pop .35s cubic-bezier(.34,1.56,.64,1)}
+  .panelHead{display:flex;align-items:center;justify-content:space-between}
+  .panelHead h2{margin:0;font-size:26px}
+  .closeBtn{width:46px;height:46px;border-radius:50%;background:#ffe9d6;font-size:22px;font-weight:800}
+  .setGroup{margin-top:16px}
+  .setGroup h3{margin:0 0 8px;font-size:18px;color:#4a6572}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{background:#eef6f8;border:3px solid transparent;border-radius:999px;padding:9px 18px;
+    font-size:17px;font-weight:800;transition:all .15s}
+  .opt:hover{transform:scale(1.05)}
+  .opt.sel{background:#ffe9d6;border-color:#f2a65a}
+  .opt.playwriteOpt{font-family:"Playwrite ES",cursive;font-weight:400}
+  .pdfBtn{width:100%;margin-top:22px;background:#ef8354;color:#fff;font-size:21px;font-weight:800;
+    border-radius:999px;padding:15px;box-shadow:0 6px 18px #ef835455;transition:transform .15s}
+  .pdfBtn:hover{transform:scale(1.03)}
+  .pdfBtn:disabled{opacity:.6}
+  .pdfLink{display:none;width:100%;margin-top:12px;background:#2fa98a;color:#fff;font-size:21px;font-weight:800;
+    border-radius:999px;padding:15px;text-align:center;text-decoration:none;box-shadow:0 6px 18px #2fa98a55;
+    transition:transform .15s;min-height:44px}
+  .pdfLink:hover{transform:scale(1.03)}
+  .pdfLink.show{display:block;animation:pop .35s cubic-bezier(.34,1.56,.64,1)}
+  .toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(80px);background:#33414e;color:#fff;font-weight:700;font-size:17px;
+    border-radius:999px;padding:12px 24px;z-index:60;transition:transform .35s;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .flyClone{position:fixed;z-index:40;pointer-events:none;margin:0}
+  @media (prefers-reduced-motion:reduce){
+    .chef,.steam{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="iconBtn" id="gearBtn" aria-label="Ajustes">⚙️</button>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <button class="iconBtn" id="fsBtn" aria-label="Pantalla completa">⛶</button>
+  </div>
+
+  <div id="game">
+    <div class="tools toolsTop">
+      <button class="toolBtn up" id="listenBtn">🔊 <span id="listenTxt"></span></button>
+      <button class="toolBtn up" id="hintBtn">💡 <span id="hintTxt"></span></button>
+    </div>
+    <p class="instruction up" id="instruction"></p>
+    <div class="sentenceCard">
+      <div class="subjImg" id="subjImg" aria-hidden="true"></div>
+      <div class="sentence up" id="sentence"></div>
+    </div>
+
+    <div class="pots">
+      <button class="pot subject" id="potSubject" aria-label="Sujeto"></button>
+      <button class="pot predicate" id="potPredicate" aria-label="Predicado"></button>
+    </div>
+
+    <div class="launcher">
+      <div class="chef" aria-hidden="true">👨‍🍳</div>
+      <div class="dragCard" id="dragCard" role="button" tabindex="0">
+        <span class="spoon" aria-hidden="true">🥄</span>
+        <span class="cardText up" id="cardText"></span>
+      </div>
+    </div>
+    <div class="feedback up" id="feedback" aria-live="polite"></div>
+  </div>
+
+  <div class="summary" id="summary">
+    <div class="bigStars" id="bigStars"></div>
+    <h2 class="up" id="summaryTitle"></h2>
+    <p class="up" id="summaryText"></p>
+    <button class="againBtn up" id="againBtn"></button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="panel" role="dialog" aria-modal="true">
+    <div class="panelHead">
+      <h2 class="up" id="settingsTitle">⚙️</h2>
+      <button class="closeBtn" id="closeBtn" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="setGroup"><h3 class="up" id="lblLanguage"></h3><div class="opts" id="langOpts"></div></div>
+    <div class="setGroup"><h3 class="up" id="lblText"></h3><div class="opts" id="caseOpts"></div></div>
+    <div class="setGroup"><h3 class="up" id="lblFont"></h3><div class="opts" id="fontOpts"></div></div>
+    <div class="setGroup"><h3 class="up" id="lblImages"></h3><div class="opts" id="imgOpts"></div></div>
+    <button class="pdfBtn up" id="pdfBtn"></button>
+    <a class="pdfLink up" id="pdfLink" target="_blank" rel="noopener" download="cocina-de-las-frases.pdf"></a>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ DATA: [subject, predicate, emoji, ARASAAC term (es)] ============ */
+var SENTENCES = {
+es:[
+ ["El gato","duerme en el sofá","🐱","gato"],["La niña","juega en el parque","👧","niña"],
+ ["El perro","corre tras la pelota","🐶","perro"],["Mi abuela","hace una sopa rica","👵","abuela"],
+ ["El pájaro","canta en el árbol","🐦","pájaro"],["La maestra","lee un cuento","👩‍🏫","maestra"],
+ ["El niño","dibuja un barco","👦","niño"],["La rana","salta en el charco","🐸","rana"],
+ ["Mi hermano","monta en bicicleta","🧒","hermano"],["El sol","brilla en el cielo","☀️","sol"],
+ ["La mariposa","vuela entre las flores","🦋","mariposa"],["El caballo","come hierba en el campo","🐴","caballo"]],
+gl:[
+ ["O gato","dorme no sofá","🐱","gato"],["A nena","xoga no parque","👧","niña"],
+ ["O can","corre detrás da pelota","🐶","perro"],["A miña avoa","fai unha sopa rica","👵","abuela"],
+ ["O paxaro","canta na árbore","🐦","pájaro"],["A mestra","le un conto","👩‍🏫","maestra"],
+ ["O neno","debuxa un barco","👦","niño"],["A ra","salta no charco","🐸","rana"],
+ ["O meu irmán","anda en bicicleta","🧒","hermano"],["O sol","brilla no ceo","☀️","sol"],
+ ["A bolboreta","voa entre as flores","🦋","mariposa"],["O cabalo","come herba no campo","🐴","caballo"]],
+en:[
+ ["The cat","sleeps on the sofa","🐱","gato"],["The girl","plays in the park","👧","niña"],
+ ["The dog","runs after the ball","🐶","perro"],["My grandmother","makes a tasty soup","👵","abuela"],
+ ["The bird","sings in the tree","🐦","pájaro"],["The teacher","reads a story","👩‍🏫","maestra"],
+ ["The boy","draws a boat","👦","niño"],["The frog","jumps in the puddle","🐸","rana"],
+ ["My brother","rides a bike","🧒","hermano"],["The sun","shines in the sky","☀️","sol"],
+ ["The butterfly","flies among the flowers","🦋","mariposa"],["The horse","eats grass in the field","🐴","caballo"]],
+ca:[
+ ["El gat","dorm al sofà","🐱","gato"],["La nena","juga al parc","👧","niña"],
+ ["El gos","corre darrere la pilota","🐶","perro"],["La meva àvia","fa una sopa bona","👵","abuela"],
+ ["L'ocell","canta a l'arbre","🐦","pájaro"],["La mestra","llegeix un conte","👩‍🏫","maestra"],
+ ["El nen","dibuixa un vaixell","👦","niño"],["La granota","salta al bassal","🐸","rana"],
+ ["El meu germà","va en bicicleta","🧒","hermano"],["El sol","brilla al cel","☀️","sol"],
+ ["La papallona","vola entre les flors","🦋","mariposa"],["El cavall","menja herba al camp","🐴","caballo"]],
+eu:[
+ ["Katua","sofan lo dago","🐱","gato"],["Neska","parkean jolasten ari da","👧","niña"],
+ ["Txakurra","pilotaren atzetik korrika dabil","🐶","perro"],["Nire amona","zopa goxo bat egiten du","👵","abuela"],
+ ["Txoria","zuhaitzean kantatzen du","🐦","pájaro"],["Irakaslea","ipuin bat irakurtzen du","👩‍🏫","maestra"],
+ ["Mutila","itsasontzi bat marrazten du","👦","niño"],["Igela","putzuan salto egiten du","🐸","rana"],
+ ["Nire anaia","bizikletan ibiltzen da","🧒","hermano"],["Eguzkia","zeruan distiratzen du","☀️","sol"],
+ ["Tximeleta","loreen artean hegan dabil","🦋","mariposa"],["Zaldia","zelaian belarra jaten du","🐴","caballo"]],
+pt:[
+ ["O gato","dorme no sofá","🐱","gato"],["A menina","brinca no parque","👧","niña"],
+ ["O cão","corre atrás da bola","🐶","perro"],["A minha avó","faz uma sopa saborosa","👵","abuela"],
+ ["O pássaro","canta na árvore","🐦","pájaro"],["A professora","lê uma história","👩‍🏫","maestra"],
+ ["O menino","desenha um barco","👦","niño"],["A rã","salta na poça","🐸","rana"],
+ ["O meu irmão","anda de bicicleta","🧒","hermano"],["O sol","brilha no céu","☀️","sol"],
+ ["A borboleta","voa entre as flores","🦋","mariposa"],["O cavalo","come erva no campo","🐴","caballo"]],
+fr:[
+ ["Le chat","dort sur le canapé","🐱","gato"],["La fille","joue dans le parc","👧","niña"],
+ ["Le chien","court après le ballon","🐶","perro"],["Ma grand-mère","fait une bonne soupe","👵","abuela"],
+ ["L'oiseau","chante dans l'arbre","🐦","pájaro"],["La maîtresse","lit une histoire","👩‍🏫","maestra"],
+ ["Le garçon","dessine un bateau","👦","niño"],["La grenouille","saute dans la flaque","🐸","rana"],
+ ["Mon frère","fait du vélo","🧒","hermano"],["Le soleil","brille dans le ciel","☀️","sol"],
+ ["Le papillon","vole entre les fleurs","🦋","mariposa"],["Le cheval","mange de l'herbe dans le pré","🐴","caballo"]]
+};
+
+var LANGS = [
+ {code:"es", name:"Castellano", tts:"es-ES"},
+ {code:"gl", name:"Galego", tts:"gl-ES"},
+ {code:"en", name:"English", tts:"en-GB"},
+ {code:"ca", name:"Català", tts:"ca-ES"},
+ {code:"eu", name:"Euskara", tts:"eu-ES"},
+ {code:"pt", name:"Português", tts:"pt-PT"},
+ {code:"fr", name:"Français", tts:"fr-FR"}
+];
+
+var UI = {
+es:{subject:"Sujeto",predicate:"Predicado",instruction:"¿Sujeto o predicado? Toca una olla o arrastra la tarjeta 🥄",
+ listen:"Escuchar",hint:"Pista",settings:"Ajustes",language:"Idioma",text:"Texto",normal:"Normal",upper:"MAYÚSCULAS",
+ font:"Tipografía",fontNormal:"Actual",images:"Imágenes",emoji:"Dibujos",picto:"Pictogramas ARASAAC",
+ pdf:"📄 Ficha imprimible (PDF)",praise:["¡Muy bien!","¡Genial!","¡Perfecto!","¡Estupendo!"],
+ isSubject:"es el sujeto",isPredicate:"es el predicado",
+ helpSubject:"El sujeto es quien hace la acción.",helpPredicate:"El predicado es lo que hace.",
+ tryAgain:"Casi… inténtalo otra vez.",hintSubject:"¿Quién hace la acción?",hintPredicate:"¿Qué hace?",
+ summaryTitle:"¡La sopa está lista! 🍲",summaryText:"Has acertado {n} de 10 a la primera.",
+ again:"Jugar otra vez",pdfTitle:"La cocina de las frases",
+ pdfInstruction:"Lee cada frase. Recorta una tarjeta y pégala en el hueco: ¿la parte subrayada es el sujeto o el predicado?",
+ pdfCut:"✂ Recorta las tarjetas ✂",pdfError:"No se pudo crear la ficha. Inténtalo otra vez."},
+gl:{subject:"Suxeito",predicate:"Predicado",instruction:"Suxeito ou predicado? Toca unha ola ou arrastra a tarxeta 🥄",
+ listen:"Escoitar",hint:"Pista",settings:"Axustes",language:"Idioma",text:"Texto",normal:"Normal",upper:"MAIÚSCULAS",
+ font:"Tipografía",fontNormal:"Actual",images:"Imaxes",emoji:"Debuxos",picto:"Pictogramas ARASAAC",
+ pdf:"📄 Ficha imprimible (PDF)",praise:["Parabéns!","Ben feito!","Xenial!","Fantástico!"],
+ isSubject:"é o suxeito",isPredicate:"é o predicado",
+ helpSubject:"O suxeito é quen fai a acción.",helpPredicate:"O predicado é o que fai.",
+ tryAgain:"Case… inténtao outra vez.",hintSubject:"Quen fai a acción?",hintPredicate:"Que fai?",
+ summaryTitle:"A sopa está lista! 🍲",summaryText:"Acertaches {n} de 10 á primeira.",
+ again:"Xogar outra vez",pdfTitle:"A cociña das frases",
+ pdfInstruction:"Le cada frase. Recorta unha tarxeta e pégaa no oco: a parte subliñada é o suxeito ou o predicado?",
+ pdfCut:"✂ Recorta as tarxetas ✂",pdfError:"Non se puido crear a ficha. Inténtao outra vez."},
+en:{subject:"Subject",predicate:"Predicate",instruction:"Subject or predicate? Tap a pot or drag the card 🥄",
+ listen:"Listen",hint:"Hint",settings:"Settings",language:"Language",text:"Text",normal:"Normal",upper:"UPPERCASE",
+ font:"Font",fontNormal:"Current",images:"Images",emoji:"Pictures",picto:"ARASAAC pictograms",
+ pdf:"📄 Printable worksheet (PDF)",praise:["Well done!","Great!","Perfect!","Super!"],
+ isSubject:"is the subject",isPredicate:"is the predicate",
+ helpSubject:"The subject is who does the action.",helpPredicate:"The predicate is what they do.",
+ tryAgain:"Nearly… try again.",hintSubject:"Who does the action?",hintPredicate:"What do they do?",
+ summaryTitle:"The soup is ready! 🍲",summaryText:"You got {n} out of 10 first time.",
+ again:"Play again",pdfTitle:"The sentence kitchen",
+ pdfInstruction:"Read each sentence. Cut out a card and stick it in the gap: is the underlined part the subject or the predicate?",
+ pdfCut:"✂ Cut out the cards ✂",pdfError:"The worksheet could not be created. Try again."},
+ca:{subject:"Subjecte",predicate:"Predicat",instruction:"Subjecte o predicat? Toca una olla o arrossega la targeta 🥄",
+ listen:"Escoltar",hint:"Pista",settings:"Ajustos",language:"Idioma",text:"Text",normal:"Normal",upper:"MAJÚSCULES",
+ font:"Tipografia",fontNormal:"Actual",images:"Imatges",emoji:"Dibuixos",picto:"Pictogrames ARASAAC",
+ pdf:"📄 Fitxa imprimible (PDF)",praise:["Molt bé!","Genial!","Perfecte!","Fantàstic!"],
+ isSubject:"és el subjecte",isPredicate:"és el predicat",
+ helpSubject:"El subjecte és qui fa l'acció.",helpPredicate:"El predicat és el que fa.",
+ tryAgain:"Gairebé… torna-ho a provar.",hintSubject:"Qui fa l'acció?",hintPredicate:"Què fa?",
+ summaryTitle:"La sopa està llesta! 🍲",summaryText:"Has encertat {n} de 10 a la primera.",
+ again:"Jugar una altra vegada",pdfTitle:"La cuina de les frases",
+ pdfInstruction:"Llegeix cada frase. Retalla una targeta i enganxa-la al buit: la part subratllada és el subjecte o el predicat?",
+ pdfCut:"✂ Retalla les targetes ✂",pdfError:"No s'ha pogut crear la fitxa. Torna-ho a provar."},
+eu:{subject:"Subjektua",predicate:"Predikatua",instruction:"Subjektua ala predikatua? Ukitu lapiko bat edo arrastatu txartela 🥄",
+ listen:"Entzun",hint:"Pista",settings:"Ezarpenak",language:"Hizkuntza",text:"Testua",normal:"Normala",upper:"MAIUSKULAK",
+ font:"Tipografia",fontNormal:"Oraingoa",images:"Irudiak",emoji:"Marrazkiak",picto:"ARASAAC piktogramak",
+ pdf:"📄 Inprimatzeko fitxa (PDF)",praise:["Oso ondo!","Primeran!","Bikain!","Zoragarri!"],
+ isSubject:"subjektua da",isPredicate:"predikatua da",
+ helpSubject:"Subjektua ekintza egiten duena da.",helpPredicate:"Predikatuak zer egiten duen esaten du.",
+ tryAgain:"Ia-ia… saiatu berriro.",hintSubject:"Nork egiten du ekintza?",hintPredicate:"Zer egiten du?",
+ summaryTitle:"Zopa prest dago! 🍲",summaryText:"10etik {n} asmatu dituzu lehenengoan.",
+ again:"Jolastu berriro",pdfTitle:"Esaldien sukaldea",
+ pdfInstruction:"Irakurri esaldi bakoitza. Moztu txartel bat eta itsatsi hutsunean: azpimarratutako zatia subjektua ala predikatua da?",
+ pdfCut:"✂ Moztu txartelak ✂",pdfError:"Ezin izan da fitxa sortu. Saiatu berriro."},
+pt:{subject:"Sujeito",predicate:"Predicado",instruction:"Sujeito ou predicado? Toca numa panela ou arrasta o cartão 🥄",
+ listen:"Ouvir",hint:"Pista",settings:"Definições",language:"Idioma",text:"Texto",normal:"Normal",upper:"MAIÚSCULAS",
+ font:"Tipografia",fontNormal:"Atual",images:"Imagens",emoji:"Desenhos",picto:"Pictogramas ARASAAC",
+ pdf:"📄 Ficha imprimível (PDF)",praise:["Muito bem!","Genial!","Perfeito!","Fantástico!"],
+ isSubject:"é o sujeito",isPredicate:"é o predicado",
+ helpSubject:"O sujeito é quem faz a ação.",helpPredicate:"O predicado é o que faz.",
+ tryAgain:"Quase… tenta outra vez.",hintSubject:"Quem faz a ação?",hintPredicate:"O que faz?",
+ summaryTitle:"A sopa está pronta! 🍲",summaryText:"Acertaste {n} de 10 à primeira.",
+ again:"Jogar outra vez",pdfTitle:"A cozinha das frases",
+ pdfInstruction:"Lê cada frase. Recorta um cartão e cola-o no espaço: a parte sublinhada é o sujeito ou o predicado?",
+ pdfCut:"✂ Recorta os cartões ✂",pdfError:"Não foi possível criar a ficha. Tenta outra vez."},
+fr:{subject:"Sujet",predicate:"Prédicat",instruction:"Sujet ou prédicat ? Touche une marmite ou glisse la carte 🥄",
+ listen:"Écouter",hint:"Indice",settings:"Réglages",language:"Langue",text:"Texte",normal:"Normal",upper:"MAJUSCULES",
+ font:"Typographie",fontNormal:"Actuelle",images:"Images",emoji:"Dessins",picto:"Pictogrammes ARASAAC",
+ pdf:"📄 Fiche à imprimer (PDF)",praise:["Très bien !","Génial !","Parfait !","Super !"],
+ isSubject:"est le sujet",isPredicate:"est le prédicat",
+ helpSubject:"Le sujet est celui qui fait l'action.",helpPredicate:"Le prédicat est ce qu'il fait.",
+ tryAgain:"Presque… essaie encore.",hintSubject:"Qui fait l'action ?",hintPredicate:"Que fait-il ?",
+ summaryTitle:"La soupe est prête ! 🍲",summaryText:"Tu as réussi {n} sur 10 du premier coup.",
+ again:"Rejouer",pdfTitle:"La cuisine des phrases",
+ pdfInstruction:"Lis chaque phrase. Découpe une carte et colle-la dans le trou : la partie soulignée est-elle le sujet ou le prédicat ?",
+ pdfCut:"✂ Découpe les cartes ✂",pdfError:"La fiche n'a pas pu être créée. Essaie encore."}
+};
+
+var PDF_READY = {
+es:"⬇️ Descargar / abrir la ficha PDF", gl:"⬇️ Descargar / abrir a ficha PDF",
+en:"⬇️ Download / open the PDF worksheet", ca:"⬇️ Descarregar / obrir la fitxa PDF",
+eu:"⬇️ Deskargatu / ireki PDF fitxa", pt:"⬇️ Descarregar / abrir a ficha PDF",
+fr:"⬇️ Télécharger / ouvrir la fiche PDF"};
+
+/* ============ STATE ============ */
+var state = {lang:"es", upper:false, playwrite:false, images:"emoji",
+  deck:[], round:0, score:0, firstTry:true, locked:false, finished:false};
+var TOTAL = 10;
+function ui(){ return UI[state.lang]; }
+function ttsLang(){ for(var i=0;i<LANGS.length;i++) if(LANGS[i].code===state.lang) return LANGS[i].tts; return "es-ES"; }
+function fmt(s){ return state.upper ? s.toUpperCase() : s; }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function $(id){ return document.getElementById(id); }
+
+/* ============ VOICE: sequential queue, never interrupted ============ */
+var voiceQueue = Promise.resolve();
+function speak(text){
+  voiceQueue = voiceQueue.then(function(){ return speakOnce(text); });
+  return voiceQueue;
+}
+function speakOnce(text){
+  var minMs = Math.max(1100, text.length * 78);
+  return new Promise(function(resolve){
+    var start = Date.now(), done = false;
+    function finish(){
+      if(done) return;
+      var wait = Math.max(0, minMs - (Date.now()-start));
+      setTimeout(function(){
+        var poll = setInterval(function(){
+          var speaking = false;
+          try{ speaking = !!(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)); }catch(e){}
+          if(!speaking || Date.now()-start > minMs + 9000){
+            clearInterval(poll); if(!done){ done=true; resolve(); }
+          }
+        },120);
+      }, wait);
+    }
+    if(!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance){
+      setTimeout(finish, 10); return;
+    }
+    try{
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = ttsLang(); u.rate = 0.95; u.pitch = 1.05;
+      var voices = speechSynthesis.getVoices() || [];
+      var pref = ttsLang().slice(0,2), chosen = null;
+      for(var i=0;i<voices.length;i++){
+        if(voices[i].lang && voices[i].lang.toLowerCase().indexOf(pref)===0){ chosen=voices[i]; break; }
+      }
+      if(chosen) u.voice = chosen;
+      u.onend = finish; u.onerror = finish;
+      speechSynthesis.speak(u);
+      setTimeout(finish, minMs + 9000); /* safety */
+    }catch(e){ finish(); }
+  });
+}
+
+/* ============ POTS (SVG) ============ */
+function potSVG(body, rim, soup){
+  return '<svg viewBox="0 0 220 168" aria-hidden="true">'
+   + '<path class="steam" d="M78 34 q-8-12 0-24" stroke="#b9d6de" stroke-width="6" fill="none" stroke-linecap="round"/>'
+   + '<path class="steam s2" d="M112 36 q8-12 0-26" stroke="#b9d6de" stroke-width="6" fill="none" stroke-linecap="round"/>'
+   + '<path class="steam" d="M146 34 q-8-12 0-24" stroke="#b9d6de" stroke-width="6" fill="none" stroke-linecap="round"/>'
+   + '<circle class="bub" cx="82" cy="52" r="8" fill="#ffffff" opacity="0"/>'
+   + '<circle class="bub" cx="118" cy="48" r="11" fill="#ffffff" opacity="0"/>'
+   + '<circle class="bub" cx="148" cy="54" r="7" fill="#ffffff" opacity="0"/>'
+   + '<rect x="14" y="70" width="30" height="16" rx="8" fill="'+rim+'"/>'
+   + '<rect x="176" y="70" width="30" height="16" rx="8" fill="'+rim+'"/>'
+   + '<path d="M38 58 h144 l-10 84 a14 14 0 0 1-14 12 h-96 a14 14 0 0 1-14-12 z" fill="'+body+'"/>'
+   + '<ellipse cx="110" cy="58" rx="74" ry="15" fill="'+rim+'"/>'
+   + '<ellipse cx="110" cy="57" rx="62" ry="11" fill="'+soup+'"/>'
+   + '<circle cx="88" cy="55" r="5" fill="#ffffff88"/><circle cx="126" cy="59" r="4" fill="#ffffff88"/>'
+   + '<circle cx="110" cy="102" r="17" fill="#ffffff55"/>'
+   + '<text x="110" y="112" text-anchor="middle" font-size="24">🍲</text>'
+   + '</svg>';
+}
+function renderPots(){
+  $("potSubject").innerHTML = potSVG("#f6a97c","#e07a45","#ffd9a8")
+    + '<span class="potLabel up">'+ui().subject+'</span>';
+  $("potPredicate").innerHTML = potSVG("#6fc7ae","#2fa98a","#cdeeda")
+    + '<span class="potLabel up">'+ui().predicate+'</span>';
+  $("potSubject").setAttribute("aria-label", ui().subject);
+  $("potPredicate").setAttribute("aria-label", ui().predicate);
+}
+
+/* ============ ARASAAC ============ */
+var arasaacCache = {};
+function withTimeout(promise, ms, fallback){
+  return Promise.race([promise, new Promise(function(resolve){
+    setTimeout(function(){ resolve(fallback); }, ms);
+  })]);
+}
+function arasaacUrl(term){
+  if(term in arasaacCache) return Promise.resolve(arasaacCache[term]);
+  return withTimeout(fetch("https://api.arasaac.org/api/pictograms/es/search/" + encodeURIComponent(term)), 4000, null)
+    .then(function(r){ return (r && r.ok) ? r.json() : null; })
+    .then(function(data){
+      var url = null;
+      if(data && data.length && data[0]._id)
+        url = "https://static.arasaac.org/pictograms/" + data[0]._id + "/" + data[0]._id + "_500.png";
+      arasaacCache[term] = url; return url;
+    })
+    .catch(function(){ arasaacCache[term]=null; return null; });
+}
+function renderSubjectImage(item){
+  var box = $("subjImg");
+  box.textContent = item[2];
+  if(state.images !== "arasaac") return;
+  var roundAtCall = state.round;
+  arasaacUrl(item[3]).then(function(url){
+    if(!url || state.images!=="arasaac" || state.round!==roundAtCall || state.finished) return;
+    var img = new Image();
+    img.alt = "";
+    img.onload = function(){ if(state.round===roundAtCall && state.images==="arasaac"){ box.textContent=""; box.appendChild(img);} };
+    img.onerror = function(){ box.textContent = item[2]; };
+    img.src = url;
+  });
+}
+
+/* ============ GAME ============ */
+function newGame(){
+  var idx = shuffle(SENTENCES.es.map(function(_,i){return i;})).slice(0,TOTAL);
+  var types = shuffle(["subject","subject","subject","subject","subject",
+                       "predicate","predicate","predicate","predicate","predicate"]);
+  state.deck = idx.map(function(si,i){ return {si:si, type:types[i]}; });
+  state.round = 0; state.score = 0; state.finished = false;
+  $("summary").classList.remove("show");
+  $("game").style.display = "";
+  renderRound();
+}
+function current(){ return state.deck[state.round]; }
+function currentItem(){ return SENTENCES[state.lang][current().si]; }
+function partText(){ var it=currentItem(); return current().type==="subject" ? it[0] : it[1]; }
+
+function renderProgress(){
+  var html = "";
+  for(var i=0;i<TOTAL;i++)
+    html += '<span class="'+(i<state.round || state.finished ? "done":"")+'">🥄</span>';
+  $("progress").innerHTML = html;
+}
+function renderRound(){
+  var it = currentItem(), type = current().type;
+  state.firstTry = true; state.locked = false;
+  renderPots(); renderProgress(); renderSubjectImage(it);
+  var subj = '<span class="hl subject">'+escapeHtml(it[0])+'</span>';
+  var pred = '<span class="hl predicate">'+escapeHtml(it[1])+'</span>';
+  $("sentence").innerHTML = (type==="subject" ? subj+" "+escapeHtml(it[1]) : escapeHtml(it[0])+" "+pred) + ".";
+  $("cardText").textContent = partText();
+  var card = $("dragCard");
+  card.style.transform = ""; card.classList.remove("dragging","returning");
+  card.style.visibility = "visible";
+  $("feedback").textContent = ""; $("feedback").classList.remove("try");
+  $("instruction").textContent = ui().instruction;
+  $("listenTxt").textContent = ui().listen;
+  $("hintTxt").textContent = ui().hint;
+}
+function escapeHtml(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function answer(chosen){
+  if(state.locked || state.finished) return;
+  var type = current().type, pot = chosen==="subject" ? $("potSubject") : $("potPredicate");
+  if(chosen !== type){
+    state.firstTry = false;
+    pot.classList.remove("wrong"); void pot.offsetWidth; pot.classList.add("wrong");
+    var hintQ = type==="subject" ? ui().hintSubject : ui().hintPredicate;
+    var msg = ui().tryAgain + " " + hintQ;
+    $("feedback").textContent = msg; $("feedback").classList.add("try");
+    state.locked = true;
+    speak(msg).then(function(){ state.locked = false; });
+    return;
+  }
+  state.locked = true;
+  if(state.firstTry) state.score++;
+  flyCardTo(pot, function(){
+    pot.classList.remove("bubble"); void pot.offsetWidth; pot.classList.add("bubble");
+    var praise = ui().praise[Math.floor(Math.random()*ui().praise.length)];
+    var msg = praise + " «" + partText() + "» " +
+      (type==="subject" ? ui().isSubject : ui().isPredicate) + ". " +
+      (type==="subject" ? ui().helpSubject : ui().helpPredicate);
+    $("feedback").textContent = msg; $("feedback").classList.remove("try");
+    /* Advance ONLY after the voice has completely finished */
+    speak(msg).then(function(){
+      state.round++;
+      if(state.round >= TOTAL) showSummary();
+      else renderRound();
+    });
+  });
+}
+function flyCardTo(pot, done){
+  var card = $("dragCard"), r = card.getBoundingClientRect(), p = pot.getBoundingClientRect();
+  var clone = card.cloneNode(true);
+  clone.classList.add("flyClone"); clone.classList.remove("dragging","returning");
+  clone.style.left = r.left+"px"; clone.style.top = r.top+"px";
+  clone.style.width = r.width+"px"; clone.style.transform = "translate(0,0) scale(1)";
+  document.body.appendChild(clone);
+  card.style.visibility = "hidden";
+  var dx = (p.left + p.width/2) - (r.left + r.width/2);
+  var dy = (p.top + p.height*0.38) - (r.top + r.height/2);
+  requestAnimationFrame(function(){
+    clone.style.transition = "transform .75s cubic-bezier(.3,-0.2,.4,1), opacity .75s";
+    clone.style.transform = "translate("+dx+"px,"+dy+"px) scale(.35) rotate(-6deg)";
+    clone.style.opacity = ".25";
+  });
+  setTimeout(function(){ clone.remove(); done(); }, 780);
+}
+function showSummary(){
+  state.finished = true; state.locked = false;
+  renderProgress();
+  $("game").style.display = "none";
+  var stars = "";
+  for(var i=0;i<TOTAL;i++) stars += i<state.score ? "⭐" : "☆";
+  $("bigStars").textContent = stars;
+  $("summaryTitle").textContent = ui().summaryTitle;
+  $("summaryText").textContent = ui().summaryText.replace("{n}", state.score);
+  $("againBtn").textContent = "🔁 " + ui().again;
+  $("summary").classList.add("show");
+  speak(ui().summaryTitle.replace("🍲","") + " " + ui().summaryText.replace("{n}", state.score));
+}
+
+/* Drag with pointer events */
+(function(){
+  var card = $("dragCard"), dragging=false, sx=0, sy=0, dx=0, dy=0, pid=null;
+  card.addEventListener("pointerdown", function(e){
+    if(state.locked || state.finished) return;
+    dragging = true; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = dy = 0;
+    card.setPointerCapture(pid);
+    card.classList.add("dragging"); card.classList.remove("returning");
+  });
+  card.addEventListener("pointermove", function(e){
+    if(!dragging || e.pointerId!==pid) return;
+    dx = e.clientX - sx; dy = e.clientY - sy;
+    card.style.transform = "translate("+dx+"px,"+dy+"px) scale(1.05) rotate("+(dx/28)+"deg)";
+    markOver(e.clientX, e.clientY);
+  });
+  function end(e){
+    if(!dragging || e.pointerId!==pid) return;
+    dragging = false; card.classList.remove("dragging");
+    var over = potAt(e.clientX, e.clientY);
+    clearOver();
+    if(over && (Math.abs(dx)>14 || Math.abs(dy)>14)){
+      card.style.transform = "";
+      answer(over);
+    }else{
+      card.classList.add("returning");
+      card.style.transform = "";
+      setTimeout(function(){ card.classList.remove("returning"); }, 470);
+    }
+  }
+  card.addEventListener("pointerup", end);
+  card.addEventListener("pointercancel", end);
+  function potAt(x,y){
+    var pots = [["subject",$("potSubject")],["predicate",$("potPredicate")]];
+    for(var i=0;i<pots.length;i++){
+      var r = pots[i][1].getBoundingClientRect();
+      if(x>=r.left && x<=r.right && y>=r.top && y<=r.bottom) return pots[i][0];
+    }
+    return null;
+  }
+  function markOver(x,y){
+    var over = potAt(x,y);
+    $("potSubject").classList.toggle("over", over==="subject");
+    $("potPredicate").classList.toggle("over", over==="predicate");
+  }
+  function clearOver(){ $("potSubject").classList.remove("over"); $("potPredicate").classList.remove("over"); }
+})();
+
+$("potSubject").addEventListener("click", function(){ answer("subject"); });
+$("potPredicate").addEventListener("click", function(){ answer("predicate"); });
+$("listenBtn").addEventListener("click", function(){
+  if(state.finished) return;
+  var it = currentItem();
+  speak(it[0] + " " + it[1] + ". " + partText() + ".");
+});
+$("hintBtn").addEventListener("click", function(){
+  if(state.finished) return;
+  var q = current().type==="subject" ? ui().hintSubject : ui().hintPredicate;
+  $("feedback").textContent = "💡 " + q; $("feedback").classList.remove("try");
+  speak(q);
+});
+$("againBtn").addEventListener("click", newGame);
+$("fsBtn").addEventListener("click", function(){
+  try{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+});
+
+/* ============ SETTINGS (never wipe progress) ============ */
+function optBtn(label, selected, onClick, extraClass){
+  var b = document.createElement("button");
+  b.className = "opt up" + (selected ? " sel" : "") + (extraClass ? " "+extraClass : "");
+  b.textContent = label;
+  b.addEventListener("click", onClick);
+  return b;
+}
+function renderSettings(){
+  $("settingsTitle").textContent = "⚙️ " + ui().settings;
+  $("lblLanguage").textContent = "🌍 " + ui().language;
+  $("lblText").textContent = "🔤 " + ui().text;
+  $("lblFont").textContent = "✏️ " + ui().font;
+  $("lblImages").textContent = "🖼️ " + ui().images;
+  $("pdfBtn").textContent = ui().pdf;
+  $("pdfLink").textContent = PDF_READY[state.lang] || PDF_READY.es;
+
+  var lo = $("langOpts"); lo.innerHTML = "";
+  LANGS.forEach(function(L){
+    lo.appendChild(optBtn(L.name, state.lang===L.code, function(){
+      state.lang = L.code; document.documentElement.lang = L.code;
+      applySettings(); /* round, score and deck are kept */
+    }));
+  });
+  var co = $("caseOpts"); co.innerHTML = "";
+  co.appendChild(optBtn(ui().normal, !state.upper, function(){ state.upper=false; applySettings(); }));
+  co.appendChild(optBtn(ui().upper, state.upper, function(){ state.upper=true; applySettings(); }));
+  var fo = $("fontOpts"); fo.innerHTML = "";
+  fo.appendChild(optBtn(ui().fontNormal, !state.playwrite, function(){ state.playwrite=false; applySettings(); }));
+  fo.appendChild(optBtn("Playwrite", state.playwrite, function(){ state.playwrite=true; applySettings(); }, "playwriteOpt"));
+  var io = $("imgOpts"); io.innerHTML = "";
+  io.appendChild(optBtn("😊 " + ui().emoji, state.images==="emoji", function(){ state.images="emoji"; applySettings(); }));
+  io.appendChild(optBtn("🧩 " + ui().picto, state.images==="arasaac", function(){ state.images="arasaac"; applySettings(); }));
+}
+function applySettings(){
+  /* a previously generated PDF no longer matches the new settings */
+  $("pdfLink").classList.remove("show");
+  document.body.classList.toggle("upper", state.upper);
+  document.body.classList.toggle("playwrite", state.playwrite);
+  renderSettings();
+  if(state.finished){
+    renderPots();
+    $("summaryTitle").textContent = ui().summaryTitle;
+    $("summaryText").textContent = ui().summaryText.replace("{n}", state.score);
+    $("againBtn").textContent = "🔁 " + ui().again;
+  }else if(state.deck.length){
+    var keepFirst = state.firstTry, keepLocked = state.locked;
+    var fb = $("feedback").textContent;
+    renderRound();
+    state.firstTry = keepFirst; state.locked = keepLocked;
+    $("feedback").textContent = fb;
+  }
+}
+$("gearBtn").addEventListener("click", function(){ renderSettings(); $("overlay").classList.add("show"); });
+$("closeBtn").addEventListener("click", function(){ $("overlay").classList.remove("show"); });
+$("overlay").addEventListener("click", function(e){ if(e.target===$("overlay")) $("overlay").classList.remove("show"); });
+
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 3400);
+}
+
+/* ============ PDF WORKSHEET: one A4 page drawn on canvas ============ */
+function loadImage(src){
+  return new Promise(function(resolve){
+    var img = new Image(), done = false;
+    function finish(v){ if(!done){ done = true; resolve(v); } }
+    img.crossOrigin = "anonymous";
+    img.onload = function(){ finish(img); };
+    img.onerror = function(){ finish(null); };
+    setTimeout(function(){ finish(null); }, 4000); /* never hang the PDF */
+    img.src = src;
+  });
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function wrapText(ctx, text, x, y, maxW, lineH){
+  var words = text.split(" "), line = "", yy = y;
+  for(var i=0;i<words.length;i++){
+    var test = line ? line+" "+words[i] : words[i];
+    if(ctx.measureText(test).width > maxW && line){ ctx.fillText(line,x,yy); line=words[i]; yy+=lineH; }
+    else line = test;
+  }
+  if(line) ctx.fillText(line,x,yy);
+  return yy;
+}
+$("pdfBtn").addEventListener("click", function(){ makePdf(); });
+
+function makePdf(){
+  var btn = $("pdfBtn"); btn.disabled = true;
+  $("pdfLink").classList.remove("show");
+  var fontReady = Promise.resolve();
+  try{
+    if(document.fonts && document.fonts.load){
+      fontReady = Promise.all([
+        document.fonts.load('400 40px "Playwrite ES"'),
+        document.fonts.load('800 40px "Baloo 2"'),
+        document.fonts.ready
+      ]).catch(function(){});
+    }
+  }catch(e){}
+  /* Never let font loading block generation (it can hang in some WebViews):
+     wait at most 1.5 s, then draw with whatever font is available. */
+  withTimeout(fontReady, 1500, null)
+    .then(function(){ return drawPdf(true); })
+    .catch(function(){
+      /* e.g. a tainted canvas from a pictogram: retry with drawings */
+      if(state.images === "arasaac") return drawPdf(false);
+      throw new Error("pdf failed");
+    })
+    .catch(function(){ toast(ui().pdfError); })
+    .then(function(){ btn.disabled = false; });
+}
+
+/* Robust delivery: some in-app browsers/WebViews silently block a
+   programmatic blob download fired after async work, because the tap's
+   user activation has expired. So besides trying the automatic download,
+   leave a visible link with the same blob URL that the user can tap
+   directly (a fresh gesture) to download/open the worksheet. */
+var pdfObjectUrl = null;
+function deliverPdf(pdfBytes){
+  var blob = new Blob([pdfBytes], {type:"application/pdf"});
+  if(pdfObjectUrl){ try{ URL.revokeObjectURL(pdfObjectUrl); }catch(e){} }
+  pdfObjectUrl = URL.createObjectURL(blob);
+  var filename = "cocina-de-las-frases-" + state.lang + ".pdf";
+  var link = $("pdfLink");
+  link.href = pdfObjectUrl;
+  link.setAttribute("download", filename);
+  link.textContent = PDF_READY[state.lang] || PDF_READY.es;
+  link.classList.add("show");
+  try{ link.scrollIntoView({block:"nearest", behavior:"smooth"}); }catch(e){}
+  var a = document.createElement("a");
+  a.href = pdfObjectUrl; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  /* pdfObjectUrl is NOT revoked on a timer: the visible link must keep
+     working until a new worksheet replaces it. */
+}
+
+function drawPdf(useImages){
+  var W=1240, H=1754; /* A4 at ~150dpi */
+  var canvas = document.createElement("canvas"); canvas.width=W; canvas.height=H;
+  var ctx = canvas.getContext("2d");
+  var pw = state.playwrite;
+  var fam = pw ? '"Playwrite ES", cursive' : '"Baloo 2", sans-serif';
+  var weight = pw ? "400" : "800";
+  function font(px){ return weight+" "+px+"px "+fam; }
+
+  /* pick 6 sentences: 3 subject-highlight, 3 predicate-highlight */
+  var idx = shuffle(SENTENCES[state.lang].map(function(_,i){return i;})).slice(0,6);
+  var types = shuffle(["subject","subject","subject","predicate","predicate","predicate"]);
+  var items = idx.map(function(si,i){ return {item:SENTENCES[state.lang][si], type:types[i]}; });
+
+  var imgPromises = items.map(function(o){
+    if(!useImages || state.images!=="arasaac") return Promise.resolve(null);
+    return arasaacUrl(o.item[3]).then(function(url){ return url ? loadImage(url) : null; });
+  });
+
+  return Promise.all(imgPromises).then(function(imgs){
+    ctx.fillStyle = "#fffdf4"; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = "#dff3f7"; ctx.fillRect(0,0,W, pw?212:196);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#33414e";
+    ctx.font = font(pw?46:60); /* Playwrite title smaller: 20px vs 26px at design scale */
+    ctx.fillText("🍲 " + fmt(ui().pdfTitle) + " 🥄", W/2, pw?72:78);
+    ctx.font = font(pw?29:32); ctx.fillStyle = "#4a6572";
+    var instrEnd = wrapText(ctx, fmt(ui().pdfInstruction), W/2, pw?140:138, W-190, pw?44:40);
+
+    var top = Math.max(pw?238:224, instrEnd + (pw?66:56));
+    var cutTop = 1396;
+    var rowH = (cutTop - top - 14) / 6;
+    ctx.textAlign = "left";
+
+    items.forEach(function(o,i){
+      var y = top + i*rowH, midY = y + rowH/2;
+      /* row card */
+      ctx.fillStyle = "#ffffff"; roundRect(ctx, 56, y+7, W-112, rowH-14, 26); ctx.fill();
+      ctx.strokeStyle = "#e3eef2"; ctx.lineWidth = 3; ctx.stroke();
+      /* number */
+      ctx.fillStyle = "#8a7fd6";
+      ctx.beginPath(); ctx.arc(112, midY, 30, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = font(34); ctx.textAlign="center";
+      ctx.fillText(String(i+1), 112, midY+2);
+      /* image, 20% smaller (45px instead of 56px) */
+      var imgSize = 45;
+      if(imgs[i]) ctx.drawImage(imgs[i], 158, midY-imgSize/2, imgSize, imgSize);
+      else { ctx.font = "45px serif"; ctx.fillText(o.item[2], 158+imgSize/2, midY+2); }
+      /* sentence with highlighted part underlined */
+      var sSize = pw?31:37;
+      ctx.font = font(sSize); ctx.textAlign = "left";
+      var parts = o.type==="subject"
+        ? [{t:fmt(o.item[0]),hl:true},{t:" "+fmt(o.item[1])+".",hl:false}]
+        : [{t:fmt(o.item[0])+" ",hl:false},{t:fmt(o.item[1]),hl:true},{t:".",hl:false}];
+      var totalW = parts.reduce(function(a,p){return a+ctx.measureText(p.t).width;},0);
+      var maxW = 640;
+      if(totalW > maxW){ sSize = Math.floor(sSize*maxW/totalW); ctx.font = font(sSize); }
+      var x = 228;
+      parts.forEach(function(p){
+        var w = ctx.measureText(p.t).width;
+        if(p.hl){
+          ctx.fillStyle = "#ffedb0";
+          roundRect(ctx, x-6, midY-sSize*0.78, w+12, sSize*1.5, 12); ctx.fill();
+          ctx.fillStyle = "#33414e"; ctx.fillText(p.t, x, midY+2);
+          ctx.strokeStyle = "#d9a92e"; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(x, midY+sSize*0.86); ctx.lineTo(x+w, midY+sSize*0.86); ctx.stroke();
+        }else{
+          ctx.fillStyle = "#33414e"; ctx.fillText(p.t, x, midY+2);
+        }
+        x += w;
+      });
+      /* paste gap */
+      ctx.setLineDash([12,9]); ctx.strokeStyle = "#b9cdd6"; ctx.lineWidth = 4;
+      roundRect(ctx, 896, midY-44, 272, 88, 18); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#b9cdd6"; ctx.font = font(30); ctx.textAlign="center";
+      ctx.fillText("✂", 1032, midY+2);
+    });
+
+    /* cut-out section */
+    ctx.strokeStyle = "#f2b880"; ctx.lineWidth = 4; ctx.setLineDash([16,11]);
+    ctx.beginPath(); ctx.moveTo(40, cutTop); ctx.lineTo(W-40, cutTop); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#c46a2d"; ctx.font = font(pw?30:34); ctx.textAlign = "center";
+    ctx.fillText(fmt(ui().pdfCut), W/2, cutTop+46);
+    var cards = shuffle([ui().subject,ui().subject,ui().subject,ui().predicate,ui().predicate,ui().predicate]);
+    var cw = (W-112-2*26)/3, ch = 118;
+    cards.forEach(function(label,i){
+      var col=i%3, row=Math.floor(i/3);
+      var x=56+col*(cw+26), y=cutTop+82+row*(ch+24);
+      var isSubj = label===ui().subject;
+      ctx.fillStyle = isSubj ? "#ffe4d3" : "#d8f2e7";
+      roundRect(ctx,x,y,cw,ch,22); ctx.fill();
+      ctx.setLineDash([12,9]); ctx.strokeStyle = isSubj ? "#ef8354" : "#2fa98a"; ctx.lineWidth=4;
+      roundRect(ctx,x,y,cw,ch,22); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#33414e";
+      var ls = pw?32:40; ctx.font = font(ls);
+      var labelTxt = fmt(label);
+      while(ctx.measureText(labelTxt).width > cw-36 && ls>16){ ls-=2; ctx.font=font(ls); }
+      ctx.fillText(labelTxt, x+cw/2, y+ch/2+2);
+    });
+
+    /* anti-blank check */
+    var data = ctx.getImageData(0,0,W,H).data, nonBlank = 0;
+    for(var p=0;p<data.length;p+=1600){
+      if(data[p]<242 || data[p+1]<242 || data[p+2]<242) nonBlank++;
+    }
+    if(nonBlank < 60) throw new Error("blank canvas");
+
+    return new Promise(function(resolve,reject){
+      canvas.toBlob(function(blob){
+        if(!blob){ reject(new Error("no blob")); return; }
+        /* FileReader instead of blob.arrayBuffer(): supported in older
+           Android WebViews too. */
+        var reader = new FileReader();
+        reader.onload = function(){
+          try{
+            deliverPdf(buildPdf(new Uint8Array(reader.result), W, H));
+            resolve();
+          }catch(e){ reject(e); }
+        };
+        reader.onerror = function(){ reject(new Error("read failed")); };
+        reader.readAsArrayBuffer(blob);
+      }, "image/jpeg", 0.93);
+    });
+  });
+}
+
+/* Minimal one-page A4 PDF embedding the canvas JPEG */
+function buildPdf(jpeg, imgW, imgH){
+  var enc = new TextEncoder();
+  var parts = [], length = 0, offsets = [];
+  function push(bytes){ parts.push(bytes); length += bytes.length; }
+  function pushStr(s){ push(enc.encode(s)); }
+  pushStr("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  function obj(n, body){
+    offsets[n] = length;
+    pushStr(n+" 0 obj\n"); 
+    if(typeof body==="string") pushStr(body); else push(body);
+    pushStr("\nendobj\n");
+  }
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>");
+  offsets[4] = length;
+  pushStr("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+imgW+" /Height "+imgH+
+          " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpeg.length+" >>\nstream\n");
+  push(jpeg); pushStr("\nendstream\nendobj\n");
+  var content = "q 595.28 0 0 841.89 0 0 cm /Im1 Do Q";
+  obj(5, "<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+  var xrefPos = length;
+  var xref = "xref\n0 6\n0000000000 65535 f \n";
+  for(var i=1;i<=5;i++) xref += String(offsets[i]).padStart(10,"0")+" 00000 n \n";
+  xref += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF";
+  pushStr(xref);
+  var out = new Uint8Array(length), pos = 0;
+  parts.forEach(function(p){ out.set(p,pos); pos += p.length; });
+  return out;
+}
+
+/* init */
+if("speechSynthesis" in window) speechSynthesis.getVoices();
+renderSettings();
+newGame();
+</script>
+</body>
+</html>

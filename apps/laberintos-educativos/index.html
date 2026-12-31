@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Laberintos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Playwrite+ES:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light only;--ink:#4a4a72;--muted:#7a7aa8;--card:#ffffff;--pink:#ffd9e8;--mint:#c9f2dd;--sky:#cdeaff;--peach:#ffe3c2;--lilac:#e4dcff;--lemon:#fff3b8;--accent:#8b6fd8;--fs:1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:"Fredoka","Comic Sans MS",system-ui,sans-serif;color:var(--ink);
+  background:linear-gradient(160deg,#fff7e6 0%,#ffeef6 45%,#e8f7ff 100%) !important;
+  min-height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;
+  font-size:calc(17px*var(--fs));
+}
+body.playwrite{font-family:"Playwrite ES","Fredoka",cursive;--fs:1.22}
+body.upper,body.upper button,body.upper input{text-transform:uppercase}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none}
+button:active{transform:scale(.93)}
+button{transition:transform .12s ease}
+/* ---------- barra mínima ---------- */
+#topbar{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:10px;z-index:30}
+.roundBtn{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.92);
+  box-shadow:0 4px 14px rgba(139,111,216,.25);font-size:26px;display:flex;align-items:center;justify-content:center}
+.roundBtn:hover{background:#fff}
+/* ---------- escenario ---------- */
+#stage{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))}
+#mazeWrap{position:relative;width:min(94vw,calc(100dvh - 205px),640px);aspect-ratio:1/1;
+  background:#fffdf7;border-radius:26px;box-shadow:0 10px 34px rgba(139,111,216,.22);touch-action:none}
+@media (min-width:900px){#mazeWrap{width:min(62vw,calc(100dvh - 190px),680px)}}
+#mazeCanvas{position:absolute;inset:0;width:100%;height:100%;border-radius:26px}
+.token{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+  pointer-events:none;line-height:1;z-index:3}
+#player{transition:left .16s ease,top .16s ease;filter:drop-shadow(0 3px 4px rgba(74,74,114,.3))}
+#player.bump{animation:bump .25s ease}
+@keyframes bump{0%{margin-left:0}30%{margin-left:-4px}60%{margin-left:4px}100%{margin-left:0}}
+#dest{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{scale:1}50%{scale:1.14}}
+.token img{width:100%;height:100%;object-fit:contain}
+/* ---------- cruceta mínima ---------- */
+#dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:4px;margin-top:2px}
+#dpad button{border-radius:18px;background:rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(139,111,216,.22);
+  font-size:26px;color:var(--accent);display:flex;align-items:center;justify-content:center;touch-action:none}
+#dpad button:active{background:var(--lilac)}
+#btnUp{grid-area:1/2}#btnLeft{grid-area:2/1}#btnRight{grid-area:2/3}#btnDown{grid-area:3/2}
+@media (max-height:640px){#dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}#mazeWrap{width:min(94vw,calc(100dvh - 175px))}}
+/* ---------- celebración ---------- */
+#celebrate{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;pointer-events:none}
+#celebrate.open{display:flex}
+#celebrate .box{pointer-events:auto;background:rgba(255,255,255,.94);border-radius:30px;padding:26px 38px;text-align:center;
+  box-shadow:0 14px 44px rgba(139,111,216,.35);animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+#celebrate .big{font-size:64px;line-height:1.1}
+#celebrate .praise{font-size:calc(30px*var(--fs));font-weight:700;margin:6px 0 14px}
+#btnNext{background:var(--mint);border-radius:999px;padding:12px 30px;font-size:calc(20px*var(--fs));font-weight:700;
+  box-shadow:0 5px 16px rgba(90,180,140,.4)}
+#btnNext:disabled{opacity:.45;cursor:wait}
+.confetti{position:fixed;top:-40px;z-index:39;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
+/* ---------- ajustes: todo dentro del ⚙️ ---------- */
+#settingsOverlay{position:fixed;inset:0;z-index:50;background:rgba(228,220,255,.55);display:none;
+  align-items:center;justify-content:center;padding:14px}
+#settingsOverlay.open{display:flex}
+#settingsPanel{background:#fffdf7;border-radius:28px;box-shadow:0 18px 54px rgba(74,74,114,.3);
+  width:min(560px,96vw);max-height:94dvh;overflow-y:auto;padding:20px 22px 26px;position:relative}
+#settingsPanel h2{margin:0 44px 4px 0;font-size:calc(24px*var(--fs));line-height:1.25}
+#btnCloseSettings{position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:50%;
+  background:var(--pink);font-size:22px;display:flex;align-items:center;justify-content:center}
+.sec{margin-top:18px}
+.sec>h3{margin:0 0 9px;font-size:calc(17px*var(--fs));color:var(--muted);font-weight:600;line-height:1.3}
+.chipRow{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border:3px solid #eee6ff;border-radius:999px;padding:9px 16px;
+  font-size:calc(16px*var(--fs));font-weight:600;line-height:1.25;min-height:48px}
+.chip.sel{background:var(--lilac);border-color:var(--accent)}
+.pickGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+@media (max-width:560px){.pickGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+.pick{min-width:0}.pick .lbl{max-width:100%}
+body.playwrite .pick .lbl{font-size:14.5px;word-break:normal;overflow-wrap:normal}
+.pick{background:#fff;border:3px solid #eee6ff;border-radius:20px;padding:9px 4px 7px;text-align:center;min-height:92px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.pick.sel{background:var(--lemon);border-color:#e8c84a}
+.pick .ico{font-size:38px;line-height:1.15;height:46px;display:flex;align-items:center;justify-content:center}
+.pick .ico img{height:46px;width:46px;object-fit:contain}
+.pick .lbl{font-size:calc(13.5px*var(--fs));font-weight:600;line-height:1.25;word-break:break-word}
+.toggleRow{display:flex;flex-wrap:wrap;gap:8px}
+.actRow{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.actBtn{flex:1 1 44%;border-radius:18px;padding:14px 10px;font-size:calc(17px*var(--fs));font-weight:700;
+  min-height:56px;line-height:1.3;box-shadow:0 4px 12px rgba(139,111,216,.18)}
+#btnNew{background:var(--sky)}#btnRestart{background:var(--peach)}#btnUndo{background:var(--pink)}
+#btnPdf{background:var(--mint)}
+.actBtn:disabled{opacity:.55;cursor:wait}
+.seedRow{display:flex;gap:8px;align-items:stretch}
+#seedInput{flex:1;min-width:0;border:3px solid #eee6ff;border-radius:16px;padding:10px 14px;
+  font-family:inherit;font-size:calc(16px*var(--fs));color:var(--ink);background:#fff;letter-spacing:2px}
+#btnSeed{background:var(--sky);border-radius:16px;padding:10px 18px;font-weight:700;font-size:calc(16px*var(--fs))}
+.attrib{margin:18px 0 0;text-align:center;font-size:calc(12.5px*var(--fs));color:var(--muted);line-height:1.35}
+#toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));transform:translateX(-50%) translateY(80px);
+  background:#fff;border-radius:999px;padding:12px 24px;font-weight:700;z-index:60;max-width:92vw;text-align:center;
+  box-shadow:0 8px 26px rgba(74,74,114,.3);transition:transform .3s ease;font-size:calc(16px*var(--fs));line-height:1.3}
+#toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <button class="roundBtn" id="btnSettings" aria-label="⚙️">⚙️</button>
+  <button class="roundBtn" id="btnFull" aria-label="⛶">⛶</button>
+</div>
+
+<main id="stage">
+  <div id="mazeWrap">
+    <canvas id="mazeCanvas"></canvas>
+    <div class="token" id="dest"></div>
+    <div class="token" id="player"></div>
+  </div>
+  <nav id="dpad" aria-label="⬆⬇⬅➡">
+    <button id="btnUp" data-dir="N">⬆️</button>
+    <button id="btnLeft" data-dir="W">⬅️</button>
+    <button id="btnRight" data-dir="E">➡️</button>
+    <button id="btnDown" data-dir="S">⬇️</button>
+  </nav>
+</main>
+
+<div id="celebrate"><div class="box">
+  <div class="big" id="celBig">⭐</div>
+  <div class="praise" id="celPraise"></div>
+  <button id="btnNext">➡️</button>
+</div></div>
+
+<div id="settingsOverlay">
+  <div id="settingsPanel" role="dialog" aria-modal="true">
+    <h2 id="setTitle">⚙️</h2>
+    <button id="btnCloseSettings" aria-label="✖">✖</button>
+
+    <div class="sec"><h3 id="lblLang"></h3><div class="chipRow" id="langRow"></div></div>
+    <div class="sec"><h3 id="lblChar"></h3><div class="pickGrid" id="charGrid"></div></div>
+    <div class="sec"><h3 id="lblDest"></h3><div class="pickGrid" id="destGrid"></div></div>
+    <div class="sec"><h3 id="lblLevel"></h3><div class="chipRow" id="levelRow"></div></div>
+    <div class="sec"><h3 id="lblText"></h3><div class="chipRow" id="caseRow"></div></div>
+    <div class="sec"><h3 id="lblFont"></h3><div class="chipRow" id="fontRow"></div></div>
+    <div class="sec"><h3 id="lblImages"></h3><div class="chipRow" id="imgRow"></div></div>
+    <div class="sec"><h3 id="lblHelp"></h3><div class="toggleRow" id="helpRow"></div></div>
+    <div class="sec"><h3 id="lblSeed"></h3>
+      <div class="seedRow"><input id="seedInput" maxlength="24" autocomplete="off"><button id="btnSeed">✔️</button></div>
+    </div>
+    <div class="actRow">
+      <button class="actBtn" id="btnNew"></button>
+      <button class="actBtn" id="btnRestart"></button>
+      <button class="actBtn" id="btnUndo"></button>
+      <button class="actBtn" id="btnPdf"></button>
+    </div>
+    <p class="attrib">Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA</p>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+/* ================= DATOS ================= */
+var LANGS=[["es","Castellano"],["gl","Galego"],["en","English"],["ca","Català"],
+           ["eu","Euskara"],["pt","Português"],["fr","Français"]];
+var VOICE_LANG={es:"es-ES",gl:"gl-ES",en:"en-GB",ca:"ca-ES",eu:"eu-ES",pt:"pt-PT",fr:"fr-FR"};
+/* Nombres con artículo en cada idioma (nunca artículo castellano en otro
+   idioma). Término ARASAAC siempre en castellano. */
+var CHARS=[
+ {emoji:"🦊",ar:"zorro",   names:{es:"el zorro",gl:"o raposo",en:"the fox",ca:"la guineu",eu:"azeria",pt:"a raposa",fr:"le renard"},euDat:"azeriari"},
+ {emoji:"🐰",ar:"conejo",  names:{es:"el conejo",gl:"o coello",en:"the rabbit",ca:"el conill",eu:"untxia",pt:"o coelho",fr:"le lapin"},euDat:"untxiari"},
+ {emoji:"🐸",ar:"rana",    names:{es:"la rana",gl:"a ra",en:"the frog",ca:"la granota",eu:"igela",pt:"a rã",fr:"la grenouille"},euDat:"igelari"},
+ {emoji:"🐱",ar:"gato",    names:{es:"el gato",gl:"o gato",en:"the cat",ca:"el gat",eu:"katua",pt:"o gato",fr:"le chat"},euDat:"katuari"},
+ {emoji:"🦉",ar:"búho",    names:{es:"el búho",gl:"o moucho",en:"the owl",ca:"el mussol",eu:"hontza",pt:"a coruja",fr:"le hibou"},euDat:"hontzari"},
+ {emoji:"🤖",ar:"robot",   names:{es:"el robot",gl:"o robot",en:"the robot",ca:"el robot",eu:"robota",pt:"o robô",fr:"le robot"},euDat:"robotari"},
+ {emoji:"🐢",ar:"tortuga", names:{es:"la tortuga",gl:"a tartaruga",en:"the turtle",ca:"la tortuga",eu:"dortoka",pt:"a tartaruga",fr:"la tortue"},euDat:"dortokari"},
+ {emoji:"🦄",ar:"unicornio",names:{es:"el unicornio",gl:"o unicornio",en:"the unicorn",ca:"l'unicorn",eu:"adarbakarra",pt:"o unicórnio",fr:"la licorne"},euDat:"adarbakarrari"}
+];
+var DESTS=[
+ {emoji:"⭐",ar:"forma de estrella",names:{es:"la estrella",gl:"a estrela",en:"the star",ca:"l'estrella",eu:"izarra",pt:"a estrela",fr:"l'étoile"},euAll:"izarrera"},
+ {emoji:"🔑",ar:"llave",   names:{es:"la llave",gl:"a chave",en:"the key",ca:"la clau",eu:"giltza",pt:"a chave",fr:"la clé"},euAll:"giltzara"},
+ {emoji:"🍎",ar:"manzana", names:{es:"la manzana",gl:"a mazá",en:"the apple",ca:"la poma",eu:"sagarra",pt:"a maçã",fr:"la pomme"},euAll:"sagarrera"},
+ {emoji:"💎",ar:"tesoro",  names:{es:"el tesoro",gl:"o tesouro",en:"the treasure",ca:"el tresor",eu:"altxorra",pt:"o tesouro",fr:"le trésor"},euAll:"altxorrera"},
+ {emoji:"🌸",ar:"flor",    names:{es:"la flor",gl:"a flor",en:"the flower",ca:"la flor",eu:"lorea",pt:"a flor",fr:"la fleur"},euAll:"lorera"},
+ {emoji:"🎈",ar:"globo",   names:{es:"el globo",gl:"o globo",en:"the balloon",ca:"el globus",eu:"puxika",pt:"o balão",fr:"le ballon"},euAll:"puxikara"},
+ {emoji:"🍓",ar:"fresa",   names:{es:"la fresa",gl:"a fresa",en:"the strawberry",ca:"la maduixa",eu:"marrubia",pt:"o morango",fr:"la fraise"},euAll:"marrubira"},
+ {emoji:"🏠",ar:"casa",    names:{es:"la casa",gl:"a casa",en:"the house",ca:"la casa",eu:"etxea",pt:"a casa",fr:"la maison"},euAll:"etxera"}
+];
+var LEVELS=[{size:8},{size:12},{size:16}];
+var I18N={
+ es:{settings:"Ajustes",lang:"Idioma",char:"Personaje",dest:"Destino",level:"Nivel",
+   levels:["Fácil 8×8","Medio 12×12","Reto 16×16"],text:"Texto",normal:"Normal",upper:"MAYÚSCULAS",
+   font:"Letra",fontNormal:"Normal",images:"Imágenes",emoji:"Emoji",help:"Ayuda y sonido",
+   voice:"🔊 Voz",hint:"💡 Pista",solution:"👀 Solución",trail:"🐾 Camino",
+   seed:"Semilla del laberinto",newMaze:"🔀 Nuevo",restart:"↩️ Reiniciar",undo:"↶ Deshacer",
+   share:"🔗 Compartir",pdf:"📄 Ficha PDF",praise:"¡Muy bien!",next:"Otro laberinto ➡️",
+   copied:"🔗 Enlace copiado",pdfTitle:"El laberinto",pdfInstr:"Ayuda {ac} a llegar {ad}.",
+   pdfCut:"✂️ Recorta y pega",pdfError:"No se pudo crear la ficha 😢",pdfFallback:"Sin pictogramas: ficha con emoji"},
+ gl:{settings:"Axustes",lang:"Idioma",char:"Personaxe",dest:"Destino",level:"Nivel",
+   levels:["Fácil 8×8","Medio 12×12","Reto 16×16"],text:"Texto",normal:"Normal",upper:"MAIÚSCULAS",
+   font:"Letra",fontNormal:"Normal",images:"Imaxes",emoji:"Emoji",help:"Axuda e son",
+   voice:"🔊 Voz",hint:"💡 Pista",solution:"👀 Solución",trail:"🐾 Camiño",
+   seed:"Semente do labirinto",newMaze:"🔀 Novo",restart:"↩️ Reiniciar",undo:"↶ Desfacer",
+   share:"🔗 Compartir",pdf:"📄 Ficha PDF",praise:"Parabéns!",next:"Outro labirinto ➡️",
+   copied:"🔗 Ligazón copiada",pdfTitle:"O labirinto",pdfInstr:"Axuda {ac} a chegar {ad}.",
+   pdfCut:"✂️ Recorta e pega",pdfError:"Non se puido crear a ficha 😢",pdfFallback:"Sen pictogramas: ficha con emoji"},
+ en:{settings:"Settings",lang:"Language",char:"Character",dest:"Destination",level:"Level",
+   levels:["Easy 8×8","Medium 12×12","Challenge 16×16"],text:"Text",normal:"Normal",upper:"UPPERCASE",
+   font:"Font",fontNormal:"Normal",images:"Pictures",emoji:"Emoji",help:"Help and sound",
+   voice:"🔊 Voice",hint:"💡 Hint",solution:"👀 Solution",trail:"🐾 Trail",
+   seed:"Maze seed",newMaze:"🔀 New",restart:"↩️ Restart",undo:"↶ Undo",
+   share:"🔗 Share",pdf:"📄 PDF worksheet",praise:"Well done!",next:"Another maze ➡️",
+   copied:"🔗 Link copied",pdfTitle:"The maze",pdfInstr:"Help {c} reach {d}.",
+   pdfCut:"✂️ Cut out and paste",pdfError:"The worksheet could not be made 😢",pdfFallback:"No pictograms: worksheet with emoji"},
+ ca:{settings:"Ajustos",lang:"Idioma",char:"Personatge",dest:"Destinació",level:"Nivell",
+   levels:["Fàcil 8×8","Mitjà 12×12","Repte 16×16"],text:"Text",normal:"Normal",upper:"MAJÚSCULES",
+   font:"Lletra",fontNormal:"Normal",images:"Imatges",emoji:"Emoji",help:"Ajuda i so",
+   voice:"🔊 Veu",hint:"💡 Pista",solution:"👀 Solució",trail:"🐾 Camí",
+   seed:"Llavors del laberint",newMaze:"🔀 Nou",restart:"↩️ Reiniciar",undo:"↶ Desfer",
+   share:"🔗 Comparteix",pdf:"📄 Fitxa PDF",praise:"Molt bé!",next:"Un altre laberint ➡️",
+   copied:"🔗 Enllaç copiat",pdfTitle:"El laberint",pdfInstr:"Ajuda {c} a arribar {ad}.",
+   pdfCut:"✂️ Retalla i enganxa",pdfError:"No s'ha pogut crear la fitxa 😢",pdfFallback:"Sense pictogrames: fitxa amb emoji"},
+ eu:{settings:"Ezarpenak",lang:"Hizkuntza",char:"Pertsonaia",dest:"Helmuga",level:"Maila",
+   levels:["Erraza 8×8","Ertaina 12×12","Erronka 16×16"],text:"Testua",normal:"Normala",upper:"MAIUSKULAK",
+   font:"Letra",fontNormal:"Normala",images:"Irudiak",emoji:"Emoji",help:"Laguntza eta soinua",
+   voice:"🔊 Ahotsa",hint:"💡 Pista",solution:"👀 Soluzioa",trail:"🐾 Bidea",
+   seed:"Labirintoaren hazia",newMaze:"🔀 Berria",restart:"↩️ Berrabiarazi",undo:"↶ Desegin",
+   share:"🔗 Partekatu",pdf:"📄 PDF fitxa",praise:"Oso ondo!",next:"Beste labirinto bat ➡️",
+   copied:"🔗 Esteka kopiatuta",pdfTitle:"Labirintoa",pdfInstr:"Lagundu {c} {d} iristen.",
+   pdfCut:"✂️ Moztu eta itsatsi",pdfError:"Ezin izan da fitxa sortu 😢",pdfFallback:"Piktogramarik gabe: fitxa emojiekin"},
+ pt:{settings:"Definições",lang:"Idioma",char:"Personagem",dest:"Destino",level:"Nível",
+   levels:["Fácil 8×8","Médio 12×12","Desafio 16×16"],text:"Texto",normal:"Normal",upper:"MAIÚSCULAS",
+   font:"Letra",fontNormal:"Normal",images:"Imagens",emoji:"Emoji",help:"Ajuda e som",
+   voice:"🔊 Voz",hint:"💡 Pista",solution:"👀 Solução",trail:"🐾 Caminho",
+   seed:"Semente do labirinto",newMaze:"🔀 Novo",restart:"↩️ Reiniciar",undo:"↶ Desfazer",
+   share:"🔗 Partilhar",pdf:"📄 Ficha PDF",praise:"Muito bem!",next:"Outro labirinto ➡️",
+   copied:"🔗 Ligação copiada",pdfTitle:"O labirinto",pdfInstr:"Ajuda {c} a chegar {ad}.",
+   pdfCut:"✂️ Recorta e cola",pdfError:"Não foi possível criar a ficha 😢",pdfFallback:"Sem pictogramas: ficha com emoji"},
+ fr:{settings:"Réglages",lang:"Langue",char:"Personnage",dest:"Destination",level:"Niveau",
+   levels:["Facile 8×8","Moyen 12×12","Défi 16×16"],text:"Texte",normal:"Normal",upper:"MAJUSCULES",
+   font:"Écriture",fontNormal:"Normale",images:"Images",emoji:"Emoji",help:"Aide et son",
+   voice:"🔊 Voix",hint:"💡 Indice",solution:"👀 Solution",trail:"🐾 Chemin",
+   seed:"Graine du labyrinthe",newMaze:"🔀 Nouveau",restart:"↩️ Recommencer",undo:"↶ Annuler",
+   share:"🔗 Partager",pdf:"📄 Fiche PDF",praise:"Bravo !",next:"Un autre labyrinthe ➡️",
+   copied:"🔗 Lien copié",pdfTitle:"Le labyrinthe",pdfInstr:"Aide {c} à arriver {ad}.",
+   pdfCut:"✂️ Découpe et colle",pdfError:"Impossible de créer la fiche 😢",pdfFallback:"Sans pictogrammes : fiche avec emoji"}
+};
+/* Instrucción localizada con las contracciones obligatorias
+   preposición+artículo: es a+el=al; gl a+o/a/os/as=ao/á/aos/ás;
+   pt a+o/a/os/as=ao/à/aos/às; ca a+el/els=al/als (a la, a l' sin
+   contraer); fr à+le/les=au/aux (à la, à l' sin contraer).
+   En euskera no hay preposición: personaje en dativo y destino en
+   adlativo (euDat/euAll). En inglés, nombre tal cual. */
+function withA(lang,name){
+  var sp=name.indexOf(" "),art=sp>0?name.slice(0,sp):name,
+      rest=sp>0?name.slice(sp+1):"",
+      contracted={es:{el:"al"},gl:{o:"ao",a:"á",os:"aos",as:"ás"},
+        pt:{o:"ao",a:"à",os:"aos",as:"às"},ca:{el:"al",els:"als"},
+        fr:{le:"au",les:"aux"}}[lang]||{};
+  if(contracted[art])return contracted[art]+(rest?" "+rest:"");
+  return (lang==="fr"?"à":"a")+" "+name;
+}
+function instructionText(){
+  var lang=state.lang,charItem=CHARS[state.char],destItem=DESTS[state.dest];
+  return L().pdfInstr
+    .replace("{ac}",withA(lang,charItem.names[lang]))
+    .replace("{ad}",withA(lang,destItem.names[lang]))
+    .replace("{c}",lang==="eu"?charItem.euDat:charItem.names[lang])
+    .replace("{d}",lang==="eu"?destItem.euAll:destItem.names[lang]);
+}
+/* ================= ESTADO ================= */
+var state={lang:"gl",upper:false,playwrite:false,images:"emoji",level:0,char:0,dest:0,
+  voice:true,hint:false,solution:false,trail:true,seed:"",size:8,cells:null,
+  pos:{x:0,y:0},path:[],won:false};
+function saveSettings(){}
+function L(){return I18N[state.lang]}
+function caseText(s){return state.upper?String(s).toLocaleUpperCase(state.lang):String(s)}
+var hashParams=new URLSearchParams(location.hash.replace(/^#/,""));
+if(hashParams.get("seed"))state.seed=hashParams.get("seed");
+if(hashParams.get("size")){var hs=parseInt(hashParams.get("size"),10);
+  LEVELS.forEach(function(lv,i){if(lv.size===hs)state.level=i});}
+if(hashParams.get("char")!==null&&CHARS[+hashParams.get("char")])state.char=+hashParams.get("char");
+if(hashParams.get("dest")!==null&&DESTS[+hashParams.get("dest")])state.dest=+hashParams.get("dest");
+if(!state.seed)state.seed=randomSeed();
+function randomSeed(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="";
+  for(var i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+
+/* ================= LABERINTO (mecánica de la original:
+   backtracking iterativo con semilla reproducible + solución BFS) ================= */
+var DIRS={N:1,E:2,S:4,W:8},OPP={N:4,E:8,S:1,W:2},
+    DX={N:0,E:1,S:0,W:-1},DY={N:-1,E:0,S:1,W:0},DIRNAMES=["N","E","S","W"];
+function seededRng(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+  var a=h>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);
+    t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function generateMaze(size,seed){
+  var rand=seededRng(seed+"|"+size),cells=new Uint8Array(size*size).fill(15),
+      visited=new Uint8Array(size*size),stack=[{x:0,y:0}];
+  visited[0]=1;
+  while(stack.length){
+    var cur=stack[stack.length-1],opts=[];
+    DIRNAMES.forEach(function(d){var nx=cur.x+DX[d],ny=cur.y+DY[d];
+      if(nx>=0&&ny>=0&&nx<size&&ny<size&&!visited[ny*size+nx])opts.push(d)});
+    if(!opts.length){stack.pop();continue}
+    var d=opts[Math.floor(rand()*opts.length)],nx=cur.x+DX[d],ny=cur.y+DY[d];
+    cells[cur.y*size+cur.x]&=~DIRS[d];cells[ny*size+nx]&=~OPP[d];
+    visited[ny*size+nx]=1;stack.push({x:nx,y:ny});
+  }
+  return cells;
+}
+function solveBFS(cells,size,from,to){
+  var prev=new Int32Array(size*size).fill(-2),q=[from.y*size+from.x];
+  prev[q[0]]=-1;
+  while(q.length){var cur=q.shift(),cx=cur%size,cy=(cur/size)|0;
+    if(cx===to.x&&cy===to.y)break;
+    DIRNAMES.forEach(function(d){if(cells[cur]&DIRS[d])return;
+      var nx=cx+DX[d],ny=cy+DY[d],ni=ny*size+nx;
+      if(prev[ni]===-2){prev[ni]=cur;q.push(ni)}});
+  }
+  var path=[],cur2=to.y*size+to.x;
+  if(prev[cur2]===-2)return path;
+  while(cur2!==-1){path.unshift({x:cur2%size,y:(cur2/size)|0});cur2=prev[cur2]}
+  return path;
+}
+function newMaze(seed){
+  state.seed=seed||randomSeed();state.size=LEVELS[state.level].size;
+  state.cells=generateMaze(state.size,state.seed);
+  state.pos={x:0,y:0};state.path=[{x:0,y:0}];state.won=false;
+  $("celebrate").classList.remove("open");$("seedInput").value=state.seed;
+  drawMaze();placeTokens();
+}
+function restartMaze(){state.pos={x:0,y:0};state.path=[{x:0,y:0}];state.won=false;
+  $("celebrate").classList.remove("open");drawMaze();placeTokens()}
+
+/* ================= DIBUJO ================= */
+var WALL_COLORS=["#b8a6e8","#f2a7c3","#8fc7e8","#9fd8b4","#f5c48a"];
+/* en papel (y en blanco y negro) los pasteles de pantalla quedan
+   demasiado claros: la ficha usa los mismos tonos más marcados */
+var PRINT_WALL_COLORS=["#9a7fe0","#e87ba6","#5ea9d6","#57b384","#e8a558"];
+function drawMazeOn(ctx,W,cells,size,opts){
+  opts=opts||{};var pad=W*0.035,inner=W-pad*2,cell=inner/size;
+  ctx.fillStyle=opts.bg||"#fffdf7";ctx.fillRect(0,0,W,W);
+  /* casillas pastel suaves alternas */
+  for(var y=0;y<size;y++)for(var x=0;x<size;x++){
+    ctx.fillStyle=(x+y)%2?"#fff6ec":"#fdf1f7";
+    ctx.fillRect(pad+x*cell,pad+y*cell,cell,cell);}
+  function linePath(pts,color,width,dash){
+    if(!pts||pts.length<2)return;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;
+    ctx.lineCap="round";ctx.lineJoin="round";if(dash)ctx.setLineDash(dash);
+    ctx.beginPath();pts.forEach(function(p,i){var px=pad+(p.x+.5)*cell,py=pad+(p.y+.5)*cell;
+      i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();ctx.restore();}
+  if(opts.solution)linePath(opts.solution,"rgba(139,111,216,.55)",cell*.34,[cell*.4,cell*.3]);
+  if(opts.hint)linePath(opts.hint,"rgba(232,200,74,.85)",cell*.4,null);
+  if(opts.trail)linePath(opts.trail,"rgba(242,167,195,.75)",cell*.36,null);
+  /* paredes pastel con contraste suficiente, extremos redondeados */
+  ctx.lineCap="round";ctx.lineWidth=Math.max(3,cell*.17);
+  for(var yy=0;yy<size;yy++)for(var xx=0;xx<size;xx++){
+    var w=cells[yy*size+xx],x0=pad+xx*cell,y0=pad+yy*cell;
+    var walls=opts.wallColors||WALL_COLORS;
+    ctx.strokeStyle=walls[(xx+yy)%walls.length];
+    ctx.beginPath();
+    if(w&1){ctx.moveTo(x0,y0);ctx.lineTo(x0+cell,y0)}
+    if(w&8){ctx.moveTo(x0,y0);ctx.lineTo(x0,y0+cell)}
+    if(yy===size-1&&(w&4)){ctx.moveTo(x0,y0+cell);ctx.lineTo(x0+cell,y0+cell)}
+    if(xx===size-1&&(w&2)){ctx.moveTo(x0+cell,y0);ctx.lineTo(x0+cell,y0+cell)}
+    ctx.stroke();}
+  return {pad:pad,cell:cell};
+}
+function drawMaze(){
+  var wrap=$("mazeWrap"),cv=$("mazeCanvas"),dpr=Math.min(2,window.devicePixelRatio||1),
+      w=wrap.clientWidth||300;
+  cv.width=w*dpr;cv.height=w*dpr;
+  var ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
+  var goal={x:state.size-1,y:state.size-1},sol=null,hint=null;
+  if(state.solution)sol=solveBFS(state.cells,state.size,{x:0,y:0},goal);
+  if(state.hint&&!state.won){var fromHere=solveBFS(state.cells,state.size,state.pos,goal);
+    hint=fromHere.slice(0,Math.min(5,fromHere.length));}
+  drawMazeOn(ctx,w,state.cells,state.size,
+    {solution:sol,hint:hint,trail:state.trail?state.path:null});
+}
+/* ================= ARASAAC ================= */
+var arasaacCache={};
+function arasaacUrl(term,force){
+  var cached=arasaacCache[term];
+  if(typeof cached==="string")return Promise.resolve(cached);
+  if(cached instanceof Promise)return cached;
+  /* un fallo no queda cacheado para siempre: se reintenta pasados 30 s,
+     o al momento si se fuerza (al generar la ficha) */
+  if(cached&&cached.fail&&!force&&Date.now()-cached.fail<30000)
+    return Promise.resolve(null);
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},9000):null;
+  var p=fetch("https://api.arasaac.org/v1/pictograms/es/search/"+encodeURIComponent(term),
+      ctrl?{signal:ctrl.signal}:undefined)
+    .then(function(r){return r.ok?r.json():[]})
+    .then(function(list){
+      if(timer)clearTimeout(timer);
+      var best=null;
+      (list||[]).forEach(function(it){var kw=(it.keywords||[]).map(function(k){return k.keyword});
+        if(kw.indexOf(term)>=0&&!best)best=it;});
+      if(!best&&list&&list.length)best=list[0];
+      var url=best?("https://static.arasaac.org/pictograms/"+best._id+"/"+best._id+"_300.png"):null;
+      arasaacCache[term]=url||{fail:Date.now()};return url;})
+    .catch(function(){if(timer)clearTimeout(timer);
+      arasaacCache[term]={fail:Date.now()};return null});
+  arasaacCache[term]=p;return p;
+}
+function preloadArasaac(){return Promise.all(CHARS.concat(DESTS).map(function(it){return arasaacUrl(it.ar)}))}
+function tokenHTML(item){
+  if(state.images==="arasaac"){
+    var url=arasaacCache[item.ar];
+    if(typeof url==="string")return '<img alt="" src="'+url+'">';
+    arasaacUrl(item.ar).then(function(u){if(u&&state.images==="arasaac"){placeTokens();renderPickers()}});
+  }
+  return item.emoji;
+}
+function placeTokens(){
+  var size=state.size,cellPct=100/size,padPct=3.5,innerPct=93;
+  function place(el,x,y,scale){
+    var c=padPct+(x+.5)*(innerPct/size);
+    el.style.left=c+"%";el.style.top=(padPct+(y+.5)*(innerPct/size))+"%";
+    var s=(innerPct/size)*scale;el.style.width=s+"%";el.style.height=s+"%";
+    var wrapW=$("mazeWrap").clientWidth||320;
+    el.style.fontSize=(wrapW*s/100*0.94)+"px";
+  }
+  var p=$("player"),d=$("dest");
+  p.innerHTML=tokenHTML(CHARS[state.char]);place(p,state.pos.x,state.pos.y,.92);
+  d.innerHTML=tokenHTML(DESTS[state.dest]);place(d,size-1,size-1,.92);
+  p.setAttribute("aria-label",CHARS[state.char].names[state.lang]);
+  d.setAttribute("aria-label",DESTS[state.dest].names[state.lang]);
+}
+/* ================= SONIDO Y VOZ ================= */
+var audioCtx=null;
+function beep(freq,dur,type,vol,when){
+  if(!state.voice)return;
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    var t=audioCtx.currentTime+(when||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||"sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||.06,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur);}catch(e){}
+}
+function speak(text,done){
+  var finished=false;
+  function finish(){if(!finished){finished=true;if(done)done()}}
+  if(!state.voice||!("speechSynthesis" in window)){setTimeout(finish,900);return}
+  try{
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=VOICE_LANG[state.lang];u.rate=.95;u.pitch=1.1;
+    var voices=speechSynthesis.getVoices();
+    var v=voices.filter(function(x){return x.lang&&x.lang.replace("_","-").toLowerCase()
+      .indexOf(VOICE_LANG[state.lang].slice(0,2))===0})[0];
+    if(v)u.voice=v;
+    u.onend=finish;u.onerror=finish;
+    speechSynthesis.speak(u);
+    setTimeout(finish,6000); /* red de seguridad: nunca avanzar antes de oírla */
+  }catch(e){setTimeout(finish,900)}
+}
+/* ================= MOVIMIENTO ================= */
+function tryMove(dir){
+  if(state.won)return;
+  var idx=state.pos.y*state.size+state.pos.x;
+  if(state.cells[idx]&DIRS[dir]){
+    beep(180,.12,"triangle",.05);
+    var p=$("player");p.classList.remove("bump");void p.offsetWidth;p.classList.add("bump");
+    return;
+  }
+  state.pos={x:state.pos.x+DX[dir],y:state.pos.y+DY[dir]};
+  state.path.push({x:state.pos.x,y:state.pos.y});
+  beep(520+Math.random()*120,.09,"sine",.045);
+  drawMaze();placeTokens();
+  if(state.pos.x===state.size-1&&state.pos.y===state.size-1)win();
+}
+function undo(){
+  if(state.path.length<2||state.won)return;
+  state.path.pop();var last=state.path[state.path.length-1];
+  state.pos={x:last.x,y:last.y};drawMaze();placeTokens();
+}
+function win(){
+  state.won=true;
+  [523,659,784,1047].forEach(function(f,i){beep(f,.28,"sine",.07,i*.13)});
+  $("celBig").textContent=DESTS[state.dest].emoji;
+  $("celPraise").textContent=caseText(L().praise);
+  var btn=$("btnNext");btn.textContent=caseText(L().next);btn.disabled=true;
+  $("celebrate").classList.add("open");
+  confetti();
+  /* la voz termina completa antes de poder avanzar */
+  speak(L().praise,function(){btn.disabled=false});
+}
+function confetti(){
+  var icons=["⭐","🌸","🎈","✨","💛","🩷","🩵"];
+  for(var i=0;i<36;i++){var s=document.createElement("span");s.className="confetti";
+    s.textContent=icons[i%icons.length];
+    s.style.left=(Math.random()*96)+"vw";s.style.fontSize=(18+Math.random()*22)+"px";
+    s.style.animationDuration=(2.2+Math.random()*1.8)+"s";
+    s.style.animationDelay=(Math.random()*.7)+"s";
+    document.body.appendChild(s);
+    (function(el){setTimeout(function(){el.remove()},5200)})(s);}
+}
+document.addEventListener("keydown",function(e){
+  if($("settingsOverlay").classList.contains("open")){if(e.key==="Escape")closeSettings();return}
+  var map={ArrowUp:"N",ArrowDown:"S",ArrowLeft:"W",ArrowRight:"E",
+           w:"N",s:"S",a:"W",d:"E",W:"N",S:"S",A:"W",D:"E"};
+  if(map[e.key]){e.preventDefault();tryMove(map[e.key])}
+});
+/* cruceta: toque y mantener pulsado */
+document.querySelectorAll("#dpad button").forEach(function(btn){
+  var timer=null,dir=btn.getAttribute("data-dir");
+  function start(e){e.preventDefault();tryMove(dir);
+    clearInterval(timer);timer=setInterval(function(){tryMove(dir)},230)}
+  function stop(){clearInterval(timer)}
+  btn.addEventListener("pointerdown",start);
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){btn.addEventListener(ev,stop)});
+});
+/* deslizar dedo/ratón sobre el laberinto */
+(function(){
+  var wrap=$("mazeWrap"),startX=0,startY=0,active=false,lastStep=0;
+  wrap.addEventListener("pointerdown",function(e){active=true;startX=e.clientX;startY=e.clientY;
+    wrap.setPointerCapture&&wrap.setPointerCapture(e.pointerId)});
+  wrap.addEventListener("pointermove",function(e){
+    if(!active)return;
+    var dx=e.clientX-startX,dy=e.clientY-startY,now=Date.now();
+    if(Math.max(Math.abs(dx),Math.abs(dy))<26||now-lastStep<110)return;
+    lastStep=now;
+    tryMove(Math.abs(dx)>Math.abs(dy)?(dx>0?"E":"W"):(dy>0?"S":"N"));
+    startX=e.clientX;startY=e.clientY;});
+  ["pointerup","pointercancel"].forEach(function(ev){
+    wrap.addEventListener(ev,function(){active=false})});
+})();
+
+/* ================= AJUSTES ================= */
+function chip(label,sel,fn){var b=document.createElement("button");b.className="chip"+(sel?" sel":"");
+  b.textContent=caseText(label);b.onclick=fn;return b}
+function renderPickers(){
+  [["charGrid",CHARS,"char"],["destGrid",DESTS,"dest"]].forEach(function(cfg){
+    var grid=$(cfg[0]);grid.innerHTML="";
+    cfg[1].forEach(function(item,i){
+      var b=document.createElement("button");
+      b.className="pick"+(state[cfg[2]]===i?" sel":"");
+      /* artículo como texto en el idioma elegido + pictograma/emoji */
+      b.innerHTML='<span class="ico">'+tokenHTML(item)+'</span><span class="lbl"></span>';
+      b.querySelector(".lbl").textContent=caseText(item.names[state.lang]);
+      b.onclick=function(){state[cfg[2]]=i;saveSettings();renderPickers();placeTokens()};
+      grid.appendChild(b);});
+  });
+}
+function renderSettings(){
+  var u=L();
+  document.documentElement.lang=state.lang;
+  $("setTitle").textContent="⚙️ "+caseText(u.settings);
+  $("lblLang").textContent=caseText(u.lang);$("lblChar").textContent=caseText(u.char);
+  $("lblDest").textContent=caseText(u.dest);$("lblLevel").textContent=caseText(u.level);
+  $("lblText").textContent=caseText(u.text);$("lblFont").textContent=caseText(u.font);
+  $("lblImages").textContent=caseText(u.images);$("lblHelp").textContent=caseText(u.help);
+  $("lblSeed").textContent=caseText(u.seed);
+  var lr=$("langRow");lr.innerHTML="";
+  LANGS.forEach(function(pair){lr.appendChild(chip(pair[1],state.lang===pair[0],function(){
+    state.lang=pair[0];saveSettings();applyTextSettings();renderSettings();placeTokens()}))});
+  renderPickers();
+  var lv=$("levelRow");lv.innerHTML="";
+  LEVELS.forEach(function(l,i){lv.appendChild(chip(u.levels[i],state.level===i,function(){
+    if(state.level!==i){state.level=i;saveSettings();newMaze(state.seed);renderSettings()}}))});
+  var cr=$("caseRow");cr.innerHTML="";
+  cr.appendChild(chip(u.normal,!state.upper,function(){state.upper=false;saveSettings();applyTextSettings();renderSettings()}));
+  cr.appendChild(chip(u.upper,state.upper,function(){state.upper=true;saveSettings();applyTextSettings();renderSettings()}));
+  var fr=$("fontRow");fr.innerHTML="";
+  fr.appendChild(chip(u.fontNormal,!state.playwrite,function(){state.playwrite=false;saveSettings();applyTextSettings();renderSettings()}));
+  fr.appendChild(chip("Playwrite",state.playwrite,function(){state.playwrite=true;saveSettings();applyTextSettings();renderSettings()}));
+  var ir=$("imgRow");ir.innerHTML="";
+  ir.appendChild(chip(u.emoji,state.images==="emoji",function(){state.images="emoji";saveSettings();renderSettings();placeTokens()}));
+  ir.appendChild(chip("ARASAAC",state.images==="arasaac",function(){state.images="arasaac";saveSettings();
+    preloadArasaac().then(function(){renderPickers();placeTokens()});renderSettings();placeTokens()}));
+  var hr=$("helpRow");hr.innerHTML="";
+  [["voice",u.voice],["hint",u.hint],["solution",u.solution],["trail",u.trail]].forEach(function(pair){
+    hr.appendChild(chip(pair[1],state[pair[0]],function(){
+      state[pair[0]]=!state[pair[0]];saveSettings();renderSettings();drawMaze()}))});
+  $("btnNew").textContent=caseText(u.newMaze);
+  $("btnRestart").textContent=caseText(u.restart);
+  $("btnUndo").textContent=caseText(u.undo);
+  $("btnPdf").textContent=caseText(u.pdf);
+  $("seedInput").value=state.seed;
+}
+function applyTextSettings(){
+  document.body.classList.toggle("playwrite",state.playwrite);
+  document.body.classList.toggle("upper",state.upper);
+  if(state.won){$("celPraise").textContent=caseText(L().praise);
+    $("btnNext").textContent=caseText(L().next)}
+}
+function openSettings(){renderSettings();$("settingsOverlay").classList.add("open")}
+function closeSettings(){$("settingsOverlay").classList.remove("open");drawMaze();placeTokens()}
+$("btnSettings").onclick=openSettings;
+$("btnCloseSettings").onclick=closeSettings;
+$("settingsOverlay").addEventListener("click",function(e){if(e.target===this)closeSettings()});
+$("btnFull").onclick=function(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+};
+$("btnNew").onclick=function(){newMaze();renderSettings();closeSettings()};
+$("btnRestart").onclick=function(){restartMaze();closeSettings()};
+$("btnUndo").onclick=function(){undo();closeSettings()};
+$("btnSeed").onclick=function(){var v=$("seedInput").value.trim().toUpperCase();
+  if(v){newMaze(v);renderSettings();closeSettings()}};
+$("btnNext").onclick=function(){newMaze()};
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=caseText(msg);t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
+window.addEventListener("resize",function(){drawMaze();placeTokens()});
+/* ================= FICHA PDF A4 (una página, descarga directa,
+   dibujada en lienzo A4 con anti-blanco) ================= */
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawFitted(ctx,text,cx,cy,maxW,maxH,baseSize,family,weight,color){
+  var size=baseSize;
+  function fits(s){ctx.font=weight+" "+s+"px "+family;
+    var words=String(text).split(" "),lines=[],line="";
+    words.forEach(function(w){var t=line?line+" "+w:w;
+      if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t});
+    if(line)lines.push(line);
+    return {lines:lines,ok:lines.length*s*1.28<=maxH&&
+      lines.every(function(l){return ctx.measureText(l).width<=maxW})};
+  }
+  var r=fits(size);
+  while(!r.ok&&size>14){size-=2;r=fits(size)}
+  ctx.font=weight+" "+size+"px "+family;ctx.fillStyle=color;
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  var lh=size*1.28,y0=cy-(r.lines.length-1)*lh/2;
+  r.lines.forEach(function(l,i){ctx.fillText(l,cx,y0+i*lh)});
+}
+function drawEmoji(ctx,emoji,cx,cy,size){
+  ctx.save();ctx.font=size+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(emoji,cx,cy+size*.04);ctx.restore();
+}
+function loadImg(url){return new Promise(function(res){
+  if(!url)return res(null);
+  var img=new Image(),done=false;
+  function finish(v){if(!done){done=true;res(v)}}
+  img.crossOrigin="anonymous";
+  img.onload=function(){finish(img)};img.onerror=function(){finish(null)};
+  setTimeout(function(){finish(null)},9000); /* nunca colgar la ficha */
+  img.src=url;})}
+/* Los PNG de ARASAAC traen mucho margen transparente y el dibujo
+   quedaba diminuto dentro de su caja: se recorta al contenido real
+   para que ocupe la caja prevista (la ya reducida un 20%). */
+function pictoBBox(img){
+  if(img._bbox!==undefined)return img._bbox;
+  img._bbox=null;
+  try{
+    var c=document.createElement("canvas");c.width=img.width;c.height=img.height;
+    var x=c.getContext("2d");x.drawImage(img,0,0);
+    var d=x.getImageData(0,0,c.width,c.height).data,
+        minX=c.width,minY=c.height,maxX=-1,maxY=-1;
+    for(var yy=0;yy<c.height;yy++)for(var xx=0;xx<c.width;xx++){
+      if(d[(yy*c.width+xx)*4+3]>12){
+        if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;
+        if(yy<minY)minY=yy;if(yy>maxY)maxY=yy;}}
+    if(maxX>=minX&&maxY>=minY)
+      img._bbox={x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1};
+  }catch(e){}
+  return img._bbox;
+}
+function drawContain(ctx,img,cx,cy,box){
+  var b=pictoBBox(img)||{x:0,y:0,w:img.width,h:img.height},
+      s=Math.min(box/b.w,box/b.h),w=b.w*s,h=b.h*s;
+  ctx.drawImage(img,b.x,b.y,b.w,b.h,cx-w/2,cy-h/2,w,h);
+}
+var pdfBusy=false;
+async function makePdf(){
+  if(pdfBusy)return; /* doble pulsación: una sola ficha */
+  pdfBusy=true;$("btnPdf").disabled=true;
+  try{await makePdfInner()}finally{pdfBusy=false;$("btnPdf").disabled=false}
+}
+async function makePdfInner(){
+  var u=L();
+  try{
+    if(document.fonts&&document.fonts.load){
+      await Promise.race([Promise.all([
+        document.fonts.load('700 60px "Fredoka"'),document.fonts.load('600 40px "Fredoka"'),
+        document.fonts.load('400 40px "Playwrite ES"'),document.fonts.load('600 40px "Playwrite ES"')]),
+        new Promise(function(r){setTimeout(r,3500)})]);
+    }
+    var charItem=CHARS[state.char],destItem=DESTS[state.dest],picto={},pictoFailed=false;
+    if(state.images==="arasaac"){
+      /* solo los dos pictogramas de la ficha, no los dieciséis */
+      var urls=await Promise.all([arasaacUrl(charItem.ar,true),arasaacUrl(destItem.ar,true)]);
+      var imgs=await Promise.all([loadImg(urls[0]),loadImg(urls[1])]);
+      picto.char=imgs[0];picto.dest=imgs[1];
+      pictoFailed=!picto.char||!picto.dest;
+    }
+    var CW=1240,CH=1754,M=56;
+    /* lienzo lógico A4 dibujado a 1,5× (≈225 ppp) para imprimir nítido */
+    var S=1.5,cv=document.createElement("canvas");
+    cv.width=CW*S;cv.height=CH*S;
+    var ctx=cv.getContext("2d");ctx.scale(S,S);
+    var family=state.playwrite?'"Playwrite ES","Fredoka",cursive':'"Fredoka","Comic Sans MS",sans-serif';
+    ctx.fillStyle="#fff7e6";ctx.fillRect(0,0,CW,CH);
+    /* título pequeño, sin solapar la instrucción; Playwrite más grande */
+    drawFitted(ctx,caseText(u.pdfTitle),CW/2,state.playwrite?78:72,CW-2*M-40,state.playwrite?100:88,
+      state.playwrite?54:46,family,"700","#4a4a72");
+    var instr=instructionText();
+    drawFitted(ctx,caseText(instr),CW/2,state.playwrite?166:148,CW-2*M-30,84,
+      state.playwrite?40:36,family,"600","#7a7aa8");
+    /* laberinto imprimible (sin camino ni solución) */
+    var mazeW=1020,mazeX=(CW-mazeW)/2,mazeY=state.playwrite?226:206;
+    ctx.save();rr(ctx,mazeX-14,mazeY-14,mazeW+28,mazeW+28,34);
+    ctx.fillStyle="#ffffff";ctx.fill();ctx.strokeStyle="#e4dcff";ctx.lineWidth=4;ctx.stroke();
+    ctx.translate(mazeX,mazeY);
+    var geo=drawMazeOn(ctx,mazeW,state.cells,state.size,
+      {bg:"#ffffff",wallColors:PRINT_WALL_COLORS});
+    ctx.restore();
+    var cell=geo.cell,pad=geo.pad;
+    function cellCenter(x,y){return [mazeX+pad+(x+.5)*cell,mazeY+pad+(y+.5)*cell]}
+    /* imágenes en el laberinto: 20% más pequeñas que la casilla */
+    var inSize=cell*.8,sc=cellCenter(0,0),dc=cellCenter(state.size-1,state.size-1);
+    if(picto.char)drawContain(ctx,picto.char,sc[0],sc[1],inSize);
+    else drawEmoji(ctx,charItem.emoji,sc[0],sc[1],inSize);
+    if(picto.dest)drawContain(ctx,picto.dest,dc[0],dc[1],inSize);
+    else drawEmoji(ctx,destItem.emoji,dc[0],dc[1],inSize);
+    /* recortables inferiores: personaje y destino */
+    var cutLabelY=mazeY+mazeW+64;
+    ctx.strokeStyle="#f2a7c3";ctx.lineWidth=3;ctx.setLineDash([16,12]);
+    ctx.beginPath();ctx.moveTo(M,cutLabelY-34);ctx.lineTo(CW-M,cutLabelY-34);ctx.stroke();
+    ctx.setLineDash([]);
+    drawFitted(ctx,caseText(u.pdfCut),CW/2,cutLabelY,CW-2*M-30,56,
+      state.playwrite?38:34,family,"700","#d94f7e");
+    var cutTop=cutLabelY+44,cutW=(CW-2*M-24)/2,cutH=CH-cutTop-(M+36);
+    [[charItem,picto.char],[destItem,picto.dest]].forEach(function(pair,i){
+      var item=pair[0],img=pair[1],x=M+i*(cutW+24),y=cutTop;
+      ctx.fillStyle="#ffffff";rr(ctx,x,y,cutW,cutH,24);ctx.fill();
+      ctx.strokeStyle="#8b6fd8";ctx.lineWidth=3.5;ctx.setLineDash([12,9]);
+      rr(ctx,x,y,cutW,cutH,24);ctx.stroke();ctx.setLineDash([]);
+      /* imagen recortable 20% más pequeña (140 -> 112); ARASAAC igual.
+         Con ARASAAC, el artículo va como texto en el idioma elegido y
+         no se duplica en el nombre. */
+      var name=item.names[state.lang],art="",bare=name;
+      if(img){
+        var elided=name.match(/^(l['’])(.+)$/i); /* l'unicorn, l'estrella, l'étoile */
+        var sp=name.indexOf(" ");
+        if(elided){art=elided[1];bare=elided[2]}
+        else if(sp>0){art=name.slice(0,sp);bare=name.slice(sp+1)}
+      }
+      if(img){
+        if(art){
+          var artSize=state.playwrite?44:40;
+          ctx.font="700 "+artSize+"px "+family;
+          var artW=ctx.measureText(caseText(art)).width+14,totalW=artW+112;
+          drawFitted(ctx,caseText(art),x+cutW/2-totalW/2+artW/2,y+cutH*.36,artW+16,64,
+            artSize,family,"700","#4a4a72");
+          drawContain(ctx,img,x+cutW/2-totalW/2+artW+56,y+cutH*.36,112);
+        }else drawContain(ctx,img,x+cutW/2,y+cutH*.36,112);
+      }else drawEmoji(ctx,item.emoji,x+cutW/2,y+cutH*.36,112);
+      drawFitted(ctx,caseText(bare),x+cutW/2,y+cutH*.78,cutW-44,cutH*.36,
+        state.playwrite?44:40,family,"700","#4a4a72");
+    });
+    /* pie: atribución ARASAAC si la ficha lleva pictogramas, y
+       nivel + semilla para poder reproducir el mismo laberinto */
+    ctx.save();
+    ctx.font='600 19px "Fredoka","Comic Sans MS",sans-serif';
+    ctx.fillStyle="#9a93b8";ctx.textBaseline="middle";
+    if(picto.char||picto.dest){
+      ctx.textAlign="left";
+      ctx.fillText("Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA",M,CH-44);
+    }
+    ctx.textAlign="right";
+    ctx.fillText(state.size+"×"+state.size+" · "+state.seed,CW-M,CH-44);
+    ctx.restore();
+    /* comprobación anti-blanco (sobre el lienzo real, ya escalado) */
+    var data=ctx.getImageData(0,0,cv.width,cv.height).data,nonBg=0;
+    for(var p=0;p<data.length;p+=360){
+      if(Math.abs(data[p]-255)>14||Math.abs(data[p+1]-247)>14||Math.abs(data[p+2]-230)>14)nonBg++;}
+    if(nonBg<400)throw new Error("blank");
+    var jpeg=cv.toDataURL("image/jpeg",0.92);
+    var blob=jpegToPdf(jpeg,cv.width,cv.height);
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="laberinto-"+state.lang+"-"+state.size+"x"+state.size+"-"+state.seed+".pdf";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+    /* si ARASAAC falló, la ficha sale con emoji pero se avisa */
+    if(pictoFailed)toast(u.pdfFallback);
+  }catch(e){if(window.console)console.error("PDF:",e);toast(u.pdfError)}
+}
+function jpegToPdf(dataUrl,imgW,imgH){
+  var b64=dataUrl.split(",")[1],bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  var enc=new TextEncoder(),parts=[],offsets=[],pos=0;
+  function push(x){var b=typeof x==="string"?enc.encode(x):x;parts.push(b);pos+=b.length}
+  function obj(n){offsets[n]=pos;push(n+" 0 obj\n")}
+  push("%PDF-1.4\n");
+  obj(1);push("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  obj(2);push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  obj(3);push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "+
+    "/Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+  obj(4);push("<< /Type /XObject /Subtype /Image /Width "+imgW+" /Height "+imgH+
+    " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+
+    bytes.length+" >>\nstream\n");
+  push(bytes);push("\nendstream\nendobj\n");
+  var content="q 595 0 0 842 0 0 cm /Im1 Do Q\n";
+  obj(5);push("<< /Length "+content.length+" >>\nstream\n"+content+"endstream\nendobj\n");
+  var xref=pos;
+  push("xref\n0 6\n0000000000 65535 f \n");
+  for(var n=1;n<=5;n++)push(("0000000000"+offsets[n]).slice(-10)+" 00000 n \n");
+  push("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});
+}
+$("btnPdf").onclick=makePdf;
+
+/* ================= ARRANQUE ================= */
+applyTextSettings();
+if(state.images==="arasaac")preloadArasaac().then(function(){placeTokens()});
+newMaze(state.seed);
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+</script>
+</body>
+</html>
