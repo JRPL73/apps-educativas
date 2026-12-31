@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#253b71">
+<title>Laboratorio de sílabas · Lectoescritura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Comic+Neue:wght@400;700&family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Playwrite+ES:wght@100..400&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#24365f;--navy-deep:#192747;--blue:#405fc6;--blue-dark:#304ca8;--blue-pale:#edf2ff;--teal:#167d73;--ink:#25334b;--muted:#68768c;--line:#dce3ef;--bg:#f3f6fb;--shadow:0 8px 28px rgba(34,52,91,.08);--radius:18px;--page-scale:1}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Quicksand',system-ui,sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f2b84b;outline-offset:3px}button:disabled{opacity:.45;cursor:not-allowed}.app-header{position:sticky;top:0;z-index:30;background:var(--navy-deep);color:#fff;padding:14px clamp(14px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:18px;box-shadow:0 3px 18px rgba(16,31,61,.18)}.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand-icon{width:46px;height:46px;border-radius:14px;background:#526fd0;display:grid;place-items:center;font-size:25px;flex:none}.brand h1{font-size:clamp(17px,2vw,23px);line-height:1.1;margin:0;font-weight:700;letter-spacing:-.03em}.brand p{margin:5px 0 0;font-size:12px;color:#c8d3ed;line-height:1.3}.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.mode-switch{display:flex;gap:4px;padding:4px;background:#162445;border:1px solid #425274;border-radius:13px}.mode-switch button{border:0;background:transparent;color:#d6def0;padding:9px 13px;border-radius:9px;font-size:13px;font-weight:700;white-space:nowrap}.mode-switch button[aria-pressed="true"]{background:#fff;color:var(--navy);box-shadow:0 2px 6px #09172a44}.header-button{border:1px solid #506081;color:#f5f7ff;background:#2c3d63;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700}.app-layout{display:grid;grid-template-columns:minmax(290px,360px) minmax(0,1fr);gap:22px;max-width:1680px;margin:0 auto;padding:22px clamp(12px,2vw,28px) 42px;align-items:start}.controls{min-width:0}.controls-details{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.controls-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;font-weight:800;font-size:15px;list-style:none;color:var(--navy);cursor:pointer;border-bottom:1px solid var(--line)}.controls-details>summary::-webkit-details-marker{display:none}.summary-sub{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:4px}.summary-chev{font-size:18px;transition:transform .2s}.controls-details[open] .summary-chev{transform:rotate(180deg)}.settings-body{padding:15px;display:grid;gap:13px}.settings-card{padding:14px;background:#fff;border:1px solid var(--line);border-radius:14px;min-width:0}.settings-card h3{margin:0 0 12px;font-size:13px;display:flex;align-items:center;gap:8px;color:var(--navy)}.number-pill{width:24px;height:24px;border-radius:8px;background:var(--blue-pale);color:var(--blue);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}.helper{font-size:11px;color:var(--muted);line-height:1.45;margin:8px 0 0}.field{display:grid;gap:6px;min-width:0}.field label,.field-label{font-size:12px;font-weight:800;color:#485772}.field input[type=text],.field input[type=number],.field select{border:1px solid #ccd5e5;border-radius:10px;padding:10px 11px;background:#f9fbff;color:var(--ink);width:100%;min-width:0;font-size:14px}.field input:focus,.field select:focus{border-color:var(--blue);background:#fff}.field input[type=color]{width:100%;height:40px;border:1px solid #ccd5e5;background:#f9fbff;border-radius:10px;padding:4px;cursor:pointer}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.preset-select{width:100%;border:1px solid #cbd6ec;border-radius:10px;padding:10px;background:#f7f8ff;color:var(--navy);font-weight:700;font-size:12px}.target-input-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}.target-input-row input{font-size:21px!important;text-transform:lowercase;font-weight:800;letter-spacing:.03em}.mini-button{border:1px solid #d7deea;background:#f5f7fb;border-radius:10px;padding:9px 11px;color:var(--navy);font-size:12px;font-weight:800}.mini-button:hover{background:#e9eef9}.btn{border:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 13px;border-radius:11px;font-size:13px;font-weight:800;min-height:42px}.btn-primary{background:var(--blue);color:#fff}.btn-secondary{background:#e9eef9;color:#2d477d}.btn-teal{background:var(--teal);color:#fff}.btn-outline{border:1px solid #cad4e5;background:#fff;color:var(--navy)}.btn-block{width:100%}.btn-small{padding:8px 10px;min-height:36px;font-size:12px}.chips{display:flex;flex-wrap:wrap;gap:7px;padding:9px;border-radius:11px;background:#f6f8fc;border:1px dashed #d5deec;min-height:44px}.chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #cfd8e8;border-radius:9px;padding:5px 7px 5px 10px;font-size:12px;font-weight:800}.chip button{border:0;background:#eef1f7;color:#75819a;border-radius:6px;width:22px;height:22px;display:grid;place-items:center;font-size:14px}.add-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-bottom:8px}.add-row input{min-width:0;border:1px solid #ccd5e5;border-radius:9px;padding:9px 10px;background:#f9fbff;text-transform:lowercase}.segmented{display:flex;gap:4px;padding:4px;border:1px solid #d9e0ec;background:#f3f6fb;border-radius:11px}.segmented button{flex:1;min-width:0;border:0;background:transparent;border-radius:8px;padding:8px 6px;font-size:11px;font-weight:800;color:#6a7890}.segmented button.active{background:#fff;color:var(--blue);box-shadow:0 1px 4px #273b6520}.toggle-list{display:grid;gap:10px}.toggle{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:#4d5b73;line-height:1.4;cursor:pointer}.toggle input{accent-color:var(--blue);width:17px;height:17px;margin:1px 0 0;flex:none}.button-stack{display:grid;gap:8px}.button-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.button-grid .btn{padding:9px 5px;font-size:11px}.overflow-warning{display:none;border:1px solid #e8ca81;background:#fff8e5;color:#77551a;padding:11px;border-radius:12px;font-size:11px;line-height:1.4}.overflow-warning.visible{display:block}.overflow-warning button{margin-top:9px;width:100%}.workspace{min-width:0}.workspace-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:13px}.workspace-title h2{font-size:16px;margin:0;color:var(--navy)}.workspace-title p{font-size:11px;color:var(--muted);margin:4px 0 0;line-height:1.4}.toolbar-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.zoom-tools{display:flex;align-items:center;gap:4px;padding:4px;background:#e8edf5;border-radius:10px}.zoom-tools button{padding:6px 8px;border:0;border-radius:7px;background:transparent;color:#52627f;font-size:11px;font-weight:800}.zoom-tools button.active{background:white;color:var(--navy)}.paper-stage-wrap{border:1px solid #dbe2ee;border-radius:var(--radius);padding:clamp(10px,2vw,22px);background:#e9eef7;overflow:auto;display:flex;justify-content:center;min-height:350px}.paper-stage{position:relative;flex:none}.paper{width:210mm;height:297mm;background:#fff;box-shadow:0 7px 25px #26365726;position:absolute;left:0;top:0;transform:scale(var(--page-scale));transform-origin:top left;padding:14mm;display:flex;flex-direction:column;overflow:hidden;color:#111}.paper.landscape{width:297mm;height:210mm}.paper-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;padding-bottom:6mm;border-bottom:1px solid #d6dbe4;margin-bottom:4mm}.paper-kicker{font-family:Arial,sans-serif;font-size:9pt;letter-spacing:.12em;color:#7b8493;text-transform:uppercase;font-weight:700;margin:0 0 5px}.paper-title{font-size:19pt;line-height:1.25;margin:0;font-weight:700;overflow-wrap:anywhere}.paper-mark{font-family:Arial,sans-serif;font-size:9pt;letter-spacing:.08em;color:#8490a4;font-weight:700;white-space:nowrap}.name-date{display:flex;gap:20px;align-items:center;font-family:Arial,sans-serif;font-size:10pt;font-weight:600;margin-bottom:5mm;color:#3e4757}.line-fill{height:17px;border-bottom:1.5px dashed #959eac;flex:1;min-width:20px}.name-group{display:flex;gap:8px;align-items:center;flex:1}.date-group{display:flex;gap:8px;align-items:center;width:32%}.word-example{font-size:12pt;font-weight:600;color:#535f72;margin:0 0 3mm}.syllable-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:2.4mm;align-items:stretch;justify-items:stretch}.syllable-cell{position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:visible;padding:2mm 0 1mm;text-align:center;line-height:1.13;user-select:none}.syllable-cell.bordered{border:1px dashed #c6cbd5;border-radius:2mm}.syllable-cell .syllable-value{position:relative;z-index:2;white-space:nowrap;font-size:46pt;line-height:1.15;padding-bottom:1mm}.montessori-lines{position:absolute;inset:13% 4% 11%;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}.montessori-lines .outer-line{height:1px;background:#abb8ca}.montessori-lines .middle-band{position:absolute;top:28%;bottom:28%;left:0;right:0;background:#edf0f5a6;border-top:1px dashed #bcc6d4;border-bottom:1px dashed #bcc6d4}.paper-footer{border-top:1px solid #d9dee7;padding-top:2mm;margin-top:3mm;display:flex;justify-content:space-between;gap:10px;font:9pt Arial,sans-serif;color:#737f91}.font-playwrite{font-family:'Playwrite ES','Comic Neue',cursive}.font-andika{font-family:'Andika',Arial,sans-serif}.font-comic{font-family:'Comic Neue',cursive;font-weight:700}.font-fredoka{font-family:'Fredoka',sans-serif}.font-quicksand{font-family:'Quicksand',sans-serif;font-weight:700}.font-arial{font-family:'Arial Rounded MT Bold','Arial',sans-serif}.vowel{color:#bd4c31!important}.consonant{color:#315ab7!important}.practice-panel{display:none}.practice-panel.active{display:block}.practice-shell{border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow);overflow:hidden}.practice-hero{background:linear-gradient(135deg,#1d6d68,#278f80);color:#fff;padding:clamp(18px,3vw,28px);display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.practice-hero h2{font-size:clamp(18px,2vw,25px);margin:0}.practice-hero p{margin:7px 0 0;font-size:12px;color:#d9f2ed;line-height:1.5}.target-card{display:flex;align-items:center;gap:12px;background:#ffffff18;border:1px solid #ffffff45;border-radius:16px;padding:12px 15px;min-width:190px}.target-syllable-big{font-size:clamp(32px,5vw,50px);line-height:1;font-weight:800;letter-spacing:.03em;min-width:44px;text-align:center}.target-label{font-size:10px;text-transform:uppercase;font-weight:800;letter-spacing:.08em;color:#d2eee8}.target-example{font-size:13px;font-weight:700;margin-top:5px}.practice-tools{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#f9fbff}.practice-tools-left,.practice-tools-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.practice-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;padding:14px 18px 0}.stat-card{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px}.stat-card span{display:block;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.stat-card strong{display:block;margin-top:4px;font-size:22px;color:var(--navy)}.stat-card.good strong{color:var(--teal)}.stat-card.error strong{color:#bd4d4d}.progress-wrap{padding:14px 18px 0}.progress-label{display:flex;justify-content:space-between;gap:10px;color:#5b6981;font-size:11px;font-weight:800;margin-bottom:7px}.progress-track{height:8px;border-radius:99px;background:#e6ebf3;overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#259184,#6bc9a1);transition:width .2s}.game-grid{padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:10px}.game-cell{border:1px solid #d7dfec;background:#fff;border-radius:14px;min-height:82px;min-width:0;display:grid;place-items:center;padding:8px 3px;color:#26395d;font-size:clamp(22px,2.4vw,30px);font-weight:800;touch-action:manipulation}.game-cell:hover{border-color:#8ea5e8;background:#f4f6ff}.game-cell.found{background:#e2f7ec;border:2px solid #219568;color:#146748}.game-cell.error{background:#fff0ef;border:2px solid #db6960;animation:shake .25s}.game-cell:disabled{opacity:1;cursor:default}.game-end-note{padding:0 18px 20px;color:#718096;font-size:11px;line-height:1.5}.timer-stat small{display:block;margin-top:3px;color:#65748d;font-size:10px;font-weight:700}.final-speed{font-weight:800;color:#176e64!important;background:#e8f7f2;padding:10px 12px;border-radius:10px}.timer-toggle{background:#eef8f5;padding:6px 8px;border-radius:99px}.toast-region{position:fixed;bottom:16px;right:16px;z-index:100;display:grid;gap:8px;max-width:min(360px,calc(100vw - 32px))}.toast{background:#172747;color:#fff;padding:12px 15px;border-radius:12px;box-shadow:0 8px 25px #18274738;font-size:12px;font-weight:700;animation:toast-in .18s ease-out}.toast.error{background:#a53d3d}.modal-backdrop{position:fixed;inset:0;background:#101d37a8;z-index:80;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.open{display:flex}.modal{max-width:520px;width:100%;max-height:85vh;overflow:auto;background:#fff;border-radius:22px;padding:24px;box-shadow:0 20px 60px #0d193b50}.modal h2{color:var(--navy);margin:0 0 10px;font-size:22px}.modal p,.modal li{color:#55647c;font-size:13px;line-height:1.6}.modal-stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.modal-stat{background:#f2f6fc;padding:13px;border-radius:12px;text-align:center}.modal-stat span{display:block;font-size:10px;color:#738099;font-weight:800;text-transform:uppercase}.modal-stat strong{display:block;font-size:22px;color:var(--navy);margin-top:4px}.modal-actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}.modal-actions .btn{flex:1}.loading{position:fixed;inset:0;z-index:90;background:#14224291;display:none;align-items:center;justify-content:center;padding:16px}.loading.open{display:flex}.loading-card{background:white;border-radius:14px;padding:20px 24px;font-weight:800;font-size:13px;color:var(--navy);box-shadow:var(--shadow)}.small-note{font-size:10px;color:#7a879c;line-height:1.45}.app-footer{text-align:center;color:#75829a;font-size:11px;padding:0 12px 24px}
+@keyframes shake{0%,100%{transform:translateX(0)}35%{transform:translateX(-3px)}70%{transform:translateX(3px)}}@keyframes toast-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1040px){.app-layout{grid-template-columns:minmax(0,1fr);padding-top:14px}.controls-details[open] .settings-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.controls-details[open] .settings-footer{grid-column:1/-1}.paper-stage-wrap{min-height:280px}}
+@media(min-width:1041px){.controls-details>summary{display:none}.controls-details:not([open])>.settings-body{display:grid}.controls-details{position:sticky;top:92px;max-height:calc(100vh - 112px);overflow:auto}.paper-stage-wrap{min-height:560px}}
+@media(max-width:620px){.app-header{flex-direction:column;align-items:flex-start;padding:11px 12px}.header-actions{width:100%}.mode-switch{flex:1}.mode-switch button{flex:1;padding:9px 7px;font-size:11px}.app-layout{padding:11px 9px 28px}.controls-details[open] .settings-body{grid-template-columns:minmax(0,1fr);padding:10px}.field-grid{grid-template-columns:1fr}.button-grid .btn{font-size:10px}.game-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.game-cell{min-height:60px;font-size:20px}}
+@media print{@page{size:A4 portrait;margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important}body *{visibility:hidden!important}.paper,.paper *{visibility:visible!important}.paper{position:absolute!important;left:0!important;top:0!important;transform:none!important;box-shadow:none!important;margin:0!important;border:0!important;width:210mm!important;height:297mm!important}.paper.landscape{width:297mm!important;height:210mm!important}.no-print,.app-header,.controls,.workspace-toolbar,.practice-panel,.toast-region,.modal-backdrop,.app-footer{display:none!important}.app-layout{display:block!important;padding:0!important;margin:0!important}.paper-stage-wrap{display:block!important;position:static!important;padding:0!important;margin:0!important;border:0!important;background:#fff!important;overflow:visible!important}.paper-stage{display:block!important;position:static!important;width:auto!important;height:auto!important}}
+</style>
+</head>
+<body>
+<header class="app-header no-print">
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">🔤</div>
+    <div><h1>Laboratorio de sílabas</h1><p>Lectoescritura · Material imprimible y práctica interactiva</p></div>
+  </div>
+  <div class="header-actions">
+    <div class="mode-switch" role="group" aria-label="Modo de trabajo">
+      <button id="mode-sheet-btn" type="button" aria-pressed="true" onclick="switchMode('sheet')">▤ Ficha imprimible</button>
+      <button id="mode-game-btn" type="button" aria-pressed="false" onclick="switchMode('game')">◉ Practicar</button>
+    </div>
+    <button class="header-button" type="button" onclick="openHelp()">? Guía</button>
+    <button class="header-button" type="button" onclick="resetDefaults()">↺ Reiniciar</button>
+  </div>
+</header>
+
+<div class="app-layout">
+  <aside class="controls no-print">
+    <details class="controls-details" id="controls-details" open>
+      <summary><span>⚙️ Configuración del ejercicio</span><span class="summary-chev">⌄</span></summary>
+      <div class="settings-body">
+        <section class="settings-card">
+          <h3><span class="number-pill">1</span> Elige una práctica</h3>
+          <label class="field"><span class="field-label">Plantillas</span>
+            <select class="preset-select" id="preset-select" onchange="loadPreset(this.value)">
+              <option value="">Seleccionar plantilla…</option>
+              <option value="pa-ba">PA · BA / DA / QA</option>
+              <option value="pe-qe">PE · QE / BE / DE</option>
+              <option value="bi-qi">BI · QI / DI / PI</option>
+              <option value="directas-p">PA · PE / PI / PO / PU</option>
+              <option value="directas-m">MA · ME / MI / MO / MU</option>
+              <option value="directas-l">LA · LE / LI / LO / LU</option>
+              <option value="inversas-a">AP · EP / IP / OP / UP</option>
+              <option value="trabadas-pl">PLA · BLA / FLA / GLA / CLA</option>
+              <option value="trabadas-tr">TRA · DRA / FRA / CRA / BRA</option>
+              <option value="mezcla-lectora">PA · PE / LA / PO / MA / SA</option>
+            </select>
+          </label>
+        </section>
+        <section class="settings-card">
+          <h3><span class="number-pill">2</span> Sílabas objetivo y distractoras</h3>
+          <div class="field"><label for="target-syllable">Sílaba objetivo</label>
+            <div class="target-input-row"><input id="target-syllable" type="text" maxlength="4" value="pa" autocomplete="off"><button class="mini-button" type="button" onclick="speakTarget()">🔊</button></div>
+          </div>
+          <div class="field" style="margin-top:12px"><label for="word-example">Palabra de ejemplo</label><input id="word-example" type="text" maxlength="30" value="pato"></div>
+          <div class="field" style="margin-top:13px"><label for="distractor-input">Añadir distractora</label>
+            <div class="add-row"><input id="distractor-input" type="text" maxlength="4" placeholder="Ej.: ba"><button class="btn btn-secondary btn-small" type="button" onclick="addDistractor()">＋</button></div>
+          </div>
+          <div id="distractor-chips" class="chips"></div>
+        </section>
+        <section class="settings-card">
+          <h3><span class="number-pill">3</span> Cantidad</h3>
+          <div class="field-grid">
+            <div class="field"><label for="total-count">Total sílabas</label><input id="total-count" type="number" min="10" max="300" value="30"></div>
+            <div class="field"><label for="target-count">Objetivos</label><input id="target-count" type="number" min="1" max="300" value="15"></div>
+            <div class="field"><label for="columns-count">Columnas</label><input id="columns-count" type="number" min="1" max="10" value="5"></div>
+            <div class="field"><label for="font-size">Tamaño</label><input id="font-size" type="number" min="12" max="90" value="34"></div>
+          </div>
+          <div class="overflow-warning" id="overflow-warning"><strong>⚠ Puede no caber.</strong><div id="overflow-msg"></div><button class="btn btn-secondary btn-small" type="button" onclick="autoFitToPage()">✦ Ajustar a A4</button></div>
+        </section>
+        <section class="settings-card">
+          <h3><span class="number-pill">4</span> Diseño</h3>
+          <div class="field"><label for="font-family">Tipografía</label><select id="font-family">
+            <option value="font-andika">Andika</option><option value="font-playwrite">Playwrite</option><option value="font-comic">Comic Neue</option><option value="font-fredoka">Fredoka</option><option value="font-quicksand">Quicksand</option><option value="font-arial">Arial</option>
+          </select></div>
+          <div class="field-grid" style="margin-top:11px">
+            <div class="field"><label for="text-color">Color</label><input id="text-color" type="color" value="#1f2937"></div>
+            <div class="field"><label>Mayúsc/minúsc</label><div class="segmented"><button id="btn-case-lower" class="active" type="button" onclick="setLetterCase('lowercase')">pa</button><button id="btn-case-upper" type="button" onclick="setLetterCase('uppercase')">PA</button></div></div>
+          </div>
+          <div class="field" style="margin-top:12px"><label>Orientación</label><div class="segmented"><button id="btn-orient-portrait" class="active" type="button" onclick="setOrientation('portrait')">↕ Vertical</button><button id="btn-orient-landscape" type="button" onclick="setOrientation('landscape')">↔ Horizontal</button></div></div>
+          <div class="toggle-list" style="margin-top:13px">
+            <label class="toggle"><input type="checkbox" id="show-montessori" checked><span>Pauta Montessori</span></label>
+            <label class="toggle"><input type="checkbox" id="show-cell-borders"><span>Bordes de celda</span></label>
+            <label class="toggle"><input type="checkbox" id="show-footer" checked><span>Pie informativo</span></label>
+            <label class="toggle"><input type="checkbox" id="color-code"><span>Vocales/consonantes en color</span></label>
+            <label class="toggle"><input type="checkbox" id="show-word" checked><span>Mostrar palabra ejemplo</span></label>
+          </div>
+        </section>
+        <section class="settings-card">
+          <h3><span class="number-pill">5</span> Enunciado</h3>
+          <div class="field"><label for="instruction-text">Instrucción</label><input id="instruction-text" type="text" value="Rodea la sílaba [sílaba]." maxlength="140"></div>
+        </section>
+        <div class="settings-footer button-stack">
+          <button class="btn btn-primary btn-block" type="button" onclick="applySettings(true)">⟳ Generar nuevas posiciones</button>
+          <div class="button-grid">
+            <button class="btn btn-outline" type="button" onclick="exportToPDF()">▤ PDF</button>
+            <button class="btn btn-outline" type="button" onclick="exportToJPG()">▧ JPG</button>
+            <button class="btn btn-outline" type="button" onclick="printSheet()">🖨 Imprimir</button>
+          </div>
+          <p class="small-note">PDF/JPG requiere internet. Si falla, usa «Imprimir» y elige «Guardar como PDF».</p>
+        </div>
+      </div>
+    </details>
+  </aside>
+
+  <main class="workspace">
+    <section id="sheet-workspace">
+      <div class="workspace-toolbar no-print">
+        <div class="workspace-title"><h2>Vista previa</h2><p id="page-metrics">30 sílabas · A4 vertical.</p></div>
+        <div class="toolbar-actions"><div class="zoom-tools"><button type="button" onclick="setZoom('auto')" id="zoom-auto" class="active">Ajustar</button><button type="button" onclick="setZoom(.6)" id="zoom-60">60%</button><button type="button" onclick="setZoom(.8)" id="zoom-80">80%</button><button type="button" onclick="setZoom(1)" id="zoom-100">100%</button></div></div>
+      </div>
+      <div class="paper-stage-wrap" id="paper-stage-wrap">
+        <div class="paper-stage" id="paper-stage">
+          <article class="paper" id="a4-sheet" aria-label="Ficha">
+            <header class="paper-header">
+              <div><p class="paper-kicker">Ficha de lectura · Conciencia silábica</p><h2 id="sheet-title" class="paper-title font-andika">Rodea la sílaba pa.</h2></div><div class="paper-mark">LECTOESCRITURA</div>
+            </header>
+            <div class="name-date"><div class="name-group"><span>Nombre:</span><span class="line-fill"></span></div><div class="date-group"><span>Fecha:</span><span class="line-fill"></span></div></div>
+            <p id="sheet-word-example" class="word-example" hidden></p>
+            <div class="syllable-grid" id="syllable-grid"></div>
+            <footer class="paper-footer" id="sheet-footer"><span>Discriminación visual y conciencia silábica</span><span>Infantil / Primaria</span></footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="practice-panel" id="practice-workspace" aria-label="Práctica">
+      <div class="workspace-toolbar no-print"><div class="workspace-title"><h2>Práctica interactiva</h2><p>Busca las sílabas objetivo.</p></div><button class="btn btn-outline btn-small" type="button" onclick="restartGame()">⟳ Nueva ronda</button></div>
+      <div class="practice-shell">
+        <div class="practice-hero">
+          <div><h2 id="practice-instruction">Encuentra todas las sílabas «pa»</h2><p id="practice-guidance">Toca cada sílaba objetivo.</p></div>
+          <div class="target-card"><div class="target-syllable-big" id="game-target-display">pa</div><div><div class="target-label" id="target-label">Sílaba objetivo</div><div class="target-example" id="game-word-example">como en «pato»</div></div></div>
+        </div>
+        <div class="practice-tools">
+          <div class="practice-tools-left"><button class="btn btn-teal btn-small" type="button" onclick="speakTarget()">🔊 Sí​laba</button><button class="btn btn-outline btn-small" type="button" onclick="speakExampleWord()">🗣 Palabra</button></div>
+          <div class="practice-tools-right"><label class="toggle"><input type="checkbox" id="audio-mode"><span>Modo auditivo</span></label><label class="toggle timer-toggle"><input type="checkbox" id="speed-timer"><span>Cronometrar</span></label><button class="btn btn-outline btn-small" type="button" onclick="restartGame()">↻</button></div>
+        </div>
+        <div class="practice-stats" aria-live="polite">
+          <div class="stat-card good"><span>Encontradas</span><strong><span id="score-found">0</span> / <span id="score-total">15</span></strong></div>
+          <div class="stat-card error"><span>Errores</span><strong id="score-errors">0</strong></div>
+          <div class="stat-card"><span>Precisión</span><strong id="score-accuracy">100%</strong></div>
+          <div class="stat-card timer-stat" id="timer-stat" hidden><span>Tiempo</span><strong id="score-time">00:00</strong><small id="score-rate">— obj/min</small></div>
+        </div>
+        <div class="progress-wrap"><div class="progress-label"><span>Progreso</span><span id="progress-text">0 de 15</span></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="progress-track"><div class="progress-fill" id="progress-fill"></div></div></div>
+        <div class="game-grid" id="game-grid"></div>
+        <div class="game-end-note" id="game-end-note">Consejo: invita al alumno a decir la sílaba en voz alta antes de seleccionarla.</div>
+      </div>
+    </section>
+  </main>
+</div>
+<footer class="app-footer no-print">Recurso de apoyo a la lectoescritura.</footer>
+
+<div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeHelp()">
+ <div class="modal"><h2>Guía rápida</h2>
+  <p><strong>1.</strong> Elige sílaba objetivo y distractoras.</p>
+  <p><strong>2.</strong> Ajusta cantidad, tipografía y orientación.</p>
+  <p><strong>3.</strong> Descarga PDF/JPG o imprime. Si falla, usa «Imprimir».</p>
+  <p><strong>4.</strong> Cambia a «Practicar» para trabajar en pantalla.</p>
+  <div class="modal-actions"><button class="btn btn-primary" type="button" onclick="closeHelp()">Entendido</button></div>
+ </div>
+</div>
+<div class="modal-backdrop" id="victory-modal" role="dialog" aria-modal="true">
+ <div class="modal"><h2>¡Ronda completada!</h2><p id="victory-message"></p>
+  <div class="modal-stat-row"><div class="modal-stat"><span>Encontradas</span><strong id="final-found">15/15</strong></div><div class="modal-stat"><span>Errores</span><strong id="final-errors">0</strong></div><div class="modal-stat"><span>Precisión</span><strong id="final-accuracy">100%</strong></div></div>
+  <p id="victory-advice"></p><p id="final-speed" class="final-speed"></p>
+  <div class="modal-actions"><button class="btn btn-teal" type="button" onclick="closeVictory();restartGame()">↻ Repetir</button><button class="btn btn-primary" type="button" onclick="closeVictory();loadNextPreset()">▶ Siguiente</button><button class="btn btn-secondary" type="button" onclick="closeVictory();switchMode('sheet')">Ver ficha</button></div>
+ </div>
+</div>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+<div class="loading" id="loading"><div class="loading-card" id="loading-text">Preparando…</div></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const defaultConfig = () => ({targetSyllable:'pa',wordExample:'pato',distractors:['ba','da','qa'],totalCount:30,targetCount:15,fontSize:34,columnsCount:5,fontFamily:'font-andika',textColor:'#1f2937',letterCase:'lowercase',orientation:'portrait',showMontessori:true,showCellBorders:false,showFooter:true,colorCode:false,showWord:true,instructionText:'Rodea la sílaba [sílaba].'});
+let config = defaultConfig();
+let currentGridData = [];
+let currentMode = 'sheet';
+let currentZoom = 'auto';
+let gameScore = {found:0,errors:0,totalTargets:15,completed:false};
+let gameStartedAt = 0, gameElapsedTimer = null, gameElapsedSeconds = 0;
+let lastPresetKey = 'pa-ba';
+const syllablePresets = {
+ 'pa-ba':{target:'pa',distractors:['ba','da','qa'],word:'pato',columns:5},
+ 'pe-qe':{target:'pe',distractors:['qe','be','de'],word:'pelota',columns:6},
+ 'bi-qi':{target:'bi',distractors:['qi','di','pi'],word:'bigote',columns:6},
+ 'directas-p':{target:'pa',distractors:['pe','pi','po','pu'],word:'pato',columns:5},
+ 'directas-m':{target:'ma',distractors:['me','mi','mo','mu'],word:'mano',columns:5},
+ 'directas-l':{target:'la',distractors:['le','li','lo','lu'],word:'lápiz',columns:5},
+ 'inversas-a':{target:'ap',distractors:['ep','ip','op','up'],word:'apto',columns:5},
+ 'trabadas-pl':{target:'pla',distractors:['bla','fla','gla','cla'],word:'plato',columns:5},
+ 'trabadas-tr':{target:'tra',distractors:['dra','fra','cra','bra'],word:'trapo',columns:5},
+ 'mezcla-lectora':{target:'pa',distractors:['pe','la','po','ma','sa'],word:'pala',columns:6}
+};
+const vowels = 'aeiouáéíóúüAEIOUÁÉÍÓÚÜ';
+const libraryLoads = {};
+
+function loadLibrary(src, globalName){
+  if(window[globalName]) return Promise.resolve(true);
+  if(libraryLoads[globalName]) return libraryLoads[globalName];
+  libraryLoads[globalName] = new Promise(resolve=>{
+    const s=document.createElement('script');s.src=src;s.async=true;
+    s.onload=()=>resolve(!!window[globalName]);
+    s.onerror=()=>resolve(false);
+    document.head.appendChild(s);
+  });
+  return libraryLoads[globalName];
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  bindInputs();
+  renderDistractorChips();
+  applySettings(true, false);
+  const details = $('controls-details');
+  const mobile = window.matchMedia('(max-width: 1040px)');
+  const syncPanel = () => { details.open = !mobile.matches; };
+  syncPanel();
+  mobile.addEventListener?.('change', syncPanel);
+  window.addEventListener('resize', () => { if(currentZoom==='auto') fitPreview(); });
+  $('speed-timer').addEventListener('change', () => { if(currentMode==='game') initGame(false); $('timer-stat').hidden=!$('speed-timer').checked; });
+  $('audio-mode').addEventListener('change', () => {
+    renderGamePrompt();
+    if(currentMode==='game') renderGameGrid();
+    if($('audio-mode').checked) speakTarget();
+  });
+  window.addEventListener('keydown', e => { if(e.key==='Escape'){closeHelp();closeVictory();} });
+});
+
+function bindInputs(){
+  ['target-syllable','word-example','total-count','target-count','columns-count','font-size','font-family','text-color','show-montessori','show-cell-borders','show-footer','color-code','show-word','instruction-text'].forEach(id => {
+    const el = $(id);
+    el.addEventListener('input', () => applySettings(false, false));
+    el.addEventListener('change', () => applySettings(false, false));
+  });
+  $('distractor-input').addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();addDistractor();} });
+  $('target-syllable').addEventListener('input', () => { $('target-syllable').value = $('target-syllable').value.replace(/\s/g,'').slice(0,4); });
+}
+
+function readForm(){
+  const target = $('target-syllable').value.trim().toLocaleLowerCase('es');
+  let total = clampInt($('total-count').value,10,300,30);
+  let targetCount = clampInt($('target-count').value,1,300,15);
+  let cols = clampInt($('columns-count').value,1,10,5);
+  let size = clampInt($('font-size').value,12,90,34);
+  if(targetCount > total){targetCount = total;$('target-count').value=total;}
+  $('total-count').value=total;$('target-count').value=targetCount;$('columns-count').value=cols;$('font-size').value=size;
+  return {target,total,targetCount,cols,size};
+}
+function clampInt(v,mn,mx,fb){const n=Number.parseInt(v,10);return Number.isFinite(n)?Math.max(mn,Math.min(mx,n)):fb;}
+function applySettings(reshuffle=false, showMessage=false){
+  const f=readForm();
+  if(!f.target){showToast('Escribe una sílaba objetivo.',true);return false;}
+  if(!config.distractors.length){showToast('Añade al menos una distractora.',true);return false;}
+  if(config.distractors.some(d=>d.toLocaleLowerCase('es')===f.target)){showToast('La sílaba objetivo no puede ser también distractora.',true);return false;}
+  const oldKey = makeExerciseKey();
+  config.targetSyllable=f.target;
+  config.wordExample=$('word-example').value.trim();
+  config.totalCount=f.total;config.targetCount=f.targetCount;config.columnsCount=f.cols;config.fontSize=f.size;
+  config.fontFamily=$('font-family').value;config.textColor=$('text-color').value;
+  config.showMontessori=$('show-montessori').checked;config.showCellBorders=$('show-cell-borders').checked;
+  config.showFooter=$('show-footer').checked;config.colorCode=$('color-code').checked;
+  config.showWord=$('show-word').checked;config.instructionText=$('instruction-text').value;
+  const newKey=makeExerciseKey();
+  if(reshuffle || oldKey!==newKey || currentGridData.length!==config.totalCount) generateData();
+  renderSheet();
+  renderGamePrompt();
+  if(currentMode==='game' && (reshuffle || oldKey!==newKey)) initGame(false);
+  checkA4Overflow();fitPreview();
+  if(showMessage) showToast('Ejercicio actualizado.');
+  return true;
+}
+function makeExerciseKey(){return JSON.stringify({t:config.targetSyllable,n:config.totalCount,c:config.targetCount,d:config.distractors,c2:config.letterCase});}
+function formatSyllable(s){return config.letterCase==='uppercase'?s.toLocaleUpperCase('es'):s.toLocaleLowerCase('es');}
+function renderDistractorChips(){
+  const c=$('distractor-chips');c.replaceChildren();
+  config.distractors.forEach((d,i)=>{
+    const chip=document.createElement('span');chip.className='chip';
+    chip.appendChild(document.createTextNode(formatSyllable(d)));
+    const btn=document.createElement('button');btn.type='button';btn.textContent='×';btn.setAttribute('aria-label',`Eliminar ${d}`);
+    btn.addEventListener('click',()=>removeDistractor(i));
+    chip.appendChild(btn);c.appendChild(chip);
+  });
+}
+function addDistractor(){
+  const input=$('distractor-input');const v=input.value.trim().toLocaleLowerCase('es').replace(/\s/g,'');
+  if(!v){showToast('Escribe una sílaba.',true);return;}
+  if(v.length>4){showToast('Máximo 4 caracteres.',true);return;}
+  if(v===$('target-syllable').value.trim().toLocaleLowerCase('es')){showToast('Esa es la sílaba objetivo.',true);return;}
+  if(config.distractors.includes(v)){showToast('Ya está en la lista.',true);return;}
+  if(config.distractors.length>=10){showToast('Máximo 10 distractoras.',true);return;}
+  config.distractors.push(v);input.value='';renderDistractorChips();applySettings(true);
+}
+function removeDistractor(i){
+  if(config.distractors.length<=1){showToast('Debe quedar al menos una.',true);return;}
+  config.distractors.splice(i,1);renderDistractorChips();applySettings(true);
+}
+function setLetterCase(v){
+  config.letterCase=v;
+  $('btn-case-lower').classList.toggle('active',v==='lowercase');
+  $('btn-case-upper').classList.toggle('active',v==='uppercase');
+  renderDistractorChips();renderSheet();renderGamePrompt();
+  if(currentMode==='game') renderGameGrid();
+}
+function setOrientation(v){
+  config.orientation=v;
+  $('btn-orient-portrait').classList.toggle('active',v==='portrait');
+  $('btn-orient-landscape').classList.toggle('active',v==='landscape');
+  renderSheet();fitPreview();updatePrintOrientation();checkA4Overflow();
+}
+function loadPreset(key){
+  if(!key) return;
+  const p=syllablePresets[key];if(!p) return;
+  lastPresetKey=key;
+  $('target-syllable').value=p.target;
+  $('word-example').value=p.word;
+  $('columns-count').value=p.columns;
+  config.distractors=[...p.distractors];
+  renderDistractorChips();applySettings(true);
+  $('preset-select').value='';
+  showToast('Plantilla cargada.');
+}
+function resetDefaults(){
+  config=defaultConfig();
+  $('target-syllable').value=config.targetSyllable;
+  $('word-example').value=config.wordExample;
+  $('total-count').value=config.totalCount;
+  $('target-count').value=config.targetCount;
+  $('font-size').value=config.fontSize;
+  $('columns-count').value=config.columnsCount;
+  $('font-family').value=config.fontFamily;
+  $('text-color').value=config.textColor;
+  $('show-montessori').checked=config.showMontessori;
+  $('show-cell-borders').checked=config.showCellBorders;
+  $('show-footer').checked=config.showFooter;
+  $('color-code').checked=config.colorCode;
+  $('show-word').checked=config.showWord;
+  $('instruction-text').value=config.instructionText;
+  $('audio-mode').checked=false;
+  setLetterCase('lowercase');setOrientation('portrait');
+  renderDistractorChips();applySettings(true);
+  showToast('Configuración restaurada.');
+}
+function generateData(){
+  const total=config.totalCount,tCount=Math.min(config.targetCount,total);
+  const idx=Array.from({length:total},(_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+  const targets=new Set(idx.slice(0,tCount));
+  currentGridData=Array.from({length:total},(_,i)=>({
+    syllable:targets.has(i)?config.targetSyllable:config.distractors[Math.floor(Math.random()*config.distractors.length)],
+    isTarget:targets.has(i),found:false,error:false
+  }));
+}
+function syllableHTML(s){
+  const d=formatSyllable(s);
+  if(!config.colorCode) return escapeHTML(d);
+  let out='';
+  for(const ch of d){out+=`<span class="${vowels.includes(ch)?'vowel':'consonant'}">${escapeHTML(ch)}</span>`;}
+  return out;
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function appendInstruction(c,text,target){
+  c.replaceChildren();
+  const str=String(text||'Rodea la sílaba [sílaba].');
+  const regex=/\[sílaba\]|\[target\]/gi;
+  let last=0,match;
+  while((match=regex.exec(str))!==null){
+    c.appendChild(document.createTextNode(str.slice(last,match.index)));
+    const sp=document.createElement('span');
+    sp.style.textDecoration='underline';
+    sp.style.textDecorationColor='#5874cf';
+    sp.style.fontWeight='800';
+    sp.textContent=formatSyllable(target);
+    c.appendChild(sp);
+    last=regex.lastIndex;
+  }
+  c.appendChild(document.createTextNode(str.slice(last)));
+}
+function appendExampleWord(c,word,target){
+  c.replaceChildren();
+  if(!word) return;
+  const lower=word.toLocaleLowerCase('es');
+  const match=lower.indexOf(target.toLocaleLowerCase('es'));
+  if(match<0){c.textContent=`Palabra de ejemplo: ${word}`;return;}
+  c.appendChild(document.createTextNode('Palabra de ejemplo: '));
+  c.appendChild(document.createTextNode(word.slice(0,match)));
+  const strong=document.createElement('strong');
+  strong.textContent=word.slice(match,match+target.length);
+  strong.style.color='#315ab7';
+  c.appendChild(strong);
+  c.appendChild(document.createTextNode(word.slice(match+target.length)));
+}
+function renderSheet(){
+  const sheet=$('a4-sheet');
+  sheet.classList.toggle('landscape',config.orientation==='landscape');
+  $('sheet-title').className=`paper-title ${config.fontFamily}`;
+  appendInstruction($('sheet-title'),config.instructionText,config.targetSyllable);
+  const showW=config.showWord && !!config.wordExample;
+  $('sheet-word-example').hidden=!showW;
+  if(showW) appendExampleWord($('sheet-word-example'),config.wordExample,config.targetSyllable);
+  $('sheet-footer').style.display=config.showFooter?'flex':'none';
+  const grid=$('syllable-grid');
+  grid.replaceChildren();
+  grid.style.gridTemplateColumns=`repeat(${config.columnsCount},minmax(0,1fr))`;
+  const rows=Math.ceil(config.totalCount/config.columnsCount);
+  $('page-metrics').textContent=`${config.totalCount} sílabas · ${config.columnsCount} columnas × ${rows} filas · A4 ${config.orientation==='landscape'?'horizontal':'vertical'}.`;
+  const fs=`${config.fontSize}pt`;
+  currentGridData.forEach(item=>{
+    const cell=document.createElement('div');
+    cell.className=`syllable-cell ${config.showCellBorders?'bordered':''} ${config.fontFamily}`;
+    if(config.showMontessori){
+      const g=document.createElement('div');g.className='montessori-lines';
+      g.innerHTML='<span class="outer-line"></span><span class="middle-band"></span><span class="outer-line"></span>';
+      cell.appendChild(g);
+    }
+    const val=document.createElement('span');
+    val.className='syllable-value';
+    val.style.fontSize=fs;
+    val.style.color=config.colorCode?'inherit':config.textColor;
+    val.innerHTML=syllableHTML(item.syllable);
+    cell.appendChild(val);
+    grid.appendChild(cell);
+  });
+}
+function checkA4Overflow(){
+  const rows=Math.ceil(config.totalCount/config.columnsCount);
+  const pageUsable=config.orientation==='landscape'?115:230;
+  const need=rows*((config.fontSize*.3528*1.35)+3.5);
+  const w=$('overflow-warning');
+  if(need>pageUsable){w.classList.add('visible');$('overflow-msg').textContent=`Estimación: ${Math.round(need)}mm para ${rows} filas (útil ~${pageUsable}mm).`;}
+  else w.classList.remove('visible');
+}
+function autoFitToPage(){
+  const rows=Math.ceil(config.totalCount/config.columnsCount);
+  const avail=config.orientation==='landscape'?112:224;
+  const size=clampInt(Math.floor((avail/rows-3.5)/(.3528*1.35)),12,90,20);
+  $('font-size').value=size;applySettings(false);
+  showToast(`Tamaño ajustado a ${size}pt.`);
+}
+function fitPreview(){
+  if(!$('paper-stage-wrap')) return;
+  const wrap=$('paper-stage-wrap'), stage=$('paper-stage'), sheet=$('a4-sheet');
+  const wMm=config.orientation==='landscape'?297:210, hMm=config.orientation==='landscape'?210:297;
+  const nW=wMm*96/25.4, nH=hMm*96/25.4;
+  const avail=Math.max(230,wrap.clientWidth-(parseFloat(getComputedStyle(wrap).paddingLeft)||0)-(parseFloat(getComputedStyle(wrap).paddingRight)||0)-4);
+  let scale=currentZoom==='auto'?Math.min(1,avail/nW):Number(currentZoom);
+  if(!Number.isFinite(scale)||scale<=0) scale=1;
+  scale=Math.max(.24,Math.min(1,scale));
+  sheet.style.setProperty('--page-scale',scale);
+  sheet.style.transform=`scale(${scale})`;
+  stage.style.width=`${nW*scale}px`;
+  stage.style.height=`${nH*scale}px`;
+  ['auto','0.6','0.8','1'].forEach(z=>{
+    const id=z==='auto'?'zoom-auto':z==='0.6'?'zoom-60':z==='0.8'?'zoom-80':'zoom-100';
+    $(id).classList.toggle('active',String(currentZoom)===z);
+  });
+}
+function setZoom(v){currentZoom=v;fitPreview();}
+function updatePrintOrientation(){
+  let tag=$('dynamic-print-style');
+  if(!tag){tag=document.createElement('style');tag.id='dynamic-print-style';document.head.appendChild(tag);}
+  tag.textContent=`@media print{@page{size:A4 ${config.orientation==='landscape'?'landscape':'portrait'};margin:0}}`;
+}
+function switchMode(mode){
+  currentMode=mode;
+  const isSheet=mode==='sheet';
+  if(isSheet) stopGameTimer();
+  $('sheet-workspace').style.display=isSheet?'block':'none';
+  $('practice-workspace').classList.toggle('active',!isSheet);
+  $('mode-sheet-btn').setAttribute('aria-pressed',String(isSheet));
+  $('mode-game-btn').setAttribute('aria-pressed',String(!isSheet));
+  if(!isSheet){initGame(false);renderPracticePrompt();}
+  else fitPreview();
+  if(window.matchMedia('(max-width: 1040px)').matches) $('controls-details').open=false;
+}
+function stopGameTimer(){if(gameElapsedTimer){clearInterval(gameElapsedTimer);gameElapsedTimer=null;}}
+function initGame(shuffle=true){
+  stopGameTimer();
+  if(shuffle || !currentGridData.length) generateData();
+  currentGridData.forEach(i=>{i.found=false;i.error=false;});
+  gameScore={found:0,errors:0,totalTargets:config.targetCount,completed:false};
+  gameStartedAt=Date.now();gameElapsedSeconds=0;
+  updateGameScoreDisplay();renderPracticePrompt();renderGameGrid();
+  if($('speed-timer').checked){
+    $('timer-stat').hidden=false;
+    gameElapsedTimer=setInterval(()=>{
+      if(!gameScore.completed){
+        gameElapsedSeconds=Math.floor((Date.now()-gameStartedAt)/1000);
+        updateTimerDisplay();
+      }
+    },250);
+  } else {
+    $('timer-stat').hidden=true;
+  }
+}
+function restartGame(){closeVictory();initGame(true);showToast('Ronda reiniciada.');}
+function loadNextPreset(){
+  const keys=Object.keys(syllablePresets);
+  const i=keys.indexOf(lastPresetKey);
+  const next=keys[(i+1+keys.length)%keys.length];
+  $('preset-select').value=next;
+  loadPreset(next);
+  switchMode('game');
+}
+function updateTimerDisplay(){
+  const s=Math.max(0,gameElapsedSeconds);
+  const mm=String(Math.floor(s/60)).padStart(2,'0');
+  const ss=String(s%60).padStart(2,'0');
+  if($('score-time')) $('score-time').textContent=`${mm}:${ss}`;
+  const rate=s>0?Math.round(gameScore.found/(s/60)):0;
+  if($('score-rate')) $('score-rate').textContent=`${rate} obj/min`;
+}
+function renderGamePrompt(){
+  const disp=formatSyllable(config.targetSyllable);
+  $('practice-instruction').textContent=`Encuentra todas las sílabas «${disp}»`;
+  $('game-target-display').textContent=$('audio-mode').checked?'?':disp;
+  $('target-label').textContent=$('audio-mode').checked?'Escucha y recuerda':'Sílaba objetivo';
+  $('practice-guidance').textContent=$('audio-mode').checked?'La sílaba escrita está oculta.':'Toca cada sílaba objetivo.';
+  $('game-word-example').textContent=config.showWord&&config.wordExample?`como en «${config.wordExample}»`:'';
+  $('game-word-example').style.display=(config.showWord&&config.wordExample)?'block':'none';
+}
+function renderPracticePrompt(){renderGamePrompt();}
+function renderGameGrid(){
+  const grid=$('game-grid');grid.replaceChildren();
+  currentGridData.forEach((item,i)=>{
+    const cell=document.createElement('button');
+    cell.type='button';cell.className='game-cell';
+    cell.textContent=formatSyllable(item.syllable);
+    cell.setAttribute('aria-label',`Sílaba ${i+1}: ${formatSyllable(item.syllable)}`);
+    if(config.colorCode) cell.innerHTML=syllableHTML(item.syllable);
+    if(item.found){cell.classList.add('found');cell.disabled=true;}
+    cell.addEventListener('click',()=>handleCellClick(i,cell));
+    grid.appendChild(cell);
+  });
+  updateGameScoreDisplay();
+}
+function handleCellClick(index,cell){
+  if(gameScore.completed) return;
+  const item=currentGridData[index];
+  if(!item || item.found) return;
+  if(item.syllable.toLocaleLowerCase('es')===config.targetSyllable.toLocaleLowerCase('es')){
+    item.found=true;gameScore.found++;
+    cell.classList.add('found');cell.disabled=true;
+    cell.innerHTML=config.colorCode?syllableHTML(item.syllable):escapeHTML(formatSyllable(item.syllable));
+    playFeedback('good');
+    if(gameScore.found>=gameScore.totalTargets) triggerVictory();
+  } else {
+    gameScore.errors++;
+    cell.classList.add('error');
+    playFeedback('try');
+    setTimeout(()=>cell.classList.remove('error'),330);
+    showToast('No es esa.',false);
+  }
+  updateGameScoreDisplay();
+}
+function updateGameScoreDisplay(){
+  $('score-found').textContent=gameScore.found;
+  $('score-total').textContent=gameScore.totalTargets;
+  $('score-errors').textContent=gameScore.errors;
+  const att=gameScore.found+gameScore.errors;
+  const acc=att?Math.round(gameScore.found/att*100):100;
+  $('score-accuracy').textContent=`${acc}%`;
+  if($('speed-timer').checked) updateTimerDisplay();
+  $('progress-text').textContent=`${gameScore.found} de ${gameScore.totalTargets}`;
+  $('progress-fill').style.width=`${gameScore.totalTargets?gameScore.found/gameScore.totalTargets*100:0}%`;
+  $('progress-track').setAttribute('aria-valuenow',String(gameScore.found));
+}
+function triggerVictory(){
+  gameScore.completed=true;
+  gameElapsedSeconds=Math.floor((Date.now()-gameStartedAt)/1000);
+  stopGameTimer();updateGameScoreDisplay();
+  const att=gameScore.found+gameScore.errors;
+  const acc=att?Math.round(gameScore.found/att*100):100;
+  $('final-found').textContent=`${gameScore.found}/${gameScore.totalTargets}`;
+  $('final-errors').textContent=gameScore.errors;
+  $('final-accuracy').textContent=`${acc}%`;
+  $('victory-message').textContent=`¡Has encontrado las ${gameScore.totalTargets} apariciones de «${formatSyllable(config.targetSyllable)}»!`;
+  $('victory-advice').textContent=gameScore.errors===0?'Sin errores. ¡Excelente precisión!':'Cada intento ayuda a aprender.';
+  $('final-speed').textContent=$('speed-timer').checked?`Tiempo: ${$('score-time').textContent} · ${$('score-rate').textContent}`:'';
+  $('final-speed').hidden=!$('speed-timer').checked;
+  $('victory-modal').classList.add('open');
+}
+function closeVictory(){$('victory-modal').classList.remove('open');}
+function playFeedback(type){
+  try {
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C) return;
+    const ctx=new C();const osc=ctx.createOscillator();const gain=ctx.createGain();
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.frequency.value=type==='good'?740:220;
+    osc.type='sine';gain.gain.value=.035;
+    osc.start();osc.stop(ctx.currentTime+(type==='good'?.09:.07));
+    osc.onended=()=>ctx.close();
+  } catch(e){}
+}
+function speakText(text,rate=.78){
+  if(!text){showToast('No hay texto.',true);return;}
+  if(!('speechSynthesis'in window)){showToast('Este navegador no tiene síntesis de voz.',true);return;}
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(String(text));
+  u.lang='es-ES';u.rate=rate;u.pitch=1;
+  const voices=window.speechSynthesis.getVoices();
+  const es=voices.find(v=>/^es(-|_)/i.test(v.lang)&&/Spain|España/i.test(v.name+v.lang))||voices.find(v=>/^es(-|_)/i.test(v.lang));
+  if(es) u.voice=es;
+  u.onerror=()=>showToast('No se pudo reproducir la voz.',true);
+  window.speechSynthesis.speak(u);
+}
+function speakTarget(){speakText(config.targetSyllable,.72);}
+function speakExampleWord(){config.wordExample?speakText(config.wordExample,.82):showToast('Añade una palabra de ejemplo.',true);}
+function showToast(msg,isErr=false){
+  const t=document.createElement('div');
+  t.className=`toast${isErr?' error':''}`;
+  t.textContent=msg;
+  $('toast-region').appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+function openHelp(){$('help-modal').classList.add('open');}
+function closeHelp(){$('help-modal').classList.remove('open');}
+function showLoading(t){$('loading-text').textContent=t;$('loading').classList.add('open');}
+function hideLoading(){$('loading').classList.remove('open');}
+
+/* ============================================================
+   EXPORTACIÓN PDF/JPG — usa html2canvas + jsPDF directamente
+   ============================================================ */
+function isCanvasBlank(canvas){
+  try {
+    const ctx=canvas.getContext('2d');
+    const w=canvas.width,h=canvas.height;
+    const sx=Math.max(1,Math.floor(w/40)),sy=Math.max(1,Math.floor(h/40));
+    for(let y=0;y<h;y+=sy){
+      for(let x=0;x<w;x+=sx){
+        const d=ctx.getImageData(x,y,1,1).data;
+        if(d[3]>10 && (d[0]<245||d[1]<245||d[2]<245)) return false;
+      }
+    }
+    return true;
+  } catch(e){ return false; }
+}
+
+async function _captureSheetForExport(){
+  const sheet=$('a4-sheet');
+  const stage=$('paper-stage');
+  const wrap=$('paper-stage-wrap');
+  const isLandscape=config.orientation==='landscape';
+  const widthMm=isLandscape?297:210;
+  const heightMm=isLandscape?210:297;
+
+  // Guardar estado
+  const saved={
+    transform: sheet.style.transform,
+    scale: sheet.style.getPropertyValue('--page-scale'),
+    stageW: stage.style.width,
+    stageH: stage.style.height,
+    wrapOverflow: wrap.style.overflow,
+    scrollX: window.scrollX,
+    scrollY: window.scrollY
+  };
+
+  window.scrollTo(0,0);
+
+  // Forzar 1:1 y quitar recortes
+  sheet.style.transform='none';
+  sheet.style.setProperty('--page-scale','1');
+  stage.style.width=widthMm+'mm';
+  stage.style.height=heightMm+'mm';
+  wrap.style.overflow='visible';
+
+  // Asegurar que el paper es exactamente A4 en la orientación correcta
+  sheet.style.width=widthMm+'mm';
+  sheet.style.height=heightMm+'mm';
+
+  try { await document.fonts.ready; } catch(e){}
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  void sheet.getBoundingClientRect();
+
+  return {saved, sheet, stage, wrap, widthMm, heightMm};
+}
+
+function _restoreSheetAfterExport(state){
+  const {saved,sheet,stage,wrap}=state;
+  sheet.style.transform=saved.transform;
+  if(saved.scale) sheet.style.setProperty('--page-scale',saved.scale);
+  else sheet.style.removeProperty('--page-scale');
+  stage.style.width=saved.stageW;
+  stage.style.height=saved.stageH;
+  wrap.style.overflow=saved.wrapOverflow;
+  sheet.style.width='';
+  sheet.style.height='';
+  window.scrollTo(saved.scrollX, saved.scrollY);
+  fitPreview();
+}
+
+async function exportToPDF(){
+  if(currentMode!=='sheet') switchMode('sheet');
+  showLoading('Preparando PDF…');
+
+  const [okC, okP] = await Promise.all([
+    loadLibrary('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','html2canvas'),
+    loadLibrary('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','jspdf')
+  ]);
+  const JsPDF=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
+  if(!okC||!window.html2canvas||!okP||!JsPDF){
+    hideLoading();
+    showToast('No se pudo cargar la librería. Abriendo impresión…',true);
+    setTimeout(()=>window.print(),100);
+    return;
+  }
+
+  const isLandscape=config.orientation==='landscape';
+  const state=await _captureSheetForExport();
+
+  try {
+    const canvas=await window.html2canvas(state.sheet,{
+      scale:2,
+      useCORS:true,
+      backgroundColor:'#ffffff',
+      logging:false,
+      width:state.sheet.scrollWidth,
+      height:state.sheet.scrollHeight,
+      windowWidth:state.sheet.scrollWidth,
+      windowHeight:state.sheet.scrollHeight
+    });
+
+    if(isCanvasBlank(canvas)) throw new Error('Blank canvas detected');
+
+    const pdf=new JsPDF({
+      orientation: isLandscape?'landscape':'portrait',
+      unit:'mm',
+      format:'a4'
+    });
+    pdf.addImage(canvas.toDataURL('image/jpeg',0.95),'JPEG',0,0,state.widthMm,state.heightMm);
+    pdf.save(`ficha-silabas-${config.targetSyllable}-${new Date().toISOString().slice(0,10)}.pdf`);
+    showToast('PDF generado correctamente.');
+  } catch(e){
+    console.error('PDF error:',e);
+    showToast('No se pudo generar el PDF. Abriendo diálogo de impresión…',true);
+    setTimeout(()=>window.print(),400);
+  } finally {
+    _restoreSheetAfterExport(state);
+    hideLoading();
+  }
+}
+
+async function exportToJPG(){
+  if(currentMode!=='sheet') switchMode('sheet');
+  showLoading('Preparando imagen…');
+
+  const okC=await loadLibrary('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','html2canvas');
+  if(!okC||!window.html2canvas){
+    hideLoading();
+    showToast('No se pudo cargar la librería.',true);
+    return;
+  }
+
+  const state=await _captureSheetForExport();
+
+  try {
+    const canvas=await window.html2canvas(state.sheet,{
+      scale:2,
+      useCORS:true,
+      backgroundColor:'#ffffff',
+      logging:false,
+      width:state.sheet.scrollWidth,
+      height:state.sheet.scrollHeight,
+      windowWidth:state.sheet.scrollWidth,
+      windowHeight:state.sheet.scrollHeight
+    });
+
+    if(isCanvasBlank(canvas)) throw new Error('Blank canvas');
+
+    const link=document.createElement('a');
+    link.download=`ficha-silabas-${config.targetSyllable}-${new Date().toISOString().slice(0,10)}.jpg`;
+    link.href=canvas.toDataURL('image/jpeg',0.96);
+    link.click();
+    showToast('Imagen JPG descargada.');
+  } catch(e){
+    console.error('JPG error:',e);
+    showToast('No se pudo crear la imagen.',true);
+  } finally {
+    _restoreSheetAfterExport(state);
+    hideLoading();
+  }
+}
+
+function printSheet(){
+  if(currentMode!=='sheet') switchMode('sheet');
+  updatePrintOrientation();
+  window.print();
+}
+</script>
+</body>
+</html>

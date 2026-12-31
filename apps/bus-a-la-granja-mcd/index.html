@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La parada de los buses — Excursión a la granja escuela (MCD)</title>
+<style>
+  :root{
+    --azul:#4aa8e0; --azul-osc:#1f6fa8; --rojo:#e85d5d; --amarillo:#ffd94d;
+    --verde:#6fce6f; --fondo:#eaf6ff; --tinta:#22405c; --morado:#9b59b6;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; font-family:"Comic Sans MS","Segoe UI",sans-serif;
+    background:var(--fondo); color:var(--tinta); min-height:100vh; }
+  button{ font-family:inherit; cursor:pointer; border:none; }
+
+  /* ---------- Barra superior ---------- */
+  #barra{ display:flex; justify-content:space-between; align-items:center;
+    padding:10px 14px; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.08);
+    position:sticky; top:0; z-index:50; }
+  #barra .grupo{ display:flex; gap:10px; align-items:center; }
+  .btn-redondo{ width:64px; height:64px; border-radius:50%; font-size:30px;
+    background:var(--amarillo); box-shadow:0 4px 0 #d9b400; display:flex;
+    align-items:center; justify-content:center; transition:transform .1s; }
+  .btn-redondo:active{ transform:scale(.92); }
+  #estrellas{ font-size:26px; letter-spacing:2px; }
+
+  /* ---------- Pantallas ---------- */
+  .pantalla{ display:none; padding:clamp(8px,3vw,18px); max-width:980px; margin:0 auto;
+    text-align:center; animation:aparecer .5s ease; }
+  .pantalla.activa{ display:block; }
+  @keyframes aparecer{ from{opacity:0; transform:translateY(14px);} to{opacity:1;} }
+
+  h1{ font-size:clamp(28px,5vw,46px); margin:12px 0 6px; color:var(--azul-osc); }
+  h2{ font-size:clamp(22px,4vw,32px); color:var(--azul-osc); }
+  .frase{ font-size:clamp(18px,3vw,26px); background:#fff; border-radius:18px;
+    padding:12px 18px; display:inline-flex; align-items:center; gap:12px;
+    box-shadow:0 3px 8px rgba(0,0,0,.08); margin:10px 0 20px; }
+  .frase img{ width:54px; height:54px; object-fit:contain; }
+
+  .btn-grande{ font-size:clamp(20px,3.5vw,30px); padding:18px 40px; border-radius:24px;
+    background:var(--verde); color:#fff; box-shadow:0 6px 0 #4da24d;
+    display:inline-flex; align-items:center; gap:14px; min-height:64px; transition:transform .1s; }
+  .btn-grande:active{ transform:translateY(4px); box-shadow:0 2px 0 #4da24d; }
+  .btn-grande img{ width:44px; height:44px; }
+
+  .bus-gigante{ font-size:120px; animation:balanceo 2s ease-in-out infinite; }
+  @keyframes balanceo{ 0%,100%{transform:rotate(-3deg);} 50%{transform:rotate(3deg);} }
+  .granja-emojis{ font-size:clamp(34px,7vw,52px); letter-spacing:6px; margin-top:4px;
+    animation:aparecer .8s ease; }
+
+  /* ---------- Elección de buses ---------- */
+  #tarjetas{ display:flex; flex-wrap:wrap; justify-content:center; gap:18px; margin:18px 0; }
+  .tarjeta{ width:170px; min-height:180px; border-radius:22px; background:#fff;
+    box-shadow:0 5px 0 rgba(0,0,0,.12); padding:14px; display:flex; flex-direction:column;
+    align-items:center; gap:6px; font-size:22px; transition:transform .15s; }
+  .tarjeta:hover{ transform:translateY(-6px); }
+  .tarjeta.elegida{ outline:6px solid var(--amarillo); }
+  .tarjeta .num{ font-size:40px; font-weight:bold; color:var(--azul-osc); line-height:1; }
+  .tarjeta .sub{ font-size:18px; color:#5a7990; }
+  .tarjeta .bus-svg{ width:80px; height:52px; }
+
+  /* ---------- Pantalla divisores ---------- */
+  /* Las dos columnas (Bus A y Bus B) van SIEMPRE lado a lado, incluso en
+     móvil: usamos flex-wrap:nowrap y min-width:0 para que encojan juntas. */
+  #divisores-layout{ display:flex; gap:clamp(6px,2vw,24px); align-items:flex-start;
+    justify-content:center; flex-wrap:nowrap; margin:16px 0; max-width:100%; }
+  .columna-divisores{ display:flex; flex-direction:column; align-items:center; gap:8px;
+    flex:1 1 0; min-width:0; max-width:50%; }
+  .bus-preview{ background:#fff; border-radius:14px; padding:8px 10px; display:flex;
+    flex-direction:column; align-items:center; gap:3px; box-shadow:0 3px 8px rgba(0,0,0,.08);
+    width:100%; }
+  .bus-preview .preview-bus{ width:clamp(54px,16vw,84px); height:auto; }
+  .bus-preview .preview-bus .bus-svg{ width:100%; height:auto; }
+  .bus-preview .preview-nom{ font-size:clamp(14px,3.5vw,22px); font-weight:bold; color:var(--tinta); }
+  .bus-preview .preview-info{ font-size:clamp(11px,2.8vw,17px); color:#5a7990; font-weight:bold; }
+  .lista-divisores{ display:flex; flex-direction:column; gap:4px; align-items:center; width:100%; }
+  .num-divisor{ width:100%; min-height:clamp(34px,9vw,46px); border-radius:10px; background:#eef4fa;
+    display:flex; align-items:center; justify-content:center; font-weight:bold;
+    font-size:clamp(15px,4vw,24px); box-shadow:0 3px 0 rgba(0,0,0,.12);
+    transition:transform .1s; padding:4px; color:var(--tinta); }
+  .num-divisor:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.12); }
+  .num-divisor.div-a{ background:var(--rojo); color:#fff; }
+  .num-divisor.div-b{ background:var(--azul); color:#fff; }
+  .num-divisor.comun{ background:var(--morado); color:#fff; }
+  .num-divisor.mcd{ outline:4px solid var(--amarillo); outline-offset:2px; }
+  .num-divisor.ganadora{ background:var(--amarillo) !important; color:var(--tinta) !important;
+    font-size:1.35em; animation:latir 1s infinite; }
+  .num-divisor.fallada{ animation:sacudida .4s; }
+  @keyframes sacudida{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+  @keyframes latir{ 0%,100%{ box-shadow:0 0 0 0 rgba(255,200,0,.8);} 50%{ box-shadow:0 0 0 14px rgba(255,200,0,0);} }
+
+  #leyenda{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+    font-size:16px; margin:14px 0 6px; }
+  .leyenda-item{ display:inline-flex; align-items:center; gap:6px; background:#fff;
+    padding:6px 12px; border-radius:10px; box-shadow:0 2px 0 rgba(0,0,0,.08); }
+  .leyenda-item .cuadro{ width:18px; height:18px; border-radius:4px; display:inline-block; }
+
+  /* ---------- Mensaje ---------- */
+  #mensaje{ min-height:64px; font-size:clamp(20px,3.5vw,30px); font-weight:bold;
+    display:flex; align-items:center; justify-content:center; gap:12px; margin-top:14px; flex-wrap:wrap; }
+  #mensaje img{ width:56px; height:56px; }
+  .estrella-pop{ font-size:80px; animation:pop .6s ease; display:inline-block; }
+  @keyframes pop{ 0%{transform:scale(0) rotate(-40deg);} 70%{transform:scale(1.3);} 100%{transform:scale(1);} }
+
+  /* ---------- Reparto ---------- */
+  #pantalla-reparto{ max-width:1100px; }
+  .reparto-bus{ background:#fff; border-radius:18px; padding:16px; margin:14px 0;
+    box-shadow:0 4px 0 rgba(0,0,0,.1); }
+  .reparto-bus-cabecera{ display:flex; align-items:center; gap:14px; justify-content:center;
+    margin-bottom:14px; flex-wrap:wrap; }
+  .reparto-bus-cabecera .bus-svg{ width:72px; height:47px; }
+  .reparto-bus-cabecera .info{ text-align:left; }
+  .reparto-bus-cabecera h3{ margin:0; font-size:clamp(18px,2.5vw,24px); color:var(--azul-osc); }
+  .reparto-bus-cabecera p{ margin:2px 0 0; font-size:clamp(14px,2vw,18px); color:#5a7990; font-weight:bold; }
+  .reparto-grupos{ display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+  .reparto-grupo{ display:flex; flex-wrap:wrap; gap:3px; padding:10px 12px; border-radius:14px;
+    background:#f0f7ff; box-shadow:0 3px 0 rgba(0,0,0,.1); align-items:center; max-width:100%;
+    animation:aparecer .4s ease backwards; }
+  .reparto-grupo.grupo-a{ background:#ffe5e5; }
+  .reparto-grupo.grupo-b{ background:#e0f0ff; }
+  .pasajero{ font-size:clamp(22px,3vw,32px); line-height:1; }
+  .grupo-num{ font-size:clamp(11px,1.4vw,14px); color:#5a7990; margin-left:8px;
+    font-weight:bold; align-self:flex-end; }
+
+  /* ---------- Confeti ---------- */
+  .confeti{ position:fixed; top:-20px; width:12px; height:18px; z-index:99;
+    animation:caer linear forwards; pointer-events:none; }
+  @keyframes caer{ to{ transform:translateY(110vh) rotate(720deg); opacity:.9; } }
+
+  #creditos{ text-align:center; font-size:13px; color:#5a7990; padding:14px; }
+  .interruptor{ font-size:16px; padding:8px 14px; border-radius:14px; background:#fff;
+    box-shadow:0 3px 0 rgba(0,0,0,.12); min-height:48px; }
+</style>
+</head>
+<body>
+
+<div id="barra">
+  <div class="grupo">
+    <button class="btn-redondo" id="btn-casa" title="Volver al inicio" aria-label="Volver al inicio">🏠</button>
+    <button class="btn-redondo" id="btn-repetir" title="Repetir instrucción" aria-label="Repetir instrucción">🔊</button>
+  </div>
+  <div id="estrellas" aria-label="Estrellas ganadas">☆☆☆</div>
+  <div class="grupo">
+    <button class="interruptor" id="btn-pdf" title="Crear PDF con ejercicios de MCD">📄 Ejercicios</button>
+    <button class="interruptor" id="btn-voz">🔊 Voz: ON</button>
+  </div>
+</div>
+
+<!-- INICIO -->
+<section id="pantalla-inicio" class="pantalla activa">
+  <div class="bus-gigante">🚌</div>
+  <div class="granja-emojis">🐄 🐔 🐑 🐖 🚜 🌾</div>
+  <h1>La parada de los buses: ¡a la granja escuela!</h1>
+  <div class="frase"><span data-picto="jugar">🎲</span> ¡Hola! Dos buses llevan niños de excursión a la granja escuela. Vamos a formar grupos iguales para visitar a los animales. ¿Cuál será el mayor grupo posible?</div>
+  <br>
+  <button class="btn-grande" id="btn-jugar"><span data-picto="flecha">➡️</span> ¡Jugar!</button>
+</section>
+
+<!-- ELECCIÓN -->
+<section id="pantalla-eleccion" class="pantalla">
+  <h2 id="titulo-eleccion">Elige el primer bus</h2>
+  <div class="frase"><span data-picto="mano">👆</span> <span id="texto-eleccion">Toca una tarjeta para elegir tu bus. Cada tarjeta muestra cuántos niños lleva a la granja escuela.</span></div>
+  <div id="tarjetas"></div>
+</section>
+
+<!-- DIVISORES -->
+<section id="pantalla-divisores" class="pantalla">
+  <h2>Mira los divisores</h2>
+  <div class="frase"><span data-picto="mano">👆</span> Mira los divisores. ¿En qué grupos podemos repartir a los niños para visitar la granja escuela sin que sobre ninguno?</div>
+  <div id="divisores-layout">
+    <div class="columna-divisores">
+      <div class="bus-preview">
+        <div class="preview-bus" id="preview-busA"></div>
+        <span class="preview-nom" id="preview-nomA">Bus A</span>
+        <span class="preview-info" id="preview-infoA">— niños</span>
+      </div>
+      <div class="lista-divisores" id="lista-divisoresA"></div>
+    </div>
+    <div class="columna-divisores">
+      <div class="bus-preview">
+        <div class="preview-bus" id="preview-busB"></div>
+        <span class="preview-nom" id="preview-nomB">Bus B</span>
+        <span class="preview-info" id="preview-infoB">— niños</span>
+      </div>
+      <div class="lista-divisores" id="lista-divisoresB"></div>
+    </div>
+  </div>
+  <div id="leyenda">
+    <span class="leyenda-item"><span class="cuadro" style="background:var(--rojo)"></span> Solo del Bus A</span>
+    <span class="leyenda-item"><span class="cuadro" style="background:var(--azul)"></span> Solo del Bus B</span>
+    <span class="leyenda-item"><span class="cuadro" style="background:var(--morado)"></span> Común a los dos</span>
+    <span class="leyenda-item"><span class="cuadro" style="background:var(--amarillo)"></span> ¡Respuesta correcta!</span>
+  </div>
+  <div id="mensaje"></div>
+</section>
+
+<!-- REPARTO -->
+<section id="pantalla-reparto" class="pantalla">
+  <h2>¡A formar grupos para la granja! 🚜</h2>
+  <div class="frase"><span data-picto="grupo">👥</span> <span id="texto-reparto"></span></div>
+  <div id="reparto-contenido"></div>
+  <br>
+  <button class="btn-grande" id="btn-continuar-reparto"><span data-picto="flecha">➡️</span> Continuar</button>
+</section>
+
+<!-- FINAL -->
+<section id="pantalla-final" class="pantalla">
+  <div id="estrellas-finales" style="font-size:70px; letter-spacing:8px;">⭐⭐⭐</div>
+  <h1 id="titulo-final">¡Enhorabuena!</h1>
+  <div class="frase"><span data-picto="estrella">⭐</span> <span id="texto-final"></span></div>
+  <br>
+  <button class="btn-grande" id="btn-otra"><span data-picto="jugar">🎲</span> Otra vez</button>
+</section>
+
+<footer id="creditos">
+  Pictogramas de Sergio Palao, propiedad del Gobierno de Aragón, distribuidos por
+  <strong>ARASAAC</strong> (<a href="https://arasaac.org" target="_blank" rel="noopener">arasaac.org</a>)
+  bajo licencia Creative Commons BY-NC-SA.
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* ================= ESTADO ================= */
+const BUSES = [8, 12, 16, 18, 20, 24];   // cantidad de niños que lleva cada bus
+let busA = null, busB = null;             // niños del bus A y del bus B
+let ronda = 0, estrellas = 0;
+let fase = "esperando";                   // esperando | elegir-divisor | resuelto
+let ultimaFrase = "";
+let vozON = true;
+
+/* ================= VOZ ================= */
+let vozEs = null;
+function cargarVoces(){
+  const vs = speechSynthesis.getVoices();
+  vozEs = vs.find(v => /es[-_]ES/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null;
+}
+if ("speechSynthesis" in window){
+  cargarVoces();
+  speechSynthesis.onvoiceschanged = cargarVoces;
+}
+function hablar(texto){
+  ultimaFrase = texto;
+  if (!vozON || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const m = new SpeechSynthesisUtterance(texto);
+  m.lang = "es-ES";
+  if (vozEs) m.voice = vozEs;
+  m.rate = 0.85;
+  m.pitch = 1.3;
+  m.volume = 1;
+  speechSynthesis.speak(m);
+}
+function beep(frec, dur){
+  try{
+    const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = frec; o.type = "sine";
+    g.gain.setValueAtTime(.12, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + dur);
+  }catch(e){}
+}
+
+/* ================= PICTOGRAMAS ARASAAC ================= */
+const cachePictos = {};
+async function pictoUrl(palabra){
+  if (cachePictos[palabra] !== undefined) return cachePictos[palabra];
+  try{
+    const r = await fetch("https://api.arasaac.org/v1/pictograms/es/bestsearch/" + encodeURIComponent(palabra));
+    if (r.ok){
+      const j = await r.json();
+      const id = Array.isArray(j) ? j[0]?._id : j._id;
+      if (id){ const url = "https://static.arasaac.org/pictograms/" + id + "/" + id + "_500.png";
+        cachePictos[palabra] = url; return url; }
+    }
+  }catch(e){}
+  cachePictos[palabra] = null; return null;
+}
+async function aplicarPictogramas(raiz){
+  const spans = raiz.querySelectorAll("[data-picto]");
+  for (const sp of spans){
+    const palabra = sp.dataset.picto;
+    const emoji = sp.textContent;
+    const url = await pictoUrl(palabra);
+    if (url){
+      const img = document.createElement("img");
+      img.src = url; img.alt = palabra;
+      img.onerror = () => { sp.textContent = emoji; };
+      sp.textContent = ""; sp.appendChild(img);
+    }
+  }
+}
+
+/* ================= PANTALLAS ================= */
+function mostrar(id){
+  document.querySelectorAll(".pantalla").forEach(p => p.classList.remove("activa"));
+  const el = document.getElementById(id);
+  el.classList.add("activa");
+  aplicarPictogramas(el);
+}
+
+/* ================= SVG DEL BUS ================= */
+/* Mantiene el dibujo original; el número del cartelón ahora muestra
+   la cantidad de niños que lleva el bus. */
+function svgBus(color, num){
+  return '<svg class="bus-svg" viewBox="0 0 80 52" aria-hidden="true">' +
+    '<rect x="3" y="6" width="74" height="36" rx="6" fill="' + color + '" stroke="#22405c" stroke-width="2.5"/>' +
+    '<rect x="7" y="9" width="66" height="14" rx="2" fill="#1b2a3a"/>' +
+    '<text class="bus-num" x="40" y="20" text-anchor="middle" ' +
+    'font-family="Arial Black, Arial, sans-serif" font-size="14" font-weight="bold" fill="#ffe066">' +
+    num + '</text>' +
+    '<rect x="8" y="26" width="10" height="9" rx="1.5" fill="#cdebff" stroke="#22405c" stroke-width="1.2"/>' +
+    '<rect x="20" y="26" width="10" height="9" rx="1.5" fill="#cdebff" stroke="#22405c" stroke-width="1.2"/>' +
+    '<rect x="32" y="26" width="10" height="9" rx="1.5" fill="#cdebff" stroke="#22405c" stroke-width="1.2"/>' +
+    '<rect x="44" y="26" width="10" height="9" rx="1.5" fill="#cdebff" stroke="#22405c" stroke-width="1.2"/>' +
+    '<rect x="58" y="26" width="13" height="16" rx="1.5" fill="#fff" stroke="#22405c" stroke-width="1.2"/>' +
+    '<line x1="64.5" y1="27" x2="64.5" y2="41" stroke="#22405c" stroke-width="0.8"/>' +
+    '<circle cx="18" cy="44" r="6" fill="#22405c"/>' +
+    '<circle cx="18" cy="44" r="2.4" fill="#9bb5cc"/>' +
+    '<circle cx="62" cy="44" r="6" fill="#22405c"/>' +
+    '<circle cx="62" cy="44" r="2.4" fill="#9bb5cc"/>' +
+    '<circle cx="74" cy="24" r="1.8" fill="#ffe066"/>' +
+    '</svg>';
+}
+
+/* ================= MATEMÁTICAS: MCD Y DIVISORES ================= */
+/* Calcula el máximo común divisor con el algoritmo de Euclides. */
+function mcd(a, b){
+  while (b !== 0){
+    [a, b] = [b, a % b];
+  }
+  return a;
+}
+/* Devuelve la lista de divisores de n, de menor a mayor. */
+function divisores(n){
+  const lista = [];
+  for (let i = 1; i <= n; i++){
+    if (n % i === 0) lista.push(i);
+  }
+  return lista;
+}
+
+/* ================= INICIO / ELECCIÓN ================= */
+document.getElementById("btn-jugar").addEventListener("click", () => {
+  ronda = 0; estrellas = 0; actualizarEstrellas();
+  irAEleccion();
+});
+
+function irAEleccion(){
+  busA = null; busB = null;
+  fase = "esperando";
+  document.getElementById("titulo-eleccion").textContent = "Elige el primer bus";
+  document.getElementById("texto-eleccion").textContent =
+    "Toca una tarjeta para elegir tu bus. Cada tarjeta muestra cuántos niños lleva a la granja escuela.";
+  const cont = document.getElementById("tarjetas");
+  cont.innerHTML = "";
+  BUSES.forEach(n => {
+    const t = document.createElement("button");
+    t.className = "tarjeta";
+    t.innerHTML = svgBus('#ffd94d', n) +
+      '<span class="num">' + n + '</span><span class="sub">niños</span>';
+    t.addEventListener("click", () => elegirBus(n, t));
+    cont.appendChild(t);
+  });
+  mostrar("pantalla-eleccion");
+  hablar("Elige el primer bus. Cada tarjeta muestra cuántos niños lleva a la granja escuela.");
+}
+
+function elegirBus(n, tarjeta){
+  tarjeta.classList.add("elegida");
+  beep(660, .12);
+  if (busA === null){
+    busA = n;
+    document.getElementById("titulo-eleccion").textContent = "Elige el segundo bus";
+    document.getElementById("texto-eleccion").textContent =
+      "Has elegido un bus con " + n + " niños. Ahora elige otro distinto.";
+    hablar("Has elegido un bus con " + n + " niños. Ahora elige el segundo bus, uno distinto.");
+  } else if (busB === null && n !== busA){
+    busB = n;
+    hablar("Has elegido otro bus con " + n + " niños. Vamos a buscar los divisores de " +
+           busA + " y de " + busB + " para formar grupos para la granja escuela.");
+    prepararDivisores();
+  } else if (n === busA){
+    hablar("Ese ya lo has elegido. Elige uno distinto.");
+  }
+}
+
+/* ================= DIVISORES (tabla + respuesta) ================= */
+/* Muestra los divisores de cada bus en columnas paralelas y marca los comunes
+   en morado. El alumno debe descubrir cuál es el mayor común y pulsarlo:
+   el amarillo solo aparece al acertar. */
+function prepararDivisores(){
+  const meta = mcd(busA, busB);
+  const divA = divisores(busA);
+  const divB = divisores(busB);
+
+  // Previews de los buses con su color y su número de niños.
+  document.getElementById("preview-busA").innerHTML = svgBus('#e85d5d', busA);
+  document.getElementById("preview-busB").innerHTML = svgBus('#4aa8e0', busB);
+  document.getElementById("preview-nomA").textContent = "Bus A";
+  document.getElementById("preview-nomB").textContent = "Bus B";
+  document.getElementById("preview-infoA").textContent = busA + " niños";
+  document.getElementById("preview-infoB").textContent = busB + " niños";
+
+  const contA = document.getElementById("lista-divisoresA");
+  const contB = document.getElementById("lista-divisoresB");
+  contA.innerHTML = "";
+  contB.innerHTML = "";
+
+  function crearBtnDivisor(d, lado){
+    const esComun = (lado === "a" ? divB : divA).includes(d);
+    const btn = document.createElement("button");
+    btn.className = "num-divisor" + (esComun ? " comun" : (lado === "a" ? " div-a" : " div-b"));
+    // No pre-marcamos el MCD con borde amarillo: el alumnado debe descubrir
+    // cuál es el mayor divisor común. El amarillo solo aparece al acertar.
+    btn.textContent = d;
+    btn.dataset.valor = d;
+    btn.dataset.esComun = esComun ? "1" : "0";
+    btn.setAttribute("aria-label", "Divisor " + d + (esComun ? " (común a los dos buses)" : ""));
+    btn.addEventListener("click", () => pulsarDivisor(d, btn));
+    return btn;
+  }
+
+  divA.forEach(d => contA.appendChild(crearBtnDivisor(d, "a")));
+  divB.forEach(d => contB.appendChild(crearBtnDivisor(d, "b")));
+
+  fase = "elegir-divisor";
+  document.getElementById("mensaje").innerHTML =
+    '<span data-picto="interrogacion">❓</span> ¿Cuál es el mayor número de niños por grupo para la granja escuela? Toca el divisor correcto.';
+  aplicarPictogramas(document.getElementById("mensaje"));
+  mostrar("pantalla-divisores");
+  hablar("Mira los divisores. Los del Bus A son rojos, los del Bus B son azules. " +
+         "Los comunes a los dos son morados. Toca el divisor común más grande, el mayor de los morados, " +
+         "para saber cuántos niños puede tener cada grupo de la granja escuela.");
+}
+
+function pulsarDivisor(n, celda){
+  if (fase !== "elegir-divisor") return;
+  const meta = mcd(busA, busB);
+  if (n === meta){
+    // ¡Acierto! Marcar el MCD en las dos columnas y saltar al reparto.
+    fase = "resuelto";
+    document.querySelectorAll(".num-divisor").forEach(b => {
+      if (parseInt(b.dataset.valor) === meta) b.classList.add("ganadora");
+    });
+    estrellas++; ronda++;
+    actualizarEstrellas();
+    confeti();
+    beep(1046, .3);
+    document.getElementById("mensaje").innerHTML =
+      '<span class="estrella-pop">⭐</span> ¡Muy bien! El mayor grupo posible es de ' + meta + ' niños.';
+    aplicarPictogramas(document.getElementById("mensaje"));
+    hablar("¡Genial! El mayor número de niños por grupo es " + meta + ". " +
+           meta + " divide a " + busA + " y también a " + busB +
+           ". ¡Has encontrado el máximo común divisor para la excursión a la granja escuela!");
+    setTimeout(() => prepararReparto(), 1600);
+  } else {
+    // Fallo: feedback diferenciado según sea común o no.
+    celda.classList.add("fallada");
+    setTimeout(() => celda.classList.remove("fallada"), 500);
+    beep(240, .2);
+    if (celda.dataset.esComun === "1"){
+      hablar("¡Casi! Ese número sirve para los dos buses, pero no es el mayor. " +
+             "Busca un divisor común más grande.");
+      document.getElementById("mensaje").innerHTML =
+        '<span data-picto="interrogacion">❓</span> ¡Casi! Sirve para los dos, pero no es el mayor. Busca un divisor común más grande.';
+    } else {
+      hablar("Ese número solo sirve para un bus. Busca un divisor común, los morados.");
+      document.getElementById("mensaje").innerHTML =
+        '<span data-picto="interrogacion">❓</span> Solo sirve para un bus. Busca un divisor común (los morados).';
+    }
+    aplicarPictogramas(document.getElementById("mensaje"));
+  }
+}
+
+/* ================= REPARTO (visualización de grupos) ================= */
+/* Tras acertar el MCD, muestra cómo se reparten los niños en grupos
+   iguales: el bus A hace (busA/MCD) grupos de MCD, el bus B hace (busB/MCD)
+   grupos de MCD. */
+function prepararReparto(){
+  const meta = mcd(busA, busB);
+  const gruposA = busA / meta;
+  const gruposB = busB / meta;
+
+  document.getElementById("texto-reparto").textContent =
+    "Podemos formar grupos de " + meta + " niños para visitar la granja escuela: el Bus A hará " + gruposA +
+    " grupos y el Bus B, " + gruposB + " grupos.";
+
+  const cont = document.getElementById("reparto-contenido");
+  cont.innerHTML = "";
+
+  function crearRepartoBus(busNum, color, lado, numGrupos){
+    const div = document.createElement("div");
+    div.className = "reparto-bus";
+    const cabecera = document.createElement("div");
+    cabecera.className = "reparto-bus-cabecera";
+    const busSvgWrap = document.createElement("span");
+    busSvgWrap.innerHTML = svgBus(color, busNum);
+    cabecera.appendChild(busSvgWrap);
+    const info = document.createElement("div");
+    info.className = "info";
+    info.innerHTML = '<h3>Bus ' + (lado === "a" ? "A" : "B") + ' — ' + busNum +
+                     ' niños</h3><p>' + numGrupos + ' grupos de ' + meta + '</p>';
+    cabecera.appendChild(info);
+    div.appendChild(cabecera);
+
+    const gruposCont = document.createElement("div");
+    gruposCont.className = "reparto-grupos";
+    for (let g = 0; g < numGrupos; g++){
+      const grupo = document.createElement("div");
+      grupo.className = "reparto-grupo " + (lado === "a" ? "grupo-a" : "grupo-b");
+      grupo.style.animationDelay = (g * 0.15) + "s";
+      for (let p = 0; p < meta; p++){
+        const pas = document.createElement("span");
+        pas.className = "pasajero";
+        pas.textContent = "🧒";
+        grupo.appendChild(pas);
+      }
+      const label = document.createElement("span");
+      label.className = "grupo-num";
+      label.textContent = "Grupo " + (g + 1);
+      grupo.appendChild(label);
+      gruposCont.appendChild(grupo);
+    }
+    div.appendChild(gruposCont);
+    return div;
+  }
+
+  cont.appendChild(crearRepartoBus(busA, '#e85d5d', "a", gruposA));
+  cont.appendChild(crearRepartoBus(busB, '#4aa8e0', "b", gruposB));
+
+  const btn = document.getElementById("btn-continuar-reparto");
+  btn.style.display = "inline-flex";
+  btn.innerHTML = (ronda >= 3
+    ? '<span data-picto="casa">🏠</span> Ver resultado'
+    : '<span data-picto="estrella">⭐</span> Continuar');
+
+  mostrar("pantalla-reparto");
+  aplicarPictogramas(document.getElementById("pantalla-reparto"));
+  hablar("¡Mira el reparto! El Bus A forma " + gruposA + " grupos de " + meta +
+         " niños. El Bus B forma " + gruposB + " grupos de " + meta +
+         " niños. Todos los grupos son iguales para visitar la granja escuela. " +
+         "¡Has encontrado el máximo común divisor!");
+}
+
+document.getElementById("btn-continuar-reparto").addEventListener("click", () => {
+  beep(800, .12);
+  if (ronda >= 3){
+    document.getElementById("estrellas-finales").textContent =
+      "⭐".repeat(estrellas) + "☆".repeat(Math.max(0, 3 - estrellas));
+    document.getElementById("texto-final").textContent =
+      "¡Has ganado " + estrellas + " estrellas! El MCD es el mayor divisor común: " +
+      "el grupo más grande de niños que podemos formar para visitar la granja escuela sin que sobre ninguno.";
+    mostrar("pantalla-final");
+    confeti();
+    hablar("¡Enhorabuena! Has encontrado " + estrellas + " máximos comunes divisores. " +
+           "El MCD es el mayor divisor común, el grupo más grande de niños que podemos formar " +
+           "para visitar la granja escuela sin que sobre ninguno.");
+  } else {
+    irAEleccion();
+  }
+});
+
+document.getElementById("btn-otra").addEventListener("click", () => {
+  ronda = 0; estrellas = 0; actualizarEstrellas();
+  irAEleccion();
+});
+
+/* ================= UTILIDADES ================= */
+function actualizarEstrellas(){
+  document.getElementById("estrellas").textContent =
+    "⭐".repeat(estrellas) + "☆".repeat(Math.max(0, 3 - estrellas));
+}
+function confeti(){
+  const colores = ["#ffd94d","#e85d5d","#4aa8e0","#6fce6f","#c78fe8"];
+  for (let i = 0; i < 60; i++){
+    const c = document.createElement("div");
+    c.className = "confeti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colores[i % colores.length];
+    c.style.animationDuration = (1.6 + Math.random() * 1.6) + "s";
+    c.style.borderRadius = Math.random() > .5 ? "50%" : "3px";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3400);
+  }
+}
+document.getElementById("btn-repetir").addEventListener("click", () => {
+  if (ultimaFrase) hablar(ultimaFrase);
+});
+document.getElementById("btn-casa").addEventListener("click", () => {
+  fase = "esperando";
+  speechSynthesis.cancel();
+  mostrar("pantalla-inicio");
+});
+document.getElementById("btn-voz").addEventListener("click", (e) => {
+  vozON = !vozON;
+  e.currentTarget.textContent = vozON ? "🔊 Voz: ON" : "🔇 Voz: OFF";
+  if (!vozON) speechSynthesis.cancel();
+  else if (ultimaFrase) hablar(ultimaFrase);
+});
+
+/* ================= PDF DE EJERCICIOS ================= */
+/* Genera un PDF con ejercicios de MCD. Cada ejercicio presenta dos buses
+   con su número de niños, una fila de círculos numerados para colorear
+   los divisores de cada uno, y dos preguntas finales: rodear los comunes
+   y escribir el MCD. */
+function generarPDF(){
+  if (!window.jspdf){
+    alert('No se pudo cargar la librería para generar el PDF. Comprueba tu conexión a internet.');
+    return;
+  }
+  beep(800, .15);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const buses = BUSES.slice();
+  const margin = 15;
+  const pageW = 210, pageH = 297;
+  const usableW = pageW - 2 * margin;
+  let y = 20;
+  let ejNum = 0;
+
+  // Título y cabecera
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.text('Ejercicios de MCD — Excursión a la granja escuela', pageW/2, 15, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text('Nombre: ______________________   Fecha: ____________', margin, 24);
+  doc.setFontSize(9);
+  doc.setTextColor(90, 120, 144);
+  doc.text('Instrucciones: colorea los divisores de cada bus (nº de niños), rodea los comunes y escribe el MCD.', margin, 29);
+  doc.setTextColor(0);
+  y = 38;
+
+  for (let i = 0; i < buses.length; i++){
+    for (let j = i + 1; j < buses.length; j++){
+      const a = buses[i], b = buses[j];
+      // Altura aproximada del ejercicio: cabecera + 2 bloques (bus+fila) + preguntas
+      const alturaEj = 18 + Math.ceil(a/15)*8 + 18 + Math.ceil(b/15)*8 + 18;
+      if (y + alturaEj > pageH - margin){
+        doc.addPage();
+        y = 20;
+      }
+      ejNum++;
+      if (ejNum > 1 && y > 25){
+        doc.setDrawColor(200, 220, 235);
+        doc.setLineWidth(0.3);
+        doc.line(margin, y - 4, pageW - margin, y - 4);
+        doc.setDrawColor(0);
+        doc.setLineWidth(0.2);
+      }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setFillColor(234, 246, 255);
+      doc.rect(margin, y - 4, usableW, 7, 'F');
+      doc.text('Ejercicio ' + ejNum + ':  Bus con ' + a + ' y ' + b + ' niños a la granja escuela', margin + 2, y);
+      y += 9;
+
+      // Bus A — dibujo + instrucción + fila de números
+      dibujarBus(doc, margin, y - 1, [232, 93, 93], a);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text('Colorea los divisores de ' + a + ':', margin + 28, y + 6);
+      y += 16;
+      y = dibujarFilaNumeros(doc, margin, y, usableW, a);
+
+      // Bus B — dibujo + instrucción + fila de números
+      y += 4;
+      dibujarBus(doc, margin, y - 1, [74, 168, 224], b);
+      doc.text('Colorea los divisores de ' + b + ':', margin + 28, y + 6);
+      y += 16;
+      y = dibujarFilaNumeros(doc, margin, y, usableW, b);
+
+      // Preguntas finales
+      y += 6;
+      doc.setFontSize(10);
+      doc.text('2) Rodea los divisores comunes a los dos buses.', margin, y);
+      y += 7;
+      doc.text('3) ¿Cuál es el mayor divisor común?   MCD = __________', margin, y);
+      y += 10;
+    }
+  }
+  doc.save('ejercicios-mcd-buses.pdf');
+  hablar('He creado el PDF con los ejercicios de máximo común divisor.');
+}
+
+/* Dibuja una fila de círculos numerados del 1 al maxN, organizados en
+   filas de hasta 15 círculos. Sirve para que el alumno coloree los divisores. */
+function dibujarFilaNumeros(doc, x, y, width, maxN){
+  const cols = Math.min(15, maxN);
+  const cellW = width / cols;
+  const radius = cellW / 2 - 1;
+  const rowH = cellW;
+  const rows = Math.ceil(maxN / cols);
+  for (let i = 1; i <= maxN; i++){
+    const row = Math.floor((i - 1) / cols);
+    const col = (i - 1) % cols;
+    const cx = x + col * cellW + cellW / 2;
+    const cy = y + row * rowH + rowH / 2;
+    doc.circle(cx, cy, radius, 'S');
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.text(String(i), cx, cy + 1.5, { align: 'center' });
+  }
+  return y + rows * rowH;
+}
+
+/* Dibuja un autobús con su número de niños en el cartelón. */
+function dibujarBus(doc, x, y, color, numero){
+  const s = 0.3;
+  const ol = [34, 64, 92];
+  doc.setFillColor(color[0], color[1], color[2]);
+  doc.setDrawColor(ol[0], ol[1], ol[2]);
+  doc.setLineWidth(0.4);
+  doc.roundedRect(x + 3*s, y + 6*s, 74*s, 36*s, 6*s, 6*s, 'FD');
+  doc.setFillColor(27, 42, 58);
+  doc.rect(x + 7*s, y + 9*s, 66*s, 14*s, 'F');
+  doc.setTextColor(255, 224, 102);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.text(String(numero), x + 40*s, y + 19*s, { align: 'center' });
+  doc.setTextColor(0);
+  doc.setFillColor(205, 235, 255);
+  doc.setDrawColor(ol[0], ol[1], ol[2]);
+  doc.setLineWidth(0.2);
+  for (let i = 0; i < 4; i++)
+    doc.rect(x + (8 + i*12)*s, y + 26*s, 10*s, 9*s, 'FD');
+  doc.setFillColor(255, 255, 255);
+  doc.rect(x + 58*s, y + 26*s, 13*s, 16*s, 'FD');
+  doc.setDrawColor(ol[0], ol[1], ol[2]);
+  doc.setLineWidth(0.15);
+  doc.line(x + 64.5*s, y + 27*s, x + 64.5*s, y + 41*s);
+  doc.setFillColor(ol[0], ol[1], ol[2]);
+  doc.circle(x + 18*s, y + 44*s, 6*s, 'F');
+  doc.circle(x + 62*s, y + 44*s, 6*s, 'F');
+  doc.setFillColor(155, 181, 204);
+  doc.circle(x + 18*s, y + 44*s, 2.4*s, 'F');
+  doc.circle(x + 62*s, y + 44*s, 2.4*s, 'F');
+  doc.setFillColor(255, 224, 102);
+  doc.circle(x + 74*s, y + 24*s, 1.8*s, 'F');
+}
+
+document.getElementById('btn-pdf').addEventListener('click', generarPDF);
+
+/* Arranque */
+aplicarPictogramas(document.body);
+setTimeout(() => hablar("¡Hola! Dos buses llevan niños de excursión a la granja escuela. " +
+                       "Vamos a formar grupos iguales. Pulsa el botón jugar."), 600);
+</script>
+</body>
+</html>

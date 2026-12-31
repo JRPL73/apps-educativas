@@ -1,0 +1,1806 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Fondo claro pastel forzado también en modo oscuro -->
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Pares mínimos: escucha y señala</title>
+<style>
+  /* ===== Base ===== */
+  * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: ui-rounded, "Segoe UI Rounded", "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+    color: #21344a;
+    background: linear-gradient(160deg, #dff3ff 0%, #eafaf1 55%, #fff1dc 100%);
+    background-attachment: fixed;
+    padding: 16px 14px max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 20px);
+  }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible, label.interruptor:focus-within {
+    outline: 4px solid #1565c0;
+    outline-offset: 3px;
+  }
+  [hidden] { display: none !important; }
+  .contenedor { max-width: 920px; margin: 0 auto; position: relative; }
+
+  /* Botón de pantalla completa, esquina superior derecha */
+  #btnPantallaCompleta {
+    position: absolute; top: 0; right: 0;
+    width: 48px; height: 48px; border-radius: 16px;
+    border: 3px solid #b9d9ea; background: #ffffffcc;
+    font-size: 22px; line-height: 1; color: #1565c0;
+  }
+
+  h1 {
+    margin: 6px 56px 4px 0;
+    font-size: clamp(30px, 6vw, 48px);
+    line-height: 1.12; color: #14406b; letter-spacing: .2px;
+  }
+  .subtitulo { margin: 0 0 18px; font-size: clamp(17px, 3.4vw, 21px); color: #3d5a76; }
+
+  .aviso-voz {
+    background: #fff3cd; border: 3px solid #e0a800; color: #5c4300;
+    border-radius: 18px; padding: 12px 16px; font-size: 17px; font-weight: 600;
+    margin: 0 60px 16px 0;
+  }
+
+  /* ===== Pantalla de inicio ===== */
+  .panel {
+    background: #ffffffd9; border: 3px solid #cfe7f3; border-radius: 28px;
+    padding: 18px; margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(31, 90, 130, .10);
+  }
+  fieldset { border: 0; margin: 0 0 18px; padding: 0; }
+  fieldset:last-child { margin-bottom: 0; }
+  legend { font-size: 20px; font-weight: 800; color: #14406b; padding: 0; margin-bottom: 10px; }
+  .fila-opciones { display: flex; flex-wrap: wrap; gap: 10px; }
+  .dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 620px) { .dos-columnas { grid-template-columns: 1fr; } }
+
+  .chip {
+    position: relative;
+    display: inline-flex; align-items: center; min-height: 52px;
+    padding: 10px 18px; border-radius: 999px;
+    border: 3px solid #a9cfe3; background: #f2faff;
+    font-size: 18px; font-weight: 700; color: #24506e; cursor: pointer;
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip[aria-pressed="true"] { background: #1e88c7; border-color: #14679c; color: #fff; }
+
+  /* Ajustes: deslizadores e interruptores */
+  .ajuste { margin-bottom: 16px; }
+  .ajuste:last-child { margin-bottom: 0; }
+  .ajuste label.etiqueta {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    font-size: 18px; font-weight: 700; color: #24506e; margin-bottom: 6px;
+  }
+  .valor { font-variant-numeric: tabular-nums; background: #e3f2fb; border-radius: 999px; padding: 2px 12px; }
+  input[type="range"] { width: 100%; height: 44px; accent-color: #1e88c7; margin: 0; }
+
+  label.interruptor {
+    display: flex; align-items: center; gap: 14px; min-height: 56px;
+    padding: 8px 4px; font-size: 18px; font-weight: 700; color: #24506e; cursor: pointer;
+  }
+  label.interruptor small { display: block; font-weight: 500; color: #55748d; font-size: 15px; }
+  label.interruptor input {
+    appearance: none; -webkit-appearance: none; flex: 0 0 auto;
+    width: 64px; height: 38px; border-radius: 999px; margin: 0;
+    background: #c3d5e0; border: 3px solid #9fbccc; position: relative; cursor: pointer;
+    transition: background .15s;
+  }
+  label.interruptor input::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 28px; height: 28px; border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.25); transition: left .15s;
+  }
+  label.interruptor input:checked { background: #2eab66; border-color: #1f7a47; }
+  label.interruptor input:checked::after { left: 28px; }
+
+  .disponibles {
+    font-size: 18px; font-weight: 700; color: #24506e; text-align: center;
+    margin: 4px 0 14px; min-height: 26px;
+  }
+  .disponibles.alerta { color: #9c2b2b; }
+  #btnEmpezar {
+    display: block; width: 100%; min-height: 76px;
+    border: 0; border-radius: 24px;
+    background: linear-gradient(180deg, #ffb03a, #f58a1f);
+    color: #fff; font-size: clamp(26px, 5vw, 34px); font-weight: 900;
+    box-shadow: 0 8px 0 #c96a10, 0 14px 24px rgba(201,106,16,.35);
+    text-shadow: 0 2px 3px rgba(0,0,0,.2);
+  }
+  #btnEmpezar:active { transform: translateY(4px); box-shadow: 0 4px 0 #c96a10; }
+  #btnEmpezar:disabled { filter: grayscale(.7); opacity: .55; cursor: not-allowed; }
+  #btnExportarPDF {
+    display: block; width: 100%; min-height: 64px; margin-top: 16px;
+    border: 4px solid #1e88c7; border-radius: 24px; background: #fff;
+    color: #14679c; font-size: clamp(20px, 4.4vw, 27px); font-weight: 900;
+    box-shadow: 0 6px 0 #a9cfe3;
+  }
+  #btnExportarPDF:active { transform: translateY(3px); box-shadow: 0 3px 0 #a9cfe3; }
+  #btnExportarPDF:disabled { filter: grayscale(.7); opacity: .55; cursor: not-allowed; }
+  .nota-pdf {
+    text-align: center; color: #55748d; font-size: 16px; font-weight: 600;
+    margin: 10px 0 0; min-height: 22px;
+  }
+  .sacudir { animation: sacudir .4s; }
+  @keyframes sacudir { 0%,100%{transform:none} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+
+  /* ===== Pantalla de juego ===== */
+  .cabecera-juego {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin: 4px 56px 10px 0; font-size: 19px; font-weight: 800; color: #14406b;
+  }
+  .cabecera-juego .ronda { background: #ffffffcc; border: 3px solid #cfe7f3; border-radius: 999px; padding: 6px 16px; }
+  .cabecera-juego .estrellas { background: #fff7dd; border: 3px solid #f2d67c; border-radius: 999px; padding: 6px 16px; }
+  #btnSalir {
+    margin-left: auto; min-height: 48px; padding: 8px 18px; border-radius: 999px;
+    border: 3px solid #a9cfe3; background: #ffffffcc; color: #24506e; font-weight: 800; font-size: 17px;
+  }
+  .barra-progreso {
+    height: 22px; border-radius: 999px; background: #ffffffb3;
+    border: 3px solid #b9d9ea; overflow: hidden; margin-bottom: 16px;
+  }
+  .barra-progreso > div {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: repeating-linear-gradient(45deg, #2eab66 0 16px, #35c476 16px 32px);
+    transition: width .45s ease;
+  }
+  .instruccion {
+    text-align: center; font-size: clamp(24px, 5.4vw, 36px); font-weight: 900;
+    color: #14406b; margin: 8px 0 16px;
+  }
+  .controles-audio { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+  #btnEscuchar {
+    min-height: 72px; padding: 12px 36px; border: 0; border-radius: 999px;
+    background: linear-gradient(180deg, #2fa3e0, #1e88c7); color: #fff;
+    font-size: clamp(24px, 5vw, 32px); font-weight: 900;
+    box-shadow: 0 7px 0 #14679c, 0 12px 22px rgba(20,103,156,.35);
+  }
+  #btnEscuchar:active { transform: translateY(4px); box-shadow: 0 3px 0 #14679c; }
+  #btnRepetir {
+    min-height: 72px; padding: 12px 26px; border-radius: 999px;
+    border: 4px solid #1e88c7; background: #fff; color: #14679c;
+    font-size: clamp(19px, 4vw, 24px); font-weight: 900;
+  }
+  #btnEscuchar:disabled, #btnRepetir:disabled { opacity: .5; cursor: not-allowed; }
+  .sonando { animation: pulso 0.9s ease-in-out infinite; }
+  @keyframes pulso { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+
+  /* Dos tarjetas SIEMPRE en fila horizontal, también en móvil estrecho */
+  .tarjetas { display: flex; flex-direction: row; gap: clamp(10px, 3vw, 24px); }
+  .tarjeta {
+    flex: 1 1 0; min-width: 0; min-height: clamp(190px, 42vw, 320px);
+    border-radius: 32px; border: 5px solid #b9d9ea; background: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    padding: 16px 8px; position: relative;
+    box-shadow: 0 10px 24px rgba(31,90,130,.13);
+    transition: border-color .15s, background .15s, transform .12s;
+  }
+  .tarjeta:not(:disabled):hover { border-color: #1e88c7; }
+  .tarjeta:not(:disabled):active { transform: scale(.97); }
+  .tarjeta .emoji { font-size: clamp(72px, 21vw, 150px); line-height: 1.15; }
+  .tarjeta .palabra-texto {
+    font-size: clamp(30px, 8vw, 54px); font-weight: 900; color: #14406b;
+    overflow-wrap: anywhere; text-align: center; line-height: 1.15;
+  }
+  .tarjeta .palabra-revelada {
+    font-size: clamp(24px, 6vw, 40px); font-weight: 900; color: #14406b;
+    min-height: 1.2em; overflow-wrap: anywhere; text-align: center;
+  }
+  .tarjeta .marca {
+    position: absolute; top: 10px; right: 14px;
+    font-size: clamp(34px, 8vw, 52px); font-weight: 900; line-height: 1;
+  }
+  .tarjeta.correcta { border-color: #1f9d55; background: #e6f9ee; }
+  .tarjeta.correcta .marca { color: #147a3f; }
+  .tarjeta.correcta .palabra-revelada, .tarjeta.correcta .palabra-texto { color: #147a3f; text-decoration: underline; text-underline-offset: 6px; }
+  .tarjeta.incorrecta { border-color: #d64545; background: #fdecec; }
+  .tarjeta.incorrecta .marca { color: #b02a2a; }
+  .tarjeta:disabled { cursor: default; color: inherit; }
+  .celebrar { animation: celebrar .6s ease; }
+  @keyframes celebrar { 0%{transform:scale(1)} 40%{transform:scale(1.06) rotate(-1.5deg)} 100%{transform:scale(1)} }
+  .temblar { animation: sacudir .45s; }
+
+  .mensaje-feedback {
+    text-align: center; font-size: clamp(28px, 6vw, 42px); font-weight: 900;
+    min-height: 1.35em; margin: 18px 0 4px; color: #14406b;
+  }
+  .mensaje-feedback.bien { color: #147a3f; }
+  .mensaje-feedback.casi { color: #b02a2a; }
+  .ayuda-teclado { text-align: center; color: #55748d; font-size: 15px; margin: 10px 0 0; }
+
+  /* ===== Pantalla final ===== */
+  .final { text-align: center; }
+  .final .trofeo { font-size: clamp(72px, 18vw, 120px); line-height: 1.15; }
+  .final h2 { font-size: clamp(30px, 6vw, 44px); color: #14406b; margin: 6px 0; }
+  .final .puntuacion { font-size: clamp(24px, 5vw, 34px); font-weight: 900; color: #24506e; margin: 6px 0; }
+  .final .fila-estrellas { font-size: 30px; letter-spacing: 4px; margin: 8px 0; overflow-wrap: anywhere; }
+  .lista-fallos { text-align: left; max-width: 560px; margin: 18px auto; padding: 0; list-style: none; }
+  .lista-fallos li {
+    background: #fff; border: 3px solid #f0c9c9; border-radius: 18px;
+    padding: 12px 16px; margin-bottom: 10px; font-size: 19px; color: #3d5a76;
+  }
+  .lista-fallos .oida { font-weight: 900; color: #147a3f; }
+  .lista-fallos .elegida { font-weight: 900; color: #b02a2a; text-decoration: line-through; }
+  .botones-final { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  #btnOtraVez {
+    min-height: 68px; padding: 12px 32px; border: 0; border-radius: 999px;
+    background: linear-gradient(180deg, #ffb03a, #f58a1f); color: #fff;
+    font-size: 24px; font-weight: 900; box-shadow: 0 6px 0 #c96a10;
+  }
+  #btnInicio {
+    min-height: 68px; padding: 12px 32px; border-radius: 999px;
+    border: 4px solid #1e88c7; background: #fff; color: #14679c;
+    font-size: 24px; font-weight: 900;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <button id="btnPantallaCompleta" type="button" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+
+  <p id="avisoVoz" class="aviso-voz" role="alert" hidden>
+    ⚠️ No se ha encontrado una voz en español en este dispositivo. El juego seguirá,
+    pero la palabra puede sonar con otra voz o no oírse.
+  </p>
+
+  <!-- ============ PANTALLA DE INICIO ============ -->
+  <section id="pantallaInicio" aria-labelledby="titulo">
+    <h1 id="titulo">👂 Pares mínimos: escucha y señala</h1>
+    <p class="subtitulo">Escucha la palabra y toca la imagen correcta. ¡A jugar!</p>
+
+    <div class="panel">
+      <fieldset>
+        <legend>Categoría</legend>
+        <div class="fila-opciones" id="opcionesCategoria"></div>
+      </fieldset>
+      <div class="dos-columnas">
+        <fieldset>
+          <legend>Dificultad</legend>
+          <div class="fila-opciones" id="opcionesDificultad"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Número de rondas</legend>
+          <div class="fila-opciones" id="opcionesRondas"></div>
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="panel">
+      <fieldset>
+        <legend>Ajustes</legend>
+        <div class="ajuste">
+          <label class="etiqueta" for="velocidad">Velocidad de la voz
+            <span class="valor" id="valorVelocidad">0,80×</span></label>
+          <input type="range" id="velocidad" min="0.6" max="1" step="0.05" value="0.8">
+        </div>
+        <div class="ajuste">
+          <label class="etiqueta" for="volumen">Volumen
+            <span class="valor" id="valorVolumen">100&nbsp;%</span></label>
+          <input type="range" id="volumen" min="0" max="1" step="0.1" value="1">
+        </div>
+        <label class="interruptor">
+          <input type="checkbox" id="dialectalTheta" checked>
+          <span>Pares /θ/–/s/
+            <small>Distinción casa / caza, cocer / coser…</small></span>
+        </label>
+        <label class="interruptor">
+          <input type="checkbox" id="dialectalYeismo" checked>
+          <span>Pares /ʎ/–/ʝ/
+            <small>Distinción calló / cayó, halla / haya…</small></span>
+        </label>
+        <label class="interruptor">
+          <input type="checkbox" id="modoSinImagen">
+          <span>Modo sin imagen
+            <small>Solo pseudopalabras y palabras sin imagen, con botones de texto.</small></span>
+        </label>
+      </fieldset>
+    </div>
+
+    <p class="disponibles" id="textoDisponibles" aria-live="polite"></p>
+    <button id="btnEmpezar" type="button">▶ ¡Empezar!</button>
+    <button id="btnExportarPDF" type="button">🖨️ Exportar a PDF</button>
+    <p class="nota-pdf" id="notaPDF" aria-live="polite"></p>
+  </section>
+
+  <!-- ============ PANTALLA DE JUEGO ============ -->
+  <section id="pantallaJuego" aria-labelledby="instruccion" hidden>
+    <div class="cabecera-juego">
+      <span class="ronda" id="textoRonda">Ronda 1 de 5</span>
+      <span class="estrellas" id="textoEstrellas" aria-label="Estrellas conseguidas: 0">⭐ 0</span>
+      <button id="btnSalir" type="button">✕ Salir</button>
+    </div>
+    <div class="barra-progreso" role="progressbar" aria-label="Progreso del juego"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barraProgreso">
+      <div id="rellenoProgreso"></div>
+    </div>
+
+    <h2 class="instruccion" id="instruccion" tabindex="-1">Toca la imagen que oigas</h2>
+
+    <div class="controles-audio">
+      <button id="btnEscuchar" type="button">🔊 Escuchar</button>
+      <button id="btnRepetir" type="button">↻ Repetir audio</button>
+    </div>
+
+    <div class="tarjetas">
+      <button class="tarjeta" id="tarjeta0" type="button" aria-label="Primera imagen"></button>
+      <button class="tarjeta" id="tarjeta1" type="button" aria-label="Segunda imagen"></button>
+    </div>
+
+    <p class="mensaje-feedback" id="mensajeFeedback" aria-live="polite"></p>
+    <p class="ayuda-teclado">Teclado: ← / 1 primera · → / 2 segunda · R repetir</p>
+  </section>
+
+  <!-- ============ PANTALLA FINAL ============ -->
+  <section id="pantallaFinal" class="final" aria-labelledby="tituloFinal" hidden>
+    <div class="trofeo" aria-hidden="true" id="trofeoFinal">🏆</div>
+    <h2 id="tituloFinal" tabindex="-1">¡Juego terminado!</h2>
+    <p class="puntuacion" id="textoPuntuacion"></p>
+    <p class="fila-estrellas" id="filaEstrellas" aria-hidden="true"></p>
+    <div id="zonaFallos"></div>
+    <div class="botones-final">
+      <button id="btnOtraVez" type="button">↻ Jugar otra vez</button>
+      <button id="btnInicio" type="button">⌂ Volver al inicio</button>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Pares mínimos: escucha y señala
+   Discriminación auditiva de pares mínimos en español (es-ES).
+   Un solo archivo, sin dependencias: funciona sin red.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   DATOS
+   Cada categoría: id, nombre, etiqueta (selector), dificultad, pares.
+   Cada par: id, subcategoria, palabraA, palabraB, emojiA, emojiB y,
+   cuando hace falta:
+     pseudopalabra: true        -> solo en modo sin imagen
+     sinImagenA / sinImagenB    -> esa palabra no es picturable (❓)
+     dialectal: "distincion_theta_s" | "yeismo"
+     tripleta + emojiTripleta   -> elegir dos de las tres al azar
+     nota                       -> comentario para quien edite los datos
+   --------------------------------------------------------------------- */
+const DATOS = {
+  idioma: "es-ES",
+  categorias: [
+    {
+      id: "vocales", nombre: "Vocales", etiqueta: "Vocales", dificultad: 1,
+      pares: [
+        { id: "v_ae_1", subcategoria: "/a/–/e/", palabraA: "pasa",  palabraB: "pesa",  emojiA: "🍇", emojiB: "⚖️" },
+        { id: "v_ae_2", subcategoria: "/a/–/e/", palabraA: "masa",  palabraB: "mesa",  emojiA: "🍞", emojiB: "🪑" },
+        { id: "v_ae_3", subcategoria: "/a/–/e/", palabraA: "para",  palabraB: "pera",  emojiA: "✋", emojiB: "🍐", sinImagenA: true, nota: "para no es picturable con claridad" },
+        { id: "v_ao_1", subcategoria: "/a/–/o/", palabraA: "pasa",  palabraB: "posa",  emojiA: "🍇", emojiB: "🧍" },
+        { id: "v_ao_2", subcategoria: "/a/–/o/", palabraA: "sal",   palabraB: "sol",   emojiA: "🧂", emojiB: "☀️" },
+        { id: "v_ei_1", subcategoria: "/e/–/i/", palabraA: "mesa",  palabraB: "misa",  emojiA: "🪑", emojiB: "⛪" },
+        { id: "v_ei_2", subcategoria: "/e/–/i/", palabraA: "pesa",  palabraB: "pisa",  emojiA: "⚖️", emojiB: "👣" },
+        { id: "v_ei_3", subcategoria: "/e/–/i/", palabraA: "peso",  palabraB: "piso",  emojiA: "🏋️", emojiB: "🏠" },
+        { id: "v_ou_1", subcategoria: "/o/–/u/", palabraA: "moro",  palabraB: "muro",  emojiA: "❓", emojiB: "🧱", sinImagenA: true },
+        { id: "v_ou_2", subcategoria: "/o/–/u/", palabraA: "coro",  palabraB: "curo",  emojiA: "🎶", emojiB: "🩹" },
+        { id: "v_eo_1", subcategoria: "/e/–/o/", palabraA: "pelo",  palabraB: "polo",  emojiA: "💇", emojiB: "👕" },
+        { id: "v_eo_2", subcategoria: "/e/–/o/", palabraA: "tela",  palabraB: "tolo",  emojiA: "🧵", emojiB: "❓", pseudopalabra: true },
+        { id: "v_eu_1", subcategoria: "/e/–/u/", palabraA: "mesa",  palabraB: "musa",  emojiA: "🪑", emojiB: "🎨" }
+      ]
+    },
+    {
+      id: "sorda_sonora", nombre: "Sorda y sonora", etiqueta: "Sorda/sonora", dificultad: 2,
+      pares: [
+        { id: "ss_pb_1", subcategoria: "/p/–/b/", palabraA: "pata", palabraB: "bata", emojiA: "🐾", emojiB: "🥼" },
+        { id: "ss_pb_2", subcategoria: "/p/–/b/", palabraA: "pala", palabraB: "bala", emojiA: "⛏️", emojiB: "🎯" },
+        { id: "ss_pb_3", subcategoria: "/p/–/b/", palabraA: "peso", palabraB: "beso", emojiA: "🏋️", emojiB: "💋" },
+        { id: "ss_pb_4", subcategoria: "/p/–/b/", palabraA: "poca", palabraB: "boca", emojiA: "🤏", emojiB: "👄", sinImagenA: true },
+        { id: "ss_pb_5", subcategoria: "/p/–/b/", palabraA: "paso", palabraB: "vaso", emojiA: "👣", emojiB: "🥛" },
+        { id: "ss_pb_6", subcategoria: "/p/–/b/", palabraA: "pino", palabraB: "vino", emojiA: "🌲", emojiB: "🍷" },
+        { id: "ss_td_1", subcategoria: "/t/–/d/", palabraA: "tos",  palabraB: "dos",  emojiA: "🤧", emojiB: "2️⃣" },
+        { id: "ss_td_2", subcategoria: "/t/–/d/", palabraA: "toma", palabraB: "doma", emojiA: "🤲", emojiB: "🐴", sinImagenA: true },
+        { id: "ss_td_3", subcategoria: "/t/–/d/", palabraA: "tía",  palabraB: "día",  emojiA: "👩", emojiB: "🌞" },
+        { id: "ss_td_4", subcategoria: "/t/–/d/", palabraA: "dato", palabraB: "dado", emojiA: "📊", emojiB: "🎲", sinImagenA: true },
+        { id: "ss_kg_1", subcategoria: "/k/–/g/", palabraA: "casa", palabraB: "gasa", emojiA: "🏠", emojiB: "🩹" },
+        { id: "ss_kg_2", subcategoria: "/k/–/g/", palabraA: "coma", palabraB: "goma", emojiA: "😴", emojiB: "🧽" },
+        { id: "ss_kg_3", subcategoria: "/k/–/g/", palabraA: "cama", palabraB: "gama", emojiA: "🛏️", emojiB: "🌈", sinImagenB: true },
+        { id: "ss_kg_4", subcategoria: "/k/–/g/", palabraA: "codo", palabraB: "godo", emojiA: "💪", emojiB: "❓", sinImagenB: true }
+      ]
+    },
+    {
+      id: "punto_articulacion", nombre: "Punto de articulación", etiqueta: "Punto de articulación", dificultad: 2,
+      pares: [
+        { id: "pa_pt_1",  subcategoria: "/p/–/t/",     palabraA: "palo",  palabraB: "talo",  emojiA: "🪵", emojiB: "🌱" },
+        { id: "pa_pt_2",  subcategoria: "/p/–/t/",     palabraA: "pata",  palabraB: "tata",  emojiA: "🐾", emojiB: "👶" },
+        { id: "pa_pt_3",  subcategoria: "/p/–/t/",     palabraA: "papa",  palabraB: "tapa",  emojiA: "🥔", emojiB: "🫙" },
+        { id: "pa_pt_4",  subcategoria: "/p/–/t/",     palabraA: "pecho", palabraB: "techo", emojiA: "🫁", emojiB: "🏠" },
+        { id: "pa_pk_1",  subcategoria: "/p/–/k/",     palabraA: "peso",  palabraB: "queso", emojiA: "🏋️", emojiB: "🧀" },
+        { id: "pa_pk_2",  subcategoria: "/p/–/k/",     palabraA: "pasa",  palabraB: "casa",  emojiA: "🍇", emojiB: "🏠" },
+        { id: "pa_pk_3",  subcategoria: "/p/–/k/",     palabraA: "paja",  palabraB: "caja",  emojiA: "🌾", emojiB: "📦" },
+        { id: "pa_tk_1",  subcategoria: "/t/–/k/",     palabraA: "capa",  palabraB: "tapa",  emojiA: "🦸", emojiB: "🫙" },
+        { id: "pa_tk_2",  subcategoria: "/t/–/k/",     palabraA: "cubo",  palabraB: "tubo",  emojiA: "🪣", emojiB: "🧪" },
+        { id: "pa_tk_3",  subcategoria: "/t/–/k/",     palabraA: "cuna",  palabraB: "tuna",  emojiA: "🛏️", emojiB: "🌵" },
+        { id: "pa_tk_4",  subcategoria: "/t/–/k/",     palabraA: "como",  palabraB: "tomo",  emojiA: "❓", emojiB: "📚", sinImagenA: true },
+        { id: "pa_ptk_1", subcategoria: "/p/–/t/–/k/", palabraA: "pala",  palabraB: "tala",  emojiA: "⛏️", emojiB: "🪓",
+          tripleta: ["pala", "tala", "cala"], emojiTripleta: ["⛏️", "🪓", "🏖️"], nota: "elegir dos de las tres al azar" },
+        { id: "pa_mn_1",  subcategoria: "/m/–/n/",     palabraA: "timo",  palabraB: "tino",  emojiA: "🎭", emojiB: "🎯", sinImagenA: true, sinImagenB: true },
+        { id: "pa_mn_2",  subcategoria: "/m/–/n/",     palabraA: "mano",  palabraB: "nano",  emojiA: "✋", emojiB: "🤏", sinImagenB: true },
+        { id: "pa_mp_1",  subcategoria: "/m/–/p/",     palabraA: "mata",  palabraB: "pata",  emojiA: "🌿", emojiB: "🐾" },
+        { id: "pa_mp_2",  subcategoria: "/m/–/p/",     palabraA: "mapa",  palabraB: "papa",  emojiA: "🗺️", emojiB: "🥔" },
+        { id: "pa_nn_1",  subcategoria: "/n/–/ñ/",     palabraA: "cana",  palabraB: "caña",  emojiA: "👴", emojiB: "🎋" },
+        { id: "pa_nn_2",  subcategoria: "/n/–/ñ/",     palabraA: "bano",  palabraB: "baño",  emojiA: "❓", emojiB: "🛁", pseudopalabra: true, nota: "bano no es palabra estándar" },
+        { id: "pa_tch_1", subcategoria: "/t/–/ch/",    palabraA: "ata",   palabraB: "hacha", emojiA: "❓", emojiB: "🪓", sinImagenA: true },
+        { id: "pa_tch_2", subcategoria: "/t/–/ch/",    palabraA: "mata",  palabraB: "macha", emojiA: "🌿", emojiB: "❓", sinImagenB: true }
+      ]
+    },
+    {
+      id: "fricativas_africadas", nombre: "Fricativas y africadas", etiqueta: "Fricativas y africadas", dificultad: 3,
+      pares: [
+        { id: "fa_fs_1",   subcategoria: "/f/–/s/",  palabraA: "siesta", palabraB: "fiesta", emojiA: "😴", emojiB: "🎉" },
+        { id: "fa_fs_2",   subcategoria: "/f/–/s/",  palabraA: "fumar",  palabraB: "sumar",  emojiA: "🚬", emojiB: "➕" },
+        { id: "fa_fs_3",   subcategoria: "/f/–/s/",  palabraA: "buzón",  palabraB: "bufón",  emojiA: "📮", emojiB: "🤡" },
+        { id: "fa_fs_4",   subcategoria: "/f/–/s/",  palabraA: "suerte", palabraB: "fuerte", emojiA: "🍀", emojiB: "💪" },
+        { id: "fa_ts_1",   subcategoria: "/θ/–/s/",  palabraA: "casa",   palabraB: "caza",   emojiA: "🏠", emojiB: "🏹", dialectal: "distincion_theta_s" },
+        { id: "fa_ts_2",   subcategoria: "/θ/–/s/",  palabraA: "sien",   palabraB: "cien",   emojiA: "🧠", emojiB: "💯", dialectal: "distincion_theta_s", sinImagenA: true },
+        { id: "fa_ts_3",   subcategoria: "/θ/–/s/",  palabraA: "cocer",  palabraB: "coser",  emojiA: "🍲", emojiB: "🧵", dialectal: "distincion_theta_s" },
+        { id: "fa_chs_1",  subcategoria: "/ch/–/s/", palabraA: "techo",  palabraB: "seso",   emojiA: "🏠", emojiB: "🧠" },
+        { id: "fa_chs_2",  subcategoria: "/ch/–/s/", palabraA: "chapa",  palabraB: "sapa",   emojiA: "🍾", emojiB: "❓", pseudopalabra: true },
+        { id: "fa_cht_1",  subcategoria: "/ch/–/t/", palabraA: "chapa",  palabraB: "tapa",   emojiA: "🍾", emojiB: "🫙" },
+        { id: "fa_cht_2",  subcategoria: "/ch/–/t/", palabraA: "mucho",  palabraB: "muto",   emojiA: "📈", emojiB: "❓", pseudopalabra: true, sinImagenA: true },
+        { id: "fa_yell_1", subcategoria: "/ʝ/–/ʎ/",  palabraA: "cayó",   palabraB: "calló",  emojiA: "⬇️", emojiB: "🤫", dialectal: "yeismo", sinImagenA: true },
+        { id: "fa_yell_2", subcategoria: "/ʝ/–/ʎ/",  palabraA: "haya",   palabraB: "halla",  emojiA: "🌳", emojiB: "🔎", dialectal: "yeismo", sinImagenB: true }
+      ]
+    },
+    {
+      id: "liquidas_vibrantes", nombre: "Líquidas y vibrantes", etiqueta: "Líquidas y vibrantes", dificultad: 4,
+      pares: [
+        { id: "lv_rrr_1", subcategoria: "/r/–/rr/", palabraA: "pero",  palabraB: "perro", emojiA: "✋", emojiB: "🐶", sinImagenA: true },
+        { id: "lv_rrr_2", subcategoria: "/r/–/rr/", palabraA: "caro",  palabraB: "carro", emojiA: "💸", emojiB: "🚗" },
+        { id: "lv_rrr_3", subcategoria: "/r/–/rr/", palabraA: "coro",  palabraB: "corro", emojiA: "🎶", emojiB: "🏃" },
+        { id: "lv_rrr_4", subcategoria: "/r/–/rr/", palabraA: "para",  palabraB: "parra", emojiA: "✋", emojiB: "🍇", sinImagenA: true },
+        { id: "lv_dr_1",  subcategoria: "/d/–/r/",  palabraA: "codo",  palabraB: "coro",  emojiA: "💪", emojiB: "🎶" },
+        { id: "lv_dr_2",  subcategoria: "/d/–/r/",  palabraA: "cada",  palabraB: "cara",  emojiA: "❓", emojiB: "😀", sinImagenA: true },
+        { id: "lv_dr_3",  subcategoria: "/d/–/r/",  palabraA: "mido",  palabraB: "miro",  emojiA: "📏", emojiB: "👀" },
+        { id: "lv_dr_4",  subcategoria: "/d/–/r/",  palabraA: "lodo",  palabraB: "loro",  emojiA: "🟤", emojiB: "🦜" },
+        { id: "lv_dr_5",  subcategoria: "/d/–/r/",  palabraA: "mudo",  palabraB: "muro",  emojiA: "🤐", emojiB: "🧱" },
+        { id: "lv_lr_1",  subcategoria: "/l/–/r/",  palabraA: "pelo",  palabraB: "pero",  emojiA: "💇", emojiB: "✋", sinImagenB: true },
+        { id: "lv_lr_2",  subcategoria: "/l/–/r/",  palabraA: "caro",  palabraB: "calo",  emojiA: "💸", emojiB: "❓", sinImagenB: true },
+        { id: "lv_ld_1",  subcategoria: "/l/–/d/",  palabraA: "pelo",  palabraB: "pedo",  emojiA: "💇", emojiB: "💨", nota: "usar con cuidado" },
+        { id: "lv_ld_2",  subcategoria: "/l/–/d/",  palabraA: "malo",  palabraB: "mado",  emojiA: "😈", emojiB: "❓", pseudopalabra: true },
+        { id: "lv_rrd_1", subcategoria: "/rr/–/d/", palabraA: "corro", palabraB: "codo",  emojiA: "🏃", emojiB: "💪" },
+        { id: "lv_rrl_1", subcategoria: "/rr/–/l/", palabraA: "perro", palabraB: "pelo",  emojiA: "🐶", emojiB: "💇" }
+      ]
+    },
+    {
+      id: "grupos_consonanticos", nombre: "Grupos consonánticos", etiqueta: "Grupos consonánticos", dificultad: 5,
+      pares: [
+        { id: "gc_rdr_1", subcategoria: "/r/–/dr/", palabraA: "rama",  palabraB: "drama",  emojiA: "🌿", emojiB: "🎭" },
+        { id: "gc_rdr_2", subcategoria: "/r/–/dr/", palabraA: "perro", palabraB: "Pedro",  emojiA: "🐶", emojiB: "👦" },
+        { id: "gc_rtr_1", subcategoria: "/r/–/tr/", palabraA: "res",   palabraB: "tres",   emojiA: "🐄", emojiB: "3️⃣" },
+        { id: "gc_rtr_2", subcategoria: "/r/–/tr/", palabraA: "ropa",  palabraB: "tropa",  emojiA: "👕", emojiB: "🪖" },
+        { id: "gc_rtr_3", subcategoria: "/r/–/tr/", palabraA: "rota",  palabraB: "trota",  emojiA: "💔", emojiB: "🐎" },
+        { id: "gc_lpl_1", subcategoria: "/l/–/pl/", palabraA: "lato",  palabraB: "plato",  emojiA: "❓", emojiB: "🍽️", pseudopalabra: true },
+        { id: "gc_lpl_2", subcategoria: "/l/–/pl/", palabraA: "lanta", palabraB: "planta", emojiA: "❓", emojiB: "🌱", pseudopalabra: true },
+        { id: "gc_lbl_1", subcategoria: "/l/–/bl/", palabraA: "lado",  palabraB: "blado",  emojiA: "👉", emojiB: "❓", pseudopalabra: true },
+        { id: "gc_rpr_1", subcategoria: "/r/–/pr/", palabraA: "rima",  palabraB: "prima",  emojiA: "🎵", emojiB: "👧", sinImagenA: true },
+        { id: "gc_rbr_1", subcategoria: "/r/–/br/", palabraA: "razo",  palabraB: "brazo",  emojiA: "❓", emojiB: "💪", pseudopalabra: true }
+      ]
+    },
+    {
+      id: "posicion", nombre: "Posición en la palabra", etiqueta: "Posición en la palabra", dificultad: 3,
+      pares: [
+        { id: "pos_ini_1", subcategoria: "Inicial", palabraA: "pata", palabraB: "bata", emojiA: "🐾", emojiB: "🥼" },
+        { id: "pos_ini_2", subcategoria: "Inicial", palabraA: "casa", palabraB: "gasa", emojiA: "🏠", emojiB: "🩹" },
+        { id: "pos_med_1", subcategoria: "Medial",  palabraA: "pero", palabraB: "perro", emojiA: "✋", emojiB: "🐶", sinImagenA: true },
+        { id: "pos_med_2", subcategoria: "Medial",  palabraA: "cada", palabraB: "cara",  emojiA: "❓", emojiB: "😀", sinImagenA: true },
+        { id: "pos_fin_1", subcategoria: "Final",   palabraA: "sal",  palabraB: "sol",   emojiA: "🧂", emojiB: "☀️" },
+        { id: "pos_fin_2", subcategoria: "Final",   palabraA: "mar",  palabraB: "mal",   emojiA: "🌊", emojiB: "👎", sinImagenB: true },
+        { id: "pos_fin_3", subcategoria: "Final",   palabraA: "pan",  palabraB: "par",   emojiA: "🍞", emojiB: "2️⃣", sinImagenB: true }
+      ]
+    },
+    {
+      id: "adicion_supresion", nombre: "Adición o supresión", etiqueta: "Adición/supresión", dificultad: 3,
+      pares: [
+        { id: "as_1", subcategoria: "Adición", palabraA: "hora", palabraB: "ahora", emojiA: "🕐", emojiB: "⏰", sinImagenB: true },
+        { id: "as_2", subcategoria: "Adición", palabraA: "pelo", palabraB: "pelea", emojiA: "💇", emojiB: "🥊" },
+        { id: "as_3", subcategoria: "Adición", palabraA: "casa", palabraB: "cansa", emojiA: "🏠", emojiB: "😮‍💨" },
+        { id: "as_4", subcategoria: "Adición", palabraA: "pato", palabraB: "plato", emojiA: "🦆", emojiB: "🍽️" },
+        { id: "as_5", subcategoria: "Adición", palabraA: "cuna", palabraB: "cuña",  emojiA: "🛏️", emojiB: "🔺" }
+      ]
+    }
+  ]
+};
+
+/* ---------------------------------------------------------------------
+   Configuración: valores por defecto, guardado y restauración
+   --------------------------------------------------------------------- */
+const CLAVE_CONFIG = "pares-minimos-config-v1";
+const config = {
+  categoria: "todas",      // "todas" o id de categoría
+  dificultad: "todas",     // "todas" o 1–5 (dificultad de la categoría)
+  rondas: 10,              // 5, 10 o 15
+  velocidad: 0.8,          // 0,6–1,0
+  volumen: 1,              // 0–1
+  dialectalTheta: true,    // pares /θ/–/s/
+  dialectalYeismo: true,   // pares /ʎ/–/ʝ/
+  modoSinImagen: false     // solo pseudopalabras / sin imagen, botones de texto
+};
+
+function cargarConfig() {
+  try {
+    const guardada = JSON.parse(localStorage.getItem(CLAVE_CONFIG) || "null");
+    if (!guardada) return;
+    if (guardada.categoria === "todas" || DATOS.categorias.some(c => c.id === guardada.categoria))
+      config.categoria = guardada.categoria;
+    if (guardada.dificultad === "todas" || [1,2,3,4,5].includes(guardada.dificultad))
+      config.dificultad = guardada.dificultad;
+    if ([5,10,15].includes(guardada.rondas)) config.rondas = guardada.rondas;
+    if (typeof guardada.velocidad === "number")
+      config.velocidad = Math.min(1, Math.max(0.6, guardada.velocidad));
+    if (typeof guardada.volumen === "number")
+      config.volumen = Math.min(1, Math.max(0, guardada.volumen));
+    config.dialectalTheta  = guardada.dialectalTheta  !== false;
+    config.dialectalYeismo = guardada.dialectalYeismo !== false;
+    config.modoSinImagen   = guardada.modoSinImagen === true;
+  } catch (e) { /* localStorage no disponible: se usan los valores por defecto */ }
+}
+function guardarConfig() {
+  try { localStorage.setItem(CLAVE_CONFIG, JSON.stringify(config)); } catch (e) {}
+}
+
+/* ---------------------------------------------------------------------
+   Utilidades
+   --------------------------------------------------------------------- */
+const $ = id => document.getElementById(id);
+function barajar(lista) {
+  const copia = lista.slice();
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+const azar = n => Math.floor(Math.random() * n);
+
+/* ---------------------------------------------------------------------
+   Selección de pares según la configuración
+   - Modo imagen: fuera pseudopalabras y pares con alguna palabra sinImagen.
+   - Modo sin imagen: SOLO pseudopalabras o pares con alguna sinImagen.
+   - Pares dialectales solo si su ajuste está activado.
+   - Sin repetir el mismo par de palabras en la sesión (aunque aparezca
+     en dos categorías, p. ej. pata/bata).
+   --------------------------------------------------------------------- */
+function paresDisponibles() {
+  const vistos = new Set();
+  const resultado = [];
+  for (const categoria of DATOS.categorias) {
+    if (config.categoria !== "todas" && categoria.id !== config.categoria) continue;
+    if (config.dificultad !== "todas" && categoria.dificultad !== config.dificultad) continue;
+    for (const par of categoria.pares) {
+      if (par.dialectal === "distincion_theta_s" && !config.dialectalTheta) continue;
+      if (par.dialectal === "yeismo" && !config.dialectalYeismo) continue;
+      const esSinImagen = !!(par.pseudopalabra || par.sinImagenA || par.sinImagenB);
+      if (config.modoSinImagen !== esSinImagen) continue;
+      const clave = [par.palabraA, par.palabraB].sort().join("|");
+      if (vistos.has(clave)) continue;
+      vistos.add(clave);
+      resultado.push(par);
+    }
+  }
+  return resultado;
+}
+
+/* ---------------------------------------------------------------------
+   Voz: selección de voz es-ES y locución que nunca se corta al avanzar
+   --------------------------------------------------------------------- */
+let vozEspanola = null;
+let comprobacionVozHecha = false;
+
+function buscarVoz() {
+  if (!("speechSynthesis" in window)) { mostrarAvisoVoz(true); return; }
+  const voces = speechSynthesis.getVoices();
+  const normaliza = v => (v.lang || "").toLowerCase().replace("_", "-");
+  vozEspanola =
+    voces.find(v => normaliza(v) === "es-es") ||
+    voces.find(v => normaliza(v).startsWith("es")) ||
+    null;
+  if (voces.length > 0) {
+    comprobacionVozHecha = true;
+    mostrarAvisoVoz(!vozEspanola);
+  }
+}
+function mostrarAvisoVoz(mostrar) { $("avisoVoz").hidden = !mostrar; }
+
+/* Duración mínima estimada de una locución, según longitud y velocidad.
+   Sirve de suelo: nunca se avanza antes de este tiempo. */
+function duracionMinima(texto) {
+  const caracteresPorSegundo = 13 * config.velocidad;
+  return Math.max(1200, (texto.length / caracteresPorSegundo) * 1000);
+}
+
+let tokenVoz = 0; // invalida locuciones anteriores cuando se pide otra
+
+/* Habla un texto y devuelve una promesa que se resuelve SOLO cuando la
+   locución ha terminado por completo: evento onend + margen, duración
+   mínima cumplida y speechSynthesis ya sin hablar. Nunca corta la voz. */
+function hablar(texto) {
+  const miToken = ++tokenVoz;
+  const minima = duracionMinima(texto);
+  const inicio = Date.now();
+
+  if (!("speechSynthesis" in window) || speechSynthesis.getVoices().length === 0) {
+    // Sin síntesis o sin ninguna voz: no encolar una locución que nunca
+    // terminaría; se espera la duración mínima y se sigue jugando.
+    return new Promise(resolver => setTimeout(resolver, minima));
+  }
+
+  const estabaHablando = speechSynthesis.speaking || speechSynthesis.pending;
+  if (estabaHablando) speechSynthesis.cancel(); // cancelar la anterior
+
+  const locucion = new SpeechSynthesisUtterance(texto);
+  locucion.lang = DATOS.idioma;
+  locucion.rate = config.velocidad;
+  locucion.pitch = 1.1;
+  locucion.volume = config.volumen;
+  if (!vozEspanola) buscarVoz();
+  if (vozEspanola) locucion.voice = vozEspanola;
+
+  return new Promise(resolver => {
+    let terminada = false;
+    let resuelta = false;
+    const acabar = () => { if (!resuelta) { resuelta = true; resolver(); } };
+    locucion.onend = () => { terminada = true; };
+    locucion.onerror = () => { terminada = true; };
+
+    // Pequeña espera tras cancelar: algunos navegadores pierden la
+    // locución si se habla en el mismo instante de la cancelación.
+    setTimeout(() => { if (miToken === tokenVoz) speechSynthesis.speak(locucion); },
+               estabaHablando ? 70 : 0);
+
+    const reloj = setInterval(() => {
+      if (miToken !== tokenVoz) { clearInterval(reloj); acabar(); return; }
+      const transcurrido = Date.now() - inicio;
+      const yaNoHabla = !speechSynthesis.speaking && !speechSynthesis.pending;
+      if (transcurrido >= minima && terminada && yaNoHabla) {
+        clearInterval(reloj);
+        setTimeout(acabar, 350); // margen tras el final de la voz
+      } else if (transcurrido >= minima + 6000) {
+        // Tope de seguridad muy amplio (la frase dura ~2 s): si el motor
+        // de voz se ha quedado colgado, no bloquear el juego para siempre.
+        clearInterval(reloj);
+        acabar();
+      } else if (transcurrido > 30000) {
+        clearInterval(reloj);
+        acabar();
+      }
+    }, 100);
+  });
+}
+
+function pararVoz() {
+  tokenVoz++;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  $("btnEscuchar").classList.remove("sonando");
+}
+
+/* ---------------------------------------------------------------------
+   Estado de la partida
+   --------------------------------------------------------------------- */
+const partida = {
+  cola: [],          // pares de esta sesión, ya barajados
+  total: 0,          // rondas reales (puede ser menos de lo pedido)
+  ronda: 0,          // índice de la ronda actual
+  aciertos: 0,
+  fallos: [],        // { oida, elegida, emojiOida, emojiElegida }
+  opciones: [],      // [{ palabra, emoji }, { palabra, emoji }] en pantalla
+  indiceCorrecto: 0,
+  respondida: false,
+  sesion: 0          // invalida avances pendientes al salir/reiniciar
+};
+
+/* ---------------------------------------------------------------------
+   Pantalla de inicio: construir selectores y reflejar la configuración
+   --------------------------------------------------------------------- */
+function crearChips(contenedorId, nombre, opciones, valorActual, alCambiar) {
+  const contenedor = $(contenedorId);
+  contenedor.innerHTML = "";
+  contenedor.setAttribute("role", "group");
+  contenedor.setAttribute("aria-label", nombre);
+  for (const opcion of opciones) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "chip";
+    boton.textContent = opcion.texto;
+    boton.setAttribute("aria-pressed",
+      String(String(valorActual) === String(opcion.valor)));
+    boton.addEventListener("click", () => {
+      for (const otro of contenedor.querySelectorAll(".chip"))
+        otro.setAttribute("aria-pressed", "false");
+      boton.setAttribute("aria-pressed", "true");
+      alCambiar(opcion.valor);
+      alCambiarConfig();
+    });
+    contenedor.appendChild(boton);
+  }
+}
+
+function construirInicio() {
+  crearChips("opcionesCategoria", "Categoría",
+    [{ valor: "todas", texto: "Todas" }].concat(
+      DATOS.categorias.map(c => ({ valor: c.id, texto: c.etiqueta }))),
+    config.categoria, v => { config.categoria = v; });
+
+  crearChips("opcionesDificultad", "Dificultad",
+    [{ valor: "todas", texto: "Todas" }].concat(
+      [1,2,3,4,5].map(n => ({ valor: n, texto: "Nivel " + n }))),
+    config.dificultad, v => { config.dificultad = v; });
+
+  crearChips("opcionesRondas", "Número de rondas",
+    [5,10,15].map(n => ({ valor: n, texto: String(n) })),
+    config.rondas, v => { config.rondas = v; });
+
+  $("velocidad").value = config.velocidad;
+  $("volumen").value = config.volumen;
+  $("dialectalTheta").checked = config.dialectalTheta;
+  $("dialectalYeismo").checked = config.dialectalYeismo;
+  $("modoSinImagen").checked = config.modoSinImagen;
+  reflejarValoresVoz();
+  actualizarDisponibles();
+}
+
+function reflejarValoresVoz() {
+  $("valorVelocidad").textContent =
+    config.velocidad.toFixed(2).replace(".", ",") + "×";
+  $("valorVolumen").textContent = Math.round(config.volumen * 100) + " %";
+}
+
+function actualizarDisponibles() {
+  const disponibles = paresDisponibles().length;
+  const texto = $("textoDisponibles");
+  const boton = $("btnEmpezar");
+  // El PDF usa los mismos filtros: se anuncia cuántas tarjetas saldrían
+  const botonPDF = $("btnExportarPDF");
+  if (botonPDF) {
+    botonPDF.disabled = disponibles === 0;
+    const hojas = Math.ceil(disponibles / 8);
+    $("notaPDF").textContent = disponibles === 0
+      ? "Tarjetas para imprimir a doble cara: sin pares con estos filtros."
+      : "Tarjetas para imprimir a doble cara: " + disponibles +
+        (disponibles === 1 ? " par" : " pares") + " · " + hojas +
+        (hojas === 1 ? " hoja" : " hojas") + " A4 (8 tarjetas por hoja) " +
+        "con los filtros elegidos. Al final incluye la tabla de registro " +
+        "del evaluador.";
+  }
+  if (disponibles === 0) {
+    texto.textContent = "⚠️ Con esta combinación no hay pares. Cambia la categoría, " +
+      "la dificultad o los ajustes para poder jugar.";
+    texto.classList.add("alerta");
+    boton.disabled = true;
+  } else if (disponibles < config.rondas) {
+    texto.textContent = "Hay " + disponibles + (disponibles === 1 ? " par" : " pares") +
+      " con esta combinación: jugarás " + disponibles +
+      (disponibles === 1 ? " ronda." : " rondas.");
+    texto.classList.remove("alerta");
+    boton.disabled = false;
+  } else {
+    texto.textContent = "Hay " + disponibles + " pares disponibles.";
+    texto.classList.remove("alerta");
+    boton.disabled = false;
+  }
+}
+
+function alCambiarConfig() {
+  guardarConfig();
+  reflejarValoresVoz();
+  actualizarDisponibles();
+}
+
+/* ---------------------------------------------------------------------
+   Flujo de pantallas
+   --------------------------------------------------------------------- */
+function mostrarPantalla(id) {
+  for (const pantalla of ["pantallaInicio", "pantallaJuego", "pantallaFinal"])
+    $(pantalla).hidden = pantalla !== id;
+}
+
+function empezarPartida() {
+  const disponibles = paresDisponibles();
+  if (disponibles.length === 0) {
+    actualizarDisponibles();
+    $("textoDisponibles").classList.remove("sacudir");
+    void $("textoDisponibles").offsetWidth;
+    $("textoDisponibles").classList.add("sacudir");
+    return;
+  }
+  partida.sesion++;
+  partida.cola = barajar(disponibles).slice(0, Math.min(config.rondas, disponibles.length));
+  partida.total = partida.cola.length;
+  partida.ronda = 0;
+  partida.aciertos = 0;
+  partida.fallos = [];
+  mostrarPantalla("pantallaJuego");
+  prepararRonda();
+}
+
+function volverAlInicio() {
+  partida.sesion++;
+  pararVoz();
+  mostrarPantalla("pantallaInicio");
+  actualizarDisponibles();
+  $("btnEmpezar").focus();
+}
+
+/* Prepara las dos opciones de un par: tripleta, objetivo y orden al azar */
+function opcionesDelPar(par) {
+  let candidatas;
+  if (par.tripleta) {
+    // Tripleta pala/tala/cala: elegir dos de las tres al azar
+    candidatas = barajar(par.tripleta.map((palabra, i) => ({
+      palabra, emoji: par.emojiTripleta[i]
+    }))).slice(0, 2);
+  } else {
+    candidatas = [
+      { palabra: par.palabraA, emoji: par.emojiA },
+      { palabra: par.palabraB, emoji: par.emojiB }
+    ];
+  }
+  const objetivo = candidatas[azar(2)];       // palabra que se oirá
+  const enPantalla = barajar(candidatas);     // orden de tarjetas barajado
+  return { opciones: enPantalla, indiceCorrecto: enPantalla.indexOf(objetivo) };
+}
+
+function prepararRonda() {
+  const par = partida.cola[partida.ronda];
+  const { opciones, indiceCorrecto } = opcionesDelPar(par);
+  partida.opciones = opciones;
+  partida.indiceCorrecto = indiceCorrecto;
+  partida.respondida = false;
+
+  $("textoRonda").textContent = "Ronda " + (partida.ronda + 1) + " de " + partida.total;
+  actualizarEstrellas();
+  actualizarProgreso();
+  $("instruccion").textContent = config.modoSinImagen
+    ? "Toca la palabra que oigas"
+    : "Toca la imagen que oigas";
+  const mensaje = $("mensajeFeedback");
+  mensaje.textContent = "";
+  mensaje.className = "mensaje-feedback";
+  $("btnEscuchar").disabled = false;
+  $("btnRepetir").disabled = false;
+
+  // Tarjetas sin texto de la palabra hasta responder (modo imagen);
+  // en modo sin imagen se ven los botones de texto.
+  opciones.forEach((opcion, i) => {
+    const tarjeta = $("tarjeta" + i);
+    tarjeta.disabled = false;
+    tarjeta.className = "tarjeta";
+    tarjeta.innerHTML = "";
+    if (config.modoSinImagen) {
+      tarjeta.setAttribute("aria-label", opcion.palabra);
+      const texto = document.createElement("span");
+      texto.className = "palabra-texto";
+      texto.textContent = opcion.palabra;
+      tarjeta.appendChild(texto);
+    } else {
+      tarjeta.setAttribute("aria-label", i === 0 ? "Primera imagen" : "Segunda imagen");
+      const emoji = document.createElement("span");
+      emoji.className = "emoji";
+      emoji.setAttribute("aria-hidden", "true");
+      emoji.textContent = opcion.emoji;
+      const revelada = document.createElement("span");
+      revelada.className = "palabra-revelada";
+      revelada.setAttribute("aria-hidden", "true");
+      tarjeta.append(emoji, revelada);
+    }
+  });
+
+  // La palabra se oye al empezar la ronda; Escuchar/Repetir la repiten.
+  const miSesion = partida.sesion;
+  setTimeout(() => { if (miSesion === partida.sesion && !partida.respondida) reproducirObjetivo(); }, 450);
+}
+
+function actualizarEstrellas() {
+  $("textoEstrellas").textContent = "⭐ " + partida.aciertos;
+  $("textoEstrellas").setAttribute("aria-label",
+    "Estrellas conseguidas: " + partida.aciertos);
+}
+function actualizarProgreso() {
+  const porcentaje = partida.total ? Math.round((partida.ronda / partida.total) * 100) : 0;
+  $("rellenoProgreso").style.width = porcentaje + "%";
+  $("barraProgreso").setAttribute("aria-valuenow", String(porcentaje));
+}
+
+function reproducirObjetivo() {
+  const objetivo = partida.opciones[partida.indiceCorrecto];
+  if (!objetivo) return;
+  const boton = $("btnEscuchar");
+  boton.classList.add("sonando");
+  hablar(objetivo.palabra).then(() => boton.classList.remove("sonando"));
+}
+
+/* Respuesta: feedback visual + voz completa antes de avanzar */
+async function responder(indice) {
+  if (partida.respondida || $("pantallaJuego").hidden) return;
+  partida.respondida = true;
+  const miSesion = partida.sesion;
+  const correcta = partida.opciones[partida.indiceCorrecto];
+  const elegida = partida.opciones[indice];
+  const acierto = indice === partida.indiceCorrecto;
+
+  if (acierto) partida.aciertos++;
+  else partida.fallos.push({
+    oida: correcta.palabra, elegida: elegida.palabra,
+    emojiOida: correcta.emoji, emojiElegida: elegida.emoji
+  });
+  actualizarEstrellas();
+  partida.ronda++;
+  actualizarProgreso();
+
+  // Bloquear respuestas y audio mientras suena el feedback
+  $("tarjeta0").disabled = true;
+  $("tarjeta1").disabled = true;
+  $("btnEscuchar").disabled = true;
+  $("btnRepetir").disabled = true;
+  $("btnEscuchar").classList.remove("sonando");
+
+  // Mostrar el texto de ambas palabras, destacando la correcta,
+  // con ✓/✗ y borde: el feedback no depende solo del color.
+  partida.opciones.forEach((opcion, i) => {
+    const tarjeta = $("tarjeta" + i);
+    const marca = document.createElement("span");
+    marca.className = "marca";
+    marca.setAttribute("aria-hidden", "true");
+    if (i === partida.indiceCorrecto) {
+      tarjeta.classList.add("correcta", "celebrar");
+      marca.textContent = "✓";
+    } else if (i === indice) {
+      tarjeta.classList.add("incorrecta", "temblar");
+      marca.textContent = "✗";
+    }
+    if (marca.textContent) tarjeta.appendChild(marca);
+    if (!config.modoSinImagen)
+      tarjeta.querySelector(".palabra-revelada").textContent = opcion.palabra;
+    tarjeta.setAttribute("aria-label",
+      opcion.palabra + (i === partida.indiceCorrecto ? ", respuesta correcta" : ""));
+  });
+
+  const mensaje = $("mensajeFeedback");
+  mensaje.textContent = acierto ? "✓ ¡Muy bien!" : "✗ Casi";
+  mensaje.classList.add(acierto ? "bien" : "casi");
+
+  // Frase de feedback con la palabra; se espera a que la voz termine
+  // por completo antes de pasar a la siguiente ronda.
+  await hablar(acierto ? "¡Muy bien! Era " + correcta.palabra
+                       : "Casi. Era " + correcta.palabra);
+  if (miSesion !== partida.sesion) return; // se salió durante el feedback
+
+  if (partida.ronda >= partida.total) mostrarFinal();
+  else prepararRonda();
+}
+
+function mostrarFinal() {
+  mostrarPantalla("pantallaFinal");
+  const porcentaje = partida.total
+    ? Math.round((partida.aciertos / partida.total) * 100) : 0;
+  $("trofeoFinal").textContent =
+    porcentaje === 100 ? "🏆" : porcentaje >= 60 ? "🌟" : "💪";
+  $("tituloFinal").textContent =
+    porcentaje === 100 ? "¡Perfecto!" : "¡Juego terminado!";
+  $("textoPuntuacion").textContent =
+    "Has conseguido " + partida.aciertos + " de " + partida.total +
+    " estrellas (" + porcentaje + " %).";
+  $("filaEstrellas").textContent =
+    "⭐".repeat(partida.aciertos) + "☆".repeat(partida.total - partida.aciertos);
+
+  const zona = $("zonaFallos");
+  zona.innerHTML = "";
+  if (partida.fallos.length === 0) {
+    const parrafo = document.createElement("p");
+    parrafo.className = "puntuacion";
+    parrafo.textContent = "🎉 ¡Enhorabuena! No has fallado ninguna.";
+    zona.appendChild(parrafo);
+  } else {
+    const titulo = document.createElement("h3");
+    titulo.textContent = "Para repasar:";
+    titulo.style.cssText = "font-size:22px;color:#14406b;margin:14px 0 8px";
+    const lista = document.createElement("ul");
+    lista.className = "lista-fallos";
+    for (const fallo of partida.fallos) {
+      const item = document.createElement("li");
+      item.innerHTML =
+        "🔊 Oíste <span class=\"oida\"></span> y elegiste <span class=\"elegida\"></span>";
+      item.querySelector(".oida").textContent = fallo.emojiOida + " " + fallo.oida;
+      item.querySelector(".elegida").textContent = fallo.emojiElegida + " " + fallo.elegida;
+      lista.appendChild(item);
+    }
+    zona.append(titulo, lista);
+  }
+  $("tituloFinal").focus();
+}
+
+/* ---------------------------------------------------------------------
+   Exportar a PDF: tarjetas de pares mínimos para imprimir a doble cara
+   - Varias hojas A4, rejilla de 2 columnas × 4 filas (8 tarjetas/hoja).
+   - Anverso: las dos imágenes (emoji grande), sin texto de las palabras.
+   - Reverso: AMBAS palabras del par (el examinador elige cuál lee),
+     con categoría y subcategoría. Cada palabra va impresa justo detrás
+     de su imagen: al mirar el reverso, la palabra A queda a la derecha
+     y la B a la izquierda (espejo para voltear por el borde largo).
+   - Respeta los filtros de inicio (categoría, dificultad, dialectales
+     y modo sin imagen: con imágenes fuera pseudopalabras/sinImagen;
+     en modo sin imagen, tarjetas de texto).
+   - Al final, tras las hojas anverso/reverso, va el registro del
+     evaluador: una fila por tarjeta, en el mismo orden y numeración,
+     para marcar la palabra leída y si la respuesta fue correcta.
+   - PDF generado con JS propio dibujando en lienzo A4, sin librerías.
+   --------------------------------------------------------------------- */
+const PDF_ANCHO = 1240, PDF_ALTO = 1754;   // A4 a 150 ppp aprox.
+const PDF_MARGEN = 59;                     // 10 mm
+const PDF_COLS = 2, PDF_FILAS = 4;
+const PDF_TARJETA_ANCHO = (PDF_ANCHO - PDF_MARGEN * 2) / PDF_COLS;   // 561
+const PDF_TARJETA_ALTO = (PDF_ALTO - PDF_MARGEN * 2) / PDF_FILAS;    // 409
+const FUENTE_PDF = '"Segoe UI Rounded","Comic Sans MS","Chalkboard SE",system-ui,sans-serif';
+const FUENTE_EMOJI = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+const COLORES_TARJETA = ["#e3f2fb", "#e6f9ee", "#fff1dc", "#fdecec",
+                         "#efe7fb", "#e0f7f4", "#fff7dd", "#fdeef7"];
+
+/* Pares para el PDF con su categoría, con los mismos filtros que el
+   juego y sin repetir el mismo par de palabras entre categorías. */
+function paresParaPDF() {
+  const vistos = new Set();
+  const resultado = [];
+  for (const categoria of DATOS.categorias) {
+    if (config.categoria !== "todas" && categoria.id !== config.categoria) continue;
+    if (config.dificultad !== "todas" && categoria.dificultad !== config.dificultad) continue;
+    for (const par of categoria.pares) {
+      if (par.dialectal === "distincion_theta_s" && !config.dialectalTheta) continue;
+      if (par.dialectal === "yeismo" && !config.dialectalYeismo) continue;
+      const esSinImagen = !!(par.pseudopalabra || par.sinImagenA || par.sinImagenB);
+      if (config.modoSinImagen !== esSinImagen) continue;
+      const clave = [par.palabraA, par.palabraB].sort().join("|");
+      if (vistos.has(clave)) continue;
+      vistos.add(clave);
+      resultado.push({ par, categoria });
+    }
+  }
+  return resultado;
+}
+
+function lienzoA4() {
+  const lienzo = document.createElement("canvas");
+  lienzo.width = PDF_ANCHO;
+  lienzo.height = PDF_ALTO;
+  const ctx = lienzo.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, PDF_ANCHO, PDF_ALTO);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  return { lienzo, ctx };
+}
+
+/* Texto centrado que se encoge hasta caber en el ancho dado */
+function textoAjustado(ctx, texto, x, y, anchoMax, tamanoMax, peso, color) {
+  let tamano = tamanoMax;
+  ctx.fillStyle = color;
+  do {
+    ctx.font = peso + " " + tamano + "px " + FUENTE_PDF;
+    if (ctx.measureText(texto).width <= anchoMax || tamano <= 18) break;
+    tamano -= 4;
+  } while (true);
+  ctx.fillText(texto, x, y);
+  return tamano;
+}
+
+/* Párrafo con saltos de línea automáticos; devuelve la y siguiente */
+function parrafoPDF(ctx, texto, x, y, ancho, altoLinea, tamano, peso, color) {
+  ctx.font = peso + " " + tamano + "px " + FUENTE_PDF;
+  ctx.fillStyle = color;
+  ctx.textAlign = "left";
+  let linea = "";
+  for (const palabra of texto.split(" ")) {
+    const prueba = linea ? linea + " " + palabra : palabra;
+    if (ctx.measureText(prueba).width > ancho && linea) {
+      ctx.fillText(linea, x, y);
+      y += altoLinea;
+      linea = palabra;
+    } else linea = prueba;
+  }
+  if (linea) { ctx.fillText(linea, x, y); y += altoLinea; }
+  ctx.textAlign = "center";
+  return y;
+}
+
+function rectRedondeado(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+  else ctx.rect(x, y, w, h);
+}
+
+/* Fondo pastel + línea de corte discontinua de una tarjeta */
+function baseTarjeta(ctx, x, y, indice) {
+  const w = PDF_TARJETA_ANCHO, h = PDF_TARJETA_ALTO;
+  ctx.fillStyle = COLORES_TARJETA[indice % COLORES_TARJETA.length];
+  rectRedondeado(ctx, x + 6, y + 6, w - 12, h - 12, 30);
+  ctx.fill();
+  ctx.strokeStyle = "#7d97a8";
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([12, 9]);
+  ctx.strokeRect(x + 3, y + 3, w - 6, h - 6);   // guía de corte
+  ctx.setLineDash([]);
+  // Separador central entre las dos opciones
+  ctx.strokeStyle = "#b9cdd9";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 10]);
+  ctx.beginPath();
+  ctx.moveTo(x + w / 2, y + 34);
+  ctx.lineTo(x + w / 2, y + h - 34);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function piePaginaPDF(ctx, texto) {
+  ctx.font = "600 24px " + FUENTE_PDF;
+  ctx.fillStyle = "#7d97a8";
+  ctx.fillText(texto, PDF_ANCHO / 2, PDF_ALTO - 28);
+}
+
+function posicionTarjeta(columna, fila) {
+  return {
+    x: PDF_MARGEN + columna * PDF_TARJETA_ANCHO,
+    y: PDF_MARGEN + fila * PDF_TARJETA_ALTO
+  };
+}
+
+/* Anverso: solo imágenes (o palabras en modo sin imagen), sin revelar
+   qué palabra dirá el examinador. Letras A/B pequeñas como referencia. */
+function paginaAnverso(grupo, hoja, totalHojas, numeroInicial) {
+  const { lienzo, ctx } = lienzoA4();
+  grupo.forEach((item, i) => {
+    const { x, y } = posicionTarjeta(i % PDF_COLS, Math.floor(i / PDF_COLS));
+    const w = PDF_TARJETA_ANCHO, h = PDF_TARJETA_ALTO;
+    baseTarjeta(ctx, x, y, numeroInicial + i);
+    const lados = [
+      { palabra: item.par.palabraA, emoji: item.par.emojiA, letra: "A", cx: x + w / 4 },
+      { palabra: item.par.palabraB, emoji: item.par.emojiB, letra: "B", cx: x + (3 * w) / 4 }
+    ];
+    for (const lado of lados) {
+      ctx.font = "800 30px " + FUENTE_PDF;
+      ctx.fillStyle = "#9db8c7";
+      ctx.fillText(lado.letra, lado.cx, y + 42);
+      if (config.modoSinImagen) {
+        textoAjustado(ctx, lado.palabra, lado.cx, y + h / 2 + 14,
+                      w / 2 - 36, 78, "900", "#14406b");
+      } else {
+        ctx.font = "205px " + FUENTE_EMOJI;
+        ctx.fillText(lado.emoji, lado.cx, y + h / 2 + 22);
+      }
+    }
+    ctx.font = "700 24px " + FUENTE_PDF;
+    ctx.fillStyle = "#9db8c7";
+    ctx.textAlign = "right";
+    ctx.fillText(String(numeroInicial + i + 1), x + w - 26, y + h - 30);
+    ctx.textAlign = "center";
+  });
+  piePaginaPDF(ctx, "Pares mínimos · Anverso, hoja " + hoja + " de " + totalHojas +
+    (config.modoSinImagen ? " · palabras" : " · imágenes (sin palabras)"));
+  return lienzo;
+}
+
+/* Reverso en espejo horizontal (volteo por el borde largo): la tarjeta
+   de la columna izquierda pasa a la derecha, y dentro de la tarjeta la
+   palabra A queda a la derecha y la B a la izquierda, cada una justo
+   detrás de su imagen. */
+function paginaReverso(grupo, hoja, totalHojas, numeroInicial) {
+  const { lienzo, ctx } = lienzoA4();
+  grupo.forEach((item, i) => {
+    const columna = 1 - (i % PDF_COLS);            // espejo de columna
+    const { x, y } = posicionTarjeta(columna, Math.floor(i / PDF_COLS));
+    const w = PDF_TARJETA_ANCHO, h = PDF_TARJETA_ALTO;
+    baseTarjeta(ctx, x, y, numeroInicial + i);
+    textoAjustado(ctx, item.categoria.nombre + " · " + item.par.subcategoria,
+                  x + w / 2, y + 44, w - 60, 31, "800", "#55748d");
+    const lados = [  // B a la izquierda, A a la derecha (detrás de su imagen)
+      { palabra: item.par.palabraB, emoji: item.par.emojiB, letra: "B", cx: x + w / 4 },
+      { palabra: item.par.palabraA, emoji: item.par.emojiA, letra: "A", cx: x + (3 * w) / 4 }
+    ];
+    for (const lado of lados) {
+      ctx.font = "800 28px " + FUENTE_PDF;
+      ctx.fillStyle = "#9db8c7";
+      ctx.fillText(lado.letra, lado.cx, y + 92);
+      textoAjustado(ctx, lado.palabra, lado.cx, y + h / 2 - 6,
+                    w / 2 - 32, 80, "900", "#14406b");
+      ctx.font = "58px " + FUENTE_EMOJI;
+      ctx.fillText(lado.emoji, lado.cx, y + h / 2 + 78);
+    }
+    let nota = "Lee una de las dos palabras";
+    if (item.par.pseudopalabra) nota += " · pseudopalabra";
+    if (item.par.tripleta) nota += " · también: " + item.par.tripleta[2];
+    textoAjustado(ctx, nota, x + w / 2, y + h - 36, w - 110, 27, "700", "#55748d");
+    ctx.font = "700 24px " + FUENTE_PDF;
+    ctx.fillStyle = "#9db8c7";
+    ctx.textAlign = "left";
+    ctx.fillText(String(numeroInicial + i + 1), x + 26, y + h - 30);
+    ctx.textAlign = "center";
+  });
+  piePaginaPDF(ctx, "Pares mínimos · Reverso, hoja " + hoja + " de " + totalHojas +
+    " · palabras para el examinador");
+  return lienzo;
+}
+
+function resumenFiltrosPDF(totalPares, totalHojas) {
+  const categoria = config.categoria === "todas"
+    ? "Todas las categorías"
+    : DATOS.categorias.find(c => c.id === config.categoria).nombre;
+  const dificultad = config.dificultad === "todas"
+    ? "todas las dificultades" : "dificultad " + config.dificultad;
+  const dialectales = [
+    config.dialectalTheta ? "/θ/–/s/" : null,
+    config.dialectalYeismo ? "/ʎ/–/ʝ/" : null
+  ].filter(Boolean);
+  return categoria + " · " + dificultad + " · " +
+    (config.modoSinImagen ? "modo sin imagen (tarjetas de texto)"
+                          : "tarjetas con imágenes") +
+    " · pares dialectales: " + (dialectales.length ? dialectales.join(" y ") : "ninguno") +
+    " · " + totalPares + (totalPares === 1 ? " par" : " pares") + " en " +
+    totalHojas + (totalHojas === 1 ? " hoja" : " hojas") + " A4.";
+}
+
+function paginaInstrucciones(totalPares, totalHojas, ejemplo) {
+  const { lienzo, ctx } = lienzoA4();
+  const x = 110, ancho = PDF_ANCHO - 220;
+  let y = 150;
+  textoAjustado(ctx, "👂 Pares mínimos: tarjetas para imprimir",
+                PDF_ANCHO / 2, y, ancho, 56, "900", "#14406b");
+  y += 74;
+  y = parrafoPDF(ctx, resumenFiltrosPDF(totalPares, totalHojas),
+                 x, y, ancho, 42, 31, "700", "#3d5a76");
+  y += 26;
+  const pasos = [
+    "1. Imprime a doble cara volteando por el borde largo (el borde vertical). " +
+      "La página siguiente a esta queda en blanco a propósito, para que cada " +
+      "anverso coincida con su reverso.",
+    "2. Recorta las tarjetas por las líneas discontinuas (8 por hoja). " +
+      "Si prefieres, úsalas sin recortar, hoja a hoja.",
+    "3. Muestra el anverso al niño o la niña: verá las dos imágenes, sin palabras. " +
+      "Tú miras el reverso, eliges una de las dos palabras del par (A o B) y la lees en voz alta.",
+    "4. Cada palabra va impresa justo detrás de su imagen, así que en el reverso " +
+      "la palabra A aparece a tu derecha y la B a tu izquierda. Las letras A/B y el " +
+      "número de tarjeta te ayudan a no perderte.",
+    "5. El niño señala la imagen que ha oído. Puedes repetir la palabra y, " +
+      "después, enseñarle el reverso para comprobarla juntos.",
+    "6. Al final del PDF va el registro del evaluador: una fila por tarjeta, " +
+      "con el mismo número y orden. Marca la palabra leída (A o B) y si fue " +
+      "correcto o error; al final anota aciertos, errores y porcentaje."
+  ];
+  for (const paso of pasos) {
+    y = parrafoPDF(ctx, paso, x, y, ancho, 44, 32, "600", "#21344a");
+    y += 22;
+  }
+  // Ejemplo de una tarjeta, anverso y reverso
+  if (ejemplo) {
+    y += 6;
+    textoAjustado(ctx, "Ejemplo de tarjeta", PDF_ANCHO / 2, y, ancho, 36, "900", "#14406b");
+    y += 52;
+    const w = 460, h = 300, x1 = PDF_ANCHO / 2 - w - 24, x2 = PDF_ANCHO / 2 + 24;
+    for (const [bx, titulo] of [[x1, "ANVERSO (niño)"], [x2, "REVERSO (examinador)"]]) {
+      ctx.fillStyle = "#e3f2fb";
+      rectRedondeado(ctx, bx, y, w, h, 28);
+      ctx.fill();
+      ctx.strokeStyle = "#7d97a8";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([12, 9]);
+      ctx.strokeRect(bx + 3, y + 3, w - 6, h - 6);
+      ctx.setLineDash([]);
+      ctx.font = "800 26px " + FUENTE_PDF;
+      ctx.fillStyle = "#55748d";
+      ctx.fillText(titulo, bx + w / 2, y + 38);
+    }
+    if (config.modoSinImagen) {
+      textoAjustado(ctx, ejemplo.par.palabraA, x1 + w / 4, y + h / 2 + 22, w / 2 - 24, 56, "900", "#14406b");
+      textoAjustado(ctx, ejemplo.par.palabraB, x1 + (3 * w) / 4, y + h / 2 + 22, w / 2 - 24, 56, "900", "#14406b");
+    } else {
+      ctx.font = "128px " + FUENTE_EMOJI;
+      ctx.fillText(ejemplo.par.emojiA, x1 + w / 4, y + h / 2 + 34);
+      ctx.fillText(ejemplo.par.emojiB, x1 + (3 * w) / 4, y + h / 2 + 34);
+    }
+    textoAjustado(ctx, ejemplo.categoria.nombre + " · " + ejemplo.par.subcategoria,
+                  x2 + w / 2, y + 76, w - 40, 26, "800", "#55748d");
+    textoAjustado(ctx, ejemplo.par.palabraB, x2 + w / 4, y + h / 2 + 22, w / 2 - 24, 56, "900", "#14406b");
+    textoAjustado(ctx, ejemplo.par.palabraA, x2 + (3 * w) / 4, y + h / 2 + 22, w / 2 - 24, 56, "900", "#14406b");
+  }
+  piePaginaPDF(ctx, "Pares mínimos · Instrucciones");
+  return lienzo;
+}
+
+function paginaEnBlanco(segundaLinea) {
+  const { lienzo, ctx } = lienzoA4();
+  ctx.font = "600 28px " + FUENTE_PDF;
+  ctx.fillStyle = "#b9cdd9";
+  ctx.fillText("Página en blanco a propósito:", PDF_ANCHO / 2, PDF_ALTO / 2 - 26);
+  ctx.fillText(segundaLinea ||
+               "así el anverso y el reverso coinciden al imprimir a doble cara.",
+               PDF_ANCHO / 2, PDF_ALTO / 2 + 26);
+  return lienzo;
+}
+
+/* ---------------------------------------------------------------------
+   Registro del evaluador (al final del PDF)
+   - Una fila por par incluido, en el mismo orden y con el mismo
+     número que su tarjeta.
+   - Si hay muchos pares, ocupa varias páginas repitiendo título corto
+     y cabecera de la tabla; al final, bloque de totales.
+   - Pensado para blanco y negro: texto oscuro, bordes visibles y
+     filas alternas en gris muy claro. Las casillas y las marcas
+     ✓/✗ se dibujan a mano para que no dependan de la fuente.
+   --------------------------------------------------------------------- */
+const REGISTRO_COLUMNAS = [70, 250, 190, 130, 180, 302]; // suma 1122
+const REGISTRO_FILA_ALTO = 56;
+const REGISTRO_CABECERA_ALTO = 66;
+const REGISTRO_TOTALES_ALTO = 100;   // hueco (16) + caja (84)
+const REGISTRO_LIMITE_Y = 1670;      // por encima del pie de página
+
+/* Parte un texto en líneas que caben en el ancho dado */
+function lineasTextoPDF(ctx, texto, ancho, tamano, peso) {
+  ctx.font = peso + " " + tamano + "px " + FUENTE_PDF;
+  const lineas = [];
+  let linea = "";
+  for (const palabra of texto.split(" ")) {
+    const prueba = linea ? linea + " " + palabra : palabra;
+    if (ctx.measureText(prueba).width > ancho && linea) {
+      lineas.push(linea);
+      linea = palabra;
+    } else linea = prueba;
+  }
+  if (linea) lineas.push(linea);
+  return lineas;
+}
+
+/* Texto de celda que se encoge hasta caber, con la alineación dada */
+function textoCeldaPDF(ctx, texto, x, y, anchoMax, tamanoMax, peso, color, alineacion) {
+  let tamano = tamanoMax;
+  ctx.fillStyle = color;
+  ctx.textAlign = alineacion || "left";
+  do {
+    ctx.font = peso + " " + tamano + "px " + FUENTE_PDF;
+    if (ctx.measureText(texto).width <= anchoMax || tamano <= 17) break;
+    tamano -= 2;
+  } while (true);
+  ctx.fillText(texto, x, y);
+  ctx.textAlign = "center";
+}
+
+/* Casilla vacía para marcar a mano, centrada en (x, y) */
+function casillaPDF(ctx, x, y, lado) {
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#33475b";
+  ctx.lineWidth = 2.5;
+  ctx.fillRect(x - lado / 2, y - lado / 2, lado, lado);
+  ctx.strokeRect(x - lado / 2, y - lado / 2, lado, lado);
+}
+
+function marcaCorrectoPDF(ctx, x, y) {
+  ctx.strokeStyle = "#177245";
+  ctx.lineWidth = 4.5;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(x - 9, y + 1);
+  ctx.lineTo(x - 3, y + 8);
+  ctx.lineTo(x + 10, y - 9);
+  ctx.stroke();
+  ctx.lineCap = "butt";
+}
+
+function marcaErrorPDF(ctx, x, y) {
+  ctx.strokeStyle = "#b3261e";
+  ctx.lineWidth = 4.5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(x - 8, y - 8);
+  ctx.lineTo(x + 8, y + 8);
+  ctx.moveTo(x + 8, y - 8);
+  ctx.lineTo(x - 8, y + 8);
+  ctx.stroke();
+  ctx.lineCap = "butt";
+}
+
+/* Posición x de cada columna de la tabla de registro */
+function columnasRegistro() {
+  const xs = [];
+  let x = PDF_MARGEN;
+  for (const ancho of REGISTRO_COLUMNAS) { xs.push(x); x += ancho; }
+  return xs;
+}
+
+function cabeceraTablaRegistro(ctx, top) {
+  const xs = columnasRegistro();
+  const titulos = [
+    ["Nº", "tarjeta"],
+    ["Categoría ·", "subcategoría"],
+    ["Palabra A /", "Palabra B"],
+    ["Palabra", "leída"],
+    ["Respuesta"],
+    ["Observaciones"]
+  ];
+  ctx.fillStyle = "#dbe9f3";
+  ctx.fillRect(PDF_MARGEN, top, PDF_ANCHO - PDF_MARGEN * 2, REGISTRO_CABECERA_ALTO);
+  titulos.forEach((lineas, i) => {
+    ctx.strokeStyle = "#8aa5b5";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(xs[i], top, REGISTRO_COLUMNAS[i], REGISTRO_CABECERA_ALTO);
+    const centroY = top + REGISTRO_CABECERA_ALTO / 2;
+    lineas.forEach((linea, j) => {
+      const y = lineas.length === 1 ? centroY : centroY + (j === 0 ? -15 : 15);
+      textoCeldaPDF(ctx, linea, xs[i] + REGISTRO_COLUMNAS[i] / 2, y,
+                    REGISTRO_COLUMNAS[i] - 16, 24, "800", "#14406b", "center");
+    });
+  });
+  return top + REGISTRO_CABECERA_ALTO;
+}
+
+function filaRegistro(ctx, item, numero, top) {
+  const xs = columnasRegistro();
+  const centroY = top + REGISTRO_FILA_ALTO / 2;
+  if (numero % 2 === 0) {   // filas alternas en gris muy claro
+    ctx.fillStyle = "#f2f6f9";
+    ctx.fillRect(PDF_MARGEN, top, PDF_ANCHO - PDF_MARGEN * 2, REGISTRO_FILA_ALTO);
+  }
+  ctx.strokeStyle = "#b6c7d1";
+  ctx.lineWidth = 1.5;
+  REGISTRO_COLUMNAS.forEach((ancho, i) =>
+    ctx.strokeRect(xs[i], top, ancho, REGISTRO_FILA_ALTO));
+
+  // Nº de tarjeta
+  textoCeldaPDF(ctx, String(numero), xs[0] + REGISTRO_COLUMNAS[0] / 2, centroY,
+                REGISTRO_COLUMNAS[0] - 12, 27, "800", "#14406b", "center");
+  // Categoría y subcategoría, en dos líneas
+  textoCeldaPDF(ctx, item.categoria.nombre, xs[1] + 12, centroY - 14,
+                REGISTRO_COLUMNAS[1] - 24, 24, "700", "#21344a");
+  textoCeldaPDF(ctx, item.par.subcategoria, xs[1] + 12, centroY + 14,
+                REGISTRO_COLUMNAS[1] - 24, 24, "600", "#3d5a76");
+  // Palabras del par
+  textoCeldaPDF(ctx, "A: " + item.par.palabraA, xs[2] + 12, centroY - 14,
+                REGISTRO_COLUMNAS[2] - 24, 25, "800", "#14406b");
+  textoCeldaPDF(ctx, "B: " + item.par.palabraB, xs[2] + 12, centroY + 14,
+                REGISTRO_COLUMNAS[2] - 24, 25, "800", "#14406b");
+  // Palabra leída: casillas A / B
+  const grupoAncho = 24 + 6 + 18;              // casilla + hueco + letra
+  let gx = xs[3] + (REGISTRO_COLUMNAS[3] - (grupoAncho * 2 + 14)) / 2;
+  for (const letra of ["A", "B"]) {
+    casillaPDF(ctx, gx + 12, centroY, 24);
+    textoCeldaPDF(ctx, letra, gx + 24 + 6, centroY, 20, 25, "800", "#21344a");
+    gx += grupoAncho + 14;
+  }
+  // Respuesta: correcto / error, en dos líneas
+  const rx = xs[4] + 14;
+  casillaPDF(ctx, rx + 11, centroY - 14, 22);
+  marcaCorrectoPDF(ctx, rx + 22 + 14, centroY - 14);
+  textoCeldaPDF(ctx, "Correcto", rx + 22 + 28, centroY - 14,
+                REGISTRO_COLUMNAS[4] - 14 - 50 - 8, 24, "700", "#21344a");
+  casillaPDF(ctx, rx + 11, centroY + 14, 22);
+  marcaErrorPDF(ctx, rx + 22 + 14, centroY + 14);
+  textoCeldaPDF(ctx, "Error", rx + 22 + 28, centroY + 14,
+                REGISTRO_COLUMNAS[4] - 14 - 50 - 8, 24, "700", "#21344a");
+  // Observaciones: celda vacía para escribir
+}
+
+/* Campo con etiqueta y línea para rellenar a mano; devuelve la x siguiente */
+function campoRegistro(ctx, etiqueta, x, y, anchoLinea) {
+  ctx.font = "700 28px " + FUENTE_PDF;
+  ctx.fillStyle = "#21344a";
+  ctx.textAlign = "left";
+  ctx.fillText(etiqueta, x, y);
+  const anchoEtiqueta = ctx.measureText(etiqueta).width;
+  ctx.strokeStyle = "#7d97a8";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + anchoEtiqueta + 10, y + 16);
+  ctx.lineTo(x + anchoEtiqueta + 10 + anchoLinea, y + 16);
+  ctx.stroke();
+  ctx.textAlign = "center";
+  return x + anchoEtiqueta + 10 + anchoLinea;
+}
+
+/* Páginas del registro del evaluador para los pares incluidos */
+function paginasRegistro(pares, totalHojas) {
+  const anchoTabla = PDF_ANCHO - PDF_MARGEN * 2;
+  // La cabecera de la primera página incluye los filtros: se mide
+  // cuánto ocupa para saber cuántas filas caben en ella.
+  const { ctx: ctxMedida } = lienzoA4();
+  const lineasResumen = lineasTextoPDF(
+    ctxMedida, resumenFiltrosPDF(pares.length, totalHojas), anchoTabla, 26, "700");
+  const topPrimera = 248 + lineasResumen.length * 34 + 14 + 34;
+  const topResto = 142;
+  const capacidad = top => Math.max(1, Math.floor(
+    (REGISTRO_LIMITE_Y - top - REGISTRO_CABECERA_ALTO) / REGISTRO_FILA_ALTO));
+
+  // Reparto de filas por página
+  const grupos = [];
+  let indice = 0;
+  while (indice < pares.length) {
+    const caben = capacidad(grupos.length === 0 ? topPrimera : topResto);
+    grupos.push(pares.slice(indice, indice + caben));
+    indice += caben;
+  }
+  // El bloque de totales tiene que caber tras la última fila: si la
+  // última página va llena, se pasan dos filas a una página nueva.
+  const topUltima = grupos.length === 1 ? topPrimera : topResto;
+  const finUltima = topUltima + REGISTRO_CABECERA_ALTO +
+    grupos[grupos.length - 1].length * REGISTRO_FILA_ALTO;
+  if (finUltima + REGISTRO_TOTALES_ALTO > REGISTRO_LIMITE_Y &&
+      grupos[grupos.length - 1].length > 2) {
+    grupos.push(grupos[grupos.length - 1].splice(-2));
+  }
+
+  const paginas = [];
+  let numero = 0;
+  grupos.forEach((grupo, pagina) => {
+    const { lienzo, ctx } = lienzoA4();
+    let top;
+    if (pagina === 0) {
+      textoAjustado(ctx, "Registro del evaluador", PDF_ANCHO / 2, 112,
+                    anchoTabla, 52, "900", "#14406b");
+      let x = PDF_MARGEN;
+      x = campoRegistro(ctx, "Alumno/a:", x, 188, 292) + 34;
+      x = campoRegistro(ctx, "Fecha:", x, 188, 148) + 34;
+      campoRegistro(ctx, "Evaluador/a:", x, 188,
+                    PDF_ANCHO - PDF_MARGEN - x -
+                    ctx.measureText("Evaluador/a:").width - 10);
+      ctx.textAlign = "left";
+      ctx.font = "700 26px " + FUENTE_PDF;
+      ctx.fillStyle = "#3d5a76";
+      lineasResumen.forEach((linea, i) =>
+        ctx.fillText(linea, PDF_MARGEN, 248 + i * 34));
+      ctx.textAlign = "center";
+      textoCeldaPDF(ctx,
+        "Marca qué palabra has leído (A o B) y si la respuesta fue correcta o un error.",
+        PDF_MARGEN, 248 + lineasResumen.length * 34 + 14,
+        anchoTabla, 25, "600", "#3d5a76");
+      top = topPrimera;
+    } else {
+      textoAjustado(ctx, "Registro del evaluador (continuación)",
+                    PDF_ANCHO / 2, 100, anchoTabla, 38, "900", "#14406b");
+      top = topResto;
+    }
+    let y = cabeceraTablaRegistro(ctx, top);
+    for (const item of grupo) {
+      numero++;
+      filaRegistro(ctx, item, numero, y);
+      y += REGISTRO_FILA_ALTO;
+    }
+    if (pagina === grupos.length - 1) {
+      ctx.fillStyle = "#eef5fa";
+      ctx.strokeStyle = "#8aa5b5";
+      ctx.lineWidth = 2;
+      rectRedondeado(ctx, PDF_MARGEN, y + 16, anchoTabla, 84, 14);
+      ctx.fill();
+      ctx.stroke();
+      textoAjustado(ctx,
+        "Aciertos: ______ / " + pares.length +
+        "      Errores: ______ / " + pares.length +
+        "      Porcentaje: ______ %",
+        PDF_ANCHO / 2, y + 16 + 42, anchoTabla - 48, 34, "800", "#14406b");
+    }
+    piePaginaPDF(ctx, "Pares mínimos · Registro del evaluador · página " +
+      (pagina + 1) + " de " + grupos.length + " del registro");
+    paginas.push(lienzo);
+  });
+  return paginas;
+}
+
+/* Comprobación anti-blanco: la página debe tener contenido dibujado */
+function lienzoTieneContenido(lienzo) {
+  const ctx = lienzo.getContext("2d");
+  const datos = ctx.getImageData(0, 0, lienzo.width, lienzo.height).data;
+  let distintos = 0;
+  for (let i = 0; i < datos.length; i += 4 * 997) {
+    if (datos[i] < 245 || datos[i + 1] < 245 || datos[i + 2] < 245) distintos++;
+    if (distintos > 40) return true;
+  }
+  return false;
+}
+
+/* PDF mínimo con una imagen JPEG a página completa por página */
+function crearPDF(lienzoPaginas) {
+  const codificador = new TextEncoder();
+  const trozos = [];
+  let posicion = 0;
+  const escribir = datos => {
+    const bytes = typeof datos === "string" ? codificador.encode(datos) : datos;
+    trozos.push(bytes);
+    posicion += bytes.length;
+  };
+  const desplazamientos = [];
+  const objeto = (id, contenido) => {
+    desplazamientos[id] = posicion;
+    escribir(id + " 0 obj\n");
+    if (typeof contenido === "function") contenido();
+    else escribir(contenido);
+    escribir("\nendobj\n");
+  };
+
+  escribir("%PDF-1.4\n");
+  escribir(new Uint8Array([37, 226, 227, 207, 211, 10])); // marca binaria
+  const totalObjetos = 2 + lienzoPaginas.length * 3;
+  const idsPaginas = lienzoPaginas.map((_, i) => 3 + i * 3);
+
+  objeto(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  objeto(2, "<< /Type /Pages /Kids [" +
+    idsPaginas.map(id => id + " 0 R").join(" ") +
+    "] /Count " + lienzoPaginas.length + " >>");
+
+  lienzoPaginas.forEach((lienzo, i) => {
+    const idPagina = idsPaginas[i], idContenido = idPagina + 1, idImagen = idPagina + 2;
+    objeto(idPagina,
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] " +
+      "/Resources << /XObject << /Im" + i + " " + idImagen + " 0 R >> >> " +
+      "/Contents " + idContenido + " 0 R >>");
+    const flujo = "q 595.28 0 0 841.89 0 0 cm /Im" + i + " Do Q";
+    objeto(idContenido,
+      "<< /Length " + flujo.length + " >>\nstream\n" + flujo + "\nendstream");
+    const base64 = lienzo.toDataURL("image/jpeg", 0.88).split(",")[1];
+    const binario = atob(base64);
+    const jpeg = new Uint8Array(binario.length);
+    for (let j = 0; j < binario.length; j++) jpeg[j] = binario.charCodeAt(j);
+    objeto(idImagen, () => {
+      escribir("<< /Type /XObject /Subtype /Image /Width " + lienzo.width +
+        " /Height " + lienzo.height + " /ColorSpace /DeviceRGB " +
+        "/BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length +
+        " >>\nstream\n");
+      escribir(jpeg);
+      escribir("\nendstream");
+    });
+  });
+
+  const inicioXref = posicion;
+  escribir("xref\n0 " + (totalObjetos + 1) + "\n");
+  escribir("0000000000 65535 f \n");
+  for (let id = 1; id <= totalObjetos; id++)
+    escribir(String(desplazamientos[id]).padStart(10, "0") + " 00000 n \n");
+  escribir("trailer\n<< /Size " + (totalObjetos + 1) +
+    " /Root 1 0 R >>\nstartxref\n" + inicioXref + "\n%%EOF");
+  return new Blob(trozos, { type: "application/pdf" });
+}
+
+/* Genera el PDF completo: instrucciones + blanco + anverso/reverso
+   de cada hoja + registro del evaluador al final. Instrucciones,
+   blanco y los pares anverso/reverso suman un número par de páginas,
+   así que el registro arranca en anverso; si la paridad cambiara, se
+   inserta una página en blanco antes para que siga empezando en
+   anverso sin alterar la alineación a doble cara de las tarjetas. */
+async function generarBlobPDF(alProgresar) {
+  const pares = paresParaPDF();
+  if (pares.length === 0) throw new Error("sin pares");
+  const porHoja = PDF_COLS * PDF_FILAS;
+  const totalHojas = Math.ceil(pares.length / porHoja);
+  const paginas = [paginaInstrucciones(pares.length, totalHojas, pares[0]),
+                   paginaEnBlanco()];
+  const paginasEnBlanco = new Set([1]);
+  for (let hoja = 0; hoja < totalHojas; hoja++) {
+    const grupo = pares.slice(hoja * porHoja, (hoja + 1) * porHoja);
+    paginas.push(paginaAnverso(grupo, hoja + 1, totalHojas, hoja * porHoja));
+    paginas.push(paginaReverso(grupo, hoja + 1, totalHojas, hoja * porHoja));
+    if (alProgresar) alProgresar(hoja + 1, totalHojas);
+    // Ceder el turno para que se vea el progreso en pantallas lentas
+    await new Promise(resolver => setTimeout(resolver, 0));
+  }
+  if (paginas.length % 2 === 1) {   // el registro debe empezar en anverso
+    paginasEnBlanco.add(paginas.length);
+    paginas.push(paginaEnBlanco(
+      "así el registro del evaluador empieza en anverso."));
+  }
+  paginas.push(...paginasRegistro(pares, totalHojas));
+  for (let i = 0; i < paginas.length; i++) {
+    if (!paginasEnBlanco.has(i) && !lienzoTieneContenido(paginas[i]))
+      throw new Error("página en blanco inesperada");
+  }
+  return crearPDF(paginas);
+}
+
+let exportandoPDF = false;
+async function exportarPDF() {
+  if (exportandoPDF) return;
+  if (paresParaPDF().length === 0) { actualizarDisponibles(); return; }
+  exportandoPDF = true;
+  const boton = $("btnExportarPDF");
+  const textoOriginal = boton.textContent;
+  boton.disabled = true;
+  boton.textContent = "⏳ Generando PDF…";
+  try {
+    const blob = await generarBlobPDF((hoja, total) => {
+      $("notaPDF").textContent = "Generando PDF… hoja " + hoja + " de " + total;
+    });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = "pares-minimos-" + config.categoria + ".pdf";
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    $("notaPDF").textContent = "✅ PDF descargado. Imprímelo a doble cara " +
+      "volteando por el borde largo. Al final va la tabla de registro " +
+      "del evaluador.";
+  } catch (e) {
+    $("notaPDF").textContent = "⚠️ No se pudo generar el PDF en este dispositivo.";
+  } finally {
+    exportandoPDF = false;
+    boton.textContent = textoOriginal;
+    boton.disabled = paresDisponibles().length === 0;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Eventos
+   --------------------------------------------------------------------- */
+$("velocidad").addEventListener("input", e => {
+  config.velocidad = parseFloat(e.target.value);
+  alCambiarConfig();
+});
+$("volumen").addEventListener("input", e => {
+  config.volumen = parseFloat(e.target.value);
+  alCambiarConfig();
+});
+$("dialectalTheta").addEventListener("change", e => {
+  config.dialectalTheta = e.target.checked;
+  alCambiarConfig();
+});
+$("dialectalYeismo").addEventListener("change", e => {
+  config.dialectalYeismo = e.target.checked;
+  alCambiarConfig();
+});
+$("modoSinImagen").addEventListener("change", e => {
+  config.modoSinImagen = e.target.checked;
+  alCambiarConfig();
+});
+
+$("btnEmpezar").addEventListener("click", empezarPartida);
+$("btnExportarPDF").addEventListener("click", exportarPDF);
+$("btnOtraVez").addEventListener("click", empezarPartida);
+$("btnInicio").addEventListener("click", volverAlInicio);
+$("btnSalir").addEventListener("click", volverAlInicio);
+$("btnEscuchar").addEventListener("click", reproducirObjetivo);
+$("btnRepetir").addEventListener("click", reproducirObjetivo);
+$("tarjeta0").addEventListener("click", () => responder(0));
+$("tarjeta1").addEventListener("click", () => responder(1));
+
+$("btnPantallaCompleta").addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else document.documentElement.requestFullscreen().catch(() => {});
+});
+
+/* Teclado en el juego: flechas o 1/2 para elegir, R para repetir.
+   Enter/Espacio funcionan de forma nativa en los botones. */
+document.addEventListener("keydown", e => {
+  if ($("pantallaJuego").hidden || e.repeat) return;
+  if (e.key === "ArrowLeft" || e.key === "1") { e.preventDefault(); responder(0); }
+  else if (e.key === "ArrowRight" || e.key === "2") { e.preventDefault(); responder(1); }
+  else if (e.key === "r" || e.key === "R") {
+    if (!$("btnRepetir").disabled) reproducirObjetivo();
+  }
+});
+
+/* ---------------------------------------------------------------------
+   Arranque
+   --------------------------------------------------------------------- */
+cargarConfig();
+construirInicio();
+if ("speechSynthesis" in window) {
+  buscarVoz();
+  speechSynthesis.addEventListener("voiceschanged", buscarVoz);
+  // Si tras un rato no hay ninguna voz, avisar igualmente
+  setTimeout(() => { if (!comprobacionVozHecha) { buscarVoz(); mostrarAvisoVoz(!vozEspanola); } }, 1500);
+} else {
+  mostrarAvisoVoz(true);
+}
+</script>
+</body>
+</html>

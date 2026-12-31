@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Misión Control: Paro, Pienso y Actúo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            fredoka: ['Fredoka', 'sans-serif'],
+            nunito: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            volcanoRed: '#ef4444',
+            volcanoOrange: '#f97316',
+            volcanoYellow: '#eab308',
+            volcanoGreen: '#22c55e',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      user-select: none;
+    }
+    .font-title {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Breathing animation styling */
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); }
+      50% { transform: scale(1.35); box-shadow: 0 0 45px rgba(34, 197, 94, 0.7); }
+    }
+    .breathing-active {
+      animation: pulseGlow 8s infinite ease-in-out;
+    }
+    .card-bounce:hover {
+      transform: translateY(-4px);
+    }
+
+    /* ===== Diseño adaptable (móvil / tablet / ordenador) ===== */
+    html{font-size:clamp(15px,.85rem + .5vw,19px);-webkit-text-size-adjust:100%}
+    body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#d9f1ff 0%,#fff3de 60%,#e2f6dc 100%) fixed;
+      padding:max(.75rem,env(safe-area-inset-top)) max(.75rem,env(safe-area-inset-right)) max(.75rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left))}
+    .app-wrap{width:100%;margin-inline:auto;max-width:40rem}
+    [data-device=tablet] .app-wrap{max-width:48rem}
+    [data-device=desktop] .app-wrap{max-width:72rem}
+    button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    button{min-height:2.9rem}
+    button:active{transform:scale(.97)}
+    :focus-visible{outline:3px solid #6366f1;outline-offset:2px}
+    @media(hover:none){.card-bounce:hover{transform:none}}
+    #modal-feedback>div{max-height:90vh;max-height:90dvh;overflow:auto}
+
+    /* Portada y Escenas de Volcán */
+    .hero{display:grid;gap:1.25rem;align-items:center}
+    [data-device=desktop] .hero,[data-short="1"] .hero{grid-template-columns:1.15fr 1fr;gap:2rem}
+    .hero-copy{text-align:center}
+    [data-device=desktop] .hero-copy{text-align:left}
+    .steps{display:grid;gap:.6rem;grid-template-columns:1fr;text-align:left}
+    [data-device=tablet] .steps{grid-template-columns:repeat(3,1fr)}
+    .btns{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center}
+    [data-device=desktop] .btns{justify-content:flex-start}
+    
+    .scene-wrap{position:relative;overflow:hidden;border-radius:1.75rem;background:#3a1d3f;aspect-ratio:4/4.4;box-shadow:0 12px 32px rgba(74,48,80,.3)}
+    [data-device=tablet] .scene-wrap{aspect-ratio:16/10}
+    [data-device=desktop] .scene-wrap{aspect-ratio:5/4}
+    [data-short="1"] .scene-wrap{aspect-ratio:auto;height:calc(100dvh - 7rem)}
+    .scene-wrap svg{position:absolute;inset:0;width:100%;height:100%}
+    .replay{position:absolute;top:.6rem;right:.6rem;width:2.7rem;min-height:2.7rem;border-radius:999px;background:rgba(255,255,255,.88);color:#4338ca;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:10}
+    .cap{position:absolute;left:50%;bottom:.8rem;transform:translateX(-50%);display:grid;font-family:'Fredoka',sans-serif;font-weight:600;font-size:clamp(.85rem,2.6vw,1.15rem);z-index:10}
+    .cap span{grid-area:1/1;opacity:0;white-space:nowrap;background:rgba(255,255,255,.93);color:#3b2a4a;padding:.45rem 1.1rem;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+    .cap .c1{opacity:1}
+    #sound-hint{animation:hint 1.6s ease-in-out infinite}
+    @keyframes hint{50%{transform:scale(1.05)}}
+
+    /* Volcán: línea de tiempo de 16 s (de la ira a la calma) */
+    .scene-wrap *{transform-box:fill-box}
+    .calmsky,.sun,.rainbow,.clouds{opacity:0}
+    .stream{fill:none;stroke:#ff5a1f;stroke-width:13;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+    .f{opacity:0}.f-angry{opacity:1}
+    .fl{transform:scale(0);transform-origin:center}
+    .erupt{transform-box:view-box;transform-origin:400px 150px}
+    .smoke{fill:#2e2230}.hills{fill:#5a3b55}.ground{fill:#5c3d2c}
+    .p{animation:shoot 1.7s ease-out infinite;transform-origin:center}
+    .s{animation:rise 7s ease-out infinite;transform-origin:center}
+    .puff{animation:puff 2.4s ease-out infinite;transform-origin:center}
+    @keyframes shoot{0%{transform:translate(0,0) scale(1);opacity:1}55%{transform:translate(calc(var(--dx)*.65),var(--dy));opacity:1}100%{transform:translate(var(--dx),60px) scale(.5);opacity:0}}
+    @keyframes rise{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.85}100%{transform:translate(var(--sx),-230px) scale(2.4);opacity:0}}
+    @keyframes puff{0%{transform:translate(0,0) scale(.4);opacity:.9}100%{transform:translate(0,50px) scale(2);opacity:0}}
+    
+    .run .calmsky{animation:kCalm 16s linear forwards}
+    .run .sun{animation:kSun 16s ease-out forwards}
+    .run .rainbow{animation:kRain 16s linear forwards}
+    .run .clouds{animation:kRain 16s linear forwards,drift 18s ease-in-out infinite alternate}
+    .run .hills{animation:kHills 16s linear forwards}
+    .run .ground{animation:kGround 16s linear forwards}
+    .run .stream{animation:kStream 16s linear forwards}
+    .run .lava{animation:kLava 16s linear forwards}
+    .run .erupt{animation:kErupt 16s linear forwards}
+    .run .smoke{animation:kSmoke 16s linear forwards}
+    .run .f-angry,.run .c1{animation:kA 16s linear forwards}
+    .run .f-calm,.run .c2{animation:kN 16s linear forwards}
+    .run .f-happy,.run .c3{animation:kH 16s linear forwards}
+    .run .fl{animation:kBloom 16s ease-out forwards}
+    .run .bird{animation:kBird 16s linear forwards}
+    .run .volc{animation:shake 6s linear forwards}
+    
+    @keyframes kCalm{0%,25%{opacity:0}75%,100%{opacity:1}}
+    @keyframes kSun{0%,55%{opacity:0;transform:translateY(220px)}100%{opacity:1;transform:translateY(0)}}
+    @keyframes kRain{0%,72%{opacity:0}100%{opacity:.85}}
+    @keyframes kHills{0%,25%{fill:#5a3b55}100%{fill:#8fc79a}}
+    @keyframes kGround{0%,25%{fill:#5c3d2c}100%{fill:#72d062}}
+    @keyframes kStream{0%{stroke-dashoffset:100;opacity:1}7%{stroke-dashoffset:0}35%{opacity:1}58%,100%{stroke-dashoffset:0;opacity:0}}
+    @keyframes kLava{0%,28%{fill:#ff4a1c}55%{fill:#ff9a2b}100%{fill:#a8949c}}
+    @keyframes kErupt{0%,28%{opacity:1;transform:scaleY(1)}48%{opacity:.7;transform:scaleY(.55)}62%,100%{opacity:0;transform:scaleY(.15)}}
+    @keyframes kSmoke{0%,25%{fill:#2e2230}55%{fill:#9a8c9c}85%,100%{fill:#fff}}
+    @keyframes kA{0%,28%{opacity:1}36%,100%{opacity:0}}
+    @keyframes kN{0%,30%{opacity:0}37%,62%{opacity:1}69%,100%{opacity:0}}
+    @keyframes kH{0%,66%{opacity:0}74%,100%{opacity:1}}
+    @keyframes kBloom{0%,72%{transform:scale(0)}88%{transform:scale(1.25)}100%{transform:scale(1)}}
+    @keyframes kBird{0%,70%{opacity:0;transform:translate(-100px,40px)}100%{opacity:1;transform:translate(300px,-30px)}}
+    @keyframes drift{to{transform:translateX(40px)}}
+    @keyframes shake{0%{transform:translate(0,0)}4%{transform:translate(-6px,3px)}8%{transform:translate(6px,-3px)}12%{transform:translate(-5px,2px)}16%{transform:translate(5px,-2px)}22%{transform:translate(-4px,2px)}28%{transform:translate(4px,-1px)}36%{transform:translate(-2px,1px)}46%{transform:translate(2px,-1px)}60%{transform:translate(-1px,0)}100%{transform:translate(0,0)}}
+    @media(prefers-reduced-motion:reduce){.run *{animation-duration:.01s!important;animation-delay:0s!important}.p,.s,.puff{display:none}}
+  </style>
+  <script>
+    (function(){var d=document.documentElement;function s(){var w=innerWidth,h=innerHeight;d.dataset.device=w<640?'phone':w<1024?'tablet':'desktop';d.dataset.orient=w>h?'landscape':'portrait';d.dataset.short=h<500?'1':'0';d.dataset.touch=matchMedia('(pointer:coarse)').matches?'1':'0'}s();addEventListener('resize',s);addEventListener('orientationchange',s)})();
+  </script>
+</head>
+<body class="text-slate-800 flex flex-col justify-between">
+
+  <header class="app-wrap bg-white/90 backdrop-blur rounded-2xl shadow-md p-4 mb-4 border-2 border-slate-100 flex justify-between items-center">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 bg-amber-400 text-white rounded-xl flex items-center justify-center text-2xl shadow-inner font-title">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div>
+        <h1 class="text-xl md:text-2xl font-bold font-title text-indigo-900 leading-tight">Misión Control emocional</h1>
+        <p class="text-xs text-slate-500 font-semibold">Estrategia: Paro • Pienso • Actúo</p>
+      </div>
+    </div>
+
+    <!-- Stars & Progress -->
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-1 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full">
+        <i class="fa-solid fa-star text-amber-500 text-lg"></i>
+        <span id="star-count" class="font-title text-amber-800 text-lg font-bold">0</span>
+      </div>
+      <div class="hidden sm:block text-sm font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full border border-indigo-100" id="level-indicator">
+        Caso 1 / 10
+      </div>
+    </div>
+  </header>
+
+  <main class="app-wrap flex-grow flex flex-col justify-center">
+
+    <section id="screen-welcome" class="bg-white/90 backdrop-blur rounded-3xl p-4 md:p-6 shadow-xl border-4 border-indigo-100 space-y-6">
+      <div class="hero">
+        <div class="scene-wrap">
+          <div id="scene-welcome-anim" class="run" style="position:absolute;inset:0">
+            <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Un volcán enfadado echa lava, respira hondo, se calma y sonríe">
+              <defs>
+                <linearGradient id="gStorm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1d3f"/><stop offset=".55" stop-color="#b8362a"/><stop offset="1" stop-color="#ff9a3d"/></linearGradient>
+                <linearGradient id="gCalm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc3ff"/><stop offset=".7" stop-color="#cdeeff"/><stop offset="1" stop-color="#fff0cc"/></linearGradient>
+                <linearGradient id="gMtn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6477"/><stop offset="1" stop-color="#4a3050"/></linearGradient>
+                <radialGradient id="gPlume" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="#ffe066" stop-opacity=".95"/><stop offset=".5" stop-color="#ff6a1f" stop-opacity=".6"/><stop offset="1" stop-color="#ff3d1f" stop-opacity="0"/></radialGradient>
+                <radialGradient id="gSun"><stop offset="0" stop-color="#fff6b0"/><stop offset=".55" stop-color="#ffd84d"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0"/></radialGradient>
+              </defs>
+              <rect width="800" height="500" fill="url(#gStorm)"/>
+              <rect class="calmsky" width="800" height="500" fill="url(#gCalm)"/>
+              <g class="sun"><circle cx="640" cy="130" r="80" fill="url(#gSun)"/></g>
+              <g class="rainbow" fill="none" stroke-width="14"><path d="M60 440A340 340 0 0 1 740 440" stroke="#ff6b6b"/><path d="M76 440A324 324 0 0 1 724 440" stroke="#ffb84d"/><path d="M92 440A308 308 0 0 1 708 440" stroke="#ffe066"/><path d="M108 440A292 292 0 0 1 692 440" stroke="#7ed36b"/><path d="M124 440A276 276 0 0 1 676 440" stroke="#5bb6ff"/></g>
+              <g class="clouds" fill="#fff"><ellipse cx="150" cy="90" rx="52" ry="18"/><ellipse cx="188" cy="76" rx="34" ry="18"/><ellipse cx="610" cy="60" rx="46" ry="16"/><ellipse cx="640" cy="48" rx="28" ry="15"/></g>
+              <path class="hills" d="M-50 430L100 340 210 420 600 420 700 330 850 430V500H-50Z"/>
+              <g class="volc">
+                <path d="M150 440L335 150Q400 132 465 150L650 440Z" fill="url(#gMtn)"/>
+                <path d="M410 142L465 150 650 440 480 440Z" fill="#2a1830" opacity=".18"/>
+                <ellipse cx="400" cy="150" rx="62" ry="13" fill="#2a1830"/>
+                <ellipse class="lava" cx="400" cy="152" rx="50" ry="8" fill="#ff4a1c"/>
+                <path class="stream" pathLength="100" d="M372 158Q352 220 335 262Q318 305 280 410"/>
+                <path class="stream" pathLength="100" d="M432 158Q462 215 452 275Q445 330 505 412"/>
+                <path class="stream" pathLength="100" style="stroke:#ffd04a;stroke-width:4" d="M372 158Q352 220 335 262Q318 305 280 410"/>
+                <path class="stream" pathLength="100" style="stroke:#ffd04a;stroke-width:4" d="M432 158Q462 215 452 275Q445 330 505 412"/>
+                <g class="f f-angry"><circle cx="352" cy="318" r="12" fill="#ff6b6b" opacity=".5"/><circle cx="448" cy="318" r="12" fill="#ff6b6b" opacity=".5"/><ellipse cx="368" cy="290" rx="17" ry="19" fill="#fff"/><ellipse cx="432" cy="290" rx="17" ry="19" fill="#fff"/><circle cx="372" cy="294" r="8" fill="#2b1220"/><circle cx="428" cy="294" r="8" fill="#2b1220"/><path d="M344 262L388 280M456 262L412 280" stroke="#2b1220" stroke-width="9" stroke-linecap="round"/><path d="M370 336Q400 306 430 336Q400 352 370 336Z" fill="#2b1220"/></g>
+                <g class="f f-calm"><circle cx="352" cy="318" r="12" fill="#ffb3c1" opacity=".5"/><circle cx="448" cy="318" r="12" fill="#ffb3c1" opacity=".5"/><path d="M351 292Q368 304 385 292M415 292Q432 304 449 292M346 268L388 266M454 268L412 266" fill="none" stroke="#2b1220" stroke-width="6" stroke-linecap="round"/><ellipse cx="400" cy="330" rx="9" ry="11" fill="#2b1220"/><circle class="puff" cx="400" cy="344" r="7" fill="#9fdcff"/><circle class="puff" cx="400" cy="344" r="7" fill="#9fdcff" style="animation-delay:1.2s"/></g>
+                <g class="f f-happy"><circle cx="352" cy="318" r="13" fill="#ff9fb5" opacity=".6"/><circle cx="448" cy="318" r="13" fill="#ff9fb5" opacity=".6"/><path d="M351 296Q368 278 385 296M415 296Q432 278 449 296" fill="none" stroke="#2b1220" stroke-width="6" stroke-linecap="round"/><path d="M348 268Q366 258 384 266M452 268Q434 258 416 266" fill="none" stroke="#2b1220" stroke-width="6" stroke-linecap="round"/><path d="M372 322Q400 356 428 322Z" fill="#2b1220"/><ellipse cx="400" cy="333" rx="11" ry="5" fill="#ff7a8a"/></g>
+              </g>
+              <g class="erupt">
+                <path d="M365 152Q380 40 400 20Q420 40 435 152Z" fill="url(#gPlume)"/>
+                <circle class="p" cx="400" cy="148" r="7" fill="#ffb020" style="--dx:-130px;--dy:-240px;animation-delay:0s"/>
+                <circle class="p" cx="400" cy="148" r="9" fill="#ff5a1f" style="--dx:-80px;--dy:-280px;animation-delay:-0.3s"/>
+                <circle class="p" cx="400" cy="148" r="11" fill="#ffe066" style="--dx:-30px;--dy:-300px;animation-delay:-0.6s"/>
+                <circle class="p" cx="400" cy="148" r="7" fill="#ffb020" style="--dx:30px;--dy:-310px;animation-delay:-0.9s"/>
+                <circle class="p" cx="400" cy="148" r="9" fill="#ff5a1f" style="--dx:80px;--dy:-280px;animation-delay:-1.2s"/>
+                <circle class="p" cx="400" cy="148" r="11" fill="#ffe066" style="--dx:130px;--dy:-240px;animation-delay:-1.5s"/>
+                <circle class="p" cx="400" cy="148" r="7" fill="#ffb020" style="--dx:-110px;--dy:-200px;animation-delay:-0.2s"/>
+                <circle class="p" cx="400" cy="148" r="9" fill="#ff5a1f" style="--dx:110px;--dy:-210px;animation-delay:-0.7s"/>
+                <circle class="p" cx="400" cy="148" r="11" fill="#ffe066" style="--dx:0px;--dy:-260px;animation-delay:-1.1s"/>
+              </g>
+              <g class="smoke">
+                <circle class="s" cx="400" cy="140" r="26" style="--sx:-60px;animation-delay:0s"/>
+                <circle class="s" cx="400" cy="140" r="26" style="--sx:40px;animation-delay:-1.4s"/>
+                <circle class="s" cx="400" cy="140" r="26" style="--sx:-20px;animation-delay:-2.8s"/>
+                <circle class="s" cx="400" cy="140" r="26" style="--sx:70px;animation-delay:-4.2s"/>
+                <circle class="s" cx="400" cy="140" r="26" style="--sx:-80px;animation-delay:-5.6s"/>
+              </g>
+              <path class="ground" d="M-50 500L-50 440Q150 405 330 428Q480 445 620 420Q740 400 850 430L850 500Z"/>
+              <g transform="translate(150 450)"><g class="fl" style="animation-delay:0s"><circle r="9" fill="#ff7eb6"/><circle r="3.5" fill="#f5a623"/></g></g>
+              <g transform="translate(235 468)"><g class="fl" style="animation-delay:0.3s"><circle r="9" fill="#ffe066"/><circle r="3.5" fill="#f5a623"/></g></g>
+              <g transform="translate(100 478)"><g class="fl" style="animation-delay:0.6s"><circle r="9" fill="#fff"/><circle r="3.5" fill="#f5a623"/></g></g>
+              <g transform="translate(570 462)"><g class="fl" style="animation-delay:0.2s"><circle r="9" fill="#ff7eb6"/><circle r="3.5" fill="#f5a623"/></g></g>
+              <g transform="translate(665 446)"><g class="fl" style="animation-delay:0.5s"><circle r="9" fill="#c7a6ff"/><circle r="3.5" fill="#f5a623"/></g></g>
+              <g transform="translate(715 480)"><g class="fl" style="animation-delay:0.8s"><circle r="9" fill="#ffe066"/><circle r="3.5" fill="#f5a623"/></g></g>
+              <g transform="translate(150 150)"><g class="bird" style="opacity:0"><path d="M0 0Q8-9 16 0Q24-9 32 0" fill="none" stroke="#4a3550" stroke-width="3" stroke-linecap="round"/></g></g>
+            </svg>
+          </div>
+          <button class="replay" onclick="replayWelcomeScene()" aria-label="Ver la animación otra vez"><i class="fa-solid fa-rotate-right"></i></button>
+          <div class="cap" aria-live="polite"><span class="c1">¡Estoy furioso! 🔥</span><span class="c2">Paro… respiro hondo 💨</span><span class="c3">¡Estoy en calma! 💚</span></div>
+        </div>
+
+        <div class="hero-copy space-y-4">
+          <h2 class="text-3xl md:text-4xl font-extrabold font-title text-indigo-900">¡Bienvenido a la Misión de Calma!</h2>
+          <p class="text-base md:text-lg text-slate-600">
+            A veces sentimos tanta rabia que nuestro cuerpo parece un <strong>volcán a punto de estallar</strong>. En esta misión aprenderás la supertécnica <strong>PARO, PIENSO Y ACTÚO</strong> para dominar al volcán y resolver cualquier situación.
+          </p>
+          <div class="steps">
+            <!-- PARO: Stop sign / hand icon + clear illustration -->
+            <div class="bg-red-50 p-3.5 rounded-2xl border-2 border-red-200 flex items-center gap-3 shadow-sm">
+              <div class="w-12 h-12 bg-red-500 text-white rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-md">
+                <i class="fa-solid fa-hand"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-red-800 font-title text-base">1. PARO</h4>
+                <p class="text-xs text-red-600 font-semibold">Alto. Respiro y enfrío el volcán.</p>
+              </div>
+            </div>
+            <!-- PIENSO: Brain & lightbulb icon -->
+            <div class="bg-amber-50 p-3.5 rounded-2xl border-2 border-amber-200 flex items-center gap-3 shadow-sm">
+              <div class="w-12 h-12 bg-amber-500 text-white rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-md">
+                <i class="fa-solid fa-brain"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-amber-800 font-title text-base">2. PIENSO</h4>
+                <p class="text-xs text-amber-600 font-semibold">Analizo las consecuencias.</p>
+              </div>
+            </div>
+            <!-- ACTÚO: Checkmark / action icon -->
+            <div class="bg-emerald-50 p-3.5 rounded-2xl border-2 border-emerald-200 flex items-center gap-3 shadow-sm">
+              <div class="w-12 h-12 bg-emerald-500 text-white rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-md">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-emerald-800 font-title text-base">3. ACTÚO</h4>
+                <p class="text-xs text-emerald-600 font-semibold">Elijo la solución inteligente.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prominent Start Button on Welcome Screen -->
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button onclick="startGame()" class="w-full sm:w-auto bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 hover:opacity-95 text-white font-title text-xl md:text-2xl px-10 py-4 rounded-2xl shadow-xl transition transform hover:scale-105 cursor-pointer flex items-center justify-center gap-3">
+              <i class="fa-solid fa-rocket"></i> ¡Comenzar Misión Ahora!
+            </button>
+            <button onclick="readWelcomeText()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-title text-base px-5 py-4 rounded-2xl border-2 border-indigo-200 transition cursor-pointer flex items-center gap-2">
+              <i class="fa-solid fa-volume-high"></i> Escuchar Presentación
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-mission-read" class="hidden space-y-6">
+      <!-- Step Navigation Tabs -->
+      <div class="flex rounded-2xl bg-slate-200/80 p-1.5 gap-2 font-title font-bold text-slate-700 text-center text-xs md:text-base">
+        <div class="flex-1 py-3 rounded-xl bg-white text-indigo-900 shadow flex items-center justify-center gap-2">
+          <div class="w-7 h-7 bg-red-500 text-white rounded-lg flex items-center justify-center text-sm">
+            <i class="fa-solid fa-hand"></i>
+          </div>
+          <span>Lectura de Misión</span>
+        </div>
+      </div>
+
+      <!-- Case Header Card -->
+      <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border-2 border-indigo-100 space-y-6">
+        <div class="flex justify-between items-center">
+          <span id="case-badge" class="bg-indigo-100 text-indigo-700 font-bold px-3 py-1 rounded-full text-sm">Misión 1</span>
+          <button id="btn-read-story" onclick="readCurrentStory()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl transition cursor-pointer shadow text-sm">
+            <i class="fa-solid fa-volume-high text-base"></i>
+            <span>Escuchar Escenario</span>
+          </button>
+        </div>
+
+        <h2 id="case-title" class="text-2xl md:text-3xl font-bold font-title text-slate-800">Cargando caso...</h2>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <p id="case-description" class="text-base md:text-lg text-slate-700 leading-relaxed">...</p>
+        </div>
+
+        <!-- Pictograms Box (ARASAAC) for Keywords -->
+        <div class="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100">
+          <div class="text-xs font-bold text-indigo-500 uppercase tracking-wider mb-2 flex items-center gap-1">
+            <i class="fa-solid fa-icons"></i> Pictogramas del Escenario (ARASAAC)
+          </div>
+          <div id="pictograms-container" class="flex flex-wrap gap-3 min-h-[60px] items-center justify-start">
+            <!-- Dynamic ARASAAC pictograms load here -->
+          </div>
+        </div>
+
+        <!-- Siguiente Button to go to Phase 1 Paro -->
+        <div class="flex justify-end pt-4">
+          <button onclick="goToParoPhase()" class="bg-red-500 hover:bg-red-600 text-white font-title text-lg px-8 py-4 rounded-2xl shadow-lg transition cursor-pointer flex items-center gap-3">
+            <span>Siguiente: Fase 1 - PARO (Enfriar Volcán)</span> <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-case" class="hidden space-y-6">
+
+      <!-- STEP NAVIGATION TABS WITH SIGNIFIED ICONS -->
+      <div class="flex rounded-2xl bg-slate-200/80 p-1.5 gap-2 font-title font-bold text-slate-700 text-center text-xs md:text-base">
+        <div id="tab-step-1" class="flex-1 py-3 rounded-xl bg-white text-indigo-900 shadow flex items-center justify-center gap-2">
+          <div class="w-6 h-6 bg-red-500 text-white rounded-md flex items-center justify-center text-xs"><i class="fa-solid fa-hand"></i></div>
+          <span>1. PARO</span>
+        </div>
+        <div id="tab-step-2" class="flex-1 py-3 rounded-xl opacity-50 flex items-center justify-center gap-2">
+          <div class="w-6 h-6 bg-amber-500 text-white rounded-md flex items-center justify-center text-xs"><i class="fa-solid fa-brain"></i></div>
+          <span>2. PIENSO</span>
+        </div>
+        <div id="tab-step-3" class="flex-1 py-3 rounded-xl opacity-50 flex items-center justify-center gap-2">
+          <div class="w-6 h-6 bg-emerald-500 text-white rounded-md flex items-center justify-center text-xs"><i class="fa-solid fa-check"></i></div>
+          <span>3. ACTÚO</span>
+        </div>
+      </div>
+
+      <!-- PHASE 1: PARO -->
+      <div id="phase-paro" class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border-2 border-indigo-100 space-y-6 text-center">
+        <div class="flex items-center justify-center gap-2 text-xl font-bold font-title text-red-600">
+          <i class="fa-solid fa-hand text-red-500"></i> 1. PARO: Enfría el volcán antes de hablar
+        </div>
+
+        <!-- Reused Volcano Animation Scene Wrapper -->
+        <div class="max-w-xl mx-auto scene-wrap">
+          <div id="scene-paro-anim" class="run" style="position:absolute;inset:0">
+            <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Un volcán enfadado echa lava, respira hondo, se calma y sonríe">
+              <defs>
+                <linearGradient id="gStorm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1d3f"/><stop offset=".55" stop-color="#b8362a"/><stop offset="1" stop-color="#ff9a3d"/></linearGradient>
+                <linearGradient id="gCalm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc3ff"/><stop offset=".7" stop-color="#cdeeff"/><stop offset="1" stop-color="#fff0cc"/></linearGradient>
+                <linearGradient id="gMtn2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6477"/><stop offset="1" stop-color="#4a3050"/></linearGradient>
+                <radialGradient id="gPlume2" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="#ffe066" stop-opacity=".95"/><stop offset=".5" stop-color="#ff6a1f" stop-opacity=".6"/><stop offset="1" stop-color="#ff3d1f" stop-opacity="0"/></radialGradient>
+                <radialGradient id="gSun2"><stop offset="0" stop-color="#fff6b0"/><stop offset=".55" stop-color="#ffd84d"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0"/></radialGradient>
+              </defs>
+              <rect width="800" height="500" fill="url(#gStorm2)"/>
+              <rect class="calmsky" width="800" height="500" fill="url(#gCalm2)"/>
+              <g class="sun"><circle cx="640" cy="130" r="80" fill="url(#gSun2)"/></g>
+              <g class="rainbow" fill="none" stroke-width="14"><path d="M60 440A340 340 0 0 1 740 440" stroke="#ff6b6b"/><path d="M76 440A324 324 0 0 1 724 440" stroke="#ffb84d"/><path d="M92 440A308 308 0 0 1 708 440" stroke="#ffe066"/><path d="M108 440A292 292 0 0 1 692 440" stroke="#7ed36b"/><path d="M124 440A276 276 0 0 1 676 440" stroke="#5bb6ff"/></g>
+              <g class="clouds" fill="#fff"><ellipse cx="150" cy="90" rx="52" ry="18"/><ellipse cx="188" cy="76" rx="34" ry="18"/><ellipse cx="610" cy="60" rx="46" ry="16"/><ellipse cx="640" cy="48" rx="28" ry="15"/></g>
+              <path class="hills" d="M-50 430L100 340 210 420 600 420 700 330 850 430V500H-50Z"/>
+              <g class="volc">
+                <path d="M150 440L335 150Q400 132 465 150L650 440Z" fill="url(#gMtn2)"/>
+                <path d="M410 142L465 150 650 440 480 440Z" fill="#2a1830" opacity=".18"/>
+                <ellipse cx="400" cy="150" rx="62" ry="13" fill="#2a1830"/>
+                <ellipse class="lava" cx="400" cy="152" rx="50" ry="8" fill="#ff4a1c"/>
+                <path class="stream" pathLength="100" d="M372 158Q352 220 335 262Q318 305 280 410"/>
+                <path class="stream" pathLength="100" d="M432 158Q462 215 452 275Q445 330 505 412"/>
+                <path class="stream" pathLength="100" style="stroke:#ffd04a;stroke-width:4" d="M372 158Q352 220 335 262Q318 305 280 410"/>
+                <path class="stream" pathLength="100" style="stroke:#ffd04a;stroke-width:4" d="M432 158Q462 215 452 275Q445 330 505 412"/>
+                <g class="f f-angry"><circle cx="352" cy="318" r="12" fill="#ff6b6b" opacity=".5"/><circle cx="448" cy="318" r="12" fill="#ff6b6b" opacity=".5"/><ellipse cx="368" cy="290" rx="17" ry="19" fill="#fff"/><ellipse cx="432" cy="290" rx="17" ry="19" fill="#fff"/><circle cx="372" cy="294" r="8" fill="#2b1220"/><circle cx="428" cy="294" r="8" fill="#2b1220"/><path d="M344 262L388 280M456 262L412 280" stroke="#2b1220" stroke-width="9" stroke-linecap="round"/><path d="M370 336Q400 306 430 336Q400 352 370 336Z" fill="#2b1220"/></g>
+                <g class="f f-calm"><circle cx="352" cy="318" r="12" fill="#ffb3c1" opacity=".5"/><circle cx="448" cy="318" r="12" fill="#ffb3c1" opacity=".5"/><path d="M351 292Q368 304 385 292M415 292Q432 304 449 292M346 268L388 266M454 268L412 266" fill="none" stroke="#2b1220" stroke-width="6" stroke-linecap="round"/><ellipse cx="400" cy="330" rx="9" ry="11" fill="#2b1220"/><circle class="puff" cx="400" cy="344" r="7" fill="#9fdcff"/><circle class="puff" cx="400" cy="344" r="7" fill="#9fdcff" style="animation-delay:1.2s"/></g>
+                <g class="f f-happy"><circle cx="352" cy="318" r="13" fill="#ff9fb5" opacity=".6"/><circle cx="448" cy="318" r="13" fill="#ff9fb5" opacity=".6"/><path d="M351 296Q368 278 385 296M415 296Q432 278 449 296" fill="none" stroke="#2b1220" stroke-width="6" stroke-linecap="round"/><path d="M348 268Q366 258 384 266M452 268Q434 258 416 266" fill="none" stroke="#2b1220" stroke-width="6" stroke-linecap="round"/><path d="M372 322Q400 356 428 322Z" fill="#2b1220"/><ellipse cx="400" cy="333" rx="11" ry="5" fill="#ff7a8a"/></g>
+              </g>
+              <g class="erupt">
+                <path d="M365 152Q380 40 400 20Q420 40 435 152Z" fill="url(#gPlume2)"/>
+                <circle class="p" cx="400" cy="148" r="7" fill="#ffb020" style="--dx:-130px;--dy:-240px;animation-delay:0s"/>
+                <circle class="p" cx="400" cy="148" r="9" fill="#ff5a1f" style="--dx:-80px;--dy:-280px;animation-delay:-0.3s"/>
+                <circle class="p" cx="400" cy="148" r="11" fill="#ffe066" style="--dx:-30px;--dy:-300px;animation-delay:-0.6s"/>
+                <circle class="p" cx="400" cy="148" r="7" fill="#ffb020" style="--dx:30px;--dy:-310px;animation-delay:-0.9s"/>
+                <circle class="p" cx="400" cy="148" r="9" fill="#ff5a1f" style="--dx:80px;--dy:-280px;animation-delay:-1.2s"/>
+                <circle class="p" cx="400" cy="148" r="11" fill="#ffe066" style="--dx:130px;--dy:-240px;animation-delay:-1.5s"/>
+                <circle class="p" cx="400" cy="148" r="7" fill="#ffb020" style="--dx:-110px;--dy:-200px;animation-delay:-0.2s"/>
+                <circle class="p" cx="400" cy="148" r="9" fill="#ff5a1f" style="--dx:110px;--dy:-210px;animation-delay:-0.7s"/>
+                <circle class="p" cx="400" cy="148" r="11" fill="#ffe066" style="--dx:0px;--dy:-260px;animation-delay:-1.1s"/>
+              </g>
+              <g class="smoke">
+                <circle class="s" cx="400" cy="140" r="26" style="--sx:-60px;animation-delay:0s"/>
+                <circle class="s" cx="400" cy="140" r="26" style="--sx:40px;animation-delay:-1.4s"/>
+                <circle class="s" cx="400" cy="140" r="26" style="--sx:-20px;animation-delay:-2.8s"/>
+                <circle class="s" cx="400" cy="140" r="26" style="--sx:70px;animation-delay:-4.2s"/>
+                <circle class="s" cx="400" cy="140" r="26" style="--sx:-80px;animation-delay:-5.6s"/>
+              </g>
+              <path class="ground" d="M-50 500L-50 440Q150 405 330 428Q480 445 620 420Q740 400 850 430L850 500Z"/>
+              <g transform="translate(150 450)"><g class="fl" style="animation-delay:0s"><circle r="9" fill="#ff7eb6"/><circle r="3.5" fill="#f5a623"/></g></g>
+              <g transform="translate(235 468)"><g class="fl" style="animation-delay:0.3s"><circle r="9" fill="#ffe066"/><circle r="3.5" fill="#f5a623"/></g></g>
+              <g transform="translate(100 478)"><g class="fl" style="animation-delay:0.6s"><circle r="9" fill="#fff"/><circle r="3.5" fill="#f5a623"/></g></g>
+              <g transform="translate(570 462)"><g class="fl" style="animation-delay:0.2s"><circle r="9" fill="#ff7eb6"/><circle r="3.5" fill="#f5a623"/></g></g>
+              <g transform="translate(665 446)"><g class="fl" style="animation-delay:0.5s"><circle r="9" fill="#c7a6ff"/><circle r="3.5" fill="#f5a623"/></g></g>
+              <g transform="translate(715 480)"><g class="fl" style="animation-delay:0.8s"><circle r="9" fill="#ffe066"/><circle r="3.5" fill="#f5a623"/></g></g>
+              <g transform="translate(150 150)"><g class="bird" style="opacity:0"><path d="M0 0Q8-9 16 0Q24-9 32 0" fill="none" stroke="#4a3550" stroke-width="3" stroke-linecap="round"/></g></g>
+            </svg>
+          </div>
+          <button class="replay" onclick="replayParoScene()" aria-label="Ver la animación otra vez"><i class="fa-solid fa-rotate-right"></i></button>
+          <div class="cap" aria-live="polite"><span class="c1">¡Estoy furioso! 🔥</span><span class="c2">Paro… respiro hondo 💨</span><span class="c3">¡Estoy en calma! 💚</span></div>
+        </div>
+
+        <!-- Breathing Indicator Circle -->
+        <div class="flex flex-col items-center gap-2 mt-4">
+          <div id="breathing-circle" class="w-32 h-32 rounded-full bg-blue-500/20 border-4 border-blue-500 flex items-center justify-center transition-all duration-1000 shadow-lg mx-auto">
+            <span id="breathing-text" class="font-title font-bold text-blue-700 text-lg">Inhala</span>
+          </div>
+          <p class="text-sm text-slate-500 max-w-xs font-semibold">Toma aire despacio por la nariz y suéltalo por la boca.</p>
+        </div>
+
+        <div class="flex justify-center gap-4 pt-2">
+          <button id="btn-start-breathing" onclick="startBreathingExercise()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-title text-lg px-6 py-3 rounded-2xl shadow transition cursor-pointer flex items-center gap-2">
+            <i class="fa-solid fa-wind"></i> Activar Enfriamiento del Volcán
+          </button>
+          <button id="btn-goto-pienso" onclick="goToStep(2)" disabled class="bg-amber-500 hover:bg-amber-600 text-white font-title text-lg px-6 py-3 rounded-2xl shadow transition opacity-50 cursor-not-allowed flex items-center gap-2">
+            Paso 2: Pienso <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- PHASE 2: PIENSO -->
+      <div id="phase-pienso" class="hidden bg-white rounded-3xl p-6 md:p-8 shadow-xl border-2 border-indigo-100 space-y-6">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2 text-xl font-bold font-title text-amber-600">
+            <i class="fa-solid fa-brain"></i> 2. PIENSO: ¿Qué pasará si elijo cada opción?
+          </div>
+          <span class="text-xs bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full">Haz clic en cada opción para analizarla</span>
+        </div>
+
+        <!-- Options Evaluation Container -->
+        <div id="options-eval-container" class="space-y-4">
+          <!-- Dynamic Options with ARASAAC verb pictograms will be injected here -->
+        </div>
+
+        <div class="flex justify-end">
+          <button id="btn-goto-actuo" onclick="goToStep(3)" disabled class="bg-emerald-500 hover:bg-emerald-600 text-white font-title text-lg px-6 py-3 rounded-2xl shadow transition opacity-50 cursor-not-allowed flex items-center gap-2">
+            Paso 3: Actúo <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- PHASE 3: ACTÚO -->
+      <div id="phase-actuo" class="hidden bg-white rounded-3xl p-6 md:p-8 shadow-xl border-2 border-indigo-100 space-y-6">
+        <div class="flex items-center gap-2 text-xl font-bold font-title text-emerald-600">
+          <i class="fa-solid fa-circle-check"></i> 3. ACTÚO: Elijo la respuesta inteligente y sin insultos
+        </div>
+
+        <p class="text-slate-600 font-semibold">Selecciona la mejor acción para ganar esta misión:</p>
+
+        <!-- Final Choices Container with Pictograms -->
+        <div id="final-choice-container" class="grid grid-cols-1 gap-4">
+          <!-- Final choice buttons injected here -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- SUCCESS MODAL / POSITIVE FEEDBACK -->
+    <div id="modal-feedback" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-3xl p-6 md:p-8 max-w-lg w-full text-center space-y-5 border-4 border-emerald-400 shadow-2xl transform transition-all scale-100">
+        <div class="w-20 h-20 bg-emerald-100 text-emerald-500 rounded-full flex items-center justify-center text-4xl mx-auto border-4 border-emerald-200">
+          <i class="fa-solid fa-award"></i>
+        </div>
+        <h3 id="feedback-title" class="text-3xl font-bold font-title text-slate-800">¡Excelente Elección!</h3>
+        <p id="feedback-message" class="text-slate-600 text-lg">Has logrado apagar el volcán y responder con asertividad sin recurrir a gritos ni insultos.</p>
+        <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200 flex items-center justify-center gap-2 text-amber-800 font-title font-bold">
+          <i class="fa-solid fa-star text-amber-500 text-2xl"></i> +1 Estrella de Autocontrol
+        </div>
+        <button onclick="nextCase()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-title text-xl py-3.5 rounded-2xl shadow cursor-pointer transition">
+          ¡Siguiente Misión! <i class="fa-solid fa-forward ml-2"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- GAME OVER / END SCREEN -->
+    <section id="screen-end" class="hidden bg-white rounded-3xl p-8 md:p-12 shadow-xl border-4 border-amber-300 text-center space-y-6">
+      <div class="inline-block p-5 bg-amber-100 text-amber-500 rounded-full text-6xl">
+        <i class="fa-solid fa-crown"></i>
+      </div>
+      <h2 class="text-3xl md:text-4xl font-extrabold font-title text-slate-800">¡Misión Cumplida, Campeón/a!</h2>
+      <p class="text-lg text-slate-600 max-w-xl mx-auto">
+        Has completado los 10 casos prácticos. Ahora tienes en tus manos las mejores herramientas para dominar la ira, comunicarte bien y no insultar.
+      </p>
+      
+      <div class="bg-indigo-50 border-2 border-indigo-200 p-6 rounded-2xl inline-block">
+        <span class="block text-sm font-bold text-indigo-400 uppercase">Estrellas Conseguidas</span>
+        <span id="final-star-count" class="text-5xl font-title font-bold text-indigo-900">10 / 10</span>
+      </div>
+
+      <div>
+        <button onclick="restartGame()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-title text-2xl px-10 py-4 rounded-2xl shadow-lg transition">
+          <i class="fa-solid fa-rotate-right mr-2"></i> Jugar de Nuevo
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-wrap text-center py-4 text-xs text-slate-500 font-semibold">
+    Herramienta pedagógica interactiva para la regulación emocional y prevención de la agresividad.
+  </footer>
+
+  <script>
+    /* GAME STATE AND CASES DATA */
+    let currentCaseIndex = 0;
+    let totalStars = 0;
+    let evaluatedOptionsCount = 0;
+    let breathingCompleted = false;
+
+    // Speech TTS Helper with text cleaning and robust browser audio resume
+    function playGeminiTTS(rawText) {
+      if (!('speechSynthesis' in window)) return;
+      
+      const cleanText = rawText
+        .replace(/([\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD10-\uDDFF])/g, '')
+        .replace(/[❌⚠️✅🔥🟠💚✨👉🏻]/g, '')
+        .replace(/^[A-C]\.\s*/g, '')
+        .trim();
+
+      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.resume) {
+        window.speechSynthesis.resume();
+      }
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = 'es-ES';
+      utterance.rate = 0.95;
+
+      const voices = window.speechSynthesis.getVoices();
+      const spanishVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+      if (spanishVoice) {
+        utterance.voice = spanishVoice;
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    const WELCOME_TEXT = "¡Bienvenido a la Misión de Calma! A veces sentimos tanta rabia que nuestro cuerpo parece un volcán a punto de estallar. En esta misión aprenderás la supertécnica Paro, Pienso y Actúo para dominar al volcán y resolver cualquier situación. Primero: PARO, respiro y enfrío el volcán. Segundo: PIENSO, analizo qué pasaría con cada opción. Tercero: ACTÚO, elijo la solución inteligente y tranquila.";
+    let welcomeDone = false, autoTried = false;
+    const welcomeVisible = () => !document.getElementById('screen-welcome').classList.contains('hidden');
+    
+    function replayWelcomeScene(){ const s = document.getElementById('scene-welcome-anim'); if (!s) return; s.classList.remove('run'); void s.getBoundingClientRect(); s.classList.add('run'); }
+    function replayParoScene(){ const s = document.getElementById('scene-paro-anim'); if (!s) return; s.classList.remove('run'); void s.getBoundingClientRect(); s.classList.add('run'); }
+
+    function readWelcomeText() {
+      welcomeDone = true;
+      playGeminiTTS(WELCOME_TEXT);
+    }
+
+    // Auto-read presentation exactly after 2 seconds on the welcome screen
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        if (welcomeVisible() && !welcomeDone) {
+          autoTried = true;
+          readWelcomeText();
+        }
+      }, 2000);
+    });
+
+    function startGame() {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+      }
+      currentCaseIndex = 0;
+      totalStars = 0;
+      updateStarUI();
+      document.getElementById('screen-welcome').classList.add('hidden');
+      document.getElementById('screen-case').classList.add('hidden');
+      document.getElementById('screen-mission-read').classList.remove('hidden');
+      loadCase(currentCaseIndex);
+    }
+
+    // Extended scenarios with explicit infinitive verbs for ARASAAC pictograms
+    const scenarios = [
+      {
+        id: 1,
+        title: "Apagar la consola para cenar",
+        description: "Estás jugando a tu videojuego favorito y a punto de superar un nivel difícil. De repente, tu madre te dice que debes apagar la consola inmediatamente para cenar. Sientes un calor caliente en el pecho y muchas ganas de gritar e insultar.",
+        keywords: ["jugar", "comer", "hablar", "esperar"],
+        options: [
+          {
+            id: 'A',
+            text: "Gritar '¡Eres mala, te odio!' y tirar el mando al suelo.",
+            verb: "gritar",
+            consequence: "❌ Mal resultado: Te castigarán sin consola varios días, arruinarás la cena y te sentirás culpable después por insultar.",
+            isCorrect: false
+          },
+          {
+            id: 'B',
+            text: "Apagar enfadado dando portazos e irte a la mesa sin hablar.",
+            verb: "apagar",
+            consequence: "⚠️ Resultado regular: La rabia se queda dentro de ti y la tensión en la mesa continuará todo el tiempo.",
+            isCorrect: false
+          },
+          {
+            id: 'C',
+            text: "Usar voz tranquila y pedir 2 minutos para guardar la partida.",
+            verb: "pedir",
+            consequence: "✅ ¡Gran resultado!: Muestras madurez, es muy probable que te dejen guardar y mantendrás la paz en casa.",
+            isCorrect: true
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "Discusión en el partido de fútbol",
+        description: "En el recreo, un compañero dice que tu tiro fue fuera y no fue gol. Cuando protestas, se ríe y te grita: '¡Eres un paquete, no sabes perder!'. Sientes la ira explotar en tu cabeza.",
+        keywords: ["jugar", "escuchar", "pensar", "respirar"],
+        options: [
+          {
+            id: 'A',
+            text: "Contestarle '¡El único paquete eres tú, imbécil!' y empujarle.",
+            verb: "empujar",
+            consequence: "❌ Mal resultado: Os expulsarán del juego a los dos, irás a dirección y perderás el patio.",
+            isCorrect: false
+          },
+          {
+            id: 'B',
+            text: "Irte llorando con rabia y tirando las cosas del suelo.",
+            verb: "llorar",
+            consequence: "⚠️ Resultado regular: Te quedas solo todo el recreo y la rabia no se te pasa.",
+            isCorrect: false
+          },
+          {
+            id: 'C',
+            text: "Respirar, decir 'No voy a discutir con insultos' y pedir repetir la jugada.",
+            verb: "respirar",
+            consequence: "✅ ¡Excelente!: Demuestras que sus insultos no te dominan y resuelves el conflicto sin problemas.",
+            isCorrect: true
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: "Tu hermano rompe tu construcción",
+        description: "Llevas una hora haciendo una torre de legos muy alta. Tu hermano pequeño pasa corriendo, se tropieza y la destruye por completo. Sientes rabia inmediata y ganas de pegarle o romperle un juguete.",
+        keywords: ["romper", "ayudar", "hablar", "tranquilizar"],
+        options: [
+          {
+            id: 'A',
+            text: "Gritarle '¡Eres tonto y no vales para nada!' y romperle algo suyo.",
+            verb: "romper",
+            consequence: "❌ Mal resultado: Tu torre seguirá rota, tu hermano llorará y tus padres te castigarán duramente.",
+            isCorrect: false
+          },
+          {
+            id: 'B',
+            text: "Ponerme a gritar e irme a mi habitación dando patadas a las paredes.",
+            verb: "correr",
+            consequence: "⚠️ Resultado regular: Te haces daño a ti mismo y no arreglas la situación.",
+            isCorrect: false
+          },
+          {
+            id: 'C',
+            text: "Poner 'Paro', respirar y decirle: 'Estoy muy enfadado, ayúdame a volver a construirla'.",
+            verb: "ayudar",
+            consequence: "✅ ¡Perfecto!: Transformas un accidente en una oportunidad de colaborar respetuosamente.",
+            isCorrect: true
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: "Te quitan el juguete en el parque",
+        description: "Estás jugando tranquilamente en el parque con tu coche de juguete y otro niño llega por detrás, te lo quita de la mano sin pedir permiso y sale corriendo.",
+        keywords: ["pedir", "compartir", "esperar", "hablar"],
+        options: [
+          {
+            id: 'A',
+            text: "Correr detrás de él, insultarle y quitarle el coche de un puñetazo.",
+            verb: "pelear",
+            consequence: "❌ Mal resultado: Se genera una pelea violenta y los adultos tendrán que intervenir castigándote.",
+            isCorrect: false
+          },
+          {
+            id: 'B',
+            text: "Morderte las uñas de la rabia y quedarte enfadado en un rincón.",
+            verb: "callar",
+            consequence: "⚠️ Resultado regular: Te quedas triste sin recuperar tu juguete.",
+            isCorrect: false
+          },
+          {
+            id: 'C',
+            text: "Decirle con firmeza: 'Ese coche es mío, pídelo por favor si quieres jugar juntos'.",
+            verb: "hablar",
+            consequence: "✅ ¡Estupendo!: Reclamas tu derecho sin violencia ni insultos.",
+            isCorrect: true
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: "Perder en un juego de mesa",
+        description: "Estás jugando a un juego de cartas en familia y te toca perder justo en la última ronda. Sientes ganas de tirar todas las cartas al aire y llamar 'tramposos' a los demás.",
+        keywords: ["ganar", "perder", "sonreir", "felicitar"],
+        options: [
+          {
+            id: 'A',
+            text: "Tirar la mesa, gritar '¡Sois unos tramposos!' e irte.",
+            verb: "tirar",
+            consequence: "❌ Mal resultado: Arruinas el momento familiar y nadie querrá volver a jugar contigo.",
+            isCorrect: false
+          },
+          {
+            id: 'B',
+            text: "Cruzarte de brazos, poner cara fea y no hablarle a nadie durante horas.",
+            verb: "enfadar",
+            consequence: "⚠️ Resultado regular: Sigues pasando un mal rato por algo que era solo un juego divertido.",
+            isCorrect: false
+          },
+          {
+            id: 'C',
+            text: "Respirar hondo, reconocer que da rabia perder y felicitar al ganador.",
+            verb: "felicitar",
+            consequence: "✅ ¡Actitud de Campeón!: Sabes ganar y perder con elegancia y te divertirás en la siguiente partida.",
+            isCorrect: true
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: "Comida que no te gusta",
+        description: "Llegas con mucho hambre a la mesa y ves que para comer hay verdura que no te gusta nada. Te entra mucha frustración y quieres decir '¡Esta comida es una asquerosidad!'.",
+        keywords: ["comer", "probar", "hablar", "agradecer"],
+        options: [
+          {
+            id: 'A',
+            text: "Gritar '¡Esta comida es una basura!' y tirar el plato.",
+            verb: "gritar",
+            consequence: "❌ Mal resultado: Faltas al respeto a quien cocinó para ti y terminarás castigado y con hambre.",
+            isCorrect: false
+          },
+          {
+            id: 'B',
+            text: "Empujar el plato lejos y quedarte mirando fijamente a la pared.",
+            verb: "rechazar",
+            consequence: "⚠️ Resultado regular: La comida se enfría y el ambiente en la mesa se vuelve incómodo.",
+            isCorrect: false
+          },
+          {
+            id: 'C',
+            text: "Respirar para calmarte y decir: 'No es mi comida favorita, pero comeré un poco'.",
+            verb: "probar",
+            consequence: "✅ ¡Gran madurez!: Demuestras respeto a tus cuidadores y evitas discusiones innecesarias.",
+            isCorrect: true
+          }
+        ]
+      },
+      {
+        id: 7,
+        title: "El profesor te llama la atención",
+        description: "En clase, estabas hablando un segundo con tu compañero para pedirle un lápiz, pero el profesor piensa que estás distraído y te llama la atención en voz alta. Sientes vergüenza y rabia.",
+        keywords: ["escuchar", "explicar", "estudiar", "respetar"],
+        options: [
+          {
+            id: 'A',
+            text: "Gritarle al profesor '¡No estaba haciendo nada, no se entera de nada!'.",
+            verb: "discutir",
+            consequence: "❌ Mal resultado: Se considera una falta grave de respeto y te pondrán un parte o nota a casa.",
+            isCorrect: false
+          },
+          {
+            id: 'B',
+            text: "Refunfuñar por bajo insultando al profesor sin que te oiga del todo.",
+            verb: "refunfuñar",
+            consequence: "⚠️ Resultado regular: Mantienes una mala actitud que empeorará la nota de comportamiento.",
+            isCorrect: false
+          },
+          {
+            id: 'C',
+            text: "Parar, guardar silencio y pedir hablar con él al final de la clase con tranquilidad.",
+            verb: "explicar",
+            consequence: "✅ ¡Excelente manejo!: Al final de la clase podrás aclararlo sin interrumpir la lección.",
+            isCorrect: true
+          }
+        ]
+      },
+      {
+        id: 8,
+        title: "No te dejan salir a jugar por la lluvia",
+        description: "Llevas toda la semana esperando el sábado para ir al parque o a jugar fuera. Al despertar, ves que cae una tormenta enorme y tus padres dicen que hay que quedarse en casa.",
+        keywords: ["cambiar", "adaptar", "respirar", "disfrutar"],
+        options: [
+          {
+            id: 'A',
+            text: "Dar patadas a los muebles e insultar al clima y a tus padres.",
+            verb: "patear",
+            consequence: "❌ Mal resultado: Nadie puede controlar el tiempo. Te harás daño y arruinarás el día en casa.",
+            isCorrect: false
+          },
+          {
+            id: 'B',
+            text: "Tirarte en la cama a lamentarte diciendo que todo es una porquería.",
+            verb: "quejarse",
+            consequence: "⚠️ Resultado regular: Te pierdes la oportunidad de hacer un plan divertido dentro de casa.",
+            isCorrect: false
+          },
+          {
+            id: 'C',
+            text: "Respirar la decepción y proponer hacer una sesión de cine o juegos en casa.",
+            verb: "proponer",
+            consequence: "✅ ¡Resiliencia superior!: Aceptas lo que no se puede cambiar y buscas soluciones creativas.",
+            isCorrect: true
+          }
+        ]
+      },
+      {
+        id: 9,
+        title: "Un amigo no quiere compartir sus colores",
+        description: "Estás haciendo un dibujo muy bonito y necesitas el color dorado que tiene tu amigo. Se lo pides y él te dice 'No te lo dejo porque es mío'. Sientes ganas de quitárselo por la fuerza.",
+        keywords: ["pedir", "compartir", "buscar", "dibujar"],
+        options: [
+          {
+            id: 'A',
+            text: "Decirle '¡Eres un egoísta!' y robarle el color.",
+            verb: "robar",
+            consequence: "❌ Mal resultado: Se rompe la amistad y el profesor te quitará los materiales.",
+            isCorrect: false
+          },
+          {
+            id: 'B',
+            text: "Romper tu propio dibujo enfadado porque no tienes el color.",
+            verb: "romper",
+            consequence: "⚠️ Resultado regular: Destruyes tu propio esfuerzo por una pataleta.",
+            isCorrect: false
+          },
+          {
+            id: 'C',
+            text: "Aceptar su decisión con calma y ofrecerle hacer un intercambio de colores.",
+            verb: "compartir",
+            consequence: "✅ ¡Buena negociación!: Es posible que acepte el intercambio o busques otra solución pacífica.",
+            isCorrect: true
+          }
+        ]
+      },
+      {
+        id: 10,
+        title: "Te cuesta hacer un deber o tarea difícil",
+        description: "Llevas 20 minutos intentando resolver un ejercicio de matemáticas o un dibujo y no te sale. La frustración sube y quieres romper la libreta e insultar al libro.",
+        keywords: ["ayuda", "aprender", "escribir", "pensar"],
+        options: [
+          {
+            id: 'A',
+            text: "Arrugar la hoja, tirarla y gritar '¡Esta tarea es horrible!'.",
+            verb: "romper",
+            consequence: "❌ Mal resultado: Tendrás que repetir la hoja, seguirás sin entenderlo y acumularás retraso.",
+            isCorrect: false
+          },
+          {
+            id: 'B',
+            text: "Dejar la libreta abierta y ponerse a ver la tele sin terminar la tarea.",
+            verb: "abandonar",
+            consequence: "⚠️ Resultado regular: Mañana tendrás problemas en el colegio por no llevar la tarea hecha.",
+            isCorrect: false
+          },
+          {
+            id: 'C',
+            text: "Usar 'PARO', tomar un vaso de agua y pedir ayuda a un adulto con voz calmada.",
+            verb: "pedir",
+            consequence: "✅ ¡Inteligencia emocional!: Aprendes a gestionar la frustración y comprendes la tarea con ayuda.",
+            isCorrect: true
+          }
+        ]
+      }
+    ];
+
+    const pictoCache = {};
+
+    async function getArasaacPictoUrl(word) {
+      if (pictoCache[word]) return pictoCache[word];
+
+      try {
+        const searchRes = await fetch(`https://api.arasaac.org/api/pictograms/es/search/${encodeURIComponent(word)}`);
+        const searchData = await searchRes.json();
+
+        if (Array.isArray(searchData) && searchData.length > 0) {
+          const pictoId = searchData[0]._id;
+          const url = `https://api.arasaac.org/api/pictograms/${pictoId}`;
+          pictoCache[word] = url;
+          return url;
+        }
+      } catch (e) {
+        console.warn(`Could not load pictogram for ${word}`, e);
+      }
+      return null;
+    }
+
+    async function loadARASAACPictograms(keywords) {
+      const container = document.getElementById('pictograms-container');
+      container.innerHTML = '<span class="text-xs text-slate-400 font-semibold italic">Cargando pictogramas...</span>';
+
+      const pictoElements = [];
+
+      for (const word of keywords) {
+        const url = await getArasaacPictoUrl(word);
+        if (url) {
+          pictoElements.push(`
+            <div class="flex flex-col items-center bg-white p-2 rounded-xl border border-slate-200 shadow-sm hover:scale-105 transition">
+              <img src="${url}" alt="${word}" class="w-12 h-12 object-contain"/>
+              <span class="text-xs font-bold text-slate-700 capitalize mt-1">${word}</span>
+            </div>
+          `);
+        }
+      }
+
+      if (pictoElements.length > 0) {
+        container.innerHTML = pictoElements.join('');
+      } else {
+        container.innerHTML = '<span class="text-xs text-slate-400 font-semibold italic">No se pudieron obtener pictogramas.</span>';
+      }
+    }
+
+    async function resetPiensoStep(scenario) {
+      evaluatedOptionsCount = 0;
+      const container = document.getElementById('options-eval-container');
+      const btnNext = document.getElementById('btn-goto-actuo');
+
+      btnNext.disabled = true;
+      btnNext.classList.add('opacity-50', 'cursor-not-allowed');
+
+      container.innerHTML = '';
+
+      for (const opt of scenario.options) {
+        const div = document.createElement('div');
+        div.className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 transition card-bounce cursor-pointer';
+        div.onclick = () => evaluateOption(div, opt);
+
+        const pictoUrl = await getArasaacPictoUrl(opt.verb || 'pensar');
+        const imgTag = pictoUrl 
+          ? `<img src="${pictoUrl}" alt="${opt.verb}" class="w-12 h-12 object-contain bg-white rounded-xl p-1 border border-slate-200 shadow-sm shrink-0"/>`
+          : `<div class="w-12 h-12 bg-amber-100 text-amber-800 font-bold rounded-xl flex items-center justify-center shrink-0 font-title">${opt.id}</div>`;
+
+        div.innerHTML = `
+          <div class="flex items-start gap-3">
+            ${imgTag}
+            <div class="flex-grow">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-title">Verbo: ${opt.verb || 'acción'}</span>
+              </div>
+              <p class="font-bold text-slate-800 text-base mt-1">${opt.text}</p>
+              <div class="consequence-box hidden mt-3 p-3 rounded-xl bg-white border text-sm font-semibold text-slate-700"></div>
+            </div>
+            <span class="text-amber-500 font-title text-sm whitespace-nowrap"><i class="fa-solid fa-magnifying-glass"></i> Analizar</span>
+          </div>
+        `;
+        container.appendChild(div);
+      }
+    }
+
+    async function resetActuoStep(scenario) {
+      const container = document.getElementById('final-choice-container');
+      container.innerHTML = '';
+
+      for (const opt of scenario.options) {
+        const div = document.createElement('div');
+        div.className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 transition hover:border-indigo-400 cursor-pointer flex items-center justify-between gap-3';
+        div.onclick = () => makeFinalChoice(opt);
+
+        const pictoUrl = await getArasaacPictoUrl(opt.verb || 'actuar');
+        const imgTag = pictoUrl 
+          ? `<img src="${pictoUrl}" alt="${opt.verb}" class="w-12 h-12 object-contain bg-white rounded-xl p-1 border border-slate-200 shadow-sm shrink-0"/>`
+          : `<div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center font-title text-lg shrink-0">${opt.id}</div>`;
+
+        div.innerHTML = `
+          <div class="flex items-center gap-3">
+            ${imgTag}
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md font-title">Acción: ${opt.verb || 'actuar'}</span>
+              <p class="font-bold text-slate-800 text-base mt-0.5">${opt.text}</p>
+            </div>
+          </div>
+          <span class="bg-indigo-600 text-white font-title text-sm px-4 py-2 rounded-xl shrink-0">Elegir</span>
+        `;
+        container.appendChild(div);
+      }
+    }
+
+    function loadCase(index) {
+      const current = scenarios[index];
+      
+      // Update UI Header
+      document.getElementById('case-badge').innerText = `Misión ${index + 1} de 10`;
+      document.getElementById('level-indicator').innerText = `Caso ${index + 1} / 10`;
+      document.getElementById('case-title').innerText = current.title;
+      document.getElementById('case-description').innerText = current.description;
+
+      // Load ARASAAC Pictograms for keywords
+      loadARASAACPictograms(current.keywords);
+
+      // Read aloud case automatically
+      readCurrentStory();
+    }
+
+    function readCurrentStory() {
+      const current = scenarios[currentCaseIndex];
+      const text = `${current.title}. ${current.description}`;
+      playGeminiTTS(text);
+    }
+
+    function goToParoPhase() {
+      document.getElementById('screen-mission-read').classList.add('hidden');
+      document.getElementById('screen-case').classList.remove('hidden');
+      resetBreathingStep();
+      goToStep(1);
+      
+      // Auto-activación inmediata del enfriamiento del volcán, animación y audio
+      setTimeout(() => {
+        startBreathingExercise();
+      }, 300);
+    }
+
+    function goToStep(stepNumber) {
+      const t1 = document.getElementById('tab-step-1');
+      const t2 = document.getElementById('tab-step-2');
+      const t3 = document.getElementById('tab-step-3');
+
+      const p1 = document.getElementById('phase-paro');
+      const p2 = document.getElementById('phase-pienso');
+      const p3 = document.getElementById('phase-actuo');
+
+      p1.classList.add('hidden');
+      p2.classList.add('hidden');
+      p3.classList.add('hidden');
+
+      t1.classList.add('opacity-50', 'bg-transparent');
+      t2.classList.add('opacity-50', 'bg-transparent');
+      t3.classList.add('opacity-50', 'bg-transparent');
+
+      t1.classList.remove('bg-white', 'text-indigo-900', 'shadow');
+      t2.classList.remove('bg-white', 'text-indigo-900', 'shadow');
+      t3.classList.remove('bg-white', 'text-indigo-900', 'shadow');
+
+      const current = scenarios[currentCaseIndex];
+
+      if (stepNumber === 1) {
+        p1.classList.remove('hidden');
+        t1.classList.remove('opacity-50');
+        t1.classList.add('bg-white', 'text-indigo-900', 'shadow');
+      } else if (stepNumber === 2) {
+        p2.classList.remove('hidden');
+        t2.classList.remove('opacity-50');
+        t2.classList.add('bg-white', 'text-indigo-900', 'shadow');
+        resetPiensoStep(current);
+      } else if (stepNumber === 3) {
+        p3.classList.remove('hidden');
+        t3.classList.remove('opacity-50');
+        t3.classList.add('bg-white', 'text-indigo-900', 'shadow');
+        resetActuoStep(current);
+      }
+    }
+
+    function resetBreathingStep() {
+      breathingCompleted = false;
+      const circle = document.getElementById('breathing-circle');
+      const btn = document.getElementById('btn-goto-pienso');
+
+      circle.classList.remove('breathing-active');
+      document.getElementById('breathing-text').innerText = 'Inhala';
+      document.getElementById('btn-start-breathing').disabled = false;
+      document.getElementById('btn-start-breathing').classList.remove('opacity-50', 'cursor-not-allowed');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+
+    function startBreathingExercise() {
+      const circle = document.getElementById('breathing-circle');
+      const text = document.getElementById('breathing-text');
+      const startBtn = document.getElementById('btn-start-breathing');
+
+      startBtn.disabled = true;
+      startBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+      circle.classList.add('breathing-active');
+      replayParoScene();
+      playGeminiTTS("Paro. Toma aire despacio por la nariz... e inhala. Ahora suelta el aire por la boca... y exhala.");
+
+      let cycle = 0;
+      const totalCycles = 2; // 16 seconds total
+
+      const interval = setInterval(() => {
+        cycle++;
+        if (cycle % 2 === 1) {
+          text.innerText = 'Exhala 💨';
+        } else {
+          text.innerText = 'Inhala 🌬️';
+        }
+
+        if (cycle >= totalCycles * 2) {
+          clearInterval(interval);
+          circle.classList.remove('breathing-active');
+          text.innerText = '¡Calma! ✨';
+
+          const btnNext = document.getElementById('btn-goto-pienso');
+          btnNext.disabled = false;
+          btnNext.classList.remove('opacity-50', 'cursor-not-allowed');
+          btnNext.classList.add('animate-bounce');
+
+          playGeminiTTS("¡Muy bien! Has enfriado tu volcán. Ahora tu cerebro está listo para pensar la mejor respuesta.");
+        }
+      }, 4000);
+    }
+
+    function evaluateOption(element, optionData) {
+      const consequenceBox = element.querySelector('.consequence-box');
+      if (consequenceBox.classList.contains('hidden')) {
+        consequenceBox.classList.remove('hidden');
+        consequenceBox.innerText = optionData.consequence;
+        element.classList.remove('bg-slate-50', 'border-slate-200');
+        element.classList.add('bg-amber-50/60', 'border-amber-300');
+
+        evaluatedOptionsCount++;
+        
+        // Leer la opción seleccionada primero y luego la consecuencia
+        const textToRead = `Opción seleccionada: ${optionData.text}. ${optionData.consequence}`;
+        playGeminiTTS(textToRead);
+
+        if (evaluatedOptionsCount >= 2) {
+          const btnNext = document.getElementById('btn-goto-actuo');
+          btnNext.disabled = false;
+          btnNext.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+      }
+    }
+
+    function makeFinalChoice(selectedOption) {
+      if (selectedOption.isCorrect) {
+        totalStars++;
+        updateStarUI();
+        showFeedbackModal(true, selectedOption.consequence);
+      } else {
+        playGeminiTTS("Esa opción causaría problemas o gritos. Recuerda usar la opción tranquila para actuar con éxito.");
+      }
+    }
+
+    function showFeedbackModal(isCorrect, message) {
+      const modal = document.getElementById('modal-feedback');
+      document.getElementById('feedback-message').innerText = message;
+      modal.classList.remove('hidden');
+      playGeminiTTS("¡Excelente elección! Has demostrado un gran autocontrol y has resuelto el problema sin insultar.");
+    }
+
+    function nextCase() {
+      document.getElementById('modal-feedback').classList.add('hidden');
+      currentCaseIndex++;
+
+      if (currentCaseIndex < scenarios.length) {
+        document.getElementById('screen-case').classList.add('hidden');
+        document.getElementById('screen-mission-read').classList.remove('hidden');
+        loadCase(currentCaseIndex);
+      } else {
+        showEndScreen();
+      }
+    }
+
+    function showEndScreen() {
+      document.getElementById('screen-case').classList.add('hidden');
+      document.getElementById('screen-mission-read').classList.add('hidden');
+      document.getElementById('screen-end').classList.remove('hidden');
+      document.getElementById('final-star-count').innerText = `${totalStars} / 10`;
+      playGeminiTTS("¡Felicidades, Campeón! Has completado las 10 misiones y aprendido a dominar el volcán de la ira con Paro, Pienso y Actúo.");
+    }
+
+    function restartGame() {
+      document.getElementById('screen-end').classList.add('hidden');
+      document.getElementById('screen-welcome').classList.remove('hidden');
+    }
+
+    function updateStarUI() {
+      document.getElementById('star-count').innerText = totalStars;
+    }
+  </script>
+</body>
+</html>

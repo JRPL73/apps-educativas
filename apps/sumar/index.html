@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Juego de Sumas Interactivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #fdfbf7;
+            color: #2c3e50;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* Cenefa superior e inferior estilo ficha infantil */
+        .pastel-stripes {
+            height: 12px;
+            width: 100%;
+            background-image: repeating-linear-gradient(
+                90deg,
+                #f8a5c2 0px, #f8a5c2 10px,
+                transparent 10px, transparent 22px,
+                #f7d794 22px, #f7d794 32px,
+                transparent 32px, transparent 44px,
+                #778beb 44px, #778beb 54px,
+                transparent 54px, transparent 66px,
+                #63cdda 66px, #63cdda 76px,
+                transparent 76px, transparent 88px,
+                #cf6a87 88px, #cf6a87 98px,
+                transparent 98px, transparent 110px
+            );
+        }
+
+        /* Celdas numéricas responsivas */
+        .digit-box {
+            width: clamp(36px, 11vw, 56px);
+            height: clamp(40px, 12vw, 60px);
+            border-radius: 12px;
+            border-width: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.25rem, 4.5vw, 2rem);
+            font-weight: 700;
+            background-color: #ffffff;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        /* Estilos según tipo de celda */
+        .box-addend1 {
+            border-color: #f8a5c2;
+            color: #2c3e50;
+            background-color: #fff9fb;
+        }
+
+        .box-addend2 {
+            border-color: #f7d794;
+            color: #2c3e50;
+            background-color: #fffdf7;
+        }
+
+        .box-result {
+            border-color: #a5b1c2;
+            background-color: #f8f9fa;
+            color: #2c3e50;
+            cursor: pointer;
+        }
+
+        .box-result.active-target {
+            border-color: #778beb;
+            background-color: #f0f3ff;
+            box-shadow: 0 0 0 4px rgba(119, 139, 235, 0.25);
+            transform: scale(1.06);
+        }
+
+        .box-result.solved {
+            border-color: #20bf6b;
+            background-color: #e8f8f0;
+            color: #10ac84;
+        }
+
+        .box-result.error-shake {
+            border-color: #eb3b5a;
+            background-color: #ffeaa7;
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* Globos de llevadas (Carries) */
+        .carry-slot {
+            width: clamp(36px, 11vw, 56px);
+            height: clamp(32px, 8vw, 42px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .carry-balloon {
+            width: clamp(26px, 7.5vw, 34px);
+            height: clamp(30px, 8.5vw, 38px);
+            border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+            background: radial-gradient(circle at 30% 30%, #ff7675, #d63031);
+            color: white;
+            font-size: clamp(0.85rem, 3vw, 1.15rem);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 6px rgba(214, 48, 49, 0.3);
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .carry-balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 6px;
+            background-color: #b2bec3;
+        }
+
+        /* Globo interactivo que aparece a la izquierda del resultado (N4-N7) */
+        .floating-side-balloon {
+            position: absolute;
+            left: -38px;
+            top: 50%;
+            transform: translateY(-50%) scale(1);
+            width: 32px;
+            height: 36px;
+            border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+            background: radial-gradient(circle at 30% 30%, #ffeaa7, #fdcb6e);
+            border: 2.5px dashed #e17055;
+            color: #d63031;
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 20;
+            box-shadow: 0 4px 10px rgba(225, 112, 85, 0.35);
+            transition: all 0.35s ease;
+        }
+
+        /* Estado difuminado y traslúcido inactivo antes de ser necesario */
+        .floating-side-balloon.dimmed-balloon {
+            opacity: 0.25;
+            filter: blur(2px) grayscale(60%);
+            pointer-events: none;
+            transform: translateY(-50%) scale(0.88);
+            box-shadow: none;
+        }
+
+        /* Estado listo para activar: sigue difuminado y traslúcido pero es clicable para activarlo */
+        .floating-side-balloon.ready-to-activate {
+            opacity: 0.45;
+            filter: blur(1.5px);
+            pointer-events: auto;
+            cursor: pointer;
+            animation: pulseBalloon 1.4s infinite ease-in-out;
+        }
+
+        /* Estado activado por el jugador: nítido, opaco y listo para recibir el número */
+        .floating-side-balloon.active-balloon {
+            opacity: 1;
+            filter: none;
+            pointer-events: auto;
+            box-shadow: 0 0 0 4px rgba(253, 203, 110, 0.75);
+            transform: translateY(-50%) scale(1.14);
+        }
+
+        .floating-side-balloon.filled {
+            opacity: 1;
+            filter: none;
+            pointer-events: auto;
+            background: radial-gradient(circle at 30% 30%, #55efc4, #00b894);
+            border: 2.5px solid #00896b;
+            color: #ffffff;
+            animation: bounceReady 0.8s infinite alternate;
+        }
+
+        /* Sacudida de error del globo lateral (mantiene su centrado vertical) */
+        .floating-side-balloon.error-shake {
+            animation: shakeBalloon 0.35s ease-in-out;
+        }
+
+        /* Clon volador para animación mucho más suave y lenta desde el resultado hasta encima de los sumandos */
+        .flying-balloon-clone {
+            position: fixed;
+            width: clamp(28px, 8vw, 36px);
+            height: clamp(32px, 9vw, 40px);
+            border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+            background: radial-gradient(circle at 30% 30%, #ff7675, #d63031);
+            color: white;
+            font-size: clamp(0.9rem, 3.2vw, 1.2rem);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 22px rgba(214, 48, 49, 0.4);
+            z-index: 9998;
+            pointer-events: none;
+            transition: left 1.65s cubic-bezier(0.25, 0.8, 0.25, 1),
+                        top 1.65s cubic-bezier(0.25, 0.8, 0.25, 1),
+                        transform 1.65s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .flying-balloon-clone::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 7px;
+            background-color: #b2bec3;
+        }
+
+        /* Animación sutil de aterrizaje */
+        @keyframes landPop {
+            0% { transform: scale(1.18); }
+            60% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+
+        .animate-land-pop {
+            animation: landPop 0.45s ease-out forwards;
+        }
+
+        @keyframes pulseBalloon {
+            0%, 100% { transform: translateY(-50%) scale(0.96); }
+            50% { transform: translateY(-54%) scale(1.04); }
+        }
+
+        @keyframes bounceReady {
+            0% { transform: translateY(-50%) scale(1.05); }
+            100% { transform: translateY(-62%) scale(1.15); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        @keyframes shakeBalloon {
+            0%, 100% { transform: translateY(-50%) translateX(0) scale(1.1); }
+            25% { transform: translateY(-50%) translateX(-6px) scale(1.1); }
+            75% { transform: translateY(-50%) translateX(6px) scale(1.1); }
+        }
+
+        /* Colores de cabecera posicional según modelo */
+        .header-cm { color: #b33939; }
+        .header-dm { color: #218c74; }
+        .header-um { color: #227093; }
+        .header-c  { color: #eb2f06; }
+        .header-d  { color: #20bf6b; }
+        .header-u  { color: #3867d6; }
+
+        /* Teclado táctil y arrastrable */
+        .num-key {
+            width: clamp(44px, 14vw, 62px);
+            height: clamp(44px, 12vw, 58px);
+            border-radius: 14px;
+            background: linear-gradient(180deg, #ffffff 0%, #f1f2f6 100%);
+            border: 2px solid #dcdde1;
+            box-shadow: 0 4px 0 #ced6e0;
+            font-size: clamp(1.25rem, 4.5vw, 1.75rem);
+            font-weight: 700;
+            color: #2f3542;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            touch-action: none;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .num-key:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #ced6e0;
+        }
+
+        /* Fantasma de arrastre táctil */
+        #drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: #778beb;
+            color: white;
+            font-size: 1.6rem;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+            transform: translate(-50%, -50%);
+        }
+
+        .drop-hover {
+            transform: scale(1.12) !important;
+            border-color: #ff9f43 !important;
+            background-color: #fff6e5 !important;
+        }
+
+        /* El globo lateral conserva su centrado vertical al arrastrar un número sobre él */
+        .floating-side-balloon.drop-hover {
+            transform: translateY(-50%) scale(1.22) !important;
+        }
+    </style>
+</head>
+<body class="min-h-dvh flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Cenefa superior -->
+    <div class="pastel-stripes shrink-0"></div>
+
+    <!-- Barra de herramientas superior minimalista -->
+    <header class="w-full max-w-3xl mx-auto px-3 pt-2 pb-1 flex items-center justify-between gap-2 shrink-0">
+        <!-- Botón de Nivel cíclico (N1 - N8) -->
+        <button id="btn-level" onclick="cycleLevel()" class="px-3.5 py-2 rounded-2xl bg-purple-100 hover:bg-purple-200 border-2 border-purple-300 text-purple-800 font-bold text-sm sm:text-base shadow-sm active:scale-95 transition flex items-center gap-1.5" title="Cambiar Nivel">
+            <span id="level-label">N1</span>
+            <span class="text-xs opacity-75" id="level-badge">≤ 20 (Sin)</span>
+        </button>
+
+        <!-- Botones de acción derecha: Nueva suma, PDF, Audio -->
+        <div class="flex items-center gap-2">
+            <button onclick="generateNewAddition()" class="p-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-amber-800 shadow-sm active:scale-95 transition" title="Nueva suma">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+            </button>
+
+            <button onclick="openPdfModal()" class="p-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-800 shadow-sm active:scale-95 transition" title="Exportar ficha PDF">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </button>
+
+            <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 text-emerald-800 shadow-sm active:scale-95 transition" title="Sonido">
+                <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <svg id="icon-sound-off" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Área Principal de la Suma -->
+    <main class="flex-1 flex flex-col items-center justify-center px-2 py-2 w-full max-w-3xl mx-auto">
+        <div id="board-card" class="bg-white/90 rounded-3xl shadow-lg border-2 border-slate-100 px-3 sm:px-8 py-4 sm:py-6 flex flex-col items-center justify-center relative">
+            <!-- Cuadrícula dinámica de la suma -->
+            <div id="addition-grid" class="flex flex-col items-end gap-1.5 sm:gap-2">
+                <!-- Generado dinámicamente por JS -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Teclado Numérico Táctil y Arrastrable -->
+    <section class="w-full max-w-xl mx-auto px-3 pb-3 pt-1 shrink-0">
+        <div class="grid grid-cols-5 gap-2 sm:gap-2.5 justify-items-center" id="numpad">
+            <button class="num-key" data-num="1">1</button>
+            <button class="num-key" data-num="2">2</button>
+            <button class="num-key" data-num="3">3</button>
+            <button class="num-key" data-num="4">4</button>
+            <button class="num-key" data-num="5">5</button>
+            <button class="num-key" data-num="6">6</button>
+            <button class="num-key" data-num="7">7</button>
+            <button class="num-key" data-num="8">8</button>
+            <button class="num-key" data-num="9">9</button>
+            <button class="num-key" data-num="0">0</button>
+        </div>
+    </section>
+
+    <!-- Cenefa inferior -->
+    <div class="pastel-stripes shrink-0"></div>
+
+    <!-- Elemento visual para arrastrar números -->
+    <div id="drag-ghost"></div>
+
+    <!-- Canvas de Confeti -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Pop-up de Felicitación -->
+    <div id="win-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-40 p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-xs w-full text-center shadow-2xl border-4 border-emerald-300 transform scale-95 transition-transform">
+            <div class="text-5xl sm:text-6xl mb-3 animate-bounce">🏆</div>
+            <div class="flex justify-center gap-1 text-2xl mb-4">
+                <span>⭐</span><span>⭐</span><span>⭐</span>
+            </div>
+            <button onclick="closeWinModalAndNext()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-bold text-xl shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
+                <span>➔</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Exportar PDF -->
+    <div id="pdf-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-40 p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl border-4 border-sky-200">
+            <div class="text-3xl mb-3">📄 A4</div>
+            <div class="flex items-center justify-center gap-4 my-4">
+                <button onclick="changeSheetCount(-1)" class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-xl text-slate-700 active:scale-95">-</button>
+                <span id="sheet-count-display" class="text-3xl font-bold text-sky-600 w-10">1</span>
+                <button onclick="changeSheetCount(1)" class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-xl text-slate-700 active:scale-95">+</button>
+            </div>
+            <div class="flex gap-2 mt-5">
+                <button onclick="closePdfModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg">✕</button>
+                <button onclick="generatePDF()" class="flex-1 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-lg shadow-md">PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURACIÓN DE NIVELES ---
+        const LEVELS = [
+            { id: 'N1', badge: '≤ 20 (Sin)' },
+            { id: 'N2', badge: '≤ 100 (Sin)' },
+            { id: 'N3', badge: '≤ 100 (🎈 Auto)' },
+            { id: 'N4', badge: '≤ 100 (🎈 Clic)' },
+            { id: 'N5', badge: '≤ 1000 (🎈 Clic)' },
+            { id: 'N6', badge: '≤ 1000 (Mix)' },
+            { id: 'N7', badge: '≤ 999.999' },
+            { id: 'N8', badge: '3 Sumandos (≤ 10k)' }
+        ];
+
+        // Niveles en los que la llevada se gestiona con un globo lateral que hay que tocar
+        const SIDE_BALLOON_LEVELS = ['N4', 'N5', 'N6', 'N7', 'N8'];
+
+        const PLACE_LABELS = [
+            { text: 'U',  cls: 'header-u' },
+            { text: 'D',  cls: 'header-d' },
+            { text: 'C',  cls: 'header-c' },
+            { text: 'UM', cls: 'header-um' },
+            { text: 'DM', cls: 'header-dm' },
+            { text: 'CM', cls: 'header-cm' }
+        ];
+
+        // --- ESTADO GLOBAL ---
+        let state = {
+            levelIdx: 0, // N1 por defecto
+            addend1: 0,
+            addend2: 0,
+            addend3: 0, // Para N8
+            hasThreeAddends: false, // Para N8
+            sum: 0,
+            cols: 2, // Número de columnas a mostrar (desde U hacia la izquierda)
+            digits1: [], // índice 0 = U, 1 = D, etc.
+            digits2: [],
+            digits3: [], // Para N8
+            sumDigits: [],
+            carries: [], // carries[col] = 1 si entra llevada a esa columna (col >= 1)
+            solvedCols: [], // boolean por columna
+            balloonState: [], // por columna: 'none' | 'dimmed' | 'side-ready' | 'side-empty' | 'side-filled' | 'top'
+            activeCol: 0,
+            activeTargetType: 'result', // 'result' | 'balloon'
+            soundEnabled: true,
+            sheetCount: 1,
+            roundId: 0, // se incrementa en cada suma nueva (evita que animaciones antiguas afecten a la nueva)
+            landedCol: null, // columna cuyo globo de llevada acaba de aterrizar (para animar solo ese globo)
+            flying: false // true mientras un globo está volando
+        };
+
+        // --- AUDIO WEB API ---
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(420, now);
+                osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } else if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.08);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+                osc.start(now);
+                osc.stop(now + 0.22);
+            } else if (type === 'balloonUp') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(280, now);
+                osc.frequency.exponentialRampToValueAtTime(720, now + 1.2);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.005, now + 1.25);
+                osc.start(now);
+                osc.stop(now + 1.25);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(130, now + 0.2);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            } else if (type === 'win') {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, i) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = 'triangle';
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.frequency.setValueAtTime(freq, now + i * 0.1);
+                    g.gain.setValueAtTime(0.2, now + i * 0.1);
+                    g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.1 + 0.35);
+                    o.start(now + i * 0.1);
+                    o.stop(now + i * 0.1 + 0.35);
+                });
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+            if (state.soundEnabled) playSound('pop');
+        }
+
+        // --- GENERACIÓN DE SUMAS POR NIVEL ---
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generateOperandsForLevel(levelId) {
+            let a = 0, b = 0, c = 0;
+            let hasThree = false;
+
+            if (levelId === 'N1') {
+                // Resultado máximo 20, sumandos >= 1 y SIN llevar (unidades: U1 + U2 <= 9).
+                // Se elige primero el resultado (el 10 es imposible sin llevar) y después un reparto válido.
+                let total;
+                do { total = randInt(2, 20); } while (total === 10);
+                const splits = [];
+                for (let x = 1; x < total; x++) {
+                    if ((x % 10) + ((total - x) % 10) <= 9) splits.push(x);
+                }
+                a = splits[randInt(0, splits.length - 1)];
+                b = total - a;
+            } else if (levelId === 'N2') {
+                // Resultado hasta 100, SIN llevar (U1+U2 <= 9 y D1+D2 <= 9) y sin sumandos igual a 0
+                do {
+                    const u1 = randInt(0, 8);
+                    const u2 = randInt(0, 9 - u1);
+                    const d1 = randInt(1, 8);
+                    const d2 = randInt(0, 9 - d1);
+                    a = d1 * 10 + u1;
+                    b = d2 * 10 + u2;
+                } while (b === 0);
+            } else if (levelId === 'N3' || levelId === 'N4') {
+                // Resultado hasta 100, CON llevar en unidades (U1+U2 >= 10 y total <= 99)
+                let valid = false;
+                while (!valid) {
+                    const u1 = randInt(2, 9);
+                    const u2 = randInt(10 - u1, 9);
+                    const d1 = randInt(1, 7);
+                    const d2 = randInt(0, 8 - d1);
+                    a = d1 * 10 + u1;
+                    b = d2 * 10 + u2;
+                    if (a + b <= 99 && (u1 + u2) >= 10) valid = true;
+                }
+            } else if (levelId === 'N5') {
+                // Resultado hasta 1000, CON llevar (al menos una llevada)
+                let valid = false;
+                while (!valid) {
+                    a = randInt(125, 789);
+                    b = randInt(85, 999 - a);
+                    const hasCarry = ((a % 10) + (b % 10) >= 10) ||
+                                     ((Math.floor(a / 10) % 10) + (Math.floor(b / 10) % 10) + ((a % 10) + (b % 10) >= 10 ? 1 : 0) >= 10);
+                    if (a + b <= 999 && hasCarry) valid = true;
+                }
+            } else if (levelId === 'N6') {
+                // Resultado hasta 1000, aleatoriamente con o sin llevar
+                a = randInt(105, 850);
+                b = randInt(45, 999 - a);
+            } else if (levelId === 'N7') {
+                // Resultado aleatorio desde 100 hasta 999.999
+                const targetDigits = randInt(3, 6); // 3 a 6 cifras
+                const minSum = Math.pow(10, targetDigits - 1);
+                const maxSum = Math.pow(10, targetDigits) - 1;
+                const total = randInt(Math.max(100, minSum), Math.min(999999, maxSum));
+                a = randInt(Math.floor(total * 0.15), Math.floor(total * 0.85));
+                b = total - a;
+            } else if (levelId === 'N8') {
+                // 3 sumandos cuyo resultado es como máximo 10.000
+                hasThree = true;
+                const total = randInt(300, 10000);
+                a = randInt(50, Math.floor(total * 0.6));
+                b = randInt(50, Math.floor((total - a) * 0.7));
+                c = total - a - b; // siempre >= 36: nunca es 0 ni negativo
+            }
+
+            return { a, b, c, hasThree, sum: a + b + (hasThree ? c : 0) };
+        }
+
+        function updateLevelButton() {
+            const lvl = LEVELS[state.levelIdx];
+            document.getElementById('level-label').textContent = lvl.id;
+            document.getElementById('level-badge').textContent = lvl.badge;
+        }
+
+        function cycleLevel() {
+            state.levelIdx = (state.levelIdx + 1) % LEVELS.length;
+            updateLevelButton();
+            playSound('pop');
+            generateNewAddition();
+        }
+
+        function generateNewAddition() {
+            const lvl = LEVELS[state.levelIdx];
+            const { a, b, c, hasThree, sum } = generateOperandsForLevel(lvl.id);
+
+            // Nueva ronda: cancela globos en vuelo, cierra el aviso de victoria y detiene el confeti
+            state.roundId++;
+            state.flying = false;
+            state.landedCol = null;
+            document.querySelectorAll('.flying-balloon-clone').forEach(el => el.remove());
+            const winModal = document.getElementById('win-modal');
+            winModal.classList.add('hidden');
+            winModal.classList.remove('flex');
+            stopConfetti();
+
+            state.hasThreeAddends = hasThree;
+            state.addend1 = a;
+            state.addend2 = b;
+            state.addend3 = c;
+            state.sum = sum;
+
+            const maxVal = Math.max(a, b, c, sum);
+            state.cols = Math.min(6, Math.max(2, String(maxVal).length));
+
+            state.digits1 = [];
+            state.digits2 = [];
+            state.digits3 = [];
+            state.sumDigits = [];
+            state.carries = new Array(state.cols + 1).fill(0);
+            state.solvedCols = new Array(state.cols).fill(false);
+            state.balloonState = new Array(state.cols + 1).fill('none');
+
+            if (SIDE_BALLOON_LEVELS.includes(lvl.id)) {
+                for (let col = 1; col < state.cols; col++) {
+                    state.balloonState[col] = 'dimmed';
+                }
+            }
+
+            let tempA = a, tempB = b, tempC = c, tempS = sum;
+            let carryIn = 0;
+            const sumDigitsCount = String(sum).length;
+
+            for (let colIdx = 0; colIdx < state.cols; colIdx++) {
+                const d1 = tempA % 10;
+                const d2 = tempB % 10;
+                const d3 = state.hasThreeAddends ? (tempC % 10) : 0;
+                const ds = tempS % 10;
+
+                state.digits1.push(tempA > 0 || colIdx === 0 ? d1 : null);
+                state.digits2.push(tempB > 0 || colIdx === 0 ? d2 : null);
+                if (state.hasThreeAddends) {
+                    state.digits3.push(tempC > 0 || colIdx === 0 ? d3 : null);
+                }
+                state.sumDigits.push(colIdx < sumDigitsCount ? ds : null);
+
+                const colTotal = d1 + d2 + d3 + carryIn;
+                if (colTotal >= 10) {
+                    carryIn = Math.floor(colTotal / 10);
+                    if (colIdx + 1 < state.cols) {
+                        state.carries[colIdx + 1] = carryIn;
+                    }
+                } else {
+                    carryIn = 0;
+                }
+
+                tempA = Math.floor(tempA / 10);
+                tempB = Math.floor(tempB / 10);
+                if (state.hasThreeAddends) tempC = Math.floor(tempC / 10);
+                tempS = Math.floor(tempS / 10);
+            }
+
+            for (let colIdx = 0; colIdx < state.cols; colIdx++) {
+                if (state.sumDigits[colIdx] === null) {
+                    state.solvedCols[colIdx] = true;
+                }
+            }
+
+            state.activeCol = 0;
+            state.activeTargetType = 'result';
+
+            renderBoard();
+        }
+
+        // --- RENDERIZADO DE LA PIZARRA ---
+        function renderBoard() {
+            const grid = document.getElementById('addition-grid');
+            grid.innerHTML = '';
+
+            // 1. Fila de Cabeceras Posicionales (CM, DM, UM, C, D, U)
+            const headerRow = document.createElement('div');
+            headerRow.className = 'flex items-center gap-1.5 sm:gap-2.5 pl-8';
+            for (let c = state.cols - 1; c >= 0; c--) {
+                const info = PLACE_LABELS[c];
+                const cell = document.createElement('div');
+                cell.className = `w-[clamp(36px,11vw,56px)] text-center font-bold text-base sm:text-xl ${info.cls}`;
+                cell.textContent = info.text;
+                headerRow.appendChild(cell);
+            }
+            grid.appendChild(headerRow);
+
+            // 2. Fila de Globos de Llevadas superiores (Carry Slots)
+            const carryRow = document.createElement('div');
+            carryRow.className = 'flex items-center gap-1.5 sm:gap-2.5 pl-8';
+            for (let c = state.cols - 1; c >= 0; c--) {
+                const slot = document.createElement('div');
+                slot.className = 'carry-slot';
+                slot.id = `carry-slot-${c}`;
+
+                if (state.balloonState[c] === 'top') {
+                    const balloon = document.createElement('div');
+                    balloon.className = 'carry-balloon' + (state.landedCol === c ? ' animate-land-pop' : '');
+                    balloon.textContent = state.carries[c] > 1 ? state.carries[c] : '1';
+                    slot.appendChild(balloon);
+                }
+                carryRow.appendChild(slot);
+            }
+            grid.appendChild(carryRow);
+
+            // 3. Fila del Primer Sumando
+            const row1 = document.createElement('div');
+            row1.className = 'flex items-center gap-1.5 sm:gap-2.5 pl-8';
+            for (let c = state.cols - 1; c >= 0; c--) {
+                const box = document.createElement('div');
+                const val = state.digits1[c];
+                if (val !== null) {
+                    box.className = 'digit-box box-addend1';
+                    box.textContent = val;
+                } else {
+                    box.className = 'w-[clamp(36px,11vw,56px)] h-[clamp(40px,12vw,60px)]';
+                }
+                row1.appendChild(box);
+            }
+            grid.appendChild(row1);
+
+            // 4. Fila del Segundo Sumando
+            const row2 = document.createElement('div');
+            row2.className = 'flex items-center gap-1.5 sm:gap-2.5 pl-8';
+            for (let c = state.cols - 1; c >= 0; c--) {
+                const box = document.createElement('div');
+                const val = state.digits2[c];
+                if (val !== null) {
+                    box.className = 'digit-box box-addend2';
+                    box.textContent = val;
+                } else {
+                    box.className = 'w-[clamp(36px,11vw,56px)] h-[clamp(40px,12vw,60px)]';
+                }
+                row2.appendChild(box);
+            }
+            grid.appendChild(row2);
+
+            // Signo '+': va en el margen izquierdo de la última fila de sumandos y no ocupa sitio en la fila
+            // (así todas las filas miden lo mismo y el tablero cabe también con 6 columnas en un móvil pequeño)
+            const makePlusSign = () => {
+                const plus = document.createElement('div');
+                plus.className = 'absolute left-0 top-1/2 -translate-y-1/2 w-8 text-center text-2xl sm:text-3xl font-bold text-slate-700';
+                plus.textContent = '+';
+                return plus;
+            };
+
+            // 4.5. Fila del Tercer Sumando (Solo si state.hasThreeAddends es true, con signo '+' al lado)
+            if (state.hasThreeAddends) {
+                const row3 = document.createElement('div');
+                row3.className = 'relative flex items-center gap-1.5 sm:gap-2.5 pl-8';
+                row3.appendChild(makePlusSign());
+
+                for (let c = state.cols - 1; c >= 0; c--) {
+                    const box = document.createElement('div');
+                    const val = state.digits3[c];
+                    if (val !== null) {
+                        box.className = 'digit-box box-addend2';
+                        box.textContent = val;
+                    } else {
+                        box.className = 'w-[clamp(36px,11vw,56px)] h-[clamp(40px,12vw,60px)]';
+                    }
+                    row3.appendChild(box);
+                }
+                grid.appendChild(row3);
+            } else {
+                // Si son 2 sumandos, el signo '+' va en la segunda fila
+                row2.classList.add('relative');
+                row2.appendChild(makePlusSign());
+            }
+
+            // 5. Línea horizontal de la suma
+            const line = document.createElement('div');
+            line.className = 'w-full h-1 bg-slate-700 rounded-full my-1';
+            grid.appendChild(line);
+
+            // 6. Fila de Casillas de Resultado
+            const resRow = document.createElement('div');
+            resRow.className = 'flex items-center gap-1.5 sm:gap-2.5 pl-8';
+            for (let c = state.cols - 1; c >= 0; c--) {
+                const expectedDigit = state.sumDigits[c];
+
+                if (expectedDigit === null) {
+                    const emptySpacer = document.createElement('div');
+                    emptySpacer.className = 'w-[clamp(36px,11vw,56px)] h-[clamp(40px,12vw,60px)]';
+                    resRow.appendChild(emptySpacer);
+                    continue;
+                }
+
+                const box = document.createElement('div');
+                box.id = `res-box-${c}`;
+                box.dataset.col = c;
+                box.className = 'digit-box box-result drop-target';
+
+                // La cifra va en su propio <span> para no borrar el globo lateral al mostrar un error
+                const digitLabel = document.createElement('span');
+                digitLabel.className = 'digit-text';
+                box.appendChild(digitLabel);
+
+                if (state.solvedCols[c]) {
+                    box.classList.add('solved');
+                    digitLabel.textContent = expectedDigit;
+                } else if (state.activeTargetType === 'result' && state.activeCol === c && canInteractWithCol(c)) {
+                    box.classList.add('active-target');
+                }
+
+                box.addEventListener('click', () => {
+                    if (!state.solvedCols[c] && canInteractWithCol(c)) {
+                        state.activeCol = c;
+                        state.activeTargetType = 'result';
+                        renderBoard();
+                    }
+                });
+
+                const nextCol = c + 1;
+                const bState = nextCol < state.cols ? state.balloonState[nextCol] : 'none';
+                if (bState === 'dimmed' || bState === 'side-ready' || bState === 'side-empty' || bState === 'side-filled') {
+                    const sideBalloon = document.createElement('div');
+                    sideBalloon.id = `side-balloon-${nextCol}`;
+                    sideBalloon.dataset.targetCol = nextCol;
+                    sideBalloon.className = 'floating-side-balloon drop-target-balloon';
+
+                    const expectedCarry = state.carries[nextCol] > 1 ? state.carries[nextCol] : 1;
+
+                    if (bState === 'dimmed') {
+                        sideBalloon.classList.add('dimmed-balloon');
+                        sideBalloon.textContent = expectedCarry;
+                    } else if (bState === 'side-ready') {
+                        sideBalloon.classList.add('ready-to-activate');
+                        sideBalloon.textContent = '?';
+                    } else if (bState === 'side-empty') {
+                        sideBalloon.classList.add('active-balloon');
+                        sideBalloon.textContent = '?';
+                    } else if (bState === 'side-filled') {
+                        sideBalloon.classList.add('filled');
+                        sideBalloon.textContent = expectedCarry;
+                    }
+
+                    sideBalloon.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        handleBalloonClick(nextCol);
+                    });
+
+                    box.appendChild(sideBalloon);
+                }
+
+                resRow.appendChild(box);
+            }
+            grid.appendChild(resRow);
+
+            // El aterrizaje del globo solo se anima una vez
+            state.landedCol = null;
+        }
+
+        // --- REGLAS DE INTERACCIÓN ---
+        // Una columna solo se puede resolver cuando la anterior ya está resuelta y,
+        // si entra una llevada, cuando su globo ya está colocado encima de la columna.
+        function canInteractWithCol(col) {
+            if (col < 0 || col >= state.cols) return false;
+            if (state.sumDigits[col] === null) return false;
+            if (col === 0) return true;
+            if (!state.solvedCols[col - 1]) return false;
+            if (state.carries[col] > 0 && state.balloonState[col] !== 'top') return false;
+            return true;
+        }
+
+        // Sacudida de error (reinicia la animación aunque se repita rápido)
+        function shakeElement(el) {
+            if (!el) return;
+            el.classList.remove('error-shake');
+            void el.offsetWidth;
+            el.classList.add('error-shake');
+            setTimeout(() => el.classList.remove('error-shake'), 380);
+        }
+
+        // --- GLOBOS DE LLEVADA ---
+        // Un globo vuela desde 'fromEl' hasta la casilla de llevadas que hay encima de la columna 'toCol'
+        function animateBalloonElevation(fromEl, toCol, onDone) {
+            const round = state.roundId;
+            const target = document.getElementById(`carry-slot-${toCol}`);
+            state.flying = true;
+
+            const finish = () => {
+                if (round !== state.roundId) return; // la suma ya cambió: se ignora
+                state.flying = false;
+                onDone();
+            };
+
+            if (!fromEl || !target) { finish(); return; }
+
+            const label = state.carries[toCol] > 1 ? state.carries[toCol] : 1;
+            const from = fromEl.getBoundingClientRect();
+            const to = target.getBoundingClientRect();
+
+            const clone = document.createElement('div');
+            clone.className = 'flying-balloon-clone';
+            clone.textContent = label;
+            document.body.appendChild(clone);
+
+            const w = clone.offsetWidth;
+            const h = clone.offsetHeight;
+            clone.style.left = `${from.left + from.width / 2 - w / 2}px`;
+            clone.style.top = `${from.top + from.height / 2 - h / 2}px`;
+            void clone.offsetWidth; // fuerza el reflow para que la transición arranque desde aquí
+
+            playSound('balloonUp');
+            clone.style.left = `${to.left + to.width / 2 - w / 2}px`;
+            clone.style.top = `${to.top + to.height / 2 - h / 2}px`;
+            clone.style.transform = 'scale(1.12)';
+
+            let ended = false;
+            const end = () => {
+                if (ended) return;
+                ended = true;
+                clone.remove();
+                finish();
+            };
+            clone.addEventListener('transitionend', (e) => { if (e.propertyName === 'top') end(); });
+            setTimeout(end, 1900); // red de seguridad por si no llega el evento
+        }
+
+        // Toque sobre el globo lateral: el 1.º lo activa ('?'); el 2.º (con la llevada ya escrita) lo sube a su sitio
+        function handleBalloonClick(col) {
+            initAudio();
+            if (state.flying) return;
+            const bState = state.balloonState[col];
+
+            if (bState === 'side-ready') {
+                state.balloonState[col] = 'side-empty';
+                state.activeCol = col;
+                state.activeTargetType = 'balloon';
+                playSound('pop');
+                renderBoard();
+            } else if (bState === 'side-filled') {
+                const sideEl = document.getElementById(`side-balloon-${col}`);
+                if (sideEl) sideEl.style.visibility = 'hidden';
+                animateBalloonElevation(sideEl, col, () => {
+                    state.balloonState[col] = 'top';
+                    state.landedCol = col;
+                    state.activeCol = col;
+                    state.activeTargetType = 'result';
+                    renderBoard();
+                });
+            }
+        }
+
+        // --- ENTRADA DE CIFRAS ---
+        function processDigitInput(digit, specificCol = null, isBalloonTarget = false) {
+            initAudio();
+            const lvlId = LEVELS[state.levelIdx].id;
+
+            // ¿La cifra va al globo de llevada? (soltada sobre un globo, o pulsada mientras hay un globo pendiente)
+            const toBalloon = isBalloonTarget || (specificCol === null && state.activeTargetType === 'balloon');
+
+            if (toBalloon) {
+                const targetCol = specificCol !== null ? specificCol : state.activeCol;
+                const expectedCarry = state.carries[targetCol] > 1 ? state.carries[targetCol] : 1;
+                const bState = state.balloonState[targetCol];
+
+                if (bState === 'side-ready') {
+                    // Primero hay que tocar el globo para activarlo
+                    playSound('error');
+                    shakeElement(document.getElementById(`side-balloon-${targetCol}`));
+                } else if (bState === 'side-empty') {
+                    if (digit === expectedCarry) {
+                        state.balloonState[targetCol] = 'side-filled';
+                        playSound('correct');
+                        renderBoard();
+                    } else {
+                        playSound('error');
+                        shakeElement(document.getElementById(`side-balloon-${targetCol}`));
+                    }
+                }
+                return;
+            }
+
+            const col = specificCol !== null ? specificCol : state.activeCol;
+            if (state.solvedCols[col]) return;
+
+            if (!canInteractWithCol(col)) {
+                // Columna todavía bloqueada: falta resolver la anterior o colocar el globo de llevada
+                playSound('error');
+                if (state.activeTargetType === 'balloon') {
+                    shakeElement(document.getElementById(`side-balloon-${state.activeCol}`));
+                }
+                return;
+            }
+
+            const expected = state.sumDigits[col];
+            const boxEl = document.getElementById(`res-box-${col}`);
+
+            if (digit === expected) {
+                state.solvedCols[col] = true;
+                const nextCol = col + 1;
+                const hasCarryOut = nextCol < state.cols && state.carries[nextCol] > 0;
+
+                if (hasCarryOut) {
+                    if (lvlId === 'N3') {
+                        // El globo sube solo hasta la columna siguiente
+                        renderBoard();
+                        const resBox = document.getElementById(`res-box-${col}`);
+                        animateBalloonElevation(resBox, nextCol, () => {
+                            state.balloonState[nextCol] = 'top';
+                            state.landedCol = nextCol;
+                            state.activeCol = nextCol;
+                            state.activeTargetType = 'result';
+                            renderBoard();
+                        });
+                        return;
+                    } else if (SIDE_BALLOON_LEVELS.includes(lvlId)) {
+                        // El jugador toca el globo, escribe la llevada y lo sube
+                        state.balloonState[nextCol] = 'side-ready';
+                        state.activeCol = nextCol;
+                        state.activeTargetType = 'balloon';
+                        playSound('correct');
+                    } else {
+                        // N1 y N2 no llevan; si apareciera una llevada, sale sola encima de la columna siguiente
+                        state.balloonState[nextCol] = 'top';
+                        state.landedCol = nextCol;
+                        state.activeCol = nextCol;
+                        state.activeTargetType = 'result';
+                        playSound('correct');
+                    }
+                } else {
+                    if (nextCol < state.cols && state.balloonState[nextCol] === 'dimmed') {
+                        state.balloonState[nextCol] = 'none';
+                    }
+                    playSound('correct');
+                    if (nextCol < state.cols && state.sumDigits[nextCol] !== null) {
+                        state.activeCol = nextCol;
+                        state.activeTargetType = 'result';
+                    }
+                }
+
+                renderBoard();
+                checkWinCondition();
+            } else {
+                playSound('error');
+                if (boxEl) {
+                    const label = boxEl.querySelector('.digit-text');
+                    if (label) label.textContent = digit;
+                    shakeElement(boxEl);
+                    clearTimeout(boxEl._errTimer);
+                    boxEl._errTimer = setTimeout(() => {
+                        if (!state.solvedCols[col] && label) label.textContent = '';
+                    }, 380);
+                }
+            }
+        }
+
+        function checkWinCondition() {
+            if (state.solvedCols.every(Boolean)) {
+                const round = state.roundId;
+                setTimeout(() => {
+                    if (round !== state.roundId) return; // ya se ha pasado a otra suma
+                    playSound('win');
+                    launchConfetti();
+                    const modal = document.getElementById('win-modal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }, 300);
+            }
+        }
+
+        function closeWinModalAndNext() {
+            const modal = document.getElementById('win-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            stopConfetti();
+            generateNewAddition();
+        }
+
+        // --- SOPORTE TÁCTIL Y ARRASTRE (DRAG & DROP) ---
+        function setupKeypadInteractions() {
+            const keys = document.querySelectorAll('.num-key');
+            const ghost = document.getElementById('drag-ghost');
+
+            const clearHover = () => {
+                document.querySelectorAll('.drop-hover').forEach(el => el.classList.remove('drop-hover'));
+            };
+
+            keys.forEach(key => {
+                const num = parseInt(key.dataset.num, 10);
+                let pressed = false;
+                let isDragging = false;
+                let startX = 0, startY = 0;
+
+                const onPointerDown = (e) => {
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    initAudio();
+                    pressed = true;
+                    isDragging = false;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    key.setPointerCapture(e.pointerId);
+                };
+
+                const onPointerMove = (e) => {
+                    if (!pressed || !key.hasPointerCapture(e.pointerId)) return;
+                    const dx = Math.abs(e.clientX - startX);
+                    const dy = Math.abs(e.clientY - startY);
+
+                    if (!isDragging && (dx > 10 || dy > 10)) {
+                        isDragging = true;
+                        ghost.textContent = num;
+                        ghost.style.display = 'flex';
+                    }
+
+                    if (isDragging) {
+                        ghost.style.left = `${e.clientX}px`;
+                        ghost.style.top = `${e.clientY}px`;
+
+                        // Resaltar casilla o globo activado bajo el dedo
+                        clearHover();
+                        ghost.style.display = 'none';
+                        const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
+                        ghost.style.display = 'flex';
+
+                        if (elemBelow) {
+                            const box = elemBelow.closest('.drop-target');
+                            const balloon = elemBelow.closest('.drop-target-balloon');
+                            if (balloon && balloon.classList.contains('active-balloon')) {
+                                balloon.classList.add('drop-hover');
+                            } else if (box) {
+                                box.classList.add('drop-hover');
+                            }
+                        }
+                    }
+                };
+
+                const onPointerUp = (e) => {
+                    if (!pressed) return;
+                    pressed = false;
+                    if (key.hasPointerCapture(e.pointerId)) {
+                        key.releasePointerCapture(e.pointerId);
+                    }
+                    clearHover();
+
+                    if (isDragging) {
+                        ghost.style.display = 'none';
+                        const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
+                        if (elemBelow) {
+                            const balloon = elemBelow.closest('.drop-target-balloon');
+                            const box = elemBelow.closest('.drop-target');
+                            if (balloon && !balloon.classList.contains('dimmed-balloon')) {
+                                const colId = parseInt(balloon.dataset.targetCol, 10);
+                                processDigitInput(num, colId, true);
+                            } else if (box) {
+                                const colId = parseInt(box.dataset.col, 10);
+                                processDigitInput(num, colId, false);
+                            }
+                        }
+                    } else {
+                        // Toque / Clic normal
+                        processDigitInput(num);
+                    }
+                    isDragging = false;
+                };
+
+                // Gesto interrumpido por el sistema: no cuenta como pulsación
+                const onPointerCancel = (e) => {
+                    pressed = false;
+                    isDragging = false;
+                    ghost.style.display = 'none';
+                    clearHover();
+                    if (key.hasPointerCapture(e.pointerId)) {
+                        key.releasePointerCapture(e.pointerId);
+                    }
+                };
+
+                key.addEventListener('pointerdown', onPointerDown);
+                key.addEventListener('pointermove', onPointerMove);
+                key.addEventListener('pointerup', onPointerUp);
+                key.addEventListener('pointercancel', onPointerCancel);
+            });
+
+            // Teclado físico
+            window.addEventListener('keydown', (e) => {
+                if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+                const winOpen = !document.getElementById('win-modal').classList.contains('hidden');
+                const pdfOpen = !document.getElementById('pdf-modal').classList.contains('hidden');
+
+                if (/^[0-9]$/.test(e.key)) {
+                    if (!winOpen && !pdfOpen) processDigitInput(parseInt(e.key, 10));
+                } else if (e.key === 'Enter' || e.key === ' ') {
+                    if (pdfOpen) return;
+                    if (winOpen) {
+                        e.preventDefault();
+                        closeWinModalAndNext();
+                    } else if (state.activeTargetType === 'balloon' &&
+                               ['side-ready', 'side-filled'].includes(state.balloonState[state.activeCol])) {
+                        e.preventDefault();
+                        handleBalloonClick(state.activeCol);
+                    }
+                }
+            });
+        }
+
+        // --- CONFETI DE CELEBRACIÓN ---
+        let confettiAnim = null;
+        let particles = [];
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#f8a5c2', '#f7d794', '#778beb', '#63cdda', '#20bf6b', '#ff7675'];
+            particles = Array.from({ length: 85 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                r: Math.random() * 7 + 4,
+                d: Math.random() * 4 + 2,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                tilt: Math.random() * 10 - 5
+            }));
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    ctx.beginPath();
+                    ctx.fillStyle = p.color;
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    p.y += p.d;
+                    p.x += Math.sin(p.y * 0.03) * 1.5;
+                    if (p.y > canvas.height) p.y = -10;
+                });
+                confettiAnim = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function stopConfetti() {
+            if (confettiAnim) cancelAnimationFrame(confettiAnim);
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // --- EXPORTACIÓN A PDF (4 SUMAS POR HOJA A4) ---
+        function openPdfModal() {
+            const modal = document.getElementById('pdf-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePdfModal() {
+            const modal = document.getElementById('pdf-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function changeSheetCount(delta) {
+            state.sheetCount = Math.min(10, Math.max(1, state.sheetCount + delta));
+            document.getElementById('sheet-count-display').textContent = state.sheetCount;
+        }
+
+        function generatePDF() {
+            if (!window.jspdf) {
+                alert('No se ha podido cargar la librería de PDF. Comprueba la conexión a internet y recarga la página.');
+                return;
+            }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const lvl = LEVELS[state.levelIdx];
+            const usedSums = new Set();
+
+            for (let page = 0; page < state.sheetCount; page++) {
+                if (page > 0) doc.addPage();
+
+                const stripeColors = [[248,165,194], [247,215,148], [119,139,235], [99,205,218], [207,106,135]];
+                for (let i = 0, x = 8; x < 200; i++, x += 6) {
+                    const col = stripeColors[i % stripeColors.length];
+                    doc.setFillColor(...col);
+                    doc.roundedRect(x, 6, 3, 5, 1, 1, 'F');
+                    doc.roundedRect(x, 286, 3, 5, 1, 1, 'F');
+                }
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(18);
+                doc.setTextColor(44, 62, 80);
+                doc.text(`FICHA DE SUMAS - NIVEL ${lvl.id}`, 105, 22, { align: 'center' });
+
+                const positions = [
+                    { x: 20, y: 40 },
+                    { x: 112, y: 40 },
+                    { x: 20, y: 162 },
+                    { x: 112, y: 162 }
+                ];
+
+                positions.forEach(pos => {
+                    // Evita sumas repetidas en la ficha (3+4 y 4+3 cuentan como la misma)
+                    let op, key, tries = 0;
+                    do {
+                        op = generateOperandsForLevel(lvl.id);
+                        key = [op.a, op.b, op.hasThree ? op.c : 0].sort((x, y) => x - y).join('+');
+                        tries++;
+                    } while (usedSums.has(key) && tries < 30);
+                    usedSums.add(key);
+                    drawSingleAdditionPDF(doc, pos.x, pos.y, op.a, op.b, op.c, op.sum, lvl.id, op.hasThree);
+                });
+            }
+
+            doc.save(`Ficha_Sumas_${lvl.id}.pdf`);
+            closePdfModal();
+        }
+
+        function drawSingleAdditionPDF(doc, startX, startY, a, b, cVal, sum, levelId, hasThree) {
+            const maxVal = Math.max(a, b, hasThree ? cVal : 0, sum);
+            const cols = Math.min(6, Math.max(2, String(maxVal).length));
+
+            const boxW = cols >= 5 ? 11 : 13;
+            const boxH = cols >= 5 ? 12 : 14;
+            const gap = 2;
+
+            const labels = [
+                { t: 'U', c: [56, 103, 214] },
+                { t: 'D', c: [32, 191, 107] },
+                { t: 'C', c: [235, 47, 6] },
+                { t: 'UM', c: [34, 112, 147] },
+                { t: 'DM', c: [33, 140, 116] },
+                { t: 'CM', c: [179, 57, 57] }
+            ];
+
+            const totalWidth = cols * boxW + (cols - 1) * gap;
+            const offsetX = startX + (82 - totalWidth) / 2 + 4;
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(cols >= 5 ? 9 : 11);
+
+            for (let c = cols - 1; c >= 0; c--) {
+                const idxFromLeft = cols - 1 - c;
+                const cx = offsetX + idxFromLeft * (boxW + gap);
+
+                doc.setTextColor(...labels[c].c);
+                doc.text(labels[c].t, cx + boxW / 2, startY + 5, { align: 'center' });
+
+                if (c > 0 && levelId !== 'N1' && levelId !== 'N2') {
+                    doc.setDrawColor(180, 180, 180);
+                    doc.setLineWidth(0.4);
+                    doc.ellipse(cx + boxW / 2, startY + 12, boxW * 0.34, 3.2);
+                }
+            }
+
+            const row1Y = startY + 18;
+            const row2Y = row1Y + boxH + 3;
+            const row3Y = hasThree ? row2Y + boxH + 3 : row2Y;
+            const lineY = (hasThree ? row3Y : row2Y) + boxH + 3;
+            const resY = lineY + 3;
+
+            let tempA = a, tempB = b, tempC = cVal;
+            const d1Arr = [], d2Arr = [], d3Arr = [];
+            for (let colIdx = 0; colIdx < cols; colIdx++) {
+                d1Arr.push(tempA > 0 || colIdx === 0 ? tempA % 10 : null);
+                d2Arr.push(tempB > 0 || colIdx === 0 ? tempB % 10 : null);
+                if (hasThree) d3Arr.push(tempC > 0 || colIdx === 0 ? tempC % 10 : null);
+                tempA = Math.floor(tempA / 10);
+                tempB = Math.floor(tempB / 10);
+                if (hasThree) tempC = Math.floor(tempC / 10);
+            }
+
+            doc.setFontSize(cols >= 5 ? 13 : 16);
+            doc.setTextColor(44, 62, 80);
+
+            for (let c = cols - 1; c >= 0; c--) {
+                const idxFromLeft = cols - 1 - c;
+                const cx = offsetX + idxFromLeft * (boxW + gap);
+
+                if (d1Arr[c] !== null) {
+                    doc.setDrawColor(248, 165, 194);
+                    doc.setLineWidth(0.7);
+                    doc.roundedRect(cx, row1Y, boxW, boxH, 2.5, 2.5, 'S');
+                    doc.text(String(d1Arr[c]), cx + boxW / 2, row1Y + boxH * 0.7, { align: 'center' });
+                }
+
+                if (d2Arr[c] !== null) {
+                    doc.setDrawColor(247, 215, 148);
+                    doc.setLineWidth(0.7);
+                    doc.roundedRect(cx, row2Y, boxW, boxH, 2.5, 2.5, 'S');
+                    doc.text(String(d2Arr[c]), cx + boxW / 2, row2Y + boxH * 0.7, { align: 'center' });
+                }
+
+                if (hasThree && d3Arr[c] !== null) {
+                    doc.setDrawColor(247, 215, 148);
+                    doc.setLineWidth(0.7);
+                    doc.roundedRect(cx, row3Y, boxW, boxH, 2.5, 2.5, 'S');
+                    doc.text(String(d3Arr[c]), cx + boxW / 2, row3Y + boxH * 0.7, { align: 'center' });
+                }
+
+                doc.setDrawColor(165, 177, 194);
+                doc.setLineWidth(0.7);
+                doc.roundedRect(cx, resY, boxW, boxH, 2.5, 2.5, 'S');
+            }
+
+            doc.setFontSize(18);
+            doc.text('+', offsetX - 6, (hasThree ? row3Y : row2Y) + boxH * 0.72, { align: 'center' });
+
+            doc.setDrawColor(44, 62, 80);
+            doc.setLineWidth(0.9);
+            doc.line(offsetX - 8, lineY, offsetX + totalWidth + 1, lineY);
+        }
+
+        // --- INICIALIZACIÓN ---
+        window.onload = function() {
+            updateLevelButton();
+            setupKeypadInteractions();
+            generateNewAddition();
+        };
+    </script>
+</body>
+</html>

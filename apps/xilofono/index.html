@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Xilófono Mágico Adaptativo para Niños</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fef08a 0%, #bae6fd 50%, #fbcfe8 100%);
+            min-height: 100vh;
+            min-height: 100dvh;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden; /* Prevent body scroll entirely */
+        }
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        .xylophone-bar {
+            transition: transform 0.08s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.1s ease;
+            box-shadow: inset 0 -3px 6px rgba(0,0,0,0.2), inset 0 3px 6px rgba(255,255,255,0.4), 0 4px 8px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .xylophone-bar:active, .xylophone-bar.hit {
+            transform: scale(0.95) translateY(2px);
+            filter: brightness(1.15);
+            box-shadow: inset 0 -1px 3px rgba(0,0,0,0.3), inset 0 1px 3px rgba(255,255,255,0.6), 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .screw {
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, #fffdec 30%, #e2d8b5 70%);
+            border-radius: 50%;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.3), inset 0 1px 1px rgba(0,0,0,0.2);
+            position: absolute;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between h-[100dvh] max-h-[100dvh] p-2 overflow-hidden">
+
+    <header class="text-center shrink-0 w-full pt-1">
+        <h1 class="title-font text-xl sm:text-3xl md:text-4xl text-amber-600 drop-shadow-md flex items-center justify-center gap-2">
+            <span>🎵</span> Xilófono Mágico <span>🎶</span>
+        </h1>
+    </header>
+
+    <div class="w-full max-w-4xl bg-white/90 backdrop-blur-md rounded-xl sm:rounded-2xl px-3 py-2 shadow-md border-2 border-amber-200 shrink-0 flex flex-wrap items-center justify-center gap-2">
+        <div class="flex flex-wrap gap-1.5 justify-center items-center">
+            <span class="font-bold text-slate-700 text-xs sm:text-sm">Canciones:</span>
+            <button onclick="playSong('estrella')" class="bg-amber-400 hover:bg-amber-500 text-white font-bold py-1 px-2.5 rounded-full text-xs shadow transition transform hover:scale-105">⭐ Estrellita</button>
+            <button onclick="playSong('cumple')" class="bg-pink-400 hover:bg-pink-500 text-white font-bold py-1 px-2.5 rounded-full text-xs shadow transition transform hover:scale-105">🎂 Cumpleaños</button>
+            <button onclick="playSong('patito')" class="bg-cyan-400 hover:bg-cyan-500 text-white font-bold py-1 px-2.5 rounded-full text-xs shadow transition transform hover:scale-105">🦆 Pollito Pío</button>
+            <button onclick="stopSong()" class="bg-rose-500 hover:bg-rose-600 text-white font-bold py-1 px-2.5 rounded-full text-xs shadow transition">⏹️ Parar</button>
+        </div>
+        <div id="song-status" class="text-amber-700 font-bold text-xs bg-amber-100 px-3 py-1 rounded-full shadow-sm text-center">¡Listo para tocar!</div>
+    </div>
+
+    <main class="w-full max-w-5xl flex-1 flex items-center justify-center relative overflow-hidden py-1">
+        <div id="xylophone-frame" class="relative w-full h-full max-h-[550px] bg-[#c28e48] rounded-2xl sm:rounded-3xl p-3 sm:p-6 shadow-2xl border-4 sm:border-6 border-[#a37233] flex items-center justify-center overflow-hidden">
+            
+            <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
+            
+            <!-- Xylophone Bars Container: Adaptive direction based on exact screen orientation -->
+            <div id="xylophone-container" class="relative z-10 w-full h-full flex items-center justify-center">
+                <!-- Dynamically generated bars -->
+            </div>
+        </div>
+    </main>
+
+    <footer class="w-full max-w-5xl text-center text-[10px] sm:text-xs text-slate-600 font-semibold shrink-0 pb-1">
+        💡 <em>Ajuste automático para vertical y horizontal en móviles, tablets y PCs.</em>
+    </footer>
+
+    <script>
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        const notesData = [
+            { note: 'C4', freq: 261.63, name: 'Do', color: 'bg-red-500 hover:bg-red-400', textColor: 'text-white', key: 'a' },
+            { note: 'D4', freq: 293.66, name: 'Re', color: 'bg-orange-500 hover:bg-orange-400', textColor: 'text-white', key: 's' },
+            { note: 'E4', freq: 329.63, name: 'Mi', color: 'bg-yellow-400 hover:bg-yellow-300', textColor: 'text-slate-900', key: 'd' },
+            { note: 'F4', freq: 349.23, name: 'Fa', color: 'bg-lime-500 hover:bg-lime-400', textColor: 'text-slate-900', key: 'f' },
+            { note: 'G4', freq: 392.00, name: 'Sol', color: 'bg-cyan-500 hover:bg-cyan-400', textColor: 'text-white', key: 'g' },
+            { note: 'A4', freq: 440.00, name: 'La', color: 'bg-blue-600 hover:bg-blue-500', textColor: 'text-white', key: 'h' },
+            { note: 'B4', freq: 493.88, name: 'Si', color: 'bg-purple-600 hover:bg-purple-500', textColor: 'text-white', key: 'j' },
+            { note: 'C5', freq: 523.25, name: 'Do', color: 'bg-pink-500 hover:bg-pink-400', textColor: 'text-white', key: 'k' }
+        ];
+
+        const container = document.getElementById('xylophone-container');
+        const barElements = {};
+
+        function renderXylophone() {
+            container.innerHTML = '';
+            
+            // Detect if phone is in vertical portrait mode
+            const isPortraitPhone = window.innerWidth < 640 && window.innerHeight > window.innerWidth;
+
+            if (isPortraitPhone) {
+                // Vertical waterfall layout: stack bars vertically so all 8 fit on screen without scrolling
+                container.className = "relative z-10 w-full h-full flex flex-col items-center justify-between gap-1 py-1 px-2";
+                
+                notesData.forEach((item, index) => {
+                    const barWrapper = document.createElement('div');
+                    barWrapper.className = `w-full flex items-center justify-center cursor-pointer select-none`;
+                    barWrapper.style.flex = '1';
+                    
+                    const barHTML = `
+                        <div id="bar-${index}" class="xylophone-bar ${item.color} ${item.textColor} rounded-xl flex items-center justify-between px-4 w-full h-full shadow-md"
+                             onclick="triggerNote(${index})"
+                             ontouchstart="event.preventDefault(); triggerNote(${index})">
+                            <div class="screw left-2"></div>
+                            <div class="flex items-center gap-3 mx-auto z-20">
+                                <span class="title-font text-base sm:text-lg drop-shadow">${item.name}</span>
+                                <span class="text-[10px] opacity-80 uppercase font-bold">(${item.key})</span>
+                            </div>
+                            <div class="screw right-2"></div>
+                        </div>
+                    `;
+                    barWrapper.innerHTML = barHTML;
+                    container.appendChild(barWrapper);
+                    barElements[index] = document.getElementById(`bar-${index}`);
+                });
+            } else {
+                // Horizontal classic xylophone layout for landscape and tablets/desktops
+                container.className = "relative z-10 w-full h-full flex flex-row items-center justify-around gap-1 sm:gap-3 px-2";
+
+                notesData.forEach((item, index) => {
+                    const barWrapper = document.createElement('div');
+                    barWrapper.className = `h-full flex flex-col items-center justify-center cursor-pointer select-none`;
+                    barWrapper.style.flex = '1';
+                    barWrapper.style.maxWidth = '110px';
+
+                    // Compute height scale dynamically from longest (Do) to shortest (C5)
+                    const heightPercentage = Math.max(65, 100 - (index * 4.5));
+
+                    const barHTML = `
+                        <div id="bar-${index}" class="xylophone-bar ${item.color} ${item.textColor} rounded-2xl flex flex-col items-center justify-between p-2 relative shadow-lg w-full"
+                             style="height: ${heightPercentage}%; min-height: 110px;"
+                             onclick="triggerNote(${index})"
+                             ontouchstart="event.preventDefault(); triggerNote(${index})">
+                            <div class="screw top-2"></div>
+                            <div class="flex flex-col items-center justify-center my-auto z-20">
+                                <span class="title-font text-base sm:text-xl md:text-2xl drop-shadow">${item.name}</span>
+                                <span class="text-[9px] sm:text-xs opacity-80 uppercase font-bold tracking-wider">${item.key}</span>
+                            </div>
+                            <div class="screw bottom-2"></div>
+                        </div>
+                    `;
+                    barWrapper.innerHTML = barHTML;
+                    container.appendChild(barWrapper);
+                    barElements[index] = document.getElementById(`bar-${index}`);
+                });
+            }
+        }
+
+        // Re-render on window resize or device orientation rotation
+        window.addEventListener('resize', () => {
+            renderXylophone();
+        });
+
+        renderXylophone();
+
+        function playTone(freq) {
+            initAudio();
+            const now = audioCtx.currentTime;
+
+            const masterGain = audioCtx.createGain();
+            masterGain.connect(audioCtx.destination);
+
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gain1 = audioCtx.createGain();
+            const gain2 = audioCtx.createGain();
+
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(freq, now);
+
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(freq * 2.98, now);
+
+            gain1.gain.setValueAtTime(0.7, now);
+            gain1.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+            gain2.gain.setValueAtTime(0.3, now);
+            gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+
+            osc1.connect(gain1);
+            gain1.connect(masterGain);
+
+            osc2.connect(gain2);
+            gain2.connect(masterGain);
+
+            osc1.start(now);
+            osc2.start(now);
+
+            osc1.stop(now + 1.2);
+            osc2.stop(now + 1.2);
+        }
+
+        function triggerNote(index) {
+            playTone(notesData[index].freq);
+            
+            const bar = barElements[index];
+            if (bar) {
+                bar.classList.add('hit');
+                setTimeout(() => {
+                    bar.classList.remove('hit');
+                }, 120);
+
+                createParticle(bar, notesData[index].name);
+            }
+        }
+
+        function createParticle(bar, noteName) {
+            const rect = bar.getBoundingClientRect();
+            const particle = document.createElement('div');
+            particle.innerText = `🎵 ${noteName}`;
+            particle.className = 'fixed font-bold text-amber-700 text-sm sm:text-lg pointer-events-none z-50 transition-all duration-700 ease-out';
+            particle.style.left = `${rect.left + rect.width / 2 - 15}px`;
+            particle.style.top = `${rect.top}px`;
+            document.body.appendChild(particle);
+
+            requestAnimationFrame(() => {
+                particle.style.transform = `translateY(-60px) scale(1.3) rotate(${Math.random() * 20 - 10}deg)`;
+                particle.style.opacity = '0';
+            });
+
+            setTimeout(() => {
+                particle.remove();
+            }, 700);
+        }
+
+        const keyMap = {};
+        notesData.forEach((item, index) => {
+            keyMap[item.key.toLowerCase()] = index;
+        });
+
+        window.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            if (keyMap[key] !== undefined) {
+                triggerNote(keyMap[key]);
+            }
+        });
+
+        const songs = {
+            estrella: [
+                {note: 0, dur: 400}, {note: 0, dur: 400}, {note: 4, dur: 400}, {note: 4, dur: 400},
+                {note: 5, dur: 400}, {note: 5, dur: 400}, {note: 4, dur: 800},
+                {note: 3, dur: 400}, {note: 3, dur: 400}, {note: 2, dur: 400}, {note: 2, dur: 400},
+                {note: 1, dur: 400}, {note: 1, dur: 400}, {note: 0, dur: 800}
+            ],
+            cumple: [
+                {note: 0, dur: 300}, {note: 0, dur: 300}, {note: 1, dur: 600}, {note: 0, dur: 600}, {note: 3, dur: 600}, {note: 2, dur: 1200},
+                {note: 0, dur: 300}, {note: 0, dur: 300}, {note: 1, dur: 600}, {note: 0, dur: 600}, {note: 4, dur: 600}, {note: 3, dur: 1200}
+            ],
+            patito: [
+                {note: 0, dur: 300}, {note: 1, dur: 300}, {note: 2, dur: 300}, {note: 3, dur: 300}, {note: 4, dur: 600}, {note: 4, dur: 600},
+                {note: 0, dur: 300}, {note: 1, dur: 300}, {note: 2, dur: 300}, {note: 3, dur: 300}, {note: 4, dur: 600}, {note: 4, dur: 600}
+            ]
+        };
+
+        let currentSongTimeout = null;
+        let isPlayingSong = false;
+
+        function playSong(songKey) {
+            stopSong();
+            isPlayingSong = true;
+            const sequence = songs[songKey];
+            const statusEl = document.getElementById('song-status');
+            statusEl.innerText = `🎶 Reproduciendo canción...`;
+
+            let index = 0;
+
+            function nextNote() {
+                if (!isPlayingSong) return;
+                if (index < sequence.length) {
+                    const item = sequence[index];
+                    triggerNote(item.note);
+                    currentSongTimeout = setTimeout(nextNote, item.dur);
+                    index++;
+                } else {
+                    isPlayingSong = false;
+                    statusEl.innerText = `¡Canción terminada con éxito! 🎉`;
+                }
+            }
+
+            nextNote();
+        }
+
+        function stopSong() {
+            isPlayingSong = false;
+            if (currentSongTimeout) {
+                clearTimeout(currentSongTimeout);
+                currentSongTimeout = null;
+            }
+            document.getElementById('song-status').innerText = `¡Listo para tocar!`;
+        }
+    </script>
+</body>
+</html>

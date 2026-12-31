@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Penaltis de Género</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-sky-top: #7dd3fc;
+      --bg-sky-bottom: #e0f2fe;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --masc-color: #0284c7;
+      --masc-bg: #e0f2fe;
+      --masc-border: #38bdf8;
+      --fem-color: #c026d3;
+      --fem-bg: #fae8ff;
+      --fem-border: #e879f9;
+      --accent-green: #16a34a;
+      --accent-green-hover: #15803d;
+      --accent-amber: #f59e0b;
+      --shadow-soft: 0 10px 25px -5px rgba(15, 23, 42, 0.14), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: "Nunito", "Comic Sans MS", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-bottom) 62%, #86efac 62%, #4ade80 100%);
+      color: var(--text-main);
+      touch-action: manipulation;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    canvas#scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Barra superior minimalista */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: max(10px, env(safe-area-inset-top)) 14px 8px;
+      pointer-events: none;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--card-bg);
+      border-radius: 999px;
+      padding: 6px 14px;
+      box-shadow: var(--shadow-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+      border: 2px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      background: var(--card-bg);
+      padding: 4px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+      gap: 2px;
+    }
+
+    .lang-btn {
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      background: rgba(15, 23, 42, 0.06);
+    }
+
+    .lang-btn.active {
+      background: var(--text-main);
+      color: #ffffff;
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      background: var(--card-bg);
+      color: var(--text-main);
+      box-shadow: var(--shadow-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Barra de temporizador opcional */
+    .timer-wrap {
+      width: 110px;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+      transform-origin: left center;
+      transition: width 0.08s linear;
+    }
+
+    /* Zonas de tiro accesibles + tarjeta de palabra */
+    .play-ui {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 8px 14px max(14px, env(safe-area-inset-bottom));
+      pointer-events: none;
+    }
+
+    .play-ui > * {
+      pointer-events: auto;
+    }
+
+    .word-card {
+      background: var(--card-bg);
+      border: 3px solid #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 8px 20px;
+      box-shadow: var(--shadow-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .word-card.pop {
+      transform: scale(1.06);
+    }
+
+    .word-text {
+      font-size: clamp(1.6rem, 4.8vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .word-article-hint {
+      font-size: clamp(1.1rem, 3vw, 1.45rem);
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 12px;
+      display: none;
+    }
+
+    .word-article-hint.visible {
+      display: inline-block;
+    }
+
+    .word-article-hint.m {
+      background: var(--masc-bg);
+      color: var(--masc-color);
+    }
+
+    .word-article-hint.f {
+      background: var(--fem-bg);
+      color: var(--fem-color);
+    }
+
+    .zones-row {
+      width: 100%;
+      max-width: 760px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .zone-btn {
+      min-height: 68px;
+      padding: 10px 14px;
+      border-radius: var(--radius-xl);
+      border: 3px solid transparent;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .zone-btn:hover:not(:disabled),
+    .zone-btn:focus-visible:not(:disabled) {
+      transform: translateY(-3px) scale(1.02);
+      outline: none;
+    }
+
+    .zone-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .zone-btn:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .zone-btn.masc {
+      background: var(--masc-bg);
+      border-color: var(--masc-border);
+      color: var(--masc-color);
+    }
+
+    .zone-btn.fem {
+      background: var(--fem-bg);
+      border-color: var(--fem-border);
+      color: var(--fem-color);
+    }
+
+    .zone-symbol {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .zone-labels {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .zone-title {
+      font-size: clamp(1rem, 2.8vw, 1.25rem);
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .zone-sub {
+      font-size: clamp(0.82rem, 2.2vw, 0.98rem);
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    /* Banner flotante de resultado del tiro (GOOOL / UYYY, CASI + artículo correcto) */
+    .feedback-banner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      z-index: 20;
+      background: var(--card-bg);
+      border-radius: 28px;
+      padding: 16px 26px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      border: 4px solid #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-width: min(92vw, 440px);
+    }
+
+    .feedback-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .feedback-banner.goal {
+      border-color: #4ade80;
+    }
+
+    .feedback-banner.save {
+      border-color: #fb923c;
+    }
+
+    .feedback-shout {
+      font-size: clamp(1.7rem, 5vw, 2.4rem);
+      font-weight: 900;
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+
+    .feedback-banner.goal .feedback-shout {
+      color: #16a34a;
+    }
+
+    .feedback-banner.save .feedback-shout {
+      color: #ea580c;
+    }
+
+    .feedback-detail {
+      font-size: clamp(1rem, 2.8vw, 1.2rem);
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .feedback-correct-chip {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: clamp(1.15rem, 3.2vw, 1.45rem);
+      font-weight: 900;
+    }
+
+    .feedback-correct-chip.m {
+      background: var(--masc-bg);
+      color: var(--masc-color);
+      border: 2px solid var(--masc-border);
+    }
+
+    .feedback-correct-chip.f {
+      background: var(--fem-bg);
+      color: var(--fem-color);
+      border: 2px solid var(--fem-border);
+    }
+
+    /* Pantallas modales (Inicio y Fin de ronda) */
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 32px;
+      padding: clamp(20px, 4vw, 32px);
+      width: 100%;
+      max-width: 460px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.3);
+      border: 4px solid #f8fafc;
+    }
+
+    .game-title {
+      font-size: clamp(1.8rem, 5.5vw, 2.5rem);
+      font-weight: 900;
+      margin: 8px 0 6px;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .game-subtitle {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 0 0 18px;
+    }
+
+    .mode-selector {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      min-height: 44px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 60px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #15803d, 0 14px 24px rgba(22, 163, 74, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.04);
+    }
+
+    .primary-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #15803d, 0 8px 16px rgba(22, 163, 74, 0.3);
+    }
+
+    .stars-display {
+      font-size: 2.3rem;
+      margin: 10px 0 4px;
+      letter-spacing: 4px;
+    }
+
+    .final-score {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 18px;
+    }
+
+    @media (max-height: 540px) and (orientation: landscape) {
+      .play-ui {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .zones-row {
+        max-width: 460px;
+      }
+      .zone-btn {
+        min-height: 54px;
+        padding: 6px 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.05ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <!-- Barra superior: puntuación, selector de idioma, audio y pantalla completa -->
+    <header class="top-bar">
+      <div class="hud-group">
+        <div class="pill" id="scorePill" aria-live="polite">
+          <span>⚽</span>
+          <span id="roundProgress">0/10</span>
+          <span>·</span>
+          <span>⭐ <span id="scoreCount">0</span></span>
+        </div>
+        <div class="pill" id="timerPill" style="display:none;">
+          <span>⏱️</span>
+          <div class="timer-wrap">
+            <div class="timer-fill" id="timerFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <nav class="lang-switcher" id="langSwitcher" aria-label="Idioma">
+          <button class="lang-btn" data-lang="en" type="button">EN</button>
+          <button class="lang-btn" data-lang="es" type="button">ES</button>
+          <button class="lang-btn" data-lang="gl" type="button">GL</button>
+          <button class="lang-btn" data-lang="ca" type="button">CA</button>
+          <button class="lang-btn" data-lang="eu" type="button">EU</button>
+        </nav>
+
+        <button class="icon-btn" id="muteBtn" type="button" aria-label="Silenciar sonido">
+          <svg id="iconSoundOn" viewBox="0 0 24 24">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" viewBox="0 0 24 24" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="fsBtn" type="button" aria-label="Pantalla completa">
+          <svg id="iconFsEnter" viewBox="0 0 24 24">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <svg id="iconFsExit" viewBox="0 0 24 24" style="display:none;">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mensaje visual y sonoro de GOOOL / UYYY, CASI con el artículo correcto -->
+    <div class="feedback-banner" id="feedbackBanner" role="status" aria-live="assertive">
+      <div class="feedback-shout" id="feedbackShout">¡GOOOL!</div>
+      <div class="feedback-detail" id="feedbackDetail"></div>
+      <div class="feedback-correct-chip" id="feedbackCorrectChip">el gato</div>
+    </div>
+
+    <!-- Controles inferiores: palabra actual + botones de esquinas -->
+    <main class="play-ui" id="playUi">
+      <div class="word-card" id="wordCard">
+        <span class="word-article-hint" id="wordArticleHint"></span>
+        <span class="word-text" id="wordText">gato</span>
+        <button class="icon-btn" id="speakBtn" type="button" aria-label="Escuchar palabra">
+          <svg viewBox="0 0 24 24">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="zones-row" id="zonesContainer">
+        <button class="zone-btn masc" id="btnLeft" data-gender="m" type="button">
+          <span class="zone-symbol" aria-hidden="true">♂</span>
+          <span class="zone-labels">
+            <span class="zone-title" id="labelLeftTitle">Masculino</span>
+            <span class="zone-sub" id="labelLeftSub">el / un</span>
+          </span>
+        </button>
+
+        <button class="zone-btn fem" id="btnRight" data-gender="f" type="button">
+          <span class="zone-symbol" aria-hidden="true">♀</span>
+          <span class="zone-labels">
+            <span class="zone-title" id="labelRightTitle">Femenino</span>
+            <span class="zone-sub" id="labelRightSub">la / una</span>
+          </span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Pantalla inicial -->
+    <section class="overlay-screen" id="startScreen">
+      <div class="modal-card">
+        <div style="font-size:3rem; line-height:1;">⚽🥅</div>
+        <h1 class="game-title" id="startTitle">Penaltis de Género</h1>
+        <p class="game-subtitle" id="startSubtitle">Chuta a la escuadra correcta según la palabra</p>
+
+        <div class="mode-selector" role="group" aria-label="Dificultad">
+          <button class="mode-btn active" id="modeFreeBtn" data-timed="false" type="button">Tiempo libre</button>
+          <button class="mode-btn" id="modeTimedBtn" data-timed="true" type="button">Con reloj (8s)</button>
+        </div>
+
+        <button class="primary-btn" id="playBtn" type="button">Jugar</button>
+      </div>
+    </section>
+
+    <!-- Pantalla final de ronda -->
+    <section class="overlay-screen hidden" id="endScreen">
+      <div class="modal-card">
+        <div class="stars-display" id="endStars">⭐⭐⭐</div>
+        <h2 class="game-title" id="endTitle">¡Partidazo!</h2>
+        <div class="final-score" id="endScore">⭐ 8/10</div>
+        <button class="primary-btn" id="replayBtn" type="button">Jugar otra vez</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CONFIG / PALABRAS
+       - Castellano (es), Galego (gl), Català (ca): sustantivos inequívocos (sin
+         ambiguos ni femeninos con artículo "el/o" tónico problemático) y con el
+         artículo definido exacto ("art") para mostrarlo en la pantalla de resultado.
+       - English (en) y Euskara (eu): sustantivos de género natural con su
+         pronombre / determinante correspondiente ("he" / "she", "gizona" / "emakumea").
+       ========================================================================= */
+    const CONFIG = {
+      ROUNDS_PER_GAME: 10,
+      TURN_SECONDS: 8,
+      // Preparado para ampliar a 4 esquinas en el futuro (tl, tr, bl, br)
+      CORNERS: [
+        { id: "left", gender: "m", targetX: -2.45, targetY: 1.55 },
+        { id: "right", gender: "f", targetX: 2.45, targetY: 1.55 }
+      ]
+    };
+
+    const WORDS = {
+      es: [
+        // Masculino (16)
+        { w: "gato", g: "m", art: "el" },
+        { w: "perro", g: "m", art: "el" },
+        { w: "libro", g: "m", art: "el" },
+        { w: "árbol", g: "m", art: "el" },
+        { w: "sol", g: "m", art: "el" },
+        { w: "coche", g: "m", art: "el" },
+        { w: "zapato", g: "m", art: "el" },
+        { w: "plátano", g: "m", art: "el" },
+        { w: "tren", g: "m", art: "el" },
+        { w: "reloj", g: "m", art: "el" },
+        { w: "pájaro", g: "m", art: "el" },
+        { w: "vaso", g: "m", art: "el" },
+        { w: "sombrero", g: "m", art: "el" },
+        { w: "queso", g: "m", art: "el" },
+        { w: "lápiz", g: "m", art: "el" },
+        { w: "barco", g: "m", art: "el" },
+        // Femenino (16)
+        { w: "mesa", g: "f", art: "la" },
+        { w: "casa", g: "f", art: "la" },
+        { w: "luna", g: "f", art: "la" },
+        { w: "flor", g: "f", art: "la" },
+        { w: "manzana", g: "f", art: "la" },
+        { w: "silla", g: "f", art: "la" },
+        { w: "pelota", g: "f", art: "la" },
+        { w: "estrella", g: "f", art: "la" },
+        { w: "nube", g: "f", art: "la" },
+        { w: "puerta", g: "f", art: "la" },
+        { w: "mochila", g: "f", art: "la" },
+        { w: "bicicleta", g: "f", art: "la" },
+        { w: "ventana", g: "f", art: "la" },
+        { w: "cuchara", g: "f", art: "la" },
+        { w: "camiseta", g: "f", art: "la" },
+        { w: "mariposa", g: "f", art: "la" }
+      ],
+      gl: [
+        // Masculino en galego (16) — revisado cuidadosamente (p.ej. o leite, o nariz, o sal, o mel)
+        { w: "gato", g: "m", art: "o" },
+        { w: "can", g: "m", art: "o" },
+        { w: "libro", g: "m", art: "o" },
+        { w: "sol", g: "m", art: "o" },
+        { w: "coche", g: "m", art: "o" },
+        { w: "zapato", g: "m", art: "o" },
+        { w: "plátano", g: "m", art: "o" },
+        { w: "tren", g: "m", art: "o" },
+        { w: "reloxo", g: "m", art: "o" },
+        { w: "paxaro", g: "m", art: "o" },
+        { w: "vaso", g: "m", art: "o" },
+        { w: "queixo", g: "m", art: "o" },
+        { w: "lapis", g: "m", art: "o" },
+        { w: "barco", g: "m", art: "o" },
+        { w: "leite", g: "m", art: "o" },
+        { w: "nariz", g: "m", art: "o" },
+        // Femenino en galego (16) — revisado cuidadosamente (p.ej. a árbore, a ponte, a nube, a flor)
+        { w: "mesa", g: "f", art: "a" },
+        { w: "casa", g: "f", art: "a" },
+        { w: "lúa", g: "f", art: "a" },
+        { w: "flor", g: "f", art: "a" },
+        { w: "mazá", g: "f", art: "a" },
+        { w: "cadeira", g: "f", art: "a" },
+        { w: "pelota", g: "f", art: "a" },
+        { w: "estrela", g: "f", art: "a" },
+        { w: "nube", g: "f", art: "a" },
+        { w: "porta", g: "f", art: "a" },
+        { w: "mochila", g: "f", art: "a" },
+        { w: "bicicleta", g: "f", art: "a" },
+        { w: "ventá", g: "f", art: "a" },
+        { w: "culler", g: "f", art: "a" },
+        { w: "bolboreta", g: "f", art: "a" },
+        { w: "árbore", g: "f", art: "a" }
+      ],
+      ca: [
+        // Masculino en català (16) — revisado (sin elisión l' para mostrar el/la claro; p.ej. el formatge, el vaixell, el núvol)
+        { w: "gat", g: "m", art: "el" },
+        { w: "gos", g: "m", art: "el" },
+        { w: "llibre", g: "m", art: "el" },
+        { w: "sol", g: "m", art: "el" },
+        { w: "cotxe", g: "m", art: "el" },
+        { w: "sabató", g: "m", art: "el" },
+        { w: "plàtan", g: "m", art: "el" },
+        { w: "tren", g: "m", art: "el" },
+        { w: "rellotge", g: "m", art: "el" },
+        { w: "ocell", g: "m", art: "l'" },
+        { w: "got", g: "m", art: "el" },
+        { w: "formatge", g: "m", art: "el" },
+        { w: "llapis", g: "m", art: "el" },
+        { w: "vaixell", g: "m", art: "el" },
+        { w: "núvol", g: "m", art: "el" },
+        { w: "barret", g: "m", art: "el" },
+        // Femenino en català (16) — revisado cuidadosamente (p.ej. la tardor, la neu, la clau, la poma)
+        { w: "taula", g: "f", art: "la" },
+        { w: "casa", g: "f", art: "la" },
+        { w: "lluna", g: "f", art: "la" },
+        { w: "flor", g: "f", art: "la" },
+        { w: "poma", g: "f", art: "la" },
+        { w: "cadira", g: "f", art: "la" },
+        { w: "pilota", g: "f", art: "la" },
+        { w: "estrella", g: "f", art: "l'" },
+        { w: "porta", g: "f", art: "la" },
+        { w: "motxilla", g: "f", art: "la" },
+        { w: "bicicleta", g: "f", art: "la" },
+        { w: "finestra", g: "f", art: "la" },
+        { w: "cullera", g: "f", art: "la" },
+        { w: "papallona", g: "f", art: "la" },
+        { w: "clau", g: "f", art: "la" },
+        { w: "neu", g: "f", art: "la" }
+      ],
+      en: [
+        // Género natural masculino (15)
+        { w: "king", g: "m", art: "he ·" },
+        { w: "boy", g: "m", art: "he ·" },
+        { w: "brother", g: "m", art: "he ·" },
+        { w: "father", g: "m", art: "he ·" },
+        { w: "uncle", g: "m", art: "he ·" },
+        { w: "prince", g: "m", art: "he ·" },
+        { w: "actor", g: "m", art: "he ·" },
+        { w: "grandfather", g: "m", art: "he ·" },
+        { w: "son", g: "m", art: "he ·" },
+        { w: "husband", g: "m", art: "he ·" },
+        { w: "nephew", g: "m", art: "he ·" },
+        { w: "man", g: "m", art: "he ·" },
+        { w: "rooster", g: "m", art: "he ·" },
+        { w: "lion", g: "m", art: "he ·" },
+        { w: "wizard", g: "m", art: "he ·" },
+        // Género natural femenino (15)
+        { w: "queen", g: "f", art: "she ·" },
+        { w: "girl", g: "f", art: "she ·" },
+        { w: "sister", g: "f", art: "she ·" },
+        { w: "mother", g: "f", art: "she ·" },
+        { w: "aunt", g: "f", art: "she ·" },
+        { w: "princess", g: "f", art: "she ·" },
+        { w: "actress", g: "f", art: "she ·" },
+        { w: "grandmother", g: "f", art: "she ·" },
+        { w: "daughter", g: "f", art: "she ·" },
+        { w: "wife", g: "f", art: "she ·" },
+        { w: "niece", g: "f", art: "she ·" },
+        { w: "woman", g: "f", art: "she ·" },
+        { w: "hen", g: "f", art: "she ·" },
+        { w: "lioness", g: "f", art: "she ·" },
+        { w: "witch", g: "f", art: "she ·" }
+      ],
+      eu: [
+        // Género natural masculino en euskara (15)
+        { w: "aita", g: "m", art: "gizona ·" },
+        { w: "mutila", g: "m", art: "gizona ·" },
+        { w: "anaia", g: "m", art: "gizona ·" },
+        { w: "osaba", g: "m", art: "gizona ·" },
+        { w: "aitona", g: "m", art: "gizona ·" },
+        { w: "semea", g: "m", art: "gizona ·" },
+        { w: "gizona", g: "m", art: "gizona ·" },
+        { w: "erregea", g: "m", art: "gizona ·" },
+        { w: "printzea", g: "m", art: "gizona ·" },
+        { w: "senarra", g: "m", art: "gizona ·" },
+        { w: "iloba mutila", g: "m", art: "gizona ·" },
+        { w: "oilarra", g: "m", art: "gizona ·" },
+        { w: "zezena", g: "m", art: "gizona ·" },
+        { w: "aktorea", g: "m", art: "gizona ·" },
+        { w: "aitabitxia", g: "m", art: "gizona ·" },
+        // Género natural femenino en euskara (15)
+        { w: "ama", g: "f", art: "emakumea ·" },
+        { w: "neska", g: "f", art: "emakumea ·" },
+        { w: "ahizpa", g: "f", art: "emakumea ·" },
+        { w: "izeba", g: "f", art: "emakumea ·" },
+        { w: "amona", g: "f", art: "emakumea ·" },
+        { w: "alaba", g: "f", art: "emakumea ·" },
+        { w: "emakumea", g: "f", art: "emakumea ·" },
+        { w: "erregina", g: "f", art: "emakumea ·" },
+        { w: "printzesa", g: "f", art: "emakumea ·" },
+        { w: "emaztea", g: "f", art: "emakumea ·" },
+        { w: "iloba neska", g: "f", art: "emakumea ·" },
+        { w: "oiloa", g: "f", art: "emakumea ·" },
+        { w: "behia", g: "f", art: "emakumea ·" },
+        { w: "aktoresa", g: "f", art: "emakumea ·" },
+        { w: "amabitxia", g: "f", art: "emakumea ·" }
+      ]
+    };
+
+    /* =========================================================================
+       2. i18n (Internacionalización completa + frases de voz para GOOOL / UYYY)
+       ========================================================================= */
+    const i18n = {
+      es: {
+        speechLang: "es-ES",
+        title: "Penaltis de Género",
+        subtitle: "Chuta a la escuadra correcta según la palabra",
+        modeFree: "Tiempo libre",
+        modeTimed: "Con reloj (8s)",
+        play: "Jugar",
+        replay: "Jugar otra vez",
+        mascTitle: "Masculino",
+        mascSub: "el / un",
+        femTitle: "Femenino",
+        femSub: "la / una",
+        goalShout: "¡GOOOL!",
+        goalSpeech: "¡Gooool!",
+        goalDetail: "¡Acierto perfecto!",
+        saveShout: "¡UYYY, CASI!",
+        saveSpeech: "¡Uyyy, casi!",
+        timeoutShout: "¡TIEMPO!",
+        saveDetailM: "Era masculino:",
+        saveDetailF: "Era femenino:",
+        endGreat: "¡Campeón / Campeona!",
+        endGood: "¡Muy buen partido!",
+        endTry: "¡Sigue entrenando!",
+        fullscreen: "Pantalla completa",
+        mute: "Silenciar",
+        listen: "Escuchar palabra"
+      },
+      gl: {
+        speechLang: "gl-ES",
+        title: "Penaltis de Xénero",
+        subtitle: "Chuta á escuadra correcta segundo a palabra",
+        modeFree: "Tempo libre",
+        modeTimed: "Con reloxo (8s)",
+        play: "Xogar",
+        replay: "Xogar outra vez",
+        mascTitle: "Masculino",
+        mascSub: "o / un",
+        femTitle: "Feminino",
+        femSub: "a / unha",
+        goalShout: "GOOOL!",
+        goalSpeech: "Gooool!",
+        goalDetail: "Acerto xenial!",
+        saveShout: "UYYY, CASE!",
+        saveSpeech: "Uyyy, case!",
+        timeoutShout: "TEMPO!",
+        saveDetailM: "Era masculino:",
+        saveDetailF: "Era feminino:",
+        endGreat: "Gran partido!",
+        endGood: "Moi ben xogado!",
+        endTry: "Segue adestrando!",
+        fullscreen: "Pantalla completa",
+        mute: "Silenciar",
+        listen: "Escoitar palabra"
+      },
+      ca: {
+        speechLang: "ca-ES",
+        title: "Penals de Gènere",
+        subtitle: "Xuta a l'escaire correcte segons la paraula",
+        modeFree: "Temps lliure",
+        modeTimed: "Amb rellotge (8s)",
+        play: "Jugar",
+        replay: "Tornar a jugar",
+        mascTitle: "Masculí",
+        mascSub: "el / un",
+        femTitle: "Femení",
+        femSub: "la / una",
+        goalShout: "GOOOL!",
+        goalSpeech: "Gooool!",
+        goalDetail: "Encert perfecte!",
+        saveShout: "UIII, GAIREBÉ!",
+        saveSpeech: "Uiii, gairebé!",
+        timeoutShout: "TEMPS!",
+        saveDetailM: "Era masculí:",
+        saveDetailF: "Era femení:",
+        endGreat: "Partidàs!",
+        endGood: "Molt bona feina!",
+        endTry: "Continua entrenant!",
+        fullscreen: "Pantalla completa",
+        mute: "Silenciar",
+        listen: "Escoltar paraula"
+      },
+      en: {
+        speechLang: "en-US",
+        title: "Gender Penalties",
+        subtitle: "Shoot to the right corner for each word",
+        modeFree: "Free time",
+        modeTimed: "Timed (8s)",
+        play: "Play",
+        replay: "Play again",
+        mascTitle: "Male / He",
+        mascSub: "he · boy / man",
+        femTitle: "Female / She",
+        femSub: "she · girl / woman",
+        goalShout: "GOOOAL!",
+        goalSpeech: "Goooal!",
+        goalDetail: "Spot on!",
+        saveShout: "OOH, SO CLOSE!",
+        saveSpeech: "Ooh, so close!",
+        timeoutShout: "TIME'S UP!",
+        saveDetailM: "It's male:",
+        saveDetailF: "It's female:",
+        endGreat: "Champion!",
+        endGood: "Great match!",
+        endTry: "Keep practicing!",
+        fullscreen: "Fullscreen",
+        mute: "Mute",
+        listen: "Listen to word"
+      },
+      eu: {
+        speechLang: "eu-ES",
+        title: "Genero Penaltiak",
+        subtitle: "Jaurti izkin egokira hitzaren arabera",
+        modeFree: "Denbora librea",
+        modeTimed: "Erlojuarekin (8s)",
+        play: "Jolastu",
+        replay: "Berriro jolastu",
+        mascTitle: "Gizonezkoa",
+        mascSub: "gizona · mutila",
+        femTitle: "Emakumezkoa",
+        femSub: "emakumea · neska",
+        goalShout: "GOOOL!",
+        goalSpeech: "Gooool!",
+        goalDetail: "Bikain asmatu duzu!",
+        saveShout: "UIII, IA-IA!",
+        saveSpeech: "Uiii, ia-ia!",
+        timeoutShout: "DENBORA!",
+        saveDetailM: "Gizonezkoa zen:",
+        saveDetailF: "Emakumezkoa zen:",
+        endGreat: "Txapeldun!",
+        endGood: "Oso partida ona!",
+        endTry: "Jarraitu entrenatzen!",
+        fullscreen: "Pantaila osoa",
+        mute: "Isilarazi",
+        listen: "Hitza entzun"
+      }
+    };
+
+    /* =========================================================================
+       3. ESTADO GLOBAL DEL JUEGO
+       ========================================================================= */
+    const state = {
+      lang: "es",
+      timedMode: false,
+      muted: false,
+      reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      phase: "start", // start | ready | runup | flight | result | gameover
+      deck: [],
+      currentIndex: 0,
+      score: 0,
+      turnTimer: CONFIG.TURN_SECONDS,
+      // Variables de animación de escena
+      animTime: 0,
+      shotOutcome: null, // { isGoal: boolean, chosenSide: 'left'|'right', timeout: boolean }
+      ball: { x: 0, y: 0, z: 0, spin: 0, scale: 1 },
+      kicker: { x: -0.6, z: -1.4, legAngle: 0, armAngle: 0, lean: 0 },
+      keeper: { x: 0, y: 0, diveSide: 0, diveProgress: 0, reachAngle: 0 },
+      netWave: 0,
+      cameraZoom: 1,
+      cameraShake: 0,
+      confetti: []
+    };
+
+    // Referencias DOM
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    /* =========================================================================
+       4. AUDIO SINTÉTICO (Web Audio API) + VOZ (SpeechSynthesis)
+       ========================================================================= */
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playSound(type) {
+      if (state.muted) return;
+      ensureAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+
+      if (type === "whistle") {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(2600, now);
+        osc.frequency.exponentialRampToValueAtTime(2950, now + 0.12);
+        osc.frequency.setValueAtTime(2750, now + 0.16);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (type === "kick") {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      } else if (type === "goal") {
+        // Fanfarria alegre de 3 notas + sonido suave de red
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          const start = now + idx * 0.09;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.14, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.36);
+        });
+      } else if (type === "save") {
+        // Impacto de parada con guantes + tono descendente amable
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(175, now + 0.32);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      }
+    }
+
+    function speakText(text, rate = 0.96, pitch = 1.08) {
+      if (state.muted || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = i18n[state.lang].speechLang;
+        utter.rate = rate;
+        utter.pitch = pitch;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Ignorar si el navegador restringe speechSynthesis
+      }
+    }
+
+    function formatWordWithArticle(item) {
+      if (!item) return "";
+      if (item.art.endsWith("'")) {
+        return `${item.art}${item.w}`;
+      }
+      return `${item.art} ${item.w}`;
+    }
+
+    /* =========================================================================
+       5. MOTOR ISOMÉTRICO 3D -> 2D
+       Sistema de coordenadas del campo:
+       - x: ancho (- izquierda, + derecha), portería de -3.2 a +3.2
+       - y: altura vertical (+ hacia arriba)
+       - z: profundidad (0 = punto de penalti, +9.5 = línea de portería)
+       ========================================================================= */
+    let viewportW = 0;
+    let viewportH = 0;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewportW = window.innerWidth;
+      viewportH = window.innerHeight;
+      canvas.width = Math.floor(viewportW * dpr);
+      canvas.height = Math.floor(viewportH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function project(x, y, z) {
+      // Proyección isométrica inclinada hacia la portería con ligera perspectiva
+      const baseScale = Math.min(viewportW / 12.5, viewportH / 10.5);
+      const depthScale = 1 - z * 0.022;
+      const isoX = (x - z * 0.32) * baseScale * depthScale;
+      const isoY = (-y * 1.15 - z * 0.44 + x * 0.14) * baseScale * depthScale;
+
+      const originX = viewportW * 0.54;
+      const originY = viewportH * 0.67;
+
+      return {
+        x: originX + isoX,
+        y: originY + isoY,
+        scale: baseScale * depthScale
+      };
+    }
+
+    function drawIsoPolygon(points3D, fillStyle, strokeStyle = null, lineWidth = 2) {
+      ctx.beginPath();
+      points3D.forEach((pt, i) => {
+        const p = project(pt[0], pt[1], pt[2]);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.closePath();
+      if (fillStyle) {
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+      if (strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+    }
+
+    function drawScene() {
+      ctx.clearRect(0, 0, viewportW, viewportH);
+
+      ctx.save();
+      // Cámara con leve zoom en slow-motion y micro-vibración en gol
+      const cx = viewportW * 0.5;
+      const cy = viewportH * 0.48;
+      const shakeX = state.reducedMotion ? 0 : (Math.random() - 0.5) * state.cameraShake;
+      const shakeY = state.reducedMotion ? 0 : (Math.random() - 0.5) * state.cameraShake;
+      ctx.translate(cx + shakeX, cy + shakeY);
+      ctx.scale(state.cameraZoom, state.cameraZoom);
+      ctx.translate(-cx, -cy);
+
+      // 1. Césped isométrico en rombo con franjas suaves
+      drawIsoPolygon(
+        [[-13, 0, -6], [13, 0, -6], [13, 0, 14], [-13, 0, 14]],
+        "#4ade80"
+      );
+
+      for (let zStripe = -4; zStripe < 13; zStripe += 2) {
+        drawIsoPolygon(
+          [[-12, 0, zStripe], [12, 0, zStripe], [12, 0, zStripe + 1], [-12, 0, zStripe + 1]],
+          "rgba(255, 255, 255, 0.14)"
+        );
+      }
+
+      // 2. Líneas del área de penalti
+      const lineCol = "rgba(255, 255, 255, 0.88)";
+      drawIsoPolygon(
+        [[-6.8, 0, 3.2], [6.8, 0, 3.2], [6.8, 0, 9.5], [-6.8, 0, 9.5]],
+        null,
+        lineCol,
+        3
+      );
+      // Área pequeña
+      drawIsoPolygon(
+        [[-4.2, 0, 7.2], [4.2, 0, 7.2], [4.2, 0, 9.5], [-4.2, 0, 9.5]],
+        null,
+        lineCol,
+        2.5
+      );
+
+      // Punto de penalti
+      const spot = project(0, 0, 0);
+      ctx.beginPath();
+      ctx.ellipse(spot.x, spot.y, spot.scale * 0.14, spot.scale * 0.08, -0.15, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+
+      // 3. Portería isométrica con red 3D y zonas visuales izquierda/derecha
+      drawGoal();
+
+      // 4. Orden de profundidad (painter's algorithm) entre portero, balón y jugador
+      const entities = [
+        { z: 9.15, draw: drawKeeper },
+        { z: state.ball.z, draw: drawBallAndShadow },
+        { z: state.kicker.z, draw: drawKicker }
+      ];
+      entities.sort((a, b) => b.z - a.z);
+      entities.forEach((e) => e.draw());
+
+      // 5. Confeti si es gol
+      drawConfetti();
+
+      ctx.restore();
+    }
+
+    function drawGoal() {
+      const gw = 3.35; // semi-ancho de portería
+      const gh = 2.35; // altura de portería
+      const gz = 9.5;  // línea de gol
+      const gd = 1.35; // profundidad de la red
+      const wave = Math.sin(state.netWave * 14) * Math.min(state.netWave, 1) * 0.28;
+
+      // Zonas de objetivo semitransparentes dentro de la portería (Masculino izq / Femenino der)
+      drawIsoPolygon(
+        [[-gw, 0.05, gz], [-0.12, 0.05, gz], [-0.12, gh, gz], [-gw, gh, gz]],
+        "rgba(2, 132, 199, 0.22)"
+      );
+      drawIsoPolygon(
+        [[0.12, 0.05, gz], [gw, 0.05, gz], [gw, gh, gz], [0.12, gh, gz]],
+        "rgba(192, 38, 211, 0.22)"
+      );
+
+      // Símbolos ♂ y ♀ pintados suavemente en el fondo de cada esquina
+      const leftCornerCenter = project(-2.2, 1.55, gz + 0.3);
+      const rightCornerCenter = project(2.2, 1.55, gz + 0.3);
+      ctx.font = `900 ${Math.round(leftCornerCenter.scale * 0.65)}px Nunito, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(2, 132, 199, 0.55)";
+      ctx.fillText("♂", leftCornerCenter.x, leftCornerCenter.y);
+      ctx.fillStyle = "rgba(192, 38, 211, 0.55)";
+      ctx.fillText("♀", rightCornerCenter.x, rightCornerCenter.y);
+
+      // Red trasera con ondulación
+      const backZ = gz + gd + wave;
+      drawIsoPolygon(
+        [[-gw, 0, backZ], [gw, 0, backZ], [gw * 0.94, gh * 0.92, backZ], [-gw * 0.94, gh * 0.92, backZ]],
+        "rgba(255, 255, 255, 0.22)",
+        "rgba(255, 255, 255, 0.55)",
+        1.5
+      );
+
+      // Malla de la red
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+      ctx.lineWidth = 1.2;
+      for (let i = -3; i <= 3; i += 0.65) {
+        const pTop = project(i, gh, gz);
+        const pBackTop = project(i * 0.94, gh * 0.92, backZ);
+        const pBackBot = project(i, 0, backZ);
+        ctx.beginPath();
+        ctx.moveTo(pTop.x, pTop.y);
+        ctx.lineTo(pBackTop.x, pBackTop.y);
+        ctx.lineTo(pBackBot.x, pBackBot.y);
+        ctx.stroke();
+      }
+
+      // Postes y larguero blancos redondeados
+      const pBL = project(-gw, 0, gz);
+      const pTL = project(-gw, gh, gz);
+      const pTR = project(gw, gh, gz);
+      const pBR = project(gw, 0, gz);
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = Math.max(6, pBL.scale * 0.16);
+      ctx.beginPath();
+      ctx.moveTo(pBL.x, pBL.y);
+      ctx.lineTo(pTL.x, pTL.y);
+      ctx.lineTo(pTR.x, pTR.y);
+      ctx.lineTo(pBR.x, pBR.y);
+      ctx.stroke();
+    }
+
+    function drawKeeper() {
+      const k = state.keeper;
+      const base = project(k.x, k.y, 9.15);
+      const s = base.scale;
+
+      // Sombra en el suelo
+      const shadowPos = project(k.x, 0, 9.15);
+      ctx.beginPath();
+      ctx.ellipse(shadowPos.x, shadowPos.y, s * 0.48, s * 0.16, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(base.x, base.y);
+      // Inclinación de estirada hacia izquierda o derecha
+      const tilt = k.diveSide * k.diveProgress * 1.15;
+      ctx.rotate(tilt);
+
+      // Piernas
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = s * 0.14;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.14, -s * 0.45);
+      ctx.lineTo(-s * 0.22, -s * 0.05);
+      ctx.moveTo(s * 0.14, -s * 0.45);
+      ctx.lineTo(s * 0.22, -s * 0.05);
+      ctx.stroke();
+
+      // Camiseta amarilla del portero
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.roundRect(-s * 0.26, -s * 1.05, s * 0.52, s * 0.62, s * 0.16);
+      ctx.fill();
+      ctx.strokeStyle = "#ca8a04";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Brazos y guantes estirados
+      const armSpread = 0.45 + k.diveProgress * 0.85;
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = s * 0.13;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.22, -s * 0.92);
+      ctx.lineTo(-s * (0.35 + armSpread * 0.45), -s * (0.85 + k.diveProgress * 0.45));
+      ctx.moveTo(s * 0.22, -s * 0.92);
+      ctx.lineTo(s * (0.35 + armSpread * 0.45), -s * (0.85 + k.diveProgress * 0.45));
+      ctx.stroke();
+
+      // Guantes grandes naranja
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.arc(-s * (0.38 + armSpread * 0.48), -s * (0.87 + k.diveProgress * 0.48), s * 0.13, 0, Math.PI * 2);
+      ctx.arc(s * (0.38 + armSpread * 0.48), -s * (0.87 + k.diveProgress * 0.48), s * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cabeza
+      ctx.fillStyle = "#fed7aa";
+      ctx.beginPath();
+      ctx.arc(0, -s * 1.28, s * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pelo
+      ctx.fillStyle = "#78350f";
+      ctx.beginPath();
+      ctx.arc(0, -s * 1.33, s * 0.23, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawBallAndShadow() {
+      const b = state.ball;
+      // Sombra proyectada en el césped (se encoge y aclara al subir)
+      const shadow = project(b.x, 0, b.z);
+      const heightFactor = Math.max(0.45, 1 - b.y * 0.22);
+      ctx.beginPath();
+      ctx.ellipse(
+        shadow.x,
+        shadow.y,
+        shadow.scale * 0.24 * heightFactor,
+        shadow.scale * 0.11 * heightFactor,
+        -0.15,
+        0,
+        Math.PI * 2
+      );
+      ctx.fillStyle = `rgba(15, 23, 42, ${0.32 * heightFactor})`;
+      ctx.fill();
+
+      // Balón en 3D proyectado
+      const pos = project(b.x, b.y + 0.2, b.z);
+      const r = pos.scale * 0.21 * b.scale;
+
+      ctx.save();
+      ctx.translate(pos.x, pos.y);
+      ctx.rotate(b.spin);
+
+      // Esfera blanca
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.5, r * 0.1);
+      ctx.strokeStyle = "#1e293b";
+      ctx.stroke();
+
+      // Pentágonos decorativos que giran con el balón
+      ctx.fillStyle = "#1e293b";
+      for (let i = 0; i < 3; i++) {
+        const ang = (i * Math.PI * 2) / 3;
+        ctx.beginPath();
+        ctx.arc(Math.cos(ang) * r * 0.46, Math.sin(ang) * r * 0.46, r * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawKicker() {
+      const p = state.kicker;
+      const base = project(p.x, 0, p.z);
+      const s = base.scale;
+
+      // Sombra
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y, s * 0.42, s * 0.15, -0.15, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(base.x, base.y);
+      ctx.rotate(p.lean);
+
+      // Pierna izquierda (apoyo)
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = s * 0.15;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.12, -s * 0.48);
+      ctx.lineTo(-s * 0.16, -s * 0.04);
+      ctx.stroke();
+
+      // Pierna derecha (chute)
+      ctx.save();
+      ctx.translate(s * 0.12, -s * 0.48);
+      ctx.rotate(p.legAngle);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(s * 0.08, s * 0.44);
+      ctx.stroke();
+      // Bota roja
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.ellipse(s * 0.14, s * 0.45, s * 0.13, s * 0.07, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Camiseta roja
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.roundRect(-s * 0.27, -s * 1.12, s * 0.54, s * 0.66, s * 0.18);
+      ctx.fill();
+      ctx.strokeStyle = "#b91c1c";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Dorsal 10
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `900 ${Math.round(s * 0.26)}px Nunito, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("10", 0, -s * 0.78);
+
+      // Cabeza
+      ctx.fillStyle = "#fed7aa";
+      ctx.beginPath();
+      ctx.arc(0, -s * 1.36, s * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pelo
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(-s * 0.03, -s * 1.41, s * 0.24, Math.PI * 0.85, Math.PI * 2.05);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function spawnConfetti() {
+      if (state.reducedMotion) return;
+      const colors = ["#38bdf8", "#e879f9", "#facc15", "#4ade80", "#fb7185"];
+      const origin = project(state.ball.x, state.ball.y, state.ball.z);
+      for (let i = 0; i < 36; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2 + Math.random() * 6;
+        state.confetti.push({
+          x: origin.x,
+          y: origin.y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 3,
+          color: colors[i % colors.length],
+          size: 5 + Math.random() * 6,
+          life: 1
+        });
+      }
+    }
+
+    function drawConfetti() {
+      state.confetti.forEach((c) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, c.life);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(c.x - c.size / 2, c.y - c.size / 2, c.size, c.size * 0.65);
+        ctx.restore();
+      });
+    }
+
+    /* =========================================================================
+       6. ANIMACIÓN (Línea de tiempo con requestAnimationFrame)
+       ========================================================================= */
+    let lastFrameTime = performance.now();
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function easeInOutQuad(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function resetEntitiesForTurn() {
+      state.ball = { x: 0, y: 0, z: 0, spin: 0, scale: 1 };
+      state.kicker = { x: -0.55, z: -1.35, legAngle: 0, armAngle: 0, lean: 0 };
+      state.keeper = { x: 0, y: 0, diveSide: 0, diveProgress: 0, reachAngle: 0 };
+      state.netWave = 0;
+      state.cameraZoom = 1;
+      state.cameraShake = 0;
+    }
+
+    function updateLoop(now) {
+      const rawDt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+
+      // Temporizador por tiro si está activado el modo reloj
+      if (state.phase === "ready" && state.timedMode) {
+        state.turnTimer -= rawDt;
+        const pct = Math.max(0, (state.turnTimer / CONFIG.TURN_SECONDS) * 100);
+        document.getElementById("timerFill").style.width = `${pct}%`;
+        if (state.turnTimer <= 0) {
+          handleTimeout();
+        }
+      }
+
+      // 1. Carrera corta del jugador hacia el balón (0.34s)
+      if (state.phase === "runup") {
+        const dur = state.reducedMotion ? 0.1 : 0.34;
+        state.animTime += rawDt;
+        const t = Math.min(1, state.animTime / dur);
+        const e = easeInOutQuad(t);
+        state.kicker.x = -0.55 + e * 0.35;
+        state.kicker.z = -1.35 + e * 1.1;
+        state.kicker.legAngle = Math.sin(t * Math.PI) * 0.75;
+        state.kicker.lean = -e * 0.12;
+
+        if (t >= 1) {
+          playSound("kick");
+          state.phase = "flight";
+          state.animTime = 0;
+        }
+      }
+
+      // 2. Vuelo parabólico 3D del balón + estirada del portero (0.68s)
+      else if (state.phase === "flight") {
+        const dur = state.reducedMotion ? 0.22 : 0.68;
+        state.animTime += rawDt;
+        const t = Math.min(1, state.animTime / dur);
+        const e = easeOutCubic(t);
+
+        const out = state.shotOutcome;
+        const targetSide = out.chosenSide === "left" ? -1 : 1;
+        const targetX = targetSide * 2.35;
+        const targetY = out.isGoal ? 1.52 : 1.25;
+        const targetZ = out.isGoal ? 9.85 : 9.05;
+
+        // Trayectoria curva 3D con efecto y gravedad
+        const curveOffset = Math.sin(t * Math.PI) * targetSide * 0.45;
+        state.ball.x = targetX * e + curveOffset;
+        state.ball.z = targetZ * e;
+        state.ball.y = targetY * e + Math.sin(t * Math.PI) * 0.95;
+        state.ball.spin += rawDt * 18 * targetSide;
+
+        // Pierna acompaña el golpeo
+        state.kicker.legAngle = Math.max(-0.55, 0.75 - t * 1.6);
+
+        // El portero se lanza al lado contrario si es gol, o al mismo lado si hace parada
+        const keeperDir = out.isGoal ? -targetSide : targetSide;
+        state.keeper.diveSide = keeperDir;
+        state.keeper.diveProgress = easeOutCubic(Math.min(1, t * 1.15));
+        state.keeper.x = keeperDir * (out.isGoal ? 1.75 : 2.15) * state.keeper.diveProgress;
+        state.keeper.y = Math.sin(state.keeper.diveProgress * Math.PI * 0.85) * 0.85;
+
+        if (t >= 1) {
+          state.phase = "result";
+          state.animTime = 0;
+          onBallArrival();
+        }
+      }
+
+      // 3. Resultado con cámara en ligero slow-motion, red ondulando y rebote
+      else if (state.phase === "result") {
+        const dur = state.reducedMotion ? 1.4 : 2.25;
+        state.animTime += rawDt;
+        const out = state.shotOutcome;
+
+        if (!state.reducedMotion) {
+          const zoomTarget = state.animTime < 0.9 ? 1.07 : 1.0;
+          state.cameraZoom += (zoomTarget - state.cameraZoom) * rawDt * 5;
+          state.cameraShake = Math.max(0, state.cameraShake - rawDt * 24);
+        }
+
+        if (out.isGoal) {
+          state.netWave = Math.max(0, 1.3 - state.animTime * 0.9);
+          // Pequeño rebote dentro de la red
+          state.ball.z = 9.85 + Math.sin(Math.min(state.animTime * 6, Math.PI)) * 0.35;
+          state.ball.y = Math.max(0.22, 1.52 - state.animTime * 0.85);
+        } else {
+          // El balón cae rebotado tras el paradón del portero
+          state.ball.x += (out.chosenSide === "left" ? -0.9 : 0.9) * rawDt;
+          state.ball.z = Math.max(7.2, state.ball.z - rawDt * 1.8);
+          state.ball.y = Math.max(0, 1.25 - state.animTime * 1.5);
+          state.ball.spin += rawDt * 8;
+        }
+
+        // Descenso suave del portero al césped
+        state.keeper.y = Math.max(0, state.keeper.y - rawDt * 1.1);
+
+        if (state.animTime >= dur) {
+          hideFeedbackBanner();
+          nextTurn();
+        }
+      }
+
+      // Actualizar partículas de confeti
+      for (let i = state.confetti.length - 1; i >= 0; i--) {
+        const c = state.confetti[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.22;
+        c.life -= rawDt * 0.75;
+        if (c.life <= 0) state.confetti.splice(i, 1);
+      }
+
+      drawScene();
+      requestAnimationFrame(updateLoop);
+    }
+
+    /* =========================================================================
+       7. LÓGICA DEL JUEGO E INTERFAZ
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildRoundDeck() {
+      const list = WORDS[state.lang] || WORDS.es;
+      const males = shuffleArray(list.filter((item) => item.g === "m"));
+      const females = shuffleArray(list.filter((item) => item.g === "f"));
+      const half = Math.floor(CONFIG.ROUNDS_PER_GAME / 2);
+      const selected = [...males.slice(0, half), ...females.slice(0, CONFIG.ROUNDS_PER_GAME - half)];
+      return shuffleArray(selected);
+    }
+
+    function startGame() {
+      ensureAudio();
+      state.deck = buildRoundDeck();
+      state.currentIndex = 0;
+      state.score = 0;
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("endScreen").classList.add("hidden");
+      hideFeedbackBanner();
+      loadCurrentWord();
+    }
+
+    function loadCurrentWord() {
+      resetEntitiesForTurn();
+      state.phase = "ready";
+      state.turnTimer = CONFIG.TURN_SECONDS;
+      updateHud();
+
+      const item = state.deck[state.currentIndex];
+      const wordTextEl = document.getElementById("wordText");
+      const hintEl = document.getElementById("wordArticleHint");
+      const cardEl = document.getElementById("wordCard");
+
+      wordTextEl.textContent = item.w;
+      hintEl.className = "word-article-hint";
+      hintEl.textContent = "";
+
+      cardEl.classList.remove("pop");
+      void cardEl.offsetWidth;
+      cardEl.classList.add("pop");
+
+      setZoneButtonsEnabled(true);
+      playSound("whistle");
+    }
+
+    function shootToSide(side) {
+      if (state.phase !== "ready") return;
+      ensureAudio();
+      setZoneButtonsEnabled(false);
+
+      const item = state.deck[state.currentIndex];
+      const chosenGender = side === "left" ? "m" : "f";
+      const isGoal = chosenGender === item.g;
+
+      state.shotOutcome = {
+        isGoal,
+        chosenSide: side,
+        timeout: false
+      };
+      state.phase = "runup";
+      state.animTime = 0;
+    }
+
+    function handleTimeout() {
+      if (state.phase !== "ready") return;
+      setZoneButtonsEnabled(false);
+      const item = state.deck[state.currentIndex];
+      // Si se acaba el tiempo, se lanza hacia el lado incorrecto y el portero la para
+      const wrongSide = item.g === "m" ? "right" : "left";
+      state.shotOutcome = {
+        isGoal: false,
+        chosenSide: wrongSide,
+        timeout: true
+      };
+      state.phase = "flight";
+      state.animTime = 0;
+    }
+
+    function onBallArrival() {
+      const t = i18n[state.lang];
+      const item = state.deck[state.currentIndex];
+      const out = state.shotOutcome;
+      const fullExpression = formatWordWithArticle(item);
+
+      // Mostrar el artículo correcto junto a la palabra en la tarjeta superior
+      const hintEl = document.getElementById("wordArticleHint");
+      hintEl.textContent = item.art;
+      hintEl.className = `word-article-hint visible ${item.g}`;
+
+      // Preparar banner central con el artículo correcto bien visible
+      const banner = document.getElementById("feedbackBanner");
+      const shoutEl = document.getElementById("feedbackShout");
+      const detailEl = document.getElementById("feedbackDetail");
+      const chipEl = document.getElementById("feedbackCorrectChip");
+
+      chipEl.textContent = fullExpression;
+      chipEl.className = `feedback-correct-chip ${item.g}`;
+
+      if (out.isGoal) {
+        state.score += 1;
+        state.cameraShake = 7;
+        spawnConfetti();
+        playSound("goal");
+
+        banner.className = "feedback-banner goal show";
+        shoutEl.textContent = t.goalShout;
+        detailEl.textContent = t.goalDetail;
+
+        // Feedback por voz de GOOOL + palabra con artículo
+        speakText(`${t.goalSpeech} ${fullExpression}`, 1.0, 1.15);
+      } else {
+        playSound("save");
+
+        banner.className = "feedback-banner save show";
+        shoutEl.textContent = out.timeout ? t.timeoutShout : t.saveShout;
+        detailEl.textContent = item.g === "m" ? t.saveDetailM : t.saveDetailF;
+
+        // Feedback por voz de UYYY, CASI + palabra con artículo
+        speakText(`${t.saveSpeech} ${fullExpression}`, 0.96, 1.05);
+      }
+
+      updateHud();
+    }
+
+    function hideFeedbackBanner() {
+      document.getElementById("feedbackBanner").classList.remove("show");
+    }
+
+    function nextTurn() {
+      state.currentIndex += 1;
+      if (state.currentIndex >= CONFIG.ROUNDS_PER_GAME) {
+        finishGame();
+      } else {
+        loadCurrentWord();
+      }
+    }
+
+    function finishGame() {
+      state.phase = "gameover";
+      const t = i18n[state.lang];
+      const score = state.score;
+      const total = CONFIG.ROUNDS_PER_GAME;
+
+      let stars = "⭐";
+      let title = t.endTry;
+      if (score >= 8) {
+        stars = "⭐⭐⭐";
+        title = t.endGreat;
+      } else if (score >= 5) {
+        stars = "⭐⭐";
+        title = t.endGood;
+      }
+
+      document.getElementById("endStars").textContent = stars;
+      document.getElementById("endTitle").textContent = title;
+      document.getElementById("endScore").textContent = `⭐ ${score}/${total}`;
+      document.getElementById("endScreen").classList.remove("hidden");
+    }
+
+    function updateHud() {
+      const shownRound = Math.min(state.currentIndex + 1, CONFIG.ROUNDS_PER_GAME);
+      document.getElementById("roundProgress").textContent = `${shownRound}/${CONFIG.ROUNDS_PER_GAME}`;
+      document.getElementById("scoreCount").textContent = state.score;
+      document.getElementById("timerPill").style.display = state.timedMode ? "inline-flex" : "none";
+    }
+
+    function setZoneButtonsEnabled(enabled) {
+      document.getElementById("btnLeft").disabled = !enabled;
+      document.getElementById("btnRight").disabled = !enabled;
+    }
+
+    function applyLanguage(lang) {
+      if (!i18n[lang]) lang = "es";
+      state.lang = lang;
+      localStorage.setItem("gender_penalties_lang", lang);
+      document.documentElement.lang = lang;
+
+      const t = i18n[lang];
+      document.getElementById("startTitle").textContent = t.title;
+      document.getElementById("startSubtitle").textContent = t.subtitle;
+      document.getElementById("modeFreeBtn").textContent = t.modeFree;
+      document.getElementById("modeTimedBtn").textContent = t.modeTimed;
+      document.getElementById("playBtn").textContent = t.play;
+      document.getElementById("replayBtn").textContent = t.replay;
+
+      document.getElementById("labelLeftTitle").textContent = t.mascTitle;
+      document.getElementById("labelLeftSub").textContent = t.mascSub;
+      document.getElementById("labelRightTitle").textContent = t.femTitle;
+      document.getElementById("labelRightSub").textContent = t.femSub;
+
+      document.getElementById("fsBtn").setAttribute("aria-label", t.fullscreen);
+      document.getElementById("muteBtn").setAttribute("aria-label", t.mute);
+      document.getElementById("speakBtn").setAttribute("aria-label", t.listen);
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+
+      // Si hay partida en curso, regenerar mazo en el nuevo idioma
+      if (state.phase === "ready") {
+        state.deck = buildRoundDeck();
+        loadCurrentWord();
+      }
+    }
+
+    function detectInitialLanguage() {
+      const saved = localStorage.getItem("gender_penalties_lang");
+      if (saved && i18n[saved]) return saved;
+      const navLang = (navigator.language || "es").slice(0, 2).toLowerCase();
+      return i18n[navLang] ? navLang : "es";
+    }
+
+    /* =========================================================================
+       8. EVENTOS (Táctil, Ratón, Teclado, Pantalla completa, Audio)
+       ========================================================================= */
+    function initEvents() {
+      window.addEventListener("resize", resizeCanvas);
+
+      // Selector de idiomas
+      document.getElementById("langSwitcher").addEventListener("click", (e) => {
+        const btn = e.target.closest(".lang-btn");
+        if (btn) applyLanguage(btn.dataset.lang);
+      });
+
+      // Selector de modo libre / reloj
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.timedMode = btn.dataset.timed === "true";
+          document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+
+      // Botones Jugar y Repetir
+      document.getElementById("playBtn").addEventListener("click", startGame);
+      document.getElementById("replayBtn").addEventListener("click", startGame);
+
+      // Zonas de tiro (Esquina izquierda / Esquina derecha)
+      document.getElementById("btnLeft").addEventListener("click", () => shootToSide("left"));
+      document.getElementById("btnRight").addEventListener("click", () => shootToSide("right"));
+
+      // Botón altavoz para leer la palabra actual
+      document.getElementById("speakBtn").addEventListener("click", () => {
+        const item = state.deck[state.currentIndex];
+        if (item) speakText(item.w, 0.92, 1.05);
+      });
+
+      // Silenciar / Activar sonido
+      document.getElementById("muteBtn").addEventListener("click", () => {
+        state.muted = !state.muted;
+        document.getElementById("iconSoundOn").style.display = state.muted ? "none" : "block";
+        document.getElementById("iconSoundOff").style.display = state.muted ? "block" : "none";
+        if (state.muted && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      });
+
+      // Pantalla completa con soporte webkit y ocultación si no está disponible
+      const fsBtn = document.getElementById("fsBtn");
+      const docEl = document.documentElement;
+      const canFullscreen = Boolean(
+        docEl.requestFullscreen || docEl.webkitRequestFullscreen
+      );
+
+      if (!canFullscreen) {
+        fsBtn.style.display = "none";
+      } else {
+        fsBtn.addEventListener("click", () => {
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          if (!isFs) {
+            if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+            else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+          } else {
+            if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          }
+        });
+
+        const updateFsIcon = () => {
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          document.getElementById("iconFsEnter").style.display = isFs ? "none" : "block";
+          document.getElementById("iconFsExit").style.display = isFs ? "block" : "none";
+        };
+        document.addEventListener("fullscreenchange", updateFsIcon);
+        document.addEventListener("webkitfullscreenchange", updateFsIcon);
+      }
+
+      // Controles de teclado (Flechas ← →, Enter / Espacio)
+      let focusedSide = "left";
+      window.addEventListener("keydown", (e) => {
+        if (state.phase === "start" && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          startGame();
+          return;
+        }
+        if (state.phase === "gameover" && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          startGame();
+          return;
+        }
+        if (state.phase !== "ready") return;
+
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          focusedSide = "left";
+          document.getElementById("btnLeft").focus();
+          shootToSide("left");
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          focusedSide = "right";
+          document.getElementById("btnRight").focus();
+          shootToSide("right");
+        } else if (e.key === "Enter" || e.key === " ") {
+          if (document.activeElement === document.getElementById("btnRight")) {
+            e.preventDefault();
+            shootToSide("right");
+          } else if (document.activeElement === document.getElementById("btnLeft")) {
+            e.preventDefault();
+            shootToSide("left");
+          } else {
+            e.preventDefault();
+            shootToSide(focusedSide);
+          }
+        }
+      });
+    }
+
+    // Inicialización al cargar
+    window.addEventListener("load", () => {
+      resizeCanvas();
+      initEvents();
+      applyLanguage(detectInitialLanguage());
+      resetEntitiesForTurn();
+      requestAnimationFrame(updateLoop);
+    });
+  </script>
+</body>
+</html>

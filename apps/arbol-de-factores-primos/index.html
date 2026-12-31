@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Árbol de Factores Primos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js para efectos de sonido suaves sin archivos externos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Fuentes infantiles y amigables -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-cream: #FFFDF7;
+            --card-sand: #F7F3E8;
+            --composite-green: #6B8E78;
+            --composite-green-light: #E3EDE6;
+            --prime-orange: #F4A261;
+            --prime-orange-dark: #E76F51;
+            --prime-orange-light: #FDECE0;
+            --text-dark: #3D405B;
+            --branch-color: #B5AFA2;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none; /* Previene scroll accidental al arrastrar en móvil */
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, .font-title {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Fondo con textura sutil de papel infantil */
+        .paper-bg {
+            background-image: radial-gradient(#E6DEC8 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Estilos de los nodos del árbol */
+        .tree-node {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s ease, box-shadow 0.3s ease;
+        }
+
+        .node-composite {
+            background-color: var(--composite-green);
+            color: white;
+            border: 3px solid #52705D;
+            box-shadow: 0 4px 0 #52705D;
+        }
+
+        .node-prime {
+            background-color: var(--prime-orange);
+            color: white;
+            border: 3px solid var(--prime-orange-dark);
+            box-shadow: 0 4px 0 var(--prime-orange-dark);
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .node-one {
+            background-color: #94A3B8;
+            color: white;
+            border: 3px solid #64748B;
+            box-shadow: 0 4px 0 #64748B;
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .node-empty {
+            background-color: #FFFFFF;
+            border: 3px dashed #C4BDB0;
+            color: #A39B8B;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .node-empty.highlight {
+            border-color: var(--prime-orange);
+            background-color: var(--prime-orange-light);
+            transform: scale(1.12);
+        }
+
+        .node-empty.selected-target {
+            border-color: #E76F51;
+            background-color: #FDECE0;
+            box-shadow: 0 0 0 4px rgba(244, 162, 97, 0.4);
+            transform: scale(1.15);
+        }
+
+        /* Fichas arrastrables y clickeables */
+        .draggable-chip {
+            background: linear-gradient(145deg, #FFF6EB, #FCE8D5);
+            border: 3px solid var(--prime-orange);
+            color: var(--text-dark);
+            box-shadow: 0 5px 0 #E08E4B, 0 8px 15px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
+        }
+
+        .draggable-chip:active {
+            transform: scale(0.92);
+        }
+
+        .draggable-chip.selected-chip {
+            background: #F4A261;
+            color: white;
+            border-color: #E76F51;
+            box-shadow: 0 0 0 4px rgba(244, 162, 97, 0.5);
+            transform: scale(1.1);
+        }
+
+        /* Clon flotante durante el arrastre */
+        .dragging-clone {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            transform: translate(-50%, -50%) scale(1.15);
+            box-shadow: 0 12px 24px rgba(231, 111, 81, 0.35);
+            background: var(--prime-orange);
+            color: white;
+            border: 3px solid white;
+        }
+
+        /* Animaciones suaves */
+        @keyframes popIn {
+            0% { transform: scale(0.4); opacity: 0; }
+            70% { transform: scale(1.15); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shakeSoft {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px) rotate(-3deg); }
+            75% { transform: translateX(6px) rotate(3deg); }
+        }
+
+        .shake-error {
+            animation: shakeSoft 0.4s ease-in-out;
+            border-color: #E76F51 !important;
+            background-color: #FDE2DC !important;
+        }
+
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .floating-hint {
+            animation: floatGentle 2.5s ease-in-out infinite;
+        }
+
+        /* Líneas SVG del árbol con animación de dibujado */
+        .branch-line {
+            stroke: var(--branch-color);
+            stroke-width: 3;
+            stroke-linecap: round;
+            fill: none;
+            stroke-dasharray: 200;
+            stroke-dashoffset: 0;
+            animation: drawBranch 0.6s ease-out forwards;
+        }
+
+        @keyframes drawBranch {
+            from { stroke-dashoffset: 200; }
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Botones táctiles infantiles */
+        .btn-kid {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+        }
+        .btn-kid:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Confeti suave */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Estilos exclusivos para impresión / exportación a PDF en papel */
+        @media print {
+            body {
+                background: #FFFFFF !important;
+                background-image: none !important;
+                height: auto !important;
+                overflow: visible !important;
+                color: #000000 !important;
+            }
+            header, #instructionBanner, #treeViewport, #paletteFooter, #tutorialModal, #trajectoryCanvas {
+                display: none !important;
+            }
+            #printWorksheet {
+                display: block !important;
+                width: 100%;
+                padding: 10mm;
+            }
+            .print-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="paper-bg">
+
+    <!-- Canvas superpuesto para dibujar trayectorias suaves al arrastrar o rebotar -->
+    <canvas id="trajectoryCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Cabecera compacta adaptada a móvil -->
+    <header class="w-full px-3 pt-2 pb-1 flex items-center justify-between bg-[#F7F3E8]/90 backdrop-blur-sm border-b-2 border-[#E8E1D1] z-20 shrink-0">
+        <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-2xl bg-[#6B8E78] text-white flex items-center justify-center font-title font-bold text-lg shadow-sm">
+                🌳
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-bold leading-tight text-[#3D405B]">Árbol de Factores</h1>
+                <p class="text-[11px] font-semibold text-[#7A7D94]" id="levelIndicator">Nivel 1 de 12 • Número 6</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+            <!-- Botón Exportar Ficha PDF (Solo icono) -->
+            <button id="btnPdf" onclick="exportWorksheetPDF()" aria-label="Exportar ficha en PDF" title="Exportar ficha en PDF"
+                class="btn-kid p-2 rounded-2xl bg-[#E3EDE6] text-[#3E5C49] border-2 border-[#B8D1C0] flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </button>
+
+            <!-- Botón Silenciar / Activar Sonido -->
+            <button id="btnMute" onclick="toggleAudio()" aria-label="Silenciar o activar audio" title="Activar o desactivar sonido"
+                class="btn-kid p-2 rounded-2xl bg-[#FDECE0] text-[#D96B27] border-2 border-[#F7D1B5] flex items-center justify-center">
+                <span id="muteIcon" class="text-sm font-bold leading-none">🔊</span>
+            </button>
+
+            <!-- Botón Modo Números Primos (a la izquierda de Guía) -->
+            <button id="btnPrimesMode" onclick="togglePrimesMode()" aria-label="Modo Números Primos" title="Aprender Números Primos (2 al 29)"
+                class="btn-kid p-2 rounded-2xl bg-[#FDECE0] text-[#E76F51] border-2 border-[#F4A261] flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                </svg>
+            </button>
+
+            <!-- Botón Ejemplo / Ayuda (Solo icono) -->
+            <button onclick="openTutorialModal()" aria-label="Ver ejemplo" title="Guía y ejemplo"
+                class="btn-kid p-2 rounded-2xl bg-[#FFF3CD] text-[#9A7418] border-2 border-[#F2DC9B] flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                </svg>
+            </button>
+
+            <!-- Botón Pantalla Completa (a la derecha de Guía) -->
+            <button id="btnFullscreen" onclick="toggleFullScreen()" aria-label="Pantalla completa" title="Pantalla completa"
+                class="btn-kid p-2 rounded-2xl bg-[#E8EEF5] text-[#3D405B] border-2 border-[#CBD5E1] flex items-center justify-center">
+                <svg id="fullscreenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Banner de instrucción guiada con voz -->
+    <div class="px-3 pt-2 shrink-0 z-10">
+        <div id="instructionBanner" class="bg-white/95 border-2 border-[#E6DEC8] rounded-2xl px-3 py-2 shadow-sm flex items-center justify-between gap-2">
+            <p id="instructionText" class="text-xs sm:text-sm font-bold text-[#3D405B] leading-snug">
+                Descompón el <span class="text-[#6B8E78] font-extrabold">6</span> arrastrando o pulsando dos factores.
+            </p>
+            <div class="flex items-center gap-1 shrink-0 text-[10px] font-bold">
+                <span class="px-1.5 py-0.5 rounded-lg bg-[#6B8E78] text-white">Compuesto</span>
+                <span class="px-1.5 py-0.5 rounded-lg bg-[#F4A261] text-white">Primo</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Área Principal del Árbol Interactivo -->
+    <main id="treeViewport" class="relative flex-1 w-full overflow-hidden flex items-center justify-center my-1">
+        <!-- Miniatura a la derecha con la descomposición matemática en raya vertical -->
+        <aside id="verticalLadderCard" aria-label="Descomposición con raya vertical"
+            class="absolute top-2 right-2.5 z-20 bg-white/95 backdrop-blur-xs border-2 border-[#E6DEC8] rounded-2xl px-2.5 py-2 shadow-sm pointer-events-none transition-all duration-300 min-w-[78px]">
+            <div class="text-[9px] font-extrabold uppercase tracking-wider text-[#7A7D94] text-center mb-1 border-b border-[#EFE9D8] pb-0.5">
+                En raya
+            </div>
+            <div id="verticalLadderBody" class="font-title text-xs sm:text-sm font-bold leading-tight">
+                <!-- Filas generadas dinámicamente -->
+            </div>
+        </aside>
+
+        <!-- Contenedor del árbol que permite desplazamiento suave táctil si crece mucho -->
+        <div id="treeContainer" class="relative w-full h-full max-w-md mx-auto flex items-center justify-center">
+            <!-- SVG para dibujar las ramas conectoras -->
+            <svg id="branchesSvg" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+            <!-- Capa de nodos (círculos) -->
+            <div id="nodesLayer" class="absolute inset-0 w-full h-full"></div>
+        </div>
+
+        <!-- Resultado final en ecuación (estilo imagen de referencia) -->
+        <div id="equationCard" class="hidden absolute bottom-2 left-3 right-3 bg-[#E3EDE6] border-3 border-[#6B8E78] rounded-3xl p-3 shadow-lg text-center z-30 transition-all">
+            <p class="text-xs font-bold text-[#4E6E5A] uppercase tracking-wider mb-0.5">¡Árbol Completado!</p>
+            <div id="equationText" class="font-title text-xl sm:text-2xl font-bold text-[#3D405B] tracking-wide mb-2">
+                6 = 3 × 2
+            </div>
+            <button onclick="nextLevel()" class="btn-kid w-full py-2.5 rounded-2xl bg-[#6B8E78] text-white font-title font-bold text-base tracking-wide">
+                Siguiente Número ➡️
+            </button>
+        </div>
+    </main>
+
+    <!-- Bandeja Inferior de Fichas Táctiles Arrastrables y Clickeables -->
+    <footer id="paletteFooter" class="w-full bg-[#F7F3E8] border-t-2 border-[#E6DEC8] px-3 pt-2 pb-4 sm:pb-5 shrink-0 z-20 rounded-t-3xl shadow-[0_-4px_15px_rgba(0,0,0,0.04)]">
+        <div class="flex items-center justify-between mb-1.5 px-1">
+            <span class="text-[11px] font-bold text-[#7A7D94]" id="paletteInstruction">Arrastra o pulsa un factor y colócalo:</span>
+            <button onclick="giveHint()" class="text-[11px] font-extrabold text-[#E76F51] bg-[#FDECE0] px-2.5 py-0.5 rounded-full active:scale-95">
+                ✨ Pista
+            </button>
+        </div>
+        
+        <!-- Contenedor de fichas -->
+        <div id="chipsContainer" class="flex items-center justify-center gap-2.5 sm:gap-3 flex-wrap min-h-[54px]">
+            <!-- Generado dinámicamente por JS -->
+        </div>
+    </footer>
+
+    <!-- Modal Guía / Inspirado en la tarjeta de ejemplo de la imagen -->
+    <div id="tutorialModal" class="hidden fixed inset-0 bg-[#3D405B]/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-[#FFFDF7] border-4 border-[#B5AFA2] rounded-3xl max-w-sm w-full p-5 shadow-2xl text-center relative">
+            <h2 class="font-title text-xl font-bold text-[#3D405B] mb-1">¿Cómo funciona el árbol?</h2>
+            <p class="text-xs font-semibold text-[#6E718A] mb-3">
+                Divide cada número en dos factores hasta que solo queden <b>números primos</b>.
+            </p>
+
+            <!-- Mini diagrama visual idéntico al de la imagen -->
+            <div class="bg-[#F7F3E8] border-2 border-[#E0D8C8] rounded-2xl p-3 mb-4">
+                <svg viewBox="0 0 220 155" class="w-full h-36 mx-auto">
+                    <!-- Ramas -->
+                    <line x1="110" y1="22" x2="80" y2="55" stroke="#B5AFA2" stroke-width="2.5"/>
+                    <line x1="110" y1="22" x2="140" y2="55" stroke="#B5AFA2" stroke-width="2.5"/>
+                    <line x1="80" y1="55" x2="55" y2="90" stroke="#B5AFA2" stroke-width="2.5"/>
+                    <line x1="80" y1="55" x2="105" y2="90" stroke="#B5AFA2" stroke-width="2.5"/>
+                    <line x1="55" y1="90" x2="35" y2="125" stroke="#B5AFA2" stroke-width="2.5"/>
+                    <line x1="55" y1="90" x2="75" y2="125" stroke="#B5AFA2" stroke-width="2.5"/>
+
+                    <!-- Nodos Compuestos (Verde) -->
+                    <circle cx="110" cy="22" r="14" fill="#6B8E78" stroke="#52705D" stroke-width="2"/>
+                    <text x="110" y="27" text-anchor="middle" fill="white" font-weight="bold" font-size="13">16</text>
+
+                    <circle cx="80" cy="55" r="14" fill="#6B8E78" stroke="#52705D" stroke-width="2"/>
+                    <text x="80" y="60" text-anchor="middle" fill="white" font-weight="bold" font-size="13">8</text>
+
+                    <circle cx="55" cy="90" r="14" fill="#6B8E78" stroke="#52705D" stroke-width="2"/>
+                    <text x="55" y="95" text-anchor="middle" fill="white" font-weight="bold" font-size="13">4</text>
+
+                    <!-- Nodos Primos (Naranja) -->
+                    <circle cx="140" cy="55" r="14" fill="#F4A261" stroke="#E76F51" stroke-width="2"/>
+                    <text x="140" y="60" text-anchor="middle" fill="white" font-weight="bold" font-size="13">2</text>
+
+                    <circle cx="105" cy="90" r="14" fill="#F4A261" stroke="#E76F51" stroke-width="2"/>
+                    <text x="105" y="95" text-anchor="middle" fill="white" font-weight="bold" font-size="13">2</text>
+
+                    <circle cx="35" cy="125" r="14" fill="#F4A261" stroke="#E76F51" stroke-width="2"/>
+                    <text x="35" y="130" text-anchor="middle" fill="white" font-weight="bold" font-size="13">2</text>
+
+                    <circle cx="75" cy="125" r="14" fill="#F4A261" stroke="#E76F51" stroke-width="2"/>
+                    <text x="75" y="130" text-anchor="middle" fill="white" font-weight="bold" font-size="13">2</text>
+
+                    <text x="162" y="112" text-anchor="middle" fill="#3D405B" font-size="9" font-weight="bold">Al final de la rama,</text>
+                    <text x="162" y="123" text-anchor="middle" fill="#3D405B" font-size="9" font-weight="bold">son primos.</text>
+                </svg>
+                <div class="font-title font-bold text-sm text-[#3D405B] mt-1">16 = 2 × 2 × 2 × 2</div>
+            </div>
+
+            <button onclick="closeTutorialModal()" class="btn-kid w-full py-3 rounded-2xl bg-[#F4A261] text-white font-title font-bold text-base border-2 border-[#E76F51]">
+                ¡Entendido, a jugar! 🌟
+            </button>
+        </div>
+    </div>
+
+    <!-- Contenedor oculto en pantalla que se muestra al imprimir / guardar como PDF -->
+    <section id="printWorksheet" class="hidden"></section>
+
+    <script>
+        /**
+         * CONFIGURACIÓN DE NIVELES CON DIFICULTAD PROGRESIVA (12 Niveles)
+         */
+        const LEVELS = [
+            { root: 6,  factorsCount: 2, hintText: "6 se divide en 3 y 2." },
+            { root: 10, factorsCount: 2, hintText: "10 es igual a 5 por 2." },
+            { root: 14, factorsCount: 2, hintText: "14 es igual a 7 por 2." },
+            { root: 8,  factorsCount: 3, hintText: "8 es igual a 4 por 2." },
+            { root: 12, factorsCount: 3, hintText: "12 es igual a 6 por 2, o 4 por 3." },
+            { root: 18, factorsCount: 3, hintText: "Prueba dividir 18 en 9 y 2, o en 6 y 3." },
+            { root: 16, factorsCount: 4, hintText: "16 se puede dividir en 8 y 2." },
+            { root: 24, factorsCount: 4, hintText: "24 se divide muy bien en 12 y 2." },
+            { root: 36, factorsCount: 4, hintText: "36 es igual a 6 por 6, o 18 por 2." },
+            { root: 32, factorsCount: 5, hintText: "32 es la mitad de 64: divídelo en 16 y 2." },
+            { root: 48, factorsCount: 5, hintText: "48 se puede dividir en 24 y 2." },
+            { root: 64, factorsCount: 6, hintText: "64 es igual a 8 por 8, o 32 por 2." }
+        ];
+
+        const PRIME_LEVELS = [
+            { root: 2 },
+            { root: 3 },
+            { root: 5 },
+            { root: 7 },
+            { root: 11 },
+            { root: 13 },
+            { root: 17 },
+            { root: 19 },
+            { root: 23 },
+            { root: 29 }
+        ];
+
+        let isPrimesMode = false;
+        let currentLevelIdx = 0;
+        let currentPrimeIdx = 0;
+        let nodes = [];
+        let nextNodeId = 1;
+        let audioEnabled = true;
+        let synth = null;
+        let activeDrag = null;
+        let selectedChipValue = null; // Para modo toque / clic en ficha
+        let trajectoryPoints = [];
+        let ghostAnimations = [];
+
+        const trajCanvas = document.getElementById('trajectoryCanvas');
+        const trajCtx = trajCanvas.getContext('2d');
+
+        function isPrime(num) {
+            if (num <= 1) return false;
+            if (num <= 3) return true;
+            if (num % 2 === 0 || num % 3 === 0) return false;
+            for (let i = 5; i * i <= num; i += 6) {
+                if (num % i === 0 || num % (i + 2) === 0) return false;
+            }
+            return true;
+        }
+
+        function getProperDivisors(num) {
+            const divs = [];
+            for (let i = 2; i < num; i++) {
+                if (num % i === 0) divs.push(i);
+            }
+            return divs;
+        }
+
+        async function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                await Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.02, decay: 0.2, sustain: 0.1, release: 0.5 }
+                }).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!audioEnabled) return;
+            initAudio().then(() => {
+                if (!synth) return;
+                const now = Tone.now();
+                if (type === 'pickup') {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                } else if (type === 'dropOk') {
+                    synth.triggerAttackRelease(["E5", "G5"], "16n", now);
+                } else if (type === 'primeFound') {
+                    synth.triggerAttackRelease(["G5", "B5", "D6"], "16n", now);
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease(["E3", "Eb3"], "16n", now);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.12);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.24);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.36);
+                }
+            }).catch(() => {});
+        }
+
+        function speak(text) {
+            if (!audioEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = 0.98;
+            utterance.pitch = 1.15;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            document.getElementById('muteIcon').textContent = audioEnabled ? '🔊' : '🔇';
+            if (!audioEnabled && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            } else {
+                speak("Sonido activado");
+            }
+        }
+
+        function speakCurrentInstruction() {
+            const text = document.getElementById('instructionText').innerText;
+            speak(text);
+        }
+
+        function getActiveLevels() {
+            return isPrimesMode ? PRIME_LEVELS : LEVELS;
+        }
+
+        function getCurrentIndex() {
+            return isPrimesMode ? currentPrimeIdx : currentLevelIdx;
+        }
+
+        function togglePrimesMode() {
+            isPrimesMode = !isPrimesMode;
+            const btn = document.getElementById('btnPrimesMode');
+            if (isPrimesMode) {
+                btn.classList.remove('bg-[#FDECE0]', 'text-[#E76F51]');
+                btn.classList.add('bg-[#E76F51]', 'text-white');
+                loadLevel(currentPrimeIdx);
+            } else {
+                btn.classList.remove('bg-[#E76F51]', 'text-white');
+                btn.classList.add('bg-[#FDECE0]', 'text-[#E76F51]');
+                loadLevel(currentLevelIdx);
+            }
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+        }
+
+        function loadLevel(idx) {
+            const activeList = getActiveLevels();
+            if (isPrimesMode) {
+                currentPrimeIdx = idx % activeList.length;
+            } else {
+                currentLevelIdx = idx % activeList.length;
+            }
+            const level = activeList[getCurrentIndex()];
+            nextNodeId = 1;
+            nodes = [];
+            selectedChipValue = null;
+
+            document.getElementById('equationCard').classList.add('hidden');
+            document.getElementById('paletteFooter').classList.remove('hidden');
+
+            if (isPrimesMode) {
+                document.getElementById('levelIndicator').textContent = `Primos ${currentPrimeIdx + 1}/${activeList.length} • Número ${level.root}`;
+            } else {
+                document.getElementById('levelIndicator').textContent = `Nivel ${currentLevelIdx + 1}/${activeList.length} • Número ${level.root}`;
+            }
+
+            // Nodo raíz inicial
+            const rootNode = {
+                id: nextNodeId++,
+                value: level.root,
+                parentId: null,
+                side: 'root',
+                depth: 0,
+                isPrime: isPrimesMode ? true : false,
+                isOne: false,
+                expanded: true
+            };
+            nodes.push(rootNode);
+
+            // Crear sus dos primeros hijos vacíos
+            spawnChildrenForNode(rootNode);
+
+            updateLayoutAndRender();
+            updateVerticalLadder();
+            updatePalette();
+
+            if (isPrimesMode) {
+                const msg = `El ${level.root} es un número primo. Solo se puede dividir por sí mismo, ${level.root}, y por el uno.`;
+                setInstruction(`El <span class="text-[#E76F51] font-extrabold">${level.root}</span> es <b>primo</b>: solo es divisible por <b>sí mismo (${level.root})</b> y por <b>1</b>.`);
+                speak(msg);
+            } else {
+                const msg = `Descompón el número ${level.root}. Arrastra o pulsa dos factores.`;
+                setInstruction(`Descompón el <span class="text-[#6B8E78] font-extrabold">${level.root}</span> arrastrando o pulsando un factor.`);
+                speak(msg);
+            }
+        }
+
+        function spawnChildrenForNode(parentNode) {
+            parentNode.expanded = true;
+            nodes.push({
+                id: nextNodeId++,
+                value: null,
+                parentId: parentNode.id,
+                side: 'left',
+                depth: parentNode.depth + 1,
+                isPrime: false,
+                isOne: false,
+                expanded: false
+            });
+            nodes.push({
+                id: nextNodeId++,
+                value: null,
+                parentId: parentNode.id,
+                side: 'right',
+                depth: parentNode.depth + 1,
+                isPrime: false,
+                isOne: false,
+                expanded: false
+            });
+        }
+
+        function setInstruction(html) {
+            document.getElementById('instructionText').innerHTML = html;
+        }
+
+        /**
+         * CÁLCULO DE POSICIONES ROBUSTO Y RESPONSIVO
+         */
+        function calculateNodePositions() {
+            const container = document.getElementById('treeContainer');
+            // Usar dimensiones reales del contenedor o valores seguros por defecto
+            const width = (container && container.clientWidth > 100) ? container.clientWidth : 360;
+            const height = (container && container.clientHeight > 100) ? container.clientHeight : 320;
+
+            const maxDepth = Math.max(...nodes.map(n => n.depth), 1);
+            const topMargin = 32;
+            const bottomMargin = 32;
+            const availableHeight = Math.max(height - topMargin - bottomMargin, 160);
+            const levelHeight = Math.min(76, availableHeight / Math.max(maxDepth, 2));
+
+            function positionSubtree(node, x, y, spread) {
+                node.x = x;
+                node.y = y;
+
+                const children = nodes.filter(n => n.parentId === node.id);
+                if (children.length === 2) {
+                    const leftChild = children.find(c => c.side === 'left');
+                    const rightChild = children.find(c => c.side === 'right');
+                    
+                    const nextSpread = Math.max(spread * 0.54, 28);
+                    if (leftChild) positionSubtree(leftChild, x - spread, y + levelHeight, nextSpread);
+                    if (rightChild) positionSubtree(rightChild, x + spread, y + levelHeight, nextSpread);
+                }
+            }
+
+            const root = nodes.find(n => n.side === 'root');
+            // Centro desplazado ligeramente a la izquierda para dejar sitio a la miniatura vertical
+            const centerX = Math.max(width * 0.42, 110);
+            const initialSpread = Math.min(width * 0.18, 62);
+            if (root) {
+                positionSubtree(root, centerX, topMargin, initialSpread);
+            }
+
+            // Asegurar que ningún nodo se salga del área visible
+            const leftPadding = 24;
+            const rightPadding = 86;
+            nodes.forEach(n => {
+                if (n.x < leftPadding) n.x = leftPadding;
+                if (n.x > width - rightPadding) n.x = Math.max(leftPadding + 20, width - rightPadding);
+            });
+        }
+
+        function updateVerticalLadder() {
+            const body = document.getElementById('verticalLadderBody');
+            if (!body) return;
+
+            const rootVal = getActiveLevels()[getCurrentIndex()].root;
+
+            if (isPrimesMode) {
+                const primePlaced = nodes.some(n => n.parentId !== null && n.value === rootVal);
+                const onePlaced = nodes.some(n => n.parentId !== null && n.value === 1);
+                const isDone = primePlaced && onePlaced;
+
+                const rows = [
+                    { left: rootVal, right: isDone ? rootVal : '?', isDone: false },
+                    { left: isDone ? 1 : '?', right: '', isDone: isDone }
+                ];
+
+                body.innerHTML = rows.map(row => `
+                    <div class="grid grid-cols-[1fr_2px_1fr] items-center">
+                        <span class="text-right pr-1.5 py-0.5 ${row.isDone ? 'text-[#6B8E78] font-extrabold' : 'text-[#3D405B]'}">
+                            ${row.left}
+                        </span>
+                        <span class="w-[2px] h-full bg-[#3D405B] block"></span>
+                        <span class="text-left pl-1.5 py-0.5 ${row.right === '?' ? 'text-[#C4BDB0]' : 'text-[#E76F51] font-extrabold'}">
+                            ${row.right}
+                        </span>
+                    </div>
+                `).join('');
+                return;
+            }
+
+            const discoveredPrimes = nodes
+                .filter(n => n.value !== null && n.isPrime)
+                .map(n => n.value)
+                .sort((a, b) => a - b);
+
+            let currentQuotient = rootVal;
+            const rows = [];
+
+            for (const p of discoveredPrimes) {
+                if (currentQuotient % p === 0 && currentQuotient > 1) {
+                    rows.push({ left: currentQuotient, right: p, isDone: false });
+                    currentQuotient = currentQuotient / p;
+                }
+            }
+
+            if (currentQuotient === 1) {
+                rows.push({ left: 1, right: '', isDone: true });
+            } else {
+                rows.push({ left: currentQuotient, right: '?', isDone: false });
+            }
+
+            body.innerHTML = rows.map(row => `
+                <div class="grid grid-cols-[1fr_2px_1fr] items-center">
+                    <span class="text-right pr-1.5 py-0.5 ${row.isDone ? 'text-[#6B8E78] font-extrabold' : 'text-[#3D405B]'}">
+                        ${row.left}
+                    </span>
+                    <span class="w-[2px] h-full bg-[#3D405B] block"></span>
+                    <span class="text-left pl-1.5 py-0.5 ${row.right === '?' ? 'text-[#C4BDB0]' : 'text-[#E76F51] font-extrabold'}">
+                        ${row.right}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function updateLayoutAndRender() {
+            calculateNodePositions();
+
+            const svg = document.getElementById('branchesSvg');
+            const nodesLayer = document.getElementById('nodesLayer');
+            svg.innerHTML = '';
+            nodesLayer.innerHTML = '';
+
+            // 1. Dibujar ramas conectoras
+            nodes.forEach(node => {
+                if (node.parentId) {
+                    const parent = nodes.find(p => p.id === node.parentId);
+                    if (parent) {
+                        const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                        const midY = (parent.y + node.y) / 2;
+                        const d = `M ${parent.x} ${parent.y} Q ${parent.x} ${midY}, ${node.x} ${node.y}`;
+                        line.setAttribute('d', d);
+                        line.setAttribute('class', 'branch-line');
+                        svg.appendChild(line);
+                    }
+                }
+            });
+
+            // 2. Dibujar nodos
+            const maxDepth = Math.max(...nodes.map(n => n.depth), 1);
+            const nodeSize = maxDepth >= 5 ? 34 : (maxDepth >= 4 ? 40 : 46);
+
+            nodes.forEach(node => {
+                const el = document.createElement('div');
+                el.dataset.nodeId = node.id;
+                el.style.width = `${nodeSize}px`;
+                el.style.height = `${nodeSize}px`;
+                el.style.left = `${node.x - nodeSize / 2}px`;
+                el.style.top = `${node.y - nodeSize / 2}px`;
+
+                let classes = `tree-node absolute rounded-full flex items-center justify-center font-title font-bold ${maxDepth >= 5 ? 'text-sm' : 'text-base'} select-none `;
+                
+                if (node.value === null) {
+                    classes += 'node-empty drop-target floating-hint';
+                    if (selectedChipValue !== null) {
+                        classes += ' selected-target';
+                    }
+                    el.textContent = '?';
+                    
+                    // Permitir hacer clic en un nodo vacío cuando ya hay una ficha seleccionada por toque
+                    el.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (selectedChipValue !== null) {
+                            attemptPlacement(node.id, selectedChipValue);
+                        } else {
+                            const parent = nodes.find(p => p.id === node.parentId);
+                            speak(`Selecciona un número abajo y colócalo aquí para dividir el ${parent.value}.`);
+                        }
+                    });
+                } else if (node.isOne) {
+                    classes += 'node-one';
+                    el.textContent = node.value;
+                    el.addEventListener('click', () => {
+                        speak(`El 1 es la unidad. Todos los números son divisibles por 1.`);
+                    });
+                } else if (node.isPrime) {
+                    classes += 'node-prime';
+                    el.textContent = node.value;
+                    el.addEventListener('click', () => {
+                        speak(`El ${node.value} es un número primo: solo es divisible por sí mismo y por 1.`);
+                    });
+                } else {
+                    classes += 'node-composite';
+                    el.textContent = node.value;
+                    el.addEventListener('click', () => {
+                        speak(`El ${node.value} es un número compuesto.`);
+                    });
+                }
+
+                el.className = classes;
+                nodesLayer.appendChild(el);
+            });
+        }
+
+        function updatePalette() {
+            const container = document.getElementById('chipsContainer');
+            container.innerHTML = '';
+
+            const emptyNodes = nodes.filter(n => n.value === null);
+            if (emptyNodes.length === 0) return;
+
+            const neededValues = new Set();
+
+            if (isPrimesMode) {
+                const rootVal = getActiveLevels()[getCurrentIndex()].root;
+                neededValues.add(1);
+                neededValues.add(rootVal);
+                const primeDistractors = [2, 3, 4, 5, 7];
+                for (let d of primeDistractors) {
+                    if (neededValues.size < 5 && !neededValues.has(d)) {
+                        neededValues.add(d);
+                    }
+                }
+            } else {
+                emptyNodes.forEach(emptyNode => {
+                    const parent = nodes.find(p => p.id === emptyNode.parentId);
+                    const sibling = nodes.find(s => s.parentId === parent.id && s.id !== emptyNode.id);
+
+                    if (sibling && sibling.value !== null) {
+                        neededValues.add(parent.value / sibling.value);
+                    } else {
+                        getProperDivisors(parent.value).forEach(d => neededValues.add(d));
+                    }
+                });
+
+                const distractors = [2, 3, 5, 7];
+                for (let d of distractors) {
+                    if (neededValues.size < 5 && !neededValues.has(d)) {
+                        neededValues.add(d);
+                    }
+                }
+            }
+
+            const sortedChips = Array.from(neededValues).sort((a, b) => a - b);
+
+            sortedChips.forEach(val => {
+                const chip = document.createElement('div');
+                let chipClass = 'draggable-chip w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center font-title font-bold text-xl ';
+                if (selectedChipValue === val) {
+                    chipClass += 'selected-chip';
+                }
+                chip.className = chipClass;
+                chip.textContent = val;
+                chip.dataset.value = val;
+
+                // 1. Soporte para toque / clic en la ficha (seleccionar o usar)
+                chip.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    onChipClicked(val, chip);
+                });
+
+                // 2. Soporte para arrastrar (Pointer down)
+                chip.addEventListener('pointerdown', (e) => startDrag(e, val, chip));
+                container.appendChild(chip);
+            });
+        }
+
+        /**
+         * INTERACCIÓN POR CLIC / TOQUE DE FICHA
+         */
+        function onChipClicked(val, chipEl) {
+            initAudio();
+            playSound('pickup');
+
+            if (selectedChipValue === val) {
+                // Deseleccionar si se vuelve a pulsar
+                selectedChipValue = null;
+                speak("Ficha deseleccionada");
+                document.getElementById('paletteInstruction').textContent = "Arrastra o pulsa un factor:";
+            } else {
+                selectedChipValue = val;
+                speak(`Has seleccionado el ${val}. Ahora pulsa sobre un círculo vacío.`);
+                document.getElementById('paletteInstruction').innerHTML = `Ficha <span class="text-[#E76F51] font-extrabold">${val}</span> seleccionada. ¡Pulsa un círculo vacío!`;
+            }
+            updatePalette();
+            updateLayoutAndRender();
+        }
+
+        /**
+         * SISTEMA DE ARRASTRE TÁCTIL Y TRAYECTORIAS
+         */
+        function startDrag(e, value, sourceEl) {
+            // Si el usuario hace un toque rápido sin arrastrar, el evento click ya lo maneja.
+            // Aquí iniciamos el arrastre fluido:
+            initAudio();
+            playSound('pickup');
+
+            const rect = sourceEl.getBoundingClientRect();
+            const startX = rect.left + rect.width / 2;
+            const startY = rect.top + rect.height / 2;
+
+            const clone = document.createElement('div');
+            clone.className = 'dragging-clone w-14 h-14 rounded-full flex items-center justify-center font-title font-bold text-2xl';
+            clone.textContent = value;
+            clone.style.left = `${e.clientX}px`;
+            clone.style.top = `${e.clientY}px`;
+            document.body.appendChild(clone);
+
+            activeDrag = {
+                value,
+                clone,
+                startX,
+                startY,
+                currentX: e.clientX,
+                currentY: e.clientY
+            };
+
+            trajectoryPoints = [{ x: startX, y: startY, alpha: 1 }];
+
+            window.addEventListener('pointermove', onDragMove);
+            window.addEventListener('pointerup', onDragEnd);
+            window.addEventListener('pointercancel', onDragEnd);
+        }
+
+        function onDragMove(e) {
+            if (!activeDrag) return;
+            activeDrag.currentX = e.clientX;
+            activeDrag.currentY = e.clientY;
+
+            activeDrag.clone.style.left = `${e.clientX}px`;
+            activeDrag.clone.style.top = `${e.clientY}px`;
+
+            trajectoryPoints.push({ x: e.clientX, y: e.clientY, alpha: 1 });
+            if (trajectoryPoints.length > 28) {
+                trajectoryPoints.shift();
+            }
+
+            highlightClosestTarget(e.clientX, e.clientY);
+        }
+
+        function highlightClosestTarget(x, y) {
+            const targets = document.querySelectorAll('.drop-target');
+            targets.forEach(t => t.classList.remove('highlight'));
+
+            const closest = findTargetUnderPoint(x, y);
+            if (closest) {
+                closest.el.classList.add('highlight');
+            }
+        }
+
+        function findTargetUnderPoint(x, y) {
+            const targets = document.querySelectorAll('.drop-target');
+            let best = null;
+            let minDist = 62;
+
+            targets.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const dist = Math.hypot(x - cx, y - cy);
+                if (dist < minDist) {
+                    minDist = dist;
+                    best = { el, nodeId: parseInt(el.dataset.nodeId), cx, cy };
+                }
+            });
+            return best;
+        }
+
+        function onDragEnd(e) {
+            if (!activeDrag) return;
+
+            window.removeEventListener('pointermove', onDragMove);
+            window.removeEventListener('pointerup', onDragEnd);
+            window.removeEventListener('pointercancel', onDragEnd);
+
+            const target = findTargetUnderPoint(activeDrag.currentX, activeDrag.currentY);
+            let accepted = false;
+
+            if (target) {
+                accepted = attemptPlacement(target.nodeId, activeDrag.value, target.el);
+            }
+
+            if (!accepted) {
+                ghostAnimations.push({
+                    fromX: activeDrag.currentX,
+                    fromY: activeDrag.currentY,
+                    toX: activeDrag.startX,
+                    toY: activeDrag.startY,
+                    value: activeDrag.value,
+                    progress: 0
+                });
+            }
+
+            activeDrag.clone.remove();
+            activeDrag = null;
+            document.querySelectorAll('.drop-target').forEach(t => t.classList.remove('highlight'));
+        }
+
+        /**
+         * VALIDACIÓN Y COLOCACIÓN DE FACTORES
+         */
+        function attemptPlacement(nodeId, droppedValue, targetElOverride = null) {
+            const node = nodes.find(n => n.id === nodeId);
+            if (!node || node.value !== null) return false;
+
+            const targetEl = targetElOverride || document.querySelector(`.drop-target[data-node-id="${nodeId}"]`);
+            const parent = nodes.find(p => p.id === node.parentId);
+            const sibling = nodes.find(s => s.parentId === parent.id && s.id !== node.id);
+
+            let isValid = false;
+            let errorMessage = "";
+
+            if (isPrimesMode) {
+                if (sibling && sibling.value !== null) {
+                    if (droppedValue * sibling.value === parent.value) {
+                        isValid = true;
+                    } else {
+                        errorMessage = `${droppedValue} × ${sibling.value} no da ${parent.value}. Un primo solo se divide por sí mismo (${parent.value}) y por 1.`;
+                    }
+                } else {
+                    if (droppedValue === parent.value || droppedValue === 1) {
+                        isValid = true;
+                    } else {
+                        errorMessage = `El ${parent.value} es primo y no se puede dividir entre ${droppedValue}. Solo es divisible por ${parent.value} y por 1.`;
+                    }
+                }
+            } else {
+                if (sibling && sibling.value !== null) {
+                    if (droppedValue * sibling.value === parent.value) {
+                        isValid = true;
+                    } else {
+                        errorMessage = `${droppedValue} por ${sibling.value} es ${droppedValue * sibling.value}, no ${parent.value}.`;
+                    }
+                } else {
+                    if (parent.value % droppedValue === 0 && droppedValue > 1 && droppedValue < parent.value) {
+                        isValid = true;
+                    } else {
+                        errorMessage = `El ${droppedValue} no divide exactamente al ${parent.value}.`;
+                    }
+                }
+            }
+
+            if (!isValid) {
+                playSound('error');
+                if (targetEl) {
+                    targetEl.classList.add('shake-error');
+                    setTimeout(() => targetEl.classList.remove('shake-error'), 450);
+                }
+                setInstruction(`<span class="text-[#E76F51]">¡Ups!</span> ${errorMessage}`);
+                speak(errorMessage);
+                return false;
+            }
+
+            // Éxito
+            node.value = droppedValue;
+            node.isOne = (droppedValue === 1);
+            node.isPrime = isPrime(droppedValue);
+            selectedChipValue = null;
+            document.getElementById('paletteInstruction').textContent = "Arrastra o pulsa un factor:";
+
+            if (isPrimesMode) {
+                playSound('primeFound');
+            } else if (node.isPrime) {
+                playSound('primeFound');
+            } else {
+                playSound('dropOk');
+                spawnChildrenForNode(node);
+            }
+
+            updateLayoutAndRender();
+            updateVerticalLadder();
+            updatePalette();
+            checkTreeCompletion();
+            return true;
+        }
+
+        function checkTreeCompletion() {
+            const emptyNodes = nodes.filter(n => n.value === null);
+            const unexpandedComposites = isPrimesMode ? [] : nodes.filter(n => n.value !== null && !n.isPrime && !n.isOne && !n.expanded);
+
+            if (emptyNodes.length === 0 && unexpandedComposites.length === 0) {
+                const rootVal = getActiveLevels()[getCurrentIndex()].root;
+
+                if (isPrimesMode) {
+                    const equationStr = `${rootVal} = ${rootVal} × 1`;
+                    document.getElementById('equationText').textContent = equationStr;
+                    document.getElementById('equationCard').classList.remove('hidden');
+                    document.getElementById('paletteFooter').classList.add('hidden');
+                    setInstruction(`¡Correcto! El <b>${rootVal}</b> es un <b>número primo</b> porque solo tiene dos divisores: <b>${rootVal}</b> y <b>1</b>.`);
+
+                    playSound('win');
+                    launchConfetti();
+                    speak(`¡Muy bien! El ${rootVal} es un número primo porque solo es divisible por sí mismo y por el uno.`);
+                    return;
+                }
+
+                const primes = nodes
+                    .filter(n => n.isPrime)
+                    .map(n => n.value)
+                    .sort((a, b) => b - a);
+
+                const equationStr = `${rootVal} = ${primes.join(' × ')}`;
+
+                document.getElementById('equationText').textContent = equationStr;
+                document.getElementById('equationCard').classList.remove('hidden');
+                document.getElementById('paletteFooter').classList.add('hidden');
+                setInstruction(`¡Excelente! Todos los extremos son <b>números primos</b>.`);
+
+                playSound('win');
+                launchConfetti();
+                speak(`¡Muy bien! Has completado el árbol. ${rootVal} es igual a ${primes.join(' por ')}.`);
+            } else {
+                const nextEmpty = emptyNodes[0];
+                if (nextEmpty) {
+                    const parent = nodes.find(p => p.id === nextEmpty.parentId);
+                    const sibling = nodes.find(s => s.parentId === parent.id && s.id !== nextEmpty.id);
+                    if (isPrimesMode) {
+                        if (sibling && sibling.value !== null) {
+                            const missing = parent.value / sibling.value;
+                            setInstruction(`¡Bien! Ahora coloca el otro divisor de <span class="text-[#E76F51] font-extrabold">${parent.value}</span> (el <b>${missing}</b>).`);
+                        } else {
+                            setInstruction(`Recuerda: el <span class="text-[#E76F51] font-extrabold">${parent.value}</span> solo es divisible por <b>sí mismo</b> y por <b>1</b>.`);
+                        }
+                    } else if (sibling && sibling.value !== null) {
+                        setInstruction(`¿Qué número × <span class="text-[#E76F51] font-extrabold">${sibling.value}</span> = <span class="text-[#6B8E78] font-extrabold">${parent.value}</span>?`);
+                    } else {
+                        setInstruction(`Ahora descompón el <span class="text-[#6B8E78] font-extrabold">${parent.value}</span> en dos factores.`);
+                    }
+                }
+            }
+        }
+
+        function giveHint() {
+            const emptyNode = nodes.find(n => n.value === null);
+            if (!emptyNode) return;
+
+            const parent = nodes.find(p => p.id === emptyNode.parentId);
+            const sibling = nodes.find(s => s.parentId === parent.id && s.id !== emptyNode.id);
+
+            let suggestedValue;
+            if (isPrimesMode) {
+                if (sibling && sibling.value !== null) {
+                    suggestedValue = parent.value / sibling.value;
+                } else {
+                    suggestedValue = parent.value;
+                }
+            } else if (sibling && sibling.value !== null) {
+                suggestedValue = parent.value / sibling.value;
+            } else {
+                const divs = getProperDivisors(parent.value);
+                suggestedValue = divs[0];
+            }
+
+            const chipEl = Array.from(document.querySelectorAll('.draggable-chip')).find(c => parseInt(c.dataset.value) === suggestedValue);
+            const targetEl = document.querySelector(`.drop-target[data-node-id="${emptyNode.id}"]`);
+
+            if (chipEl && targetEl) {
+                const cRect = chipEl.getBoundingClientRect();
+                const tRect = targetEl.getBoundingClientRect();
+
+                ghostAnimations.push({
+                    fromX: cRect.left + cRect.width / 2,
+                    fromY: cRect.top + cRect.height / 2,
+                    toX: tRect.left + tRect.width / 2,
+                    toY: tRect.top + tRect.height / 2,
+                    value: suggestedValue,
+                    progress: 0,
+                    isHint: true
+                });
+            }
+
+            setInstruction(`💡 Pista: Usa el número <span class="text-[#E76F51] font-extrabold">${suggestedValue}</span>.`);
+            speak(`Prueba con el ${suggestedValue}.`);
+        }
+
+        function nextLevel() {
+            loadLevel(getCurrentIndex() + 1);
+        }
+
+        function openTutorialModal() {
+            document.getElementById('tutorialModal').classList.remove('hidden');
+            speak("Ejemplo de árbol de factores primos.");
+        }
+
+        function closeTutorialModal() {
+            document.getElementById('tutorialModal').classList.add('hidden');
+            speakCurrentInstruction();
+        }
+
+        function buildBlankTreeSVG(rootNumber, factorsCount) {
+            const levels = factorsCount - 1;
+            const svgHeight = 55 + levels * 42;
+            let svgContent = `<svg viewBox="0 0 220 ${svgHeight}" style="width:100%; max-width:210px; height:auto; display:block; margin:0 auto;">`;
+            
+            let curX = 125;
+            let curY = 24;
+
+            for (let i = 0; i < levels; i++) {
+                const leftX = curX - 30;
+                const rightX = curX + 32;
+                const nextY = curY + 40;
+
+                svgContent += `<line x1="${curX}" y1="${curY}" x2="${leftX}" y2="${nextY}" stroke="#444" stroke-width="1.8"/>`;
+                svgContent += `<line x1="${curX}" y1="${curY}" x2="${rightX}" y2="${nextY}" stroke="#444" stroke-width="1.8"/>`;
+
+                if (i === 0) {
+                    svgContent += `<circle cx="${curX}" cy="${curY}" r="15" fill="#FFFFFF" stroke="#222" stroke-width="2"/>`;
+                    svgContent += `<text x="${curX}" y="${curY + 5}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="bold" font-size="14" fill="#111">${rootNumber}</text>`;
+                } else {
+                    svgContent += `<circle cx="${curX}" cy="${curY}" r="14" fill="#FFFFFF" stroke="#222" stroke-width="1.8"/>`;
+                }
+
+                svgContent += `<circle cx="${rightX}" cy="${nextY}" r="14" fill="#FFFFFF" stroke="#222" stroke-width="1.8"/>`;
+
+                if (i === levels - 1) {
+                    svgContent += `<circle cx="${leftX}" cy="${nextY}" r="14" fill="#FFFFFF" stroke="#222" stroke-width="1.8"/>`;
+                }
+
+                curX = leftX;
+                curY = nextY;
+            }
+
+            svgContent += `</svg>`;
+            return svgContent;
+        }
+
+        function exportWorksheetPDF() {
+            speak("Preparando la ficha en PDF.");
+            const worksheet = document.getElementById('printWorksheet');
+            const exercises = [LEVELS[0], LEVELS[3], LEVELS[5], LEVELS[6], LEVELS[7], LEVELS[9]];
+
+            const cardsHtml = exercises.map((ex, idx) => `
+                <div class="print-card" style="border: 2px solid #CCC; border-radius: 16px; padding: 12px; text-align: center; background: #FFF;">
+                    <div style="font-size: 11px; font-weight: bold; color: #666; margin-bottom: 4px;">
+                        Ejercicio ${idx + 1} • (${ex.factorsCount} factores)
+                    </div>
+                    ${buildBlankTreeSVG(ex.root, ex.factorsCount)}
+                    <div style="margin-top: 10px; font-family: 'Fredoka', sans-serif; font-size: 16px; font-weight: bold; color: #222; border-bottom: 2px solid #333; display: inline-block; padding: 0 12px 2px 12px;">
+                        ${ex.root} = ______________________
+                    </div>
+                </div>
+            `).join('');
+
+            worksheet.innerHTML = `
+                <div style="font-family: 'Nunito', sans-serif; max-width: 780px; margin: 0 auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #6B8E78; padding-bottom: 8px; margin-bottom: 14px;">
+                        <div>
+                            <h1 style="font-family: 'Fredoka', sans-serif; font-size: 24px; margin: 0; color: #3D405B;">🌳 ÁRBOL DE FACTORES PRIMOS</h1>
+                            <p style="margin: 2px 0 0 0; font-size: 12px; color: #555;">Descompón los números en sus factores primos.</p>
+                        </div>
+                        <div style="text-align: right; font-size: 12px; color: #444;">
+                            <div>Nombre: ______________________</div>
+                            <div style="margin-top: 6px;">Fecha: ____ / ____ / ______</div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;">
+                        ${cardsHtml}
+                    </div>
+                </div>
+            `;
+
+            setTimeout(() => { window.print(); }, 250);
+        }
+
+        function launchConfetti() {
+            const colors = ['#6B8E78', '#F4A261', '#E9C46A', '#E76F51', '#A8DADC'];
+            for (let i = 0; i < 32; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti-piece';
+                conf.style.backgroundColor = colors[i % colors.length];
+                conf.style.left = `${Math.random() * 100}vw`;
+                conf.style.top = `-15px`;
+                document.body.appendChild(conf);
+
+                const duration = 1200 + Math.random() * 1000;
+                const drift = (Math.random() - 0.5) * 120;
+
+                conf.animate([
+                    { transform: `translate(0, 0) scale(1)`, opacity: 1 },
+                    { transform: `translate(${drift}px, 85vh) scale(0.5)`, opacity: 0 }
+                ], {
+                    duration: duration,
+                    easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
+                }).onfinish = () => conf.remove();
+            }
+        }
+
+        function resizeCanvas() {
+            trajCanvas.width = window.innerWidth;
+            trajCanvas.height = window.innerHeight;
+        }
+
+        function animateTrajectories() {
+            trajCtx.clearRect(0, 0, trajCanvas.width, trajCanvas.height);
+
+            if (trajectoryPoints.length > 1) {
+                for (let i = 1; i < trajectoryPoints.length; i++) {
+                    const p0 = trajectoryPoints[i - 1];
+                    const p1 = trajectoryPoints[i];
+                    const ratio = i / trajectoryPoints.length;
+
+                    trajCtx.beginPath();
+                    trajCtx.moveTo(p0.x, p0.y);
+                    trajCtx.lineTo(p1.x, p1.y);
+                    trajCtx.strokeStyle = `rgba(244, 162, 97, ${ratio * 0.55})`;
+                    trajCtx.lineWidth = ratio * 12;
+                    trajCtx.lineCap = 'round';
+                    trajCtx.stroke();
+                }
+            }
+
+            if (!activeDrag && trajectoryPoints.length > 0) {
+                trajectoryPoints.shift();
+            }
+
+            for (let i = ghostAnimations.length - 1; i >= 0; i--) {
+                const anim = ghostAnimations[i];
+                anim.progress += anim.isHint ? 0.022 : 0.055;
+
+                if (anim.progress >= 1) {
+                    ghostAnimations.splice(i, 1);
+                    continue;
+                }
+
+                const ctrlX = (anim.fromX + anim.toX) / 2 - 35;
+                const ctrlY = (anim.fromY + anim.toY) / 2 - 20;
+
+                trajCtx.save();
+                trajCtx.beginPath();
+                trajCtx.moveTo(anim.fromX, anim.fromY);
+                trajCtx.quadraticCurveTo(ctrlX, ctrlY, anim.toX, anim.toY);
+                trajCtx.setLineDash([6, 6]);
+                trajCtx.strokeStyle = anim.isHint ? 'rgba(107, 142, 120, 0.65)' : 'rgba(231, 111, 81, 0.45)';
+                trajCtx.lineWidth = 3;
+                trajCtx.stroke();
+                trajCtx.restore();
+
+                const t = 1 - Math.pow(1 - anim.progress, 3);
+                const curX = (1 - t) * (1 - t) * anim.fromX + 2 * (1 - t) * t * ctrlX + t * t * anim.toX;
+                const curY = (1 - t) * (1 - t) * anim.fromY + 2 * (1 - t) * t * ctrlY + t * t * anim.toY;
+
+                trajCtx.save();
+                trajCtx.beginPath();
+                trajCtx.arc(curX, curY, 20, 0, Math.PI * 2);
+                trajCtx.fillStyle = anim.isHint ? '#6B8E78' : '#F4A261';
+                trajCtx.fill();
+                trajCtx.lineWidth = 2.5;
+                trajCtx.strokeStyle = '#FFFFFF';
+                trajCtx.stroke();
+
+                trajCtx.fillStyle = '#FFFFFF';
+                trajCtx.font = 'bold 16px Fredoka, sans-serif';
+                trajCtx.textAlign = 'center';
+                trajCtx.textBaseline = 'middle';
+                trajCtx.fillText(anim.value, curX, curY);
+                trajCtx.restore();
+            }
+
+            requestAnimationFrame(animateTrajectories);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            updateLayoutAndRender();
+        });
+
+        window.onload = function () {
+            resizeCanvas();
+            animateTrajectories();
+            loadLevel(0);
+        };
+    </script>
+</body>
+</html>

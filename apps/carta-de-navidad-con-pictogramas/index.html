@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Carta de Navidad con Pictogramas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Playwrite+ES:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --ink:#263238; --muted:#546e7a; --card:#ffffff;
+  --red:#c62828; --red-bg:#fdecea; --green:#2e7d32; --green-bg:#e3f4df;
+  --gold:#ef6c00; --gold-bg:#fff3e0; --blue-bg:#e3f2fd;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light}
+body{
+  margin:0;color:var(--ink);
+  font-family:"Nunito",system-ui,sans-serif;font-weight:700;
+  background:linear-gradient(180deg,#fdf3e3 0%,#eaf6e3 55%,#e3f2fd 100%);
+  background-color:#fdf3e3;min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+body.playwrite{font-family:"Playwrite ES","Nunito",cursive;line-height:1.5;font-weight:600}
+h1,h2,h3,.fredoka{font-family:"Fredoka","Nunito",sans-serif}
+body.playwrite h1,body.playwrite h2,body.playwrite h3,body.playwrite .fredoka{font-family:"Playwrite ES",cursive;line-height:1.4}
+button{font-family:inherit;cursor:pointer;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:14px 16px 40px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.iconbtn{
+  width:52px;height:52px;border-radius:16px;border:3px solid #cfd8dc;background:#fff;
+  font-size:25px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 0 #cfd8dc;flex:0 0 auto;
+}
+.iconbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #cfd8dc}
+.langbox{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid #cfd8dc;border-radius:16px;padding:5px 8px 5px 14px;font-size:17px;box-shadow:0 3px 0 #cfd8dc}
+.langbox select{font-family:inherit;font-weight:800;font-size:17px;border:none;background:var(--blue-bg);border-radius:11px;padding:9px 10px;color:var(--ink);min-height:44px}
+body.playwrite .langbox{font-size:18px}
+body.playwrite .langbox select{font-size:17px;padding:10px}
+.hero{text-align:center;margin:8px 0 4px}
+.hero h1{font-size:clamp(34px,6.4vw,56px);margin:0 0 6px;color:var(--red);line-height:1.15}
+body.playwrite .hero h1{font-size:clamp(30px,5.6vw,48px);line-height:1.4;margin-bottom:10px}
+.mission{font-size:clamp(18px,3.2vw,23px);color:#37474f;margin:0 auto 14px;max-width:720px;line-height:1.4}
+body.playwrite .mission{font-size:clamp(18px,3.2vw,23px);line-height:1.65;margin-bottom:18px}
+.how{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:20px}
+.how span{background:#fff;border:2px solid #ffe0b2;border-radius:999px;padding:8px 16px;font-size:16.5px}
+body.playwrite .how span{font-size:16.5px;padding:10px 17px;line-height:1.5}
+.panel{background:rgba(255,255,255,.82);border:3px solid #fff;border-radius:26px;padding:20px 20px 22px;margin-bottom:18px;box-shadow:0 8px 24px rgba(38,50,56,.08)}
+.panel h2{font-size:clamp(22px,4vw,29px);margin:0 0 16px;text-align:center;color:#37474f}
+body.playwrite .panel h2{font-size:clamp(21px,3.8vw,27px);line-height:1.5;margin-bottom:18px}
+.whorow{display:flex;flex-direction:row;gap:16px;justify-content:center}
+.whocard{
+  flex:1 1 0;max-width:340px;background:#fff;border:4px solid #cfd8dc;border-radius:24px;
+  padding:18px 10px 16px;text-align:center;transition:transform .15s,border-color .15s,background .15s;
+  box-shadow:0 5px 0 #cfd8dc;min-height:44px;
+}
+.whocard .pic{height:128px;display:flex;align-items:center;justify-content:center}
+.whocard .pic img{max-height:128px;max-width:90%;object-fit:contain}
+.whocard .pic .emo{font-size:96px;line-height:1}
+.whocard .wname{font-size:clamp(21px,4.4vw,29px);font-weight:900;margin-top:8px;line-height:1.25}
+body.playwrite .whocard .wname{font-size:clamp(20px,4vw,26px);line-height:1.5;margin-top:10px}
+.whocard.sel{border-color:var(--green);background:var(--green-bg);box-shadow:0 5px 0 var(--green)}
+.whocard:active{transform:scale(.97)}
+.namebox{text-align:center;margin-top:20px}
+.namebox label{display:block;font-size:19px;font-weight:900;margin-bottom:9px;color:#37474f}
+body.playwrite .namebox label{font-size:19px;line-height:1.5;margin-bottom:11px}
+.namebox input{
+  font-family:inherit;font-size:24px;font-weight:800;text-align:center;color:var(--ink);
+  border:3px solid #90caf9;border-radius:16px;padding:13px 16px;width:min(420px,92%);
+  background:#fff;outline:none;min-height:56px;
+}
+body.playwrite .namebox input{font-size:23px;padding:15px 16px;line-height:1.5}
+.namebox input:focus{border-color:var(--gold)}
+.startrow{text-align:center;margin-top:22px}
+.bigbtn{
+  border:none;border-radius:999px;padding:17px 44px;font-size:clamp(24px,5vw,32px);font-weight:900;
+  background:var(--green);color:#fff;box-shadow:0 6px 0 #1b5e20;min-height:64px;line-height:1.25;
+}
+body.playwrite .bigbtn{font-size:clamp(22px,4.6vw,29px);padding:19px 42px;line-height:1.5}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #1b5e20;animation:pulse .45s}
+.bigbtn:disabled{background:#b0bec5;box-shadow:0 6px 0 #78909c;cursor:default}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+/* build layout */
+.buildgrid{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+@media(min-width:920px){.buildgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+.steps{display:flex;justify-content:center;gap:8px;margin:4px 0 14px;flex-wrap:wrap}
+.steps span{background:#fff;border:2px solid #cfd8dc;border-radius:999px;padding:7px 14px;font-size:16px;font-weight:900;color:var(--muted)}
+body.playwrite .steps span{font-size:15.5px;padding:9px 15px;line-height:1.5}
+.steps span.on{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.steps span.done{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.promptrow{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:6px}
+.prompt{font-size:clamp(23px,4.6vw,32px);font-weight:900;text-align:center;line-height:1.3;color:#37474f}
+body.playwrite .prompt{font-size:clamp(21px,4.2vw,28px);line-height:1.6}
+.repeatbtn{width:54px;height:54px;border-radius:50%;border:3px solid #90caf9;background:var(--blue-bg);font-size:26px;flex:0 0 auto;box-shadow:0 3px 0 #90caf9}
+.repeatbtn:active{transform:scale(.94)}
+.hint{text-align:center;color:var(--muted);font-size:17px;margin:4px 0 16px;line-height:1.4}
+body.playwrite .hint{font-size:17px;line-height:1.6;margin-bottom:18px}
+.optrow{display:flex;flex-direction:row;flex-wrap:wrap;gap:14px;justify-content:center}
+.optcard{
+  background:#fff;border:4px solid #cfd8dc;border-radius:22px;padding:14px 8px 12px;text-align:center;
+  box-shadow:0 5px 0 #cfd8dc;transition:transform .15s,border-color .15s,background .15s;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;min-height:44px;
+}
+.optcard .pic{height:96px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.optcard .pic img{max-height:96px;max-width:92%;object-fit:contain;pointer-events:none}
+.optcard .pic .emo{font-size:72px;line-height:1}
+.optcard .oname{font-size:19px;font-weight:900;margin-top:7px;line-height:1.3;pointer-events:none;overflow-wrap:break-word}
+body.playwrite .optcard .oname{font-size:17.5px;line-height:1.55;margin-top:9px}
+.optcard.wide{flex:1 1 150px;max-width:230px}
+.optcard.wide .pic{height:118px}
+.optcard.wide .pic img{max-height:118px}
+.optcard.wide .pic .emo{font-size:88px}
+.optcard.wide .oname{font-size:21px}
+body.playwrite .optcard.wide .oname{font-size:19px}
+.optcard.gift{flex:1 1 128px;max-width:170px}
+.optcard.sel{border-color:var(--green);background:var(--green-bg);box-shadow:0 5px 0 var(--green)}
+.optcard:active{transform:scale(.96)}
+.optcard.dragging{opacity:.45}
+.dragghost{
+  position:fixed;z-index:90;pointer-events:none;width:110px;background:#fff;border:4px solid var(--gold);
+  border-radius:20px;padding:8px 4px 6px;text-align:center;box-shadow:0 14px 30px rgba(38,50,56,.3);
+  transform:translate(-50%,-60%) rotate(-3deg);
+}
+.dragghost .pic{height:72px;display:flex;align-items:center;justify-content:center}
+.dragghost .pic img{max-height:72px;max-width:92%;object-fit:contain}
+.dragghost .pic .emo{font-size:56px;line-height:1}
+.dragghost .oname{font-size:15px;font-weight:900;line-height:1.3}
+.navrow{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:20px;flex-wrap:wrap}
+.pillbtn{
+  border:3px solid #90caf9;background:#fff;border-radius:999px;padding:13px 28px;
+  font-size:20px;font-weight:900;box-shadow:0 4px 0 #90caf9;min-height:54px;line-height:1.3;
+}
+body.playwrite .pillbtn{font-size:19px;padding:15px 27px;line-height:1.55}
+.pillbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #90caf9}
+.pillbtn.primary{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 4px 0 #1b5e20}
+.pillbtn.primary:disabled{background:#b0bec5;border-color:#b0bec5;box-shadow:0 4px 0 #78909c}
+.feedback{text-align:center;font-size:24px;font-weight:900;min-height:36px;margin-top:14px;color:var(--green);line-height:1.35}
+body.playwrite .feedback{font-size:22px;line-height:1.6;min-height:42px}
+/* letter sheet */
+.letter{
+  position:relative;background:#fffdf7;border:3px solid #ffe0b2;border-radius:20px;
+  padding:26px 24px 24px;box-shadow:0 10px 28px rgba(38,50,56,.12);overflow:hidden;
+  transition:border-color .15s,box-shadow .15s;
+}
+.letter.dragover{border-color:var(--gold);box-shadow:0 0 0 5px #ffe0b2,0 10px 28px rgba(38,50,56,.15)}
+.letter .deco{position:absolute;font-size:26px;opacity:.9;pointer-events:none}
+.letter .flake{position:absolute;color:#bbdefb;font-size:22px;pointer-events:none}
+.letter h3{margin:0 0 4px;font-size:clamp(23px,4.6vw,30px);color:var(--red);line-height:1.3;padding-right:76px;padding-left:34px}
+body.playwrite .letter h3{font-size:clamp(21px,4.2vw,27px);line-height:1.55;margin-bottom:8px}
+.letter .who{position:absolute;top:14px;right:16px;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
+.letter .who img{max-width:64px;max-height:64px;object-fit:contain}
+.letter .who .emo{font-size:50px;line-height:1}
+.linelabel{font-size:clamp(19px,3.8vw,23px);font-weight:900;color:#37474f;margin:16px 0 8px;line-height:1.35}
+body.playwrite .linelabel{font-size:clamp(18px,3.5vw,21px);line-height:1.65;margin:18px 0 10px}
+.chips{display:flex;flex-direction:row;flex-wrap:wrap;gap:10px;min-height:64px;align-items:stretch}
+.chip{
+  background:var(--gold-bg);border:3px solid #ffcc80;border-radius:16px;padding:7px 10px 5px;
+  text-align:center;min-width:84px;position:relative;
+}
+.chip .pic{height:56px;display:flex;align-items:center;justify-content:center}
+.chip .pic img{max-height:56px;max-width:88px;object-fit:contain}
+.chip .pic .emo{font-size:44px;line-height:1}
+.chip .cname{font-size:15.5px;font-weight:900;line-height:1.3;margin-top:3px;overflow-wrap:break-word}
+body.playwrite .chip .cname{font-size:14.5px;line-height:1.55;margin-top:5px}
+.chip button.x{
+  position:absolute;top:-11px;right:-11px;width:30px;height:30px;border-radius:50%;
+  border:2px solid #fff;background:var(--red);color:#fff;font-size:15px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;padding:0;line-height:1;
+}
+.slot{
+  border:3px dashed #b0bec5;border-radius:16px;min-width:96px;min-height:92px;
+  display:flex;align-items:center;justify-content:center;color:#90a4ae;font-size:30px;background:#fafafa;padding:6px;
+}
+.bye{margin-top:20px;font-size:clamp(19px,3.8vw,23px);font-weight:900;color:#37474f;line-height:1.4}
+body.playwrite .bye{font-size:clamp(18px,3.5vw,21px);line-height:1.65;margin-top:22px}
+.sign{font-size:clamp(24px,5vw,32px);font-weight:900;color:var(--red);margin-top:4px;line-height:1.35;overflow-wrap:break-word}
+body.playwrite .sign{font-size:clamp(22px,4.6vw,29px);line-height:1.55;margin-top:6px}
+.sign .dots{color:#b0bec5;letter-spacing:3px}
+/* final */
+.finalwrap{max-width:680px;margin:0 auto}
+.celebrate{text-align:center;font-size:clamp(28px,6vw,40px);margin:6px 0 4px;color:var(--green);line-height:1.3}
+body.playwrite .celebrate{font-size:clamp(25px,5.4vw,35px);line-height:1.55}
+.finalmsg{text-align:center;font-size:20px;color:#37474f;margin:0 0 18px;line-height:1.45}
+body.playwrite .finalmsg{font-size:19px;line-height:1.7;margin-bottom:20px}
+.finalbtns{display:flex;flex-wrap:wrap;gap:13px;justify-content:center;margin-top:20px}
+.confetti{position:fixed;top:-20px;z-index:80;pointer-events:none;font-size:24px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(340deg);opacity:.15}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}.bigbtn:active{animation:none}}
+/* settings modal */
+.overlay{position:fixed;inset:0;background:rgba(38,50,56,.45);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:26px;padding:24px 22px;max-width:520px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal h2{margin:0 0 18px;font-size:27px;text-align:center;color:#37474f}
+body.playwrite .modal h2{font-size:25px;line-height:1.5;margin-bottom:20px}
+.setrow{margin-bottom:18px}
+.setlabel{font-size:17px;font-weight:900;color:var(--muted);margin-bottom:9px}
+body.playwrite .setlabel{font-size:16.5px;line-height:1.55;margin-bottom:11px}
+.seg{display:flex;flex-wrap:wrap;gap:9px}
+.seg button{
+  flex:1 1 auto;border:3px solid #cfd8dc;background:#fff;border-radius:15px;padding:12px 10px;
+  font-size:16.5px;font-weight:900;min-height:50px;line-height:1.35;
+}
+body.playwrite .seg button{font-size:15.5px;padding:14px 10px;line-height:1.55}
+.seg button.on{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.modal select{width:100%;font-family:inherit;font-size:18px;font-weight:800;padding:13px;border:3px solid #cfd8dc;border-radius:15px;background:#fff;color:var(--ink);min-height:54px}
+body.playwrite .modal select{font-size:17px;padding:15px 13px}
+.pdfbtn{
+  width:100%;border:none;border-radius:16px;padding:16px;font-size:21px;font-weight:900;
+  background:var(--red);color:#fff;box-shadow:0 5px 0 #7f0000;min-height:60px;line-height:1.35;
+}
+body.playwrite .pdfbtn{font-size:19px;padding:18px 16px;line-height:1.6}
+.pdfbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #7f0000}
+.pdfbtn:disabled{background:#b0bec5;box-shadow:0 5px 0 #78909c}
+.pdferr{color:var(--red);font-weight:900;text-align:center;margin-top:10px;font-size:16px;line-height:1.4;min-height:22px}
+.closebtn{display:block;margin:14px auto 0;border:3px solid #90caf9;background:var(--blue-bg);border-radius:999px;padding:12px 38px;font-size:19px;font-weight:900;min-height:52px;line-height:1.35}
+body.playwrite .closebtn{font-size:18px;padding:14px 37px;line-height:1.55}
+.hidden{display:none!important}
+@media(max-width:560px){
+  .wrap{padding:10px 10px 34px}
+  .panel{padding:16px 13px 18px}
+  .whocard .pic{height:104px}.whocard .pic img{max-height:104px}.whocard .pic .emo{font-size:78px}
+  .optcard.gift{flex-basis:calc(33.333% - 10px);max-width:none;padding:11px 4px 10px}
+  .optcard.gift .pic{height:74px}.optcard.gift .pic img{max-height:74px}.optcard.gift .pic .emo{font-size:56px}
+  .optcard.gift .oname{font-size:16px}
+  body.playwrite .optcard.gift .oname{font-size:14.5px}
+  .optcard.wide{flex-basis:calc(33.333% - 10px);max-width:none;padding:12px 4px 11px}
+  .optcard.wide .pic{height:84px}.optcard.wide .pic img{max-height:84px}.optcard.wide .pic .emo{font-size:64px}
+  .optcard.wide .oname{font-size:17px}
+  body.playwrite .optcard.wide .oname{font-size:15.5px}
+  .optrow[data-step="2"] .optcard.wide{flex-basis:calc(50% - 7px)}
+  .letter{padding:20px 16px 20px}
+  .chip{min-width:76px}
+  .langbox{padding-left:10px}
+}
+</style>
+</head>
+<body>
+<div aria-hidden="true" style="position:absolute;left:-9999px;top:0;font-family:'Playwrite ES',cursive"><span style="font-weight:400">Aa</span><span style="font-weight:600">Aa</span><span style="font-weight:700">Aa</span></div>
+<div class="wrap">
+  <div class="topbar">
+    <button class="iconbtn" id="settingsBtn" aria-label="Configuración">⚙️</button>
+    <div class="langbox"><span aria-hidden="true">🌍</span>
+      <select id="langSelectTop" aria-label="Idioma"></select>
+    </div>
+    <button class="iconbtn" id="fsBtn" aria-label="Pantalla completa">⛶</button>
+  </div>
+
+  <!-- START -->
+  <section id="screenStart">
+    <div class="hero">
+      <h1 id="appTitle">🎄 Carta de Navidad ✉️</h1>
+      <p class="mission" id="appMission"></p>
+      <div class="how" id="howRow"></div>
+    </div>
+    <div class="panel">
+      <h2 id="whoTitle"></h2>
+      <div class="whorow" id="whoRow"></div>
+      <div class="namebox">
+        <label for="nameInput" id="nameLabel"></label>
+        <input id="nameInput" type="text" maxlength="24" autocomplete="off">
+      </div>
+      <div class="startrow">
+        <button class="bigbtn" id="startBtn"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUILD -->
+  <section id="screenBuild" class="hidden">
+    <div class="steps" id="stepsRow"></div>
+    <div class="buildgrid">
+      <div class="panel">
+        <div class="promptrow">
+          <div class="prompt" id="promptText"></div>
+          <button class="repeatbtn" id="repeatBtn" aria-label="Escuchar">🔊</button>
+        </div>
+        <p class="hint" id="hintText"></p>
+        <div class="optrow" id="optRow"></div>
+        <div class="feedback" id="feedbackText" aria-live="polite"></div>
+        <div class="navrow">
+          <button class="pillbtn" id="backBtn"></button>
+          <button class="pillbtn primary" id="nextBtn"></button>
+        </div>
+      </div>
+      <div id="letterHostBuild"></div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section id="screenFinal" class="hidden">
+    <div class="finalwrap">
+      <h2 class="celebrate fredoka" id="doneTitle"></h2>
+      <p class="finalmsg" id="doneMsg"></p>
+      <div id="letterHostFinal"></div>
+      <div class="finalbtns">
+        <button class="pillbtn" id="listenBtn"></button>
+        <button class="pillbtn primary" id="pdfBtnFinal"></button>
+        <button class="pillbtn" id="changeBtn"></button>
+        <button class="pillbtn" id="againBtn"></button>
+      </div>
+      <div class="pdferr" id="pdfErrFinal"></div>
+    </div>
+  </section>
+</div>
+
+<!-- SETTINGS -->
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2 id="settingsTitle"></h2>
+    <div class="setrow">
+      <div class="setlabel" id="setLangLabel"></div>
+      <select id="langSelectModal"></select>
+    </div>
+    <div class="setrow">
+      <div class="setlabel" id="setTextLabel"></div>
+      <div class="seg" id="segText">
+        <button data-v="normal"></button>
+        <button data-v="upper"></button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div class="setlabel" id="setFontLabel"></div>
+      <div class="seg" id="segFont">
+        <button data-v="normal"></button>
+        <button data-v="playwrite"></button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div class="setlabel" id="setImgLabel"></div>
+      <div class="seg" id="segImg">
+        <button data-v="arasaac"></button>
+        <button data-v="emoji"></button>
+      </div>
+    </div>
+    <div class="setrow">
+      <button class="pdfbtn" id="pdfBtnModal"></button>
+      <div class="pdferr" id="pdfErrModal"></div>
+    </div>
+    <button class="closebtn" id="closeSettingsBtn"></button>
+  </div>
+</div>
+<script>
+"use strict";
+/* ============ DATA ============ */
+var LANGS=[
+ {code:"es",name:"Castellano",voice:"es-ES"},
+ {code:"gl",name:"Galego",voice:"gl-ES"},
+ {code:"en",name:"English",voice:"en-GB"},
+ {code:"ca",name:"Català",voice:"ca-ES"},
+ {code:"eu",name:"Euskara",voice:"eu-ES"},
+ {code:"pt",name:"Português",voice:"pt-PT"},
+ {code:"fr",name:"Français",voice:"fr-FR"}
+];
+/* ARASAAC ids verified visually 2026-12-14 (searched in Spanish, verbs in infinitive).
+   "regular" uses 37183 «estoy regular» because the first hit for «regular» is a thermostat. */
+var WHO=[
+ {id:"papa",pic:25298,emo:"🎅"},
+ {id:"reyes",pic:26390,emo:"👑"}
+];
+var BEHAVIOR=[
+ {id:"muybien",pic:11599,emo:"🌟"},
+ {id:"bien",pic:5397,emo:"👍"},
+ {id:"regular",pic:37183,emo:"😐"}
+];
+var GIFTS=[
+ {id:"pelota",pic:3241,emo:"🏐"},
+ {id:"muneca",pic:26238,emo:"🪆"},
+ {id:"coche",pic:2339,emo:"🚗"},
+ {id:"libro",pic:25191,emo:"📕"},
+ {id:"bicicleta",pic:6935,emo:"🚲"},
+ {id:"puzle",pic:2540,emo:"🧩"},
+ {id:"peluche",pic:4945,emo:"🧸"},
+ {id:"patinete",pic:2508,emo:"🛴"},
+ {id:"balon",pic:2269,emo:"⚽"},
+ {id:"cuento",pic:2364,emo:"📖"},
+ {id:"juego",pic:9810,emo:"🎲"},
+ {id:"patines",pic:2506,emo:"🛼"}
+];
+var WISHES=[
+ {id:"salud",pic:14264,emo:"❤️"},
+ {id:"paz",pic:8182,emo:"🕊️"},
+ {id:"familia",pic:38351,emo:"👨‍👩‍👧"},
+ {id:"amigos",pic:25790,emo:"👫"}
+];
+var T={
+es:{title:"🎄 Carta de Navidad ✉️",mission:"Escribe tu carta con pictogramas para Papá Noel o para los Reyes Magos.",
+ how:["👆 Toca o arrastra","🔊 Escucha","🎁 Elige tus regalos","📄 Descarga tu carta"],
+ whoTitle:"¿Para quién es tu carta?",nameLabel:"✏️ Tu nombre (si quieres)",namePh:"Escribe tu nombre",
+ start:"▶️ ¡Empezar mi carta!",
+ steps:["😊 Cómo me porté","🎁 Regalos","💖 Un deseo"],
+ qBehavior:"Este año me he portado…",qGifts:"Quiero pedir…",qWish:"También quiero…",
+ hintBehavior:"Toca una tarjeta o arrástrala a tu carta 👇",
+ hintGifts:"Elige 1, 2 o 3 regalos. Toca o arrastra a tu carta 👇",
+ hintWish:"Elige un deseo bonito 👇",
+ back:"⬅️ Atrás",next:"Siguiente ➡️",finish:"🎉 Terminar mi carta",
+ praise:["¡Muy bien!","¡Genial!","¡Qué bonito!"],
+ doneTitle:"🎉 ¡Tu carta está lista! 🎄",doneMsg:"Escúchala, descárgala en PDF y entrégala con una sonrisa 😊",
+ listen:"🔊 Escuchar mi carta",pdf:"📄 Descargar PDF",change:"✏️ Cambiar elecciones",again:"✨ Otra carta",
+ settings:"⚙️ Configuración",setLang:"🌍 Idioma",setText:"🔤 Texto",textNormal:"Normal",textUpper:"MAYÚSCULAS",
+ setFont:"✍️ Tipografía",fontNormal:"Actual",fontPlay:"Playwrite",setImg:"🖼️ Imágenes",
+ imgArasaac:"Pictogramas ARASAAC",imgEmoji:"Emoji",close:"Cerrar ✔️",
+ pdfErr:"No se pudo crear el PDF. Inténtalo otra vez 🙏",pdfBusy:"Creando tu carta… ⏳",
+ dear:{papa:"Querido Papá Noel:",reyes:"Queridos Reyes Magos:"},
+ whoName:{papa:"Papá Noel",reyes:"Reyes Magos"},
+ lineBehavior:"Este año me he portado…",lineGifts:"Quiero pedir…",lineWish:"También quiero…",
+ bye:"¡Feliz Navidad! 🎄 Un abrazo,",and:"y",
+ behavior:{muybien:"muy bien",bien:"bien",regular:"regular"},
+ gifts:{pelota:"pelota",muneca:"muñeca",coche:"coche",libro:"libro",bicicleta:"bicicleta",puzle:"puzle",peluche:"peluche",patinete:"patinete",balon:"balón",cuento:"cuento",juego:"juego de mesa",patines:"patines"},
+ wishes:{salud:"salud",paz:"paz",familia:"estar con mi familia",amigos:"jugar con mis amigos"},
+ speakBehavior:"Este año me he portado ",speakGifts:"Quiero pedir: ",speakWish:"También quiero ",
+ speakBye:"¡Feliz Navidad! Un abrazo",pdfTitle:"Mi carta de Navidad"},
+gl:{title:"🎄 Carta de Nadal ✉️",mission:"Escribe a túa carta con pictogramas para Papá Noel ou para os Reis Magos.",
+ how:["👆 Toca ou arrastra","🔊 Escoita","🎁 Elixe os teus agasallos","📄 Descarga a túa carta"],
+ whoTitle:"Para quen é a túa carta?",nameLabel:"✏️ O teu nome (se queres)",namePh:"Escribe o teu nome",
+ start:"▶️ Comezar a miña carta!",
+ steps:["😊 Como me portei","🎁 Agasallos","💖 Un desexo"],
+ qBehavior:"Este ano porteime…",qGifts:"Quero pedir…",qWish:"Tamén quero…",
+ hintBehavior:"Toca unha tarxeta ou arrástraa á túa carta 👇",
+ hintGifts:"Elixe 1, 2 ou 3 agasallos. Toca ou arrastra á túa carta 👇",
+ hintWish:"Elixe un desexo bonito 👇",
+ back:"⬅️ Atrás",next:"Seguinte ➡️",finish:"🎉 Rematar a miña carta",
+ praise:["Parabéns!","Que bonito!","Moi ben feito!"],
+ doneTitle:"🎉 A túa carta está lista! 🎄",doneMsg:"Escoitaa, descárgaa en PDF e entrégaa cun sorriso 😊",
+ listen:"🔊 Escoitar a miña carta",pdf:"📄 Descargar PDF",change:"✏️ Cambiar eleccións",again:"✨ Outra carta",
+ settings:"⚙️ Configuración",setLang:"🌍 Idioma",setText:"🔤 Texto",textNormal:"Normal",textUpper:"MAIÚSCULAS",
+ setFont:"✍️ Tipografía",fontNormal:"Actual",fontPlay:"Playwrite",setImg:"🖼️ Imaxes",
+ imgArasaac:"Pictogramas ARASAAC",imgEmoji:"Emoji",close:"Pechar ✔️",
+ pdfErr:"Non se puido crear o PDF. Inténtao outra vez 🙏",pdfBusy:"Creando a túa carta… ⏳",
+ dear:{papa:"Querido Papá Noel:",reyes:"Queridos Reis Magos:"},
+ whoName:{papa:"Papá Noel",reyes:"Reis Magos"},
+ lineBehavior:"Este ano porteime…",lineGifts:"Quero pedir…",lineWish:"Tamén quero…",
+ bye:"Bo Nadal! 🎄 Unha aperta,",and:"e",
+ behavior:{muybien:"moi ben",bien:"ben",regular:"regular"},
+ gifts:{pelota:"pelota",muneca:"boneca",coche:"coche",libro:"libro",bicicleta:"bicicleta",puzle:"crebacabezas",peluche:"peluche",patinete:"patinete",balon:"balón",cuento:"conto",juego:"xogo de mesa",patines:"patíns"},
+ wishes:{salud:"saúde",paz:"paz",familia:"estar coa miña familia",amigos:"xogar cos meus amigos"},
+ speakBehavior:"Este ano porteime ",speakGifts:"Quero pedir: ",speakWish:"Tamén quero ",
+ speakBye:"Bo Nadal! Unha aperta",pdfTitle:"A miña carta de Nadal"},
+en:{title:"🎄 Christmas Letter ✉️",mission:"Write your letter with pictograms for Father Christmas or the Three Kings.",
+ how:["👆 Tap or drag","🔊 Listen","🎁 Choose your presents","📄 Download your letter"],
+ whoTitle:"Who is your letter for?",nameLabel:"✏️ Your name (if you like)",namePh:"Write your name",
+ start:"▶️ Start my letter!",
+ steps:["😊 How I behaved","🎁 Presents","💖 A wish"],
+ qBehavior:"This year I have been…",qGifts:"I would like…",qWish:"I also wish for…",
+ hintBehavior:"Tap a card or drag it to your letter 👇",
+ hintGifts:"Choose 1, 2 or 3 presents. Tap or drag to your letter 👇",
+ hintWish:"Choose a lovely wish 👇",
+ back:"⬅️ Back",next:"Next ➡️",finish:"🎉 Finish my letter",
+ praise:["Well done!","Great!","How lovely!"],
+ doneTitle:"🎉 Your letter is ready! 🎄",doneMsg:"Listen to it, download the PDF and give it with a smile 😊",
+ listen:"🔊 Listen to my letter",pdf:"📄 Download PDF",change:"✏️ Change my choices",again:"✨ Another letter",
+ settings:"⚙️ Settings",setLang:"🌍 Language",setText:"🔤 Text",textNormal:"Normal",textUpper:"UPPERCASE",
+ setFont:"✍️ Font",fontNormal:"Current",fontPlay:"Playwrite",setImg:"🖼️ Pictures",
+ imgArasaac:"ARASAAC pictograms",imgEmoji:"Emoji",close:"Close ✔️",
+ pdfErr:"The PDF could not be created. Please try again 🙏",pdfBusy:"Making your letter… ⏳",
+ dear:{papa:"Dear Father Christmas:",reyes:"Dear Three Kings:"},
+ whoName:{papa:"Father Christmas",reyes:"Three Kings"},
+ lineBehavior:"This year I have been…",lineGifts:"I would like…",lineWish:"I also wish for…",
+ bye:"Merry Christmas! 🎄 Love,",and:"and",
+ behavior:{muybien:"very good",bien:"good",regular:"okay"},
+ gifts:{pelota:"ball",muneca:"doll",coche:"car",libro:"book",bicicleta:"bicycle",puzle:"puzzle",peluche:"teddy bear",patinete:"scooter",balon:"football",cuento:"storybook",juego:"board game",patines:"roller skates"},
+ wishes:{salud:"health",paz:"peace",familia:"to be with my family",amigos:"to play with my friends"},
+ speakBehavior:"This year I have been ",speakGifts:"I would like: ",speakWish:"I also wish for ",
+ speakBye:"Merry Christmas! Love",pdfTitle:"My Christmas letter"},
+ca:{title:"🎄 Carta de Nadal ✉️",mission:"Escriu la teva carta amb pictogrames per al Pare Noel o per als Reis Mags.",
+ how:["👆 Toca o arrossega","🔊 Escolta","🎁 Tria els teus regals","📄 Descarrega la teva carta"],
+ whoTitle:"Per a qui és la teva carta?",nameLabel:"✏️ El teu nom (si vols)",namePh:"Escriu el teu nom",
+ start:"▶️ Començar la meva carta!",
+ steps:["😊 Com m'he portat","🎁 Regals","💖 Un desig"],
+ qBehavior:"Aquest any m'he portat…",qGifts:"Vull demanar…",qWish:"També vull…",
+ hintBehavior:"Toca una targeta o arrossega-la a la teva carta 👇",
+ hintGifts:"Tria 1, 2 o 3 regals. Toca o arrossega a la teva carta 👇",
+ hintWish:"Tria un desig bonic 👇",
+ back:"⬅️ Enrere",next:"Següent ➡️",finish:"🎉 Acabar la meva carta",
+ praise:["Molt bé!","Genial!","Que bonic!"],
+ doneTitle:"🎉 La teva carta està llesta! 🎄",doneMsg:"Escolta-la, descarrega el PDF i lliura-la amb un somriure 😊",
+ listen:"🔊 Escoltar la meva carta",pdf:"📄 Descarregar PDF",change:"✏️ Canviar eleccions",again:"✨ Una altra carta",
+ settings:"⚙️ Configuració",setLang:"🌍 Idioma",setText:"🔤 Text",textNormal:"Normal",textUpper:"MAJÚSCULES",
+ setFont:"✍️ Tipografia",fontNormal:"Actual",fontPlay:"Playwrite",setImg:"🖼️ Imatges",
+ imgArasaac:"Pictogrames ARASAAC",imgEmoji:"Emoji",close:"Tancar ✔️",
+ pdfErr:"No s'ha pogut crear el PDF. Torna-ho a provar 🙏",pdfBusy:"Creant la teva carta… ⏳",
+ dear:{papa:"Estimat Pare Noel:",reyes:"Estimats Reis Mags:"},
+ whoName:{papa:"Pare Noel",reyes:"Reis Mags"},
+ lineBehavior:"Aquest any m'he portat…",lineGifts:"Vull demanar…",lineWish:"També vull…",
+ bye:"Bon Nadal! 🎄 Una abraçada,",and:"i",
+ behavior:{muybien:"molt bé",bien:"bé",regular:"regular"},
+ gifts:{pelota:"pilota",muneca:"nina",coche:"cotxe",libro:"llibre",bicicleta:"bicicleta",puzle:"trencaclosques",peluche:"peluix",patinete:"patinet",balon:"baló",cuento:"conte",juego:"joc de taula",patines:"patins"},
+ wishes:{salud:"salut",paz:"pau",familia:"estar amb la meva família",amigos:"jugar amb els meus amics"},
+ speakBehavior:"Aquest any m'he portat ",speakGifts:"Vull demanar: ",speakWish:"També vull ",
+ speakBye:"Bon Nadal! Una abraçada",pdfTitle:"La meva carta de Nadal"},
+eu:{title:"🎄 Gabonetako gutuna ✉️",mission:"Idatzi zure gutuna piktogramekin Aita Noelentzat edo Errege Magoentzat.",
+ how:["👆 Ukitu edo arrastatu","🔊 Entzun","🎁 Aukeratu opariak","📄 Deskargatu gutuna"],
+ whoTitle:"Norentzat da zure gutuna?",nameLabel:"✏️ Zure izena (nahi baduzu)",namePh:"Idatzi zure izena",
+ start:"▶️ Hasi nire gutuna!",
+ steps:["😊 Nola portatu naizen","🎁 Opariak","💖 Desio bat"],
+ qBehavior:"Aurten honela portatu naiz…",qGifts:"Hau eskatu nahi dut…",qWish:"Hau ere nahi dut…",
+ hintBehavior:"Ukitu txartel bat edo arrastatu zure gutunera 👇",
+ hintGifts:"Aukeratu 1, 2 edo 3 opari. Ukitu edo arrastatu zure gutunera 👇",
+ hintWish:"Aukeratu desio polit bat 👇",
+ back:"⬅️ Atzera",next:"Hurrengoa ➡️",finish:"🎉 Amaitu nire gutuna",
+ praise:["Oso ondo!","Primeran!","Zein polita!"],
+ doneTitle:"🎉 Zure gutuna prest dago! 🎄",doneMsg:"Entzun, deskargatu PDFa eta eman irribarre batekin 😊",
+ listen:"🔊 Entzun nire gutuna",pdf:"📄 Deskargatu PDFa",change:"✏️ Aldatu aukerak",again:"✨ Beste gutun bat",
+ settings:"⚙️ Ezarpenak",setLang:"🌍 Hizkuntza",setText:"🔤 Testua",textNormal:"Normala",textUpper:"MAIUSKULAK",
+ setFont:"✍️ Tipografia",fontNormal:"Oraingoa",fontPlay:"Playwrite",setImg:"🖼️ Irudiak",
+ imgArasaac:"ARASAAC piktogramak",imgEmoji:"Emoji",close:"Itxi ✔️",
+ pdfErr:"Ezin izan da PDFa sortu. Saiatu berriro 🙏",pdfBusy:"Zure gutuna sortzen… ⏳",
+ dear:{papa:"Aita Noel maitea:",reyes:"Errege Mago maiteak:"},
+ whoName:{papa:"Aita Noel",reyes:"Errege Magoak"},
+ lineBehavior:"Aurten honela portatu naiz…",lineGifts:"Hau eskatu nahi dut…",lineWish:"Hau ere nahi dut…",
+ bye:"Eguberri on! 🎄 Besarkada bat,",and:"eta",
+ behavior:{muybien:"oso ondo",bien:"ondo",regular:"hala-hola"},
+ gifts:{pelota:"pilota",muneca:"panpina",coche:"autoa",libro:"liburua",bicicleta:"bizikleta",puzle:"puzzlea",peluche:"peluxea",patinete:"patinetea",balon:"baloia",cuento:"ipuina",juego:"mahai-jokoa",patines:"patinak"},
+ wishes:{salud:"osasuna",paz:"bakea",familia:"nire familiarekin egotea",amigos:"nire lagunekin jolastea"},
+ speakBehavior:"Aurten honela portatu naiz: ",speakGifts:"Hau eskatu nahi dut: ",speakWish:"Hau ere nahi dut: ",
+ speakBye:"Eguberri on! Besarkada bat",pdfTitle:"Nire Gabonetako gutuna"},
+pt:{title:"🎄 Carta de Natal ✉️",mission:"Escreve a tua carta com pictogramas para o Pai Natal ou para os Reis Magos.",
+ how:["👆 Toca ou arrasta","🔊 Ouve","🎁 Escolhe as tuas prendas","📄 Descarrega a tua carta"],
+ whoTitle:"Para quem é a tua carta?",nameLabel:"✏️ O teu nome (se quiseres)",namePh:"Escreve o teu nome",
+ start:"▶️ Começar a minha carta!",
+ steps:["😊 Como me portei","🎁 Prendas","💖 Um desejo"],
+ qBehavior:"Este ano portei-me…",qGifts:"Quero pedir…",qWish:"Também quero…",
+ hintBehavior:"Toca num cartão ou arrasta-o para a tua carta 👇",
+ hintGifts:"Escolhe 1, 2 ou 3 prendas. Toca ou arrasta para a tua carta 👇",
+ hintWish:"Escolhe um desejo bonito 👇",
+ back:"⬅️ Atrás",next:"Seguinte ➡️",finish:"🎉 Terminar a minha carta",
+ praise:["Muito bem!","Genial!","Que bonito!"],
+ doneTitle:"🎉 A tua carta está pronta! 🎄",doneMsg:"Ouve-a, descarrega o PDF e entrega-a com um sorriso 😊",
+ listen:"🔊 Ouvir a minha carta",pdf:"📄 Descarregar PDF",change:"✏️ Mudar escolhas",again:"✨ Outra carta",
+ settings:"⚙️ Configurações",setLang:"🌍 Idioma",setText:"🔤 Texto",textNormal:"Normal",textUpper:"MAIÚSCULAS",
+ setFont:"✍️ Tipografia",fontNormal:"Atual",fontPlay:"Playwrite",setImg:"🖼️ Imagens",
+ imgArasaac:"Pictogramas ARASAAC",imgEmoji:"Emoji",close:"Fechar ✔️",
+ pdfErr:"Não foi possível criar o PDF. Tenta outra vez 🙏",pdfBusy:"A criar a tua carta… ⏳",
+ dear:{papa:"Querido Pai Natal:",reyes:"Queridos Reis Magos:"},
+ whoName:{papa:"Pai Natal",reyes:"Reis Magos"},
+ lineBehavior:"Este ano portei-me…",lineGifts:"Quero pedir…",lineWish:"Também quero…",
+ bye:"Feliz Natal! 🎄 Um abraço,",and:"e",
+ behavior:{muybien:"muito bem",bien:"bem",regular:"mais ou menos"},
+ gifts:{pelota:"bola",muneca:"boneca",coche:"carro",libro:"livro",bicicleta:"bicicleta",puzle:"puzzle",peluche:"peluche",patinete:"trotinete",balon:"bola de futebol",cuento:"conto",juego:"jogo de tabuleiro",patines:"patins"},
+ wishes:{salud:"saúde",paz:"paz",familia:"estar com a minha família",amigos:"brincar com os meus amigos"},
+ speakBehavior:"Este ano portei-me ",speakGifts:"Quero pedir: ",speakWish:"Também quero ",
+ speakBye:"Feliz Natal! Um abraço",pdfTitle:"A minha carta de Natal"},
+fr:{title:"🎄 Lettre de Noël ✉️",mission:"Écris ta lettre avec des pictogrammes pour le Père Noël ou pour les Rois Mages.",
+ how:["👆 Touche ou glisse","🔊 Écoute","🎁 Choisis tes cadeaux","📄 Télécharge ta lettre"],
+ whoTitle:"Pour qui est ta lettre ?",nameLabel:"✏️ Ton prénom (si tu veux)",namePh:"Écris ton prénom",
+ start:"▶️ Commencer ma lettre !",
+ steps:["😊 Comment j'ai été","🎁 Cadeaux","💖 Un souhait"],
+ qBehavior:"Cette année, j'ai été…",qGifts:"Je voudrais…",qWish:"Je souhaite aussi…",
+ hintBehavior:"Touche une carte ou glisse-la sur ta lettre 👇",
+ hintGifts:"Choisis 1, 2 ou 3 cadeaux. Touche ou glisse sur ta lettre 👇",
+ hintWish:"Choisis un beau souhait 👇",
+ back:"⬅️ Retour",next:"Suivant ➡️",finish:"🎉 Terminer ma lettre",
+ praise:["Très bien !","Génial !","Comme c'est beau !"],
+ doneTitle:"🎉 Ta lettre est prête ! 🎄",doneMsg:"Écoute-la, télécharge le PDF et donne-la avec un sourire 😊",
+ listen:"🔊 Écouter ma lettre",pdf:"📄 Télécharger le PDF",change:"✏️ Changer mes choix",again:"✨ Une autre lettre",
+ settings:"⚙️ Réglages",setLang:"🌍 Langue",setText:"🔤 Texte",textNormal:"Normal",textUpper:"MAJUSCULES",
+ setFont:"✍️ Typographie",fontNormal:"Actuelle",fontPlay:"Playwrite",setImg:"🖼️ Images",
+ imgArasaac:"Pictogrammes ARASAAC",imgEmoji:"Emoji",close:"Fermer ✔️",
+ pdfErr:"Le PDF n'a pas pu être créé. Réessaie 🙏",pdfBusy:"Je prépare ta lettre… ⏳",
+ dear:{papa:"Cher Père Noël :",reyes:"Chers Rois Mages :"},
+ whoName:{papa:"Père Noël",reyes:"Rois Mages"},
+ lineBehavior:"Cette année, j'ai été…",lineGifts:"Je voudrais…",lineWish:"Je souhaite aussi…",
+ bye:"Joyeux Noël ! 🎄 Bisous,",and:"et",
+ behavior:{muybien:"très sage",bien:"sage",regular:"comme ci comme ça"},
+ gifts:{pelota:"ballon",muneca:"poupée",coche:"voiture",libro:"livre",bicicleta:"vélo",puzle:"puzzle",peluche:"peluche",patinete:"trottinette",balon:"ballon de foot",cuento:"livre d'histoires",juego:"jeu de société",patines:"patins à roulettes"},
+ wishes:{salud:"la santé",paz:"la paix",familia:"être avec ma famille",amigos:"jouer avec mes amis"},
+ speakBehavior:"Cette année, j'ai été ",speakGifts:"Je voudrais : ",speakWish:"Je souhaite aussi ",
+ speakBye:"Joyeux Noël ! Bisous",pdfTitle:"Ma lettre de Noël"}
+};
+</script>
+<script>
+/* ============ STATE & HELPERS ============ */
+var settings={lang:"es",upper:false,playwrite:false,images:"arasaac"};
+var state={screen:"start",step:0,who:"papa",name:"",behavior:null,gifts:[],wish:null,busy:false};
+function $(id){return document.getElementById(id);}
+function t(){return T[settings.lang];}
+function fmt(s){return settings.upper?String(s).toUpperCase():String(s);}
+function cap(s){s=String(s);return fmt(s.charAt(0).toUpperCase()+s.slice(1));}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function stripEmoji(s){return String(s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu,"").replace(/\s+/g," ").trim();}
+function picUrl(item){return "https://static.arasaac.org/pictograms/"+item.pic+"/"+item.pic+"_300.png";}
+function picHTML(item){
+  if(settings.images==="arasaac")
+    return '<img src="'+picUrl(item)+'" alt="" loading="lazy" onerror="picFallback(this,\''+item.emo+'\')">';
+  return '<span class="emo" aria-hidden="true">'+item.emo+'</span>';
+}
+window.picFallback=function(img,emo){
+  var s=document.createElement("span");s.className="emo";s.setAttribute("aria-hidden","true");
+  s.textContent=emo;if(img.parentNode)img.parentNode.replaceChild(s,img);
+};
+function itemById(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null;}
+function labelOf(group,id){return t()[group][id];}
+
+/* ============ SPEECH (never cut off: advance only after it ends) ============ */
+var speechChain=Promise.resolve();
+function speak(text){
+  text=stripEmoji(text);if(!text)return Promise.resolve();
+  var voice="es-ES";
+  for(var i=0;i<LANGS.length;i++)if(LANGS[i].code===settings.lang)voice=LANGS[i].voice;
+  speechChain=speechChain.then(function(){return speakNow(text,voice);});
+  return speechChain;
+}
+function speakNow(text,voice){
+  return new Promise(function(resolve){
+    if(!("speechSynthesis" in window)){setTimeout(resolve,600);return;}
+    var started=Date.now();
+    var minMs=Math.max(900,Math.min(6000,text.length*72));
+    var done=false;
+    function finish(){
+      if(done)return;
+      var wait=minMs-(Date.now()-started);
+      if(wait>0){setTimeout(finish,wait);return;}
+      if((window.speechSynthesis.speaking||window.speechSynthesis.pending)&&Date.now()-started<minMs+2000){
+        setTimeout(finish,160);return;
+      }
+      done=true;resolve();
+    }
+    try{
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang=voice;u.rate=0.92;u.pitch=1.05;
+      var voices=window.speechSynthesis.getVoices()||[];
+      if(!voices.length){setTimeout(resolve,Math.min(minMs,1200));return;}
+      for(var i=0;i<voices.length;i++){
+        if(voices[i].lang&&voices[i].lang.toLowerCase().indexOf(voice.slice(0,2))===0){u.voice=voices[i];break;}
+      }
+      u.onend=finish;u.onerror=finish;
+      window.speechSynthesis.speak(u);
+      setTimeout(finish,minMs+3000);
+    }catch(e){setTimeout(finish,400);}
+  });
+}
+function praise(){var p=t().praise;return p[Math.floor(Math.random()*p.length)];}
+function joinList(labels){
+  if(labels.length===1)return labels[0];
+  return labels.slice(0,-1).join(", ")+" "+t().and+" "+labels[labels.length-1];
+}
+function letterSentences(){
+  var s=[];
+  s.push(t().dear[state.who].replace(/:$/,"."));
+  if(state.behavior)s.push(t().speakBehavior+labelOf("behavior",state.behavior)+".");
+  if(state.gifts.length)s.push(t().speakGifts+joinList(state.gifts.map(function(id){return labelOf("gifts",id);}))+ ".");
+  if(state.wish)s.push(t().speakWish+labelOf("wishes",state.wish)+".");
+  s.push(t().speakBye+(state.name?", "+state.name:"")+".");
+  return s;
+}
+
+/* ============ LETTER ============ */
+function chipHTML(item,group,removable){
+  return '<div class="chip"><div class="pic">'+picHTML(item)+'</div>'+
+    '<div class="cname">'+esc(cap(labelOf(group,item.id)))+'</div>'+
+    (removable?'<button class="x" data-remove="'+item.id+'" aria-label="✕">✕</button>':"")+'</div>';
+}
+function letterHTML(removable){
+  var who=itemById(WHO,state.who);
+  var h='<div class="letter" data-letter="1">'+
+    '<span class="deco" style="top:8px;left:12px">🌿</span>'+
+    '<span class="deco" style="bottom:8px;right:12px">🌿</span>'+
+    '<span class="flake" style="top:56px;left:18px">❄</span>'+
+    '<span class="flake" style="top:120px;right:22px">❄</span>'+
+    '<span class="flake" style="bottom:70px;left:26px">❄</span>'+
+    '<div class="who">'+picHTML(who)+'</div>'+
+    '<h3>'+esc(fmt(t().dear[state.who]))+'</h3>';
+  h+='<div class="linelabel">'+esc(fmt(t().lineBehavior))+'</div><div class="chips">';
+  h+=state.behavior?chipHTML(itemById(BEHAVIOR,state.behavior),"behavior",false):'<div class="slot">😊</div>';
+  h+='</div>';
+  h+='<div class="linelabel">'+esc(fmt(t().lineGifts))+'</div><div class="chips">';
+  state.gifts.forEach(function(id){h+=chipHTML(itemById(GIFTS,id),"gifts",removable);});
+  for(var i=state.gifts.length;i<3;i++)h+='<div class="slot">🎁</div>';
+  h+='</div>';
+  h+='<div class="linelabel">'+esc(fmt(t().lineWish))+'</div><div class="chips">';
+  h+=state.wish?chipHTML(itemById(WISHES,state.wish),"wishes",false):'<div class="slot">💖</div>';
+  h+='</div>';
+  h+='<div class="bye">'+esc(fmt(t().bye))+'</div>';
+  h+='<div class="sign">'+(state.name?esc(fmt(state.name)):'<span class="dots">··········</span>')+'</div>';
+  h+='</div>';
+  return h;
+}
+function renderLetters(){
+  $("letterHostBuild").innerHTML=letterHTML(true);
+  $("letterHostFinal").innerHTML=letterHTML(false);
+  var xs=document.querySelectorAll("[data-remove]");
+  for(var i=0;i<xs.length;i++)xs[i].addEventListener("click",function(ev){
+    ev.stopPropagation();
+    var id=this.getAttribute("data-remove");
+    state.gifts=state.gifts.filter(function(g){return g!==id;});
+    renderAll();
+  });
+}
+
+/* ============ RENDER ============ */
+function showScreen(name){
+  state.screen=name;
+  $("screenStart").classList.toggle("hidden",name!=="start");
+  $("screenBuild").classList.toggle("hidden",name!=="build");
+  $("screenFinal").classList.toggle("hidden",name!=="final");
+  window.scrollTo(0,0);
+}
+function stepItems(){
+  if(state.step===0)return{list:BEHAVIOR,group:"behavior",q:t().qBehavior,hint:t().hintBehavior,wide:true};
+  if(state.step===1)return{list:GIFTS,group:"gifts",q:t().qGifts,hint:t().hintGifts,wide:false};
+  return{list:WISHES,group:"wishes",q:t().qWish,hint:t().hintWish,wide:true};
+}
+function isSelected(id){
+  if(state.step===0)return state.behavior===id;
+  if(state.step===1)return state.gifts.indexOf(id)>=0;
+  return state.wish===id;
+}
+function renderBuild(){
+  var sr=$("stepsRow");sr.innerHTML="";
+  t().steps.forEach(function(s,i){
+    var sp=document.createElement("span");
+    sp.textContent=fmt(s);
+    sp.className=i===state.step?"on":(i<state.step?"done":"");
+    sr.appendChild(sp);
+  });
+  var info=stepItems();
+  $("promptText").textContent=fmt(info.q);
+  $("hintText").textContent=fmt(info.hint);
+  $("backBtn").textContent=fmt(t().back);
+  var nb=$("nextBtn");
+  nb.textContent=fmt(state.step===2?t().finish:t().next);
+  nb.classList.toggle("hidden",state.step!==1);
+  nb.disabled=state.gifts.length===0||state.busy;
+  $("backBtn").disabled=state.busy;
+  var row=$("optRow");row.innerHTML="";row.setAttribute("data-step",state.step);
+  info.list.forEach(function(item){
+    var b=document.createElement("button");
+    b.className="optcard "+(info.wide?"wide":"gift")+(isSelected(item.id)?" sel":"");
+    b.setAttribute("data-id",item.id);
+    b.setAttribute("aria-pressed",isSelected(item.id)?"true":"false");
+    b.innerHTML='<div class="pic">'+picHTML(item)+'</div><div class="oname">'+esc(cap(labelOf(info.group,item.id)))+'</div>';
+    attachPick(b,item);
+    row.appendChild(b);
+  });
+}
+function renderStart(){
+  $("appTitle").textContent=fmt(t().title);
+  $("appMission").textContent=fmt(t().mission);
+  $("howRow").innerHTML=t().how.map(function(s){return "<span>"+esc(fmt(s))+"</span>";}).join("");
+  $("whoTitle").textContent=fmt(t().whoTitle);
+  var row=$("whoRow");row.innerHTML="";
+  WHO.forEach(function(item){
+    var b=document.createElement("button");
+    b.className="whocard"+(state.who===item.id?" sel":"");
+    b.setAttribute("aria-pressed",state.who===item.id?"true":"false");
+    b.innerHTML='<div class="pic">'+picHTML(item)+'</div><div class="wname">'+esc(fmt(t().whoName[item.id]))+'</div>';
+    b.addEventListener("click",function(){
+      state.who=item.id;renderAll();speak(t().whoName[item.id]);
+    });
+    row.appendChild(b);
+  });
+  $("nameLabel").textContent=fmt(t().nameLabel);
+  $("nameInput").placeholder=fmt(t().namePh);
+  if($("nameInput").value!==state.name)$("nameInput").value=state.name;
+  $("startBtn").textContent=fmt(t().start);
+}
+function renderFinal(){
+  $("doneTitle").textContent=fmt(t().doneTitle);
+  $("doneMsg").textContent=fmt(t().doneMsg);
+  $("listenBtn").textContent=fmt(t().listen);
+  $("pdfBtnFinal").textContent=fmt(t().pdf);
+  $("changeBtn").textContent=fmt(t().change);
+  $("againBtn").textContent=fmt(t().again);
+}
+function renderSettings(){
+  $("settingsTitle").textContent=fmt(t().settings);
+  $("setLangLabel").textContent=fmt(t().setLang);
+  $("setTextLabel").textContent=fmt(t().setText);
+  $("setFontLabel").textContent=fmt(t().setFont);
+  $("setImgLabel").textContent=fmt(t().setImg);
+  $("pdfBtnModal").textContent=fmt(t().pdf);
+  $("closeSettingsBtn").textContent=fmt(t().close);
+  segLabels("segText",{normal:t().textNormal,upper:t().textUpper},settings.upper?"upper":"normal");
+  segLabels("segFont",{normal:t().fontNormal,playwrite:t().fontPlay},settings.playwrite?"playwrite":"normal");
+  segLabels("segImg",{arasaac:t().imgArasaac,emoji:t().imgEmoji},settings.images);
+  $("langSelectTop").value=settings.lang;
+  $("langSelectModal").value=settings.lang;
+}
+function segLabels(id,labels,on){
+  var btns=$(id).querySelectorAll("button");
+  for(var i=0;i<btns.length;i++){
+    var v=btns[i].getAttribute("data-v");
+    btns[i].textContent=fmt(labels[v]);
+    btns[i].classList.toggle("on",v===on);
+  }
+}
+function renderAll(){
+  document.body.classList.toggle("playwrite",settings.playwrite);
+  document.documentElement.lang=settings.lang;
+  renderStart();renderBuild();renderFinal();renderSettings();renderLetters();
+}
+</script>
+<script>
+/* ============ PICK: tap or drag to the letter ============ */
+function attachPick(btn,item){
+  var startX=0,startY=0,ghost=null,moved=false,pointerId=null,lastPointerPick=0;
+  function letterEl(){return document.querySelector("#letterHostBuild .letter");}
+  function overLetter(x,y){
+    var L=letterEl();if(!L)return false;
+    var r=L.getBoundingClientRect();
+    return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  }
+  btn.addEventListener("pointerdown",function(ev){
+    if(state.busy)return;
+    pointerId=ev.pointerId;startX=ev.clientX;startY=ev.clientY;moved=false;
+    try{btn.setPointerCapture(ev.pointerId);}catch(e){}
+  });
+  btn.addEventListener("pointermove",function(ev){
+    if(ev.pointerId!==pointerId||state.busy)return;
+    var dx=ev.clientX-startX,dy=ev.clientY-startY;
+    if(!ghost){
+      if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
+      if(Math.abs(dy)>Math.abs(dx)*1.6&&!overLetter(ev.clientX,ev.clientY)){
+        /* mostly vertical: let the page scroll instead of dragging */
+        pointerId=null;return;
+      }
+      moved=true;
+      ghost=document.createElement("div");
+      ghost.className="dragghost";
+      ghost.innerHTML=btn.innerHTML;
+      document.body.appendChild(ghost);
+      btn.classList.add("dragging");
+    }
+    ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
+    var L=letterEl();
+    if(L)L.classList.toggle("dragover",overLetter(ev.clientX,ev.clientY));
+  });
+  function endPick(ev,cancelled){
+    if(ev.pointerId!==pointerId)return;
+    pointerId=null;
+    var wasDrag=!!ghost;
+    if(ghost){ghost.remove();ghost=null;}
+    btn.classList.remove("dragging");
+    var L=letterEl();if(L)L.classList.remove("dragover");
+    if(cancelled||state.busy)return;
+    if(wasDrag&&!overLetter(ev.clientX,ev.clientY))return; /* dropped outside: no pick */
+    lastPointerPick=Date.now();
+    pick(item);
+  }
+  btn.addEventListener("pointerup",function(ev){endPick(ev,false);});
+  btn.addEventListener("pointercancel",function(ev){endPick(ev,true);});
+  btn.addEventListener("click",function(){
+    if(Date.now()-lastPointerPick<500)return; /* already handled by pointer */
+    if(!state.busy)pick(item);
+  });
+}
+function pick(item){
+  if(state.step===1){
+    var i=state.gifts.indexOf(item.id);
+    if(i>=0){state.gifts.splice(i,1);renderAll();return;}
+    if(state.gifts.length>=3){
+      $("feedbackText").textContent=fmt("🎁 1, 2, 3 ✔️");
+      speak(t().hintGifts);return;
+    }
+    state.gifts.push(item.id);
+    $("feedbackText").textContent=fmt(praise()+" "+cap(labelOf("gifts",item.id))+" 🎁");
+    renderAll();
+    speak(labelOf("gifts",item.id));
+    return;
+  }
+  if(state.busy)return;
+  state.busy=true;
+  var sentence;
+  if(state.step===0){state.behavior=item.id;sentence=t().speakBehavior+labelOf("behavior",item.id)+".";}
+  else{state.wish=item.id;sentence=t().speakWish+labelOf("wishes",item.id)+".";}
+  var p=praise();
+  $("feedbackText").textContent=fmt(p+" 🎄");
+  renderAll();
+  speak(p+" "+sentence).then(function(){
+    state.busy=false;
+    $("feedbackText").textContent="";
+    if(state.step===0){state.step=1;renderAll();speak(t().qGifts);}
+    else finishLetter();
+  });
+}
+function finishLetter(){
+  showScreen("final");renderAll();confetti();
+  speak(praise()+" "+t().doneTitle);
+}
+function confetti(){
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var icons=["🎄","⭐","❄","🎁","🔔","✨"];
+  for(var i=0;i<26;i++){
+    var s=document.createElement("span");
+    s.className="confetti";
+    s.textContent=icons[i%icons.length];
+    s.style.left=(Math.random()*96)+"vw";
+    s.style.animationDuration=(2.4+Math.random()*1.8)+"s";
+    s.style.animationDelay=(Math.random()*0.7)+"s";
+    document.body.appendChild(s);
+    (function(el){setTimeout(function(){el.remove();},5200);})(s);
+  }
+}
+
+/* ============ NAVIGATION ============ */
+$("startBtn").addEventListener("click",function(){
+  state.name=$("nameInput").value.trim();
+  state.step=0;showScreen("build");renderAll();
+  speak(t().dear[state.who]+" "+t().qBehavior);
+});
+$("nameInput").addEventListener("input",function(){
+  state.name=this.value.trim();renderLetters();
+});
+$("repeatBtn").addEventListener("click",function(){
+  var info=stepItems();speak(info.q+" "+info.hint);
+});
+$("backBtn").addEventListener("click",function(){
+  if(state.busy)return;
+  $("feedbackText").textContent="";
+  if(state.step===0){showScreen("start");renderAll();}
+  else{state.step--;renderAll();speak(stepItems().q);}
+});
+$("nextBtn").addEventListener("click",function(){
+  if(state.busy||state.step!==1||state.gifts.length===0)return;
+  $("feedbackText").textContent="";
+  state.step=2;renderAll();speak(t().qWish);
+});
+$("listenBtn").addEventListener("click",function(){
+  letterSentences().forEach(function(s){speak(s);});
+});
+$("changeBtn").addEventListener("click",function(){
+  state.step=0;showScreen("build");renderAll();speak(t().qBehavior);
+});
+$("againBtn").addEventListener("click",function(){
+  state.behavior=null;state.gifts=[];state.wish=null;state.step=0;
+  showScreen("start");renderAll();
+});
+$("fsBtn").addEventListener("click",function(){
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+});
+
+/* ============ SETTINGS (changing them never wipes the letter) ============ */
+function fillLangSelect(sel){
+  sel.innerHTML="";
+  LANGS.forEach(function(l){
+    var o=document.createElement("option");o.value=l.code;o.textContent=l.name;sel.appendChild(o);
+  });
+}
+fillLangSelect($("langSelectTop"));fillLangSelect($("langSelectModal"));
+function setLang(code){settings.lang=code;renderAll();}
+$("langSelectTop").addEventListener("change",function(){setLang(this.value);});
+$("langSelectModal").addEventListener("change",function(){setLang(this.value);});
+$("settingsBtn").addEventListener("click",function(){$("settingsOverlay").classList.add("open");});
+$("closeSettingsBtn").addEventListener("click",function(){$("settingsOverlay").classList.remove("open");});
+$("settingsOverlay").addEventListener("click",function(ev){
+  if(ev.target===this)this.classList.remove("open");
+});
+function segWire(id,fn){
+  var btns=$(id).querySelectorAll("button");
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener("click",function(){fn(this.getAttribute("data-v"));renderAll();});
+}
+segWire("segText",function(v){settings.upper=(v==="upper");});
+segWire("segFont",function(v){settings.playwrite=(v==="playwrite");});
+segWire("segImg",function(v){settings.images=v;});
+
+/* ============ PDF: two A4 pages drawn on A4 canvases ============
+   Page 1: the composed letter. Page 2: same decoration, the letter's
+   guide text printed in place (greeting, section phrases, farewell),
+   pictograms without their word and Montessori double ruling under
+   each one (and for the signature) to write on. */
+function loadPic(item){
+  return new Promise(function(resolve){
+    if(settings.images!=="arasaac"){resolve(null);return;}
+    var img=new Image();img.crossOrigin="anonymous";
+    var done=false;
+    var to=setTimeout(function(){if(!done){done=true;resolve(null);}},7000);
+    img.onload=function(){if(!done){done=true;clearTimeout(to);resolve(img);}};
+    img.onerror=function(){if(!done){done=true;clearTimeout(to);resolve(null);}};
+    img.src=picUrl(item);
+  });
+}
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function wrapText(ctx,text,maxW){
+  var words=String(text).split(" "),lines=[],line="";
+  words.forEach(function(w){
+    var test=line?line+" "+w:w;
+    if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=w;}
+    else line=test;
+  });
+  if(line)lines.push(line);
+  return lines;
+}
+function drawChip(ctx,x,y,w,h,item,group,img){
+  ctx.fillStyle="#fff3e0";ctx.strokeStyle="#ffcc80";ctx.lineWidth=5;
+  rr(ctx,x,y,w,h,26);ctx.fill();ctx.stroke();
+  var imgH=h-120; /* pictograms/emoji 20% smaller than the on-screen size */
+  if(img){
+    var scale=Math.min((w-36)/img.width,imgH/img.height);
+    var iw=img.width*scale,ih=img.height*scale;
+    ctx.drawImage(img,x+(w-iw)/2,y+18+(imgH-ih)/2,iw,ih);
+  }else{
+    ctx.font=imgH+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(item.emo,x+w/2,y+18+imgH/2);
+  }
+  ctx.fillStyle="#263238";
+  var fs=settings.playwrite?40:40;
+  function setLabelFont(){ctx.font=(settings.playwrite?"600 ":"800 ")+fs+"px"+(settings.playwrite?' "Playwrite ES",cursive':' "Nunito",sans-serif');}
+  setLabelFont();
+  ctx.textAlign="center";ctx.textBaseline="top";
+  var lines=wrapText(ctx,cap(labelOf(group,item.id)),w-24).slice(0,2);
+  while(fs>22&&lines.some(function(ln){return ctx.measureText(ln).width>w-24;})){
+    fs-=2;setLabelFont();
+    lines=wrapText(ctx,cap(labelOf(group,item.id)),w-24).slice(0,2);
+  }
+  var lh=settings.playwrite?52:48;
+  lines.forEach(function(ln,i){ctx.fillText(ln,x+w/2,y+18+imgH+12+i*lh);});
+}
+function drawSlot(ctx,x,y,w,h,emo){
+  ctx.fillStyle="#fafafa";ctx.strokeStyle="#b0bec5";ctx.lineWidth=4;ctx.setLineDash([14,10]);
+  rr(ctx,x,y,w,h,26);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+  ctx.font="84px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(emo,x+w/2,y+h/2);
+}
+/* Montessori double ruling: blue top and bottom guide lines with a soft
+   rose dashed centre line. half = centre-to-bottom distance (the x-height),
+   36px at 150dpi is about 6mm, so the whole ruling is about 12mm tall. */
+function drawPauta(ctx,x,bottomY,w,half){
+  half=half||36;
+  ctx.lineCap="round";
+  ctx.strokeStyle="#5e9fd6";ctx.lineWidth=3;ctx.setLineDash([]);
+  [bottomY-2*half,bottomY].forEach(function(ly){
+    ctx.beginPath();ctx.moveTo(x,ly);ctx.lineTo(x+w,ly);ctx.stroke();
+  });
+  ctx.strokeStyle="#e77a8a";ctx.lineWidth=2.5;ctx.setLineDash([12,9]);
+  ctx.beginPath();ctx.moveTo(x,bottomY-half);ctx.lineTo(x+w,bottomY-half);ctx.stroke();
+  ctx.setLineDash([]);
+}
+/* Page-2 chip: same box and pictogram, ruling instead of the written word. */
+function drawChipWrite(ctx,x,y,w,h,item,img){
+  ctx.fillStyle="#fff3e0";ctx.strokeStyle="#ffcc80";ctx.lineWidth=5;
+  rr(ctx,x,y,w,h,26);ctx.fill();ctx.stroke();
+  var imgH=h-120; /* same pictogram size and place as on page 1 */
+  if(img){
+    var scale=Math.min((w-36)/img.width,imgH/img.height);
+    var iw=img.width*scale,ih=img.height*scale;
+    ctx.drawImage(img,x+(w-iw)/2,y+18+(imgH-ih)/2,iw,ih);
+  }else{
+    ctx.font=imgH+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(item.emo,x+w/2,y+18+imgH/2);
+  }
+  drawPauta(ctx,x+24,y+h-18,w-48,36);
+}
+function drawSlotWrite(ctx,x,y,w,h,emo){
+  ctx.fillStyle="#fafafa";ctx.strokeStyle="#b0bec5";ctx.lineWidth=4;ctx.setLineDash([14,10]);
+  rr(ctx,x,y,w,h,26);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+  ctx.font="76px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(emo,x+w/2,y+(h-90)/2);
+  drawPauta(ctx,x+24,y+h-18,w-48,36);
+}
+async function makePdf(btn,errEl){
+  errEl.textContent="";
+  var old=btn.textContent;btn.disabled=true;btn.textContent=fmt(t().pdfBusy);
+  try{
+    if(!window.jspdf||!window.jspdf.jsPDF)throw new Error("jspdf");
+    try{
+      await Promise.race([
+        Promise.all([
+          document.fonts.load('700 72px "Fredoka"'),
+          document.fonts.load('800 40px "Nunito"'),
+          document.fonts.load('400 40px "Playwrite ES"'),
+          document.fonts.load('600 56px "Playwrite ES"'),
+          document.fonts.load('700 58px "Playwrite ES"')
+        ]),
+        new Promise(function(r){setTimeout(r,6000);})
+      ]);
+      if(settings.playwrite&&!document.fonts.check('600 40px "Playwrite ES"'))
+        await new Promise(function(r){setTimeout(r,1500);});
+    }catch(e){}
+    var who=itemById(WHO,state.who);
+    var beh=state.behavior?itemById(BEHAVIOR,state.behavior):null;
+    var wish=state.wish?itemById(WISHES,state.wish):null;
+    var giftItems=state.gifts.map(function(id){return itemById(GIFTS,id);});
+    var imgs=await Promise.all([loadPic(who),beh?loadPic(beh):null,wish?loadPic(wish):null]
+      .concat(giftItems.map(loadPic)));
+    var whoImg=imgs[0],behImg=imgs[1],wishImg=imgs[2],giftImgs=imgs.slice(3);
+
+    var W=1240,H=1754; /* A4 at 150 dpi */
+    function drawPage(writeMode){
+    var cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    var ctx=cv.getContext("2d");
+    var grad=ctx.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,"#fdf3e3");grad.addColorStop(.55,"#eaf6e3");grad.addColorStop(1,"#e3f2fd");
+    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#bbdefb";ctx.font="44px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    [[60,90],[180,1640],[1120,120],[1080,1660],[70,880],[1170,900],[620,52],[620,1706]].forEach(function(p){
+      ctx.fillText("❄",p[0],p[1]);
+    });
+    /* sheet */
+    ctx.fillStyle="#fffdf7";ctx.strokeStyle="#ffe0b2";ctx.lineWidth=6;
+    rr(ctx,80,80,W-160,H-160,36);ctx.fill();ctx.stroke();
+    ctx.font="52px serif";ctx.textAlign="left";
+    ctx.fillText("🌿",112,128);
+    ctx.textAlign="right";ctx.fillText("🌿",W-112,H-112);
+    /* title: Playwrite smaller (20/26) with more line-height and space below */
+    ctx.fillStyle="#c62828";ctx.textAlign="center";ctx.textBaseline="top";
+    ctx.font=settings.playwrite?'600 70px "Playwrite ES",cursive':'700 72px "Fredoka",sans-serif';
+    var titleLines=wrapText(ctx,fmt("🎄 "+t().pdfTitle+" ✉️"),W-280);
+    var titleLH=settings.playwrite?100:84;
+    if(writeMode){
+      /* same decoration, no title text */
+      ctx.font="72px serif";ctx.textAlign="center";ctx.textBaseline="top";
+      ctx.fillText("🎄 ✉️",W/2,128);
+    }else{
+      titleLines.forEach(function(ln,i){ctx.fillText(ln,W/2,128+i*titleLH);});
+    }
+    var y=128+titleLines.length*titleLH+(settings.playwrite?34:22);
+    /* who pictogram top-right of the sheet */
+    if(whoImg){
+      var ws=Math.min(150/whoImg.width,150/whoImg.height);
+      ctx.drawImage(whoImg,W-80-40-whoImg.width*ws,y-6,whoImg.width*ws,whoImg.height*ws);
+    }else{
+      ctx.font="120px serif";ctx.textAlign="right";ctx.textBaseline="top";
+      ctx.fillText(who.emo,W-120,y-10);
+    }
+    /* dear: guide text printed on both pages, beside the
+       Papá Noel / Reyes pictogram; adapts to the choice, language,
+       normal/uppercase and current/Playwrite via fmt() and the font */
+    ctx.fillStyle="#c62828";ctx.textAlign="left";ctx.textBaseline="top";
+    var dearFs=settings.playwrite?60:58;
+    ctx.font=settings.playwrite?'600 '+dearFs+'px "Playwrite ES",cursive':'700 58px "Fredoka",sans-serif';
+    var dearLines=wrapText(ctx,fmt(t().dear[state.who]),W-460);
+    if(writeMode&&dearLines.length>1){
+      /* long greeting (e.g. uppercase Playwrite): shrink so it stays
+         clear of the first guide phrase below */
+      dearFs=50;
+      ctx.font='600 '+dearFs+'px "Playwrite ES",cursive';
+      dearLines=wrapText(ctx,fmt(t().dear[state.who]),W-460);
+    }
+    dearLines.forEach(function(ln,i){
+      ctx.fillText(ln,150,y+18+i*(settings.playwrite?74:68));
+    });
+    y+=168;
+    var labelFont=settings.playwrite?'600 46px "Playwrite ES",cursive':'800 46px "Nunito",sans-serif';
+    var labelLH=settings.playwrite?68:56;
+    function section(label){
+      /* guide phrase printed on both pages; on the writing page the
+         pupil writes each pictogram's word on the ruling below it */
+      ctx.font=labelFont;
+      var lines=wrapText(ctx,fmt(label),W-300);
+      ctx.fillStyle="#37474f";ctx.textAlign="left";ctx.textBaseline="top";
+      lines.forEach(function(ln,i){ctx.fillText(ln,150,y+i*labelLH);});
+      y+=lines.length*labelLH+14;
+    }
+    /* shrink chips if a two-line title/labels need the room: each page stays one full A4 sheet */
+    var avail=(H-215)-y-(3*(labelLH+14)+2*40+46+labelLH+8+80);
+    var chipH=Math.max(196,Math.min(252,Math.floor(avail/3)));
+    /* writing page in Playwrite: tighter gaps between sections so the
+       farewell guide text and the signature ruling stay clear of each
+       other; chip size (and page 1) unchanged */
+    var gapAB=(writeMode&&settings.playwrite)?24:40;
+    var gapBye=(writeMode&&settings.playwrite)?30:46;
+    section(t().lineBehavior);
+    if(beh){if(writeMode)drawChipWrite(ctx,150,y,380,chipH,beh,behImg);else drawChip(ctx,150,y,380,chipH,beh,"behavior",behImg);}
+    else if(writeMode)drawSlotWrite(ctx,150,y,380,chipH,"😊");
+    else drawSlot(ctx,150,y,380,chipH,"😊");
+    y+=chipH+gapAB;
+    section(t().lineGifts);
+    var gw=300,gap=20;
+    for(var i=0;i<3;i++){
+      var gx=150+i*(gw+gap);
+      if(giftItems[i]){if(writeMode)drawChipWrite(ctx,gx,y,gw,chipH,giftItems[i],giftImgs[i]);else drawChip(ctx,gx,y,gw,chipH,giftItems[i],"gifts",giftImgs[i]);}
+      else if(writeMode)drawSlotWrite(ctx,gx,y,gw,chipH,"🎁");
+      else drawSlot(ctx,gx,y,gw,chipH,"🎁");
+    }
+    y+=chipH+gapAB;
+    section(t().lineWish);
+    if(wish){if(writeMode)drawChipWrite(ctx,150,y,520,chipH,wish,wishImg);else drawChip(ctx,150,y,520,chipH,wish,"wishes",wishImg);}
+    else if(writeMode)drawSlotWrite(ctx,150,y,520,chipH,"💖");
+    else drawSlot(ctx,150,y,520,chipH,"💖");
+    y+=chipH+gapBye;
+    /* farewell guide text printed on both pages */
+    ctx.fillStyle="#37474f";ctx.font=labelFont;ctx.textAlign="left";ctx.textBaseline="top";
+    wrapText(ctx,fmt(t().bye),W-300).forEach(function(ln,i){ctx.fillText(ln,150,y+i*labelLH);});
+    y+=labelLH+8;
+    if(writeMode){
+      /* ruling for the pupil to write their name / signature, tree beside it;
+         in Playwrite it sits lower so it clears the farewell's descenders */
+      var signBottom=Math.min(y+(settings.playwrite?128:88),H-(settings.playwrite?150:178));
+      drawPauta(ctx,150,signBottom,620,36);
+      ctx.font="52px serif";ctx.textAlign="left";ctx.textBaseline="top";
+      ctx.fillText("🎄",800,signBottom-64);
+    }else{
+      ctx.fillStyle="#c62828";
+      ctx.font=settings.playwrite?'600 68px "Playwrite ES",cursive':'700 66px "Fredoka",sans-serif';
+      ctx.fillText(state.name?fmt(state.name):"· · · · · · · · · ·",150,y);
+    }
+    if(settings.images==="arasaac"){
+      ctx.fillStyle="#90a4ae";ctx.font='700 27px "Nunito",sans-serif';ctx.textAlign="right";ctx.textBaseline="top";
+      ctx.fillText("Pictogramas: ARASAAC · CC BY-NC-SA",W-200,H-126);
+    }
+    return cv;
+    }
+    var page1=drawPage(false);
+    var page2=drawPage(true);
+    /* non-blank check on both pages before saving */
+    [page1,page2].forEach(function(cv){
+      var data=cv.getContext("2d").getImageData(0,0,W,H).data,seen={},count=0;
+      for(var p=0;p<data.length;p+=4*997){
+        var key=data[p]+","+data[p+1]+","+data[p+2];
+        if(!seen[key]){seen[key]=1;count++;}
+      }
+      if(count<12)throw new Error("blank");
+    });
+    var doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+    doc.addImage(page1.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297);
+    doc.addPage("a4","portrait");
+    doc.addImage(page2.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297);
+    doc.save("carta-navidad.pdf");
+  }catch(e){
+    errEl.textContent=fmt(t().pdfErr);
+  }finally{
+    btn.disabled=false;btn.textContent=old;
+  }
+}
+$("pdfBtnFinal").addEventListener("click",function(){makePdf(this,$("pdfErrFinal"));});
+$("pdfBtnModal").addEventListener("click",function(){makePdf(this,$("pdfErrModal"));});
+
+/* ============ INIT ============ */
+renderAll();
+showScreen("start");
+if("speechSynthesis" in window)window.speechSynthesis.getVoices();
+</script>
+</body>
+</html>

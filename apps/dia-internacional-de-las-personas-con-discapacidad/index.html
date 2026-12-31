@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pictosubtítulos</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:#1d1b3a;color:#fff;font:16px/1.3 "Trebuchet MS",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px}
+#v,#sub,#ed{width:min(100%,920px)}
+#v{aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+#v iframe{width:100%;height:100%;border:0}
+#v{display:grid;place-items:center}
+#v video{width:100%;height:100%;background:#000}
+#ph{margin:0;padding:20px;text-align:center;color:#fff;font-size:1.1rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.tools button{padding:6px 14px;font-size:.9rem}
+.tools input{width:80px}
+.bar button{width:56px;height:56px;padding:0;display:grid;place-items:center}
+button svg{width:26px;height:26px;fill:currentColor}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{font:700 1.05rem "Trebuchet MS",Arial,sans-serif;border:0;border-radius:999px;padding:12px 24px;background:#ffb703;color:#1d1b3a;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.on{background:#fff}
+#sub{min-height:200px;background:#fff;color:#000;border-radius:14px;padding:14px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:12px}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+figure img{height:clamp(70px,15vw,130px)}
+figcaption{font-weight:800;text-transform:uppercase;font-size:clamp(16px,3.6vw,30px)}
+#ed{display:none;background:#2a2757;border-radius:14px;padding:10px}
+#ed.show{display:block}
+#sr{position:sticky;top:0;z-index:2;background:#1d1b3a;border-radius:10px;padding:8px;margin-bottom:8px}
+#sr .f{display:flex;gap:8px}
+#sr button{padding:6px 14px}
+input{font:inherit;padding:6px 8px;border:0;border-radius:8px;width:100%}
+#rs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#rs img,#rs b{height:64px;min-width:48px;background:#fff;color:#000;border-radius:8px;padding:2px;cursor:pointer}
+#rs b{display:grid;place-items:center}
+.row{display:grid;grid-template-columns:auto 84px 1fr;gap:6px 8px;align-items:center;padding:8px 4px;border-bottom:1px solid #4a4690}
+.row.cur{background:#3b3790}
+.row button{padding:4px 9px;font-size:.9rem}
+.th{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.th span{background:#fff;color:#000;border-radius:8px;padding:3px 5px;text-align:center;font:800 11px "Trebuchet MS",Arial,sans-serif;text-transform:uppercase;cursor:pointer;border:3px solid transparent;min-width:44px}
+.th span.sel{border-color:#ffb703}
+.th img{height:46px;display:block;margin:auto}
+
+/* Rediseño infantil accesible */
+:root{color-scheme:light;--ink:#26345b;--blue:#77c9ef;--pink:#ffb6c9;--yellow:#ffdc78;--green:#a8dfc0;--violet:#c9b8f2}
+body{background:linear-gradient(145deg,#e6f7ff 0%,#fff1f5 48%,#fff8dc 100%);color:var(--ink);font-family:"Trebuchet MS",Arial,sans-serif;padding:clamp(10px,3vw,28px);gap:16px}
+#v{border:5px solid white;border-radius:26px;box-shadow:0 8px 24px #53678b2b;background:#26345b}
+.bar{width:min(100%,920px);padding:12px;background:#ffffffb8;border:2px solid white;border-radius:24px;box-shadow:0 5px 16px #53678b18;gap:10px}
+button{background:var(--yellow);color:#29345c;border:3px solid #fff;box-shadow:0 3px 0 #d6b65d;font-size:1rem;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.04);transform:translateY(-2px)}button:active{transform:translateY(1px);box-shadow:0 1px 0 #d6b65d}
+#pl{background:var(--green)}#st{background:var(--pink)}#lf{background:var(--blue)}#eb{background:var(--violet)}#pdf{background:#ffd77b!important}
+#sub{width:min(100%,920px);min-height:190px;background:#fff;border:4px solid white;border-radius:26px;padding:20px;gap:14px;box-shadow:0 7px 22px #53678b20;color:var(--ink)}
+figure{min-width:68px;padding:8px 7px 9px;border-radius:18px;background:#f1f9ff;box-shadow:0 2px 8px #52698b18;gap:7px}
+figure:nth-child(4n+2){background:#fff1f5}figure:nth-child(4n+3){background:#fff9df}figure:nth-child(4n+4){background:#effaf2}
+figure img{height:clamp(65px,13vw,112px);max-width:100%;object-fit:contain}figcaption{color:#26345b;font-size:clamp(14px,2.7vw,24px);overflow-wrap:anywhere;text-align:center}
+#ed{width:min(100%,920px);background:#fff;border:3px solid white;color:var(--ink);box-shadow:0 6px 20px #53678b20;border-radius:22px;padding:14px}
+#sr{background:#eaf7ff} .row{border-bottom:1px solid #dce8f4}.row.cur{background:#fff2c9}.th span{background:#f2f8ff;color:var(--ink)}.th span.sel{border-color:#f0bd44}
+.tools button,#sr button{background:var(--blue)}
+#creditsBtn{background:#d8cdf8!important}
+#creditsDialog{position:fixed;inset:0;z-index:1000;display:none;place-items:center;padding:18px;background:#26345b88}
+#creditsDialog.open{display:grid}#creditsDialog .panel{width:min(100%,520px);background:white;color:#26345b;border-radius:26px;padding:24px;box-shadow:0 15px 50px #15213c55;border:5px solid #e8e0ff}
+#creditsDialog h2{margin:0 0 14px;font-size:1.35rem}#creditsDialog p{line-height:1.65;margin:8px 0}#creditsDialog a{color:#176ba1;font-weight:700}#creditsDialog .close{margin-top:16px;background:var(--yellow)}
+@media(max-width:560px){body{padding:8px;gap:10px}.bar{padding:8px;border-radius:18px}.bar button{min-width:48px;height:48px}#sub{padding:10px;gap:7px;min-height:150px}figure{min-width:56px;padding:5px}figure img{height:64px}#ed{padding:8px}.row{grid-template-columns:auto 70px minmax(120px,1fr)}}
+
+
+/* Adaptación a pantalla: ordenador, tablet y móvil */
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;padding-left:max(clamp(10px,3vw,28px),env(safe-area-inset-left));padding-right:max(clamp(10px,3vw,28px),env(safe-area-inset-right));padding-bottom:max(clamp(10px,3vw,28px),env(safe-area-inset-bottom))}
+.bar{align-items:center}
+figure{max-width:100%}
+figcaption{max-width:100%}
+.row input{min-width:0}
+.th{min-width:0}
+@media(min-width:1100px){
+  #v,#sub,#ed,.bar{width:min(100%,1100px)}
+  #sub{min-height:240px;padding:26px;gap:18px}
+  figure img{height:clamp(90px,9vw,140px)}
+  figcaption{font-size:clamp(18px,1.9vw,28px)}
+  .row{grid-template-columns:auto 96px 1fr}
+}
+@media(max-width:760px){
+  .tools{flex-direction:column;align-items:stretch}
+  .tools input{width:100%}
+}
+@media(max-width:560px){
+  #sub{padding:10px 6px}
+  figcaption{font-size:clamp(13px,4vw,18px)}
+  .bar button#pdf,.bar button#creditsBtn{flex:1 1 auto;min-height:44px;font-size:.9rem}
+  .row{grid-template-columns:auto 64px minmax(0,1fr)}
+  #creditsDialog .panel{padding:18px;max-height:92vh;overflow:auto}
+}
+@media(max-width:360px){
+  .row{grid-template-columns:auto minmax(0,1fr)}
+  .row>input[data-a="x"]{grid-column:1/-1}
+  .bar button{min-width:44px;height:44px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #v{width:min(100%,calc(72vh*16/9))}
+}
+
+/* Botones compactos en la parte superior */
+.bar{position:sticky;top:6px;z-index:20;padding:6px;gap:6px;border-radius:18px}
+.bar button{width:38px;height:38px;min-width:0;min-height:0;padding:0;border-width:2px;box-shadow:0 2px 0 #d6b65d}
+.bar button svg{width:20px;height:20px}
+.bar button#pdf,.bar button#creditsBtn{flex:0 0 auto;width:auto;height:38px;min-height:0;padding:0 12px!important;font-size:.82rem;white-space:nowrap}
+@media(max-width:560px){.bar button#pdf,.bar button#creditsBtn{padding:0 10px!important;font-size:.78rem}}
+
+/* Todo visible sin hacer scroll: vídeo + subtítulos con pictogramas caben siempre en pantalla */
+html{height:100%}
+body{height:100vh;height:100dvh;min-height:0;overflow:hidden;gap:8px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+body.editing{height:auto;min-height:100dvh;overflow:auto}
+.bar,#v,#sub{flex:0 0 auto}
+#v{width:min(100%,1100px,calc((100dvh - 120px)*.42*16/9))}
+body:not(.editing) #sub{flex:1 1 0;min-height:0;overflow:hidden;align-content:safe center;padding:clamp(6px,1.6dvh,18px);gap:calc(var(--k,1)*12px)}
+body.editing #sub{min-height:150px}
+#sub figure{min-width:0;padding:calc(var(--k,1)*6px);gap:calc(var(--k,1)*4px);max-width:100%}
+#sub figure img{height:calc(var(--k,1)*clamp(44px,min(13vw,13dvh),120px))}
+#sub figcaption{font-size:calc(var(--k,1)*clamp(13px,min(3vw,3.4dvh),26px))}
+@media(orientation:landscape) and (max-height:600px){
+  body:not(.editing){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 12px;align-items:stretch;justify-items:stretch}
+  body:not(.editing) .bar{grid-column:1/-1;width:100%}
+  body:not(.editing) #v{grid-column:1;grid-row:2;width:min(100%,calc((100dvh - 90px)*16/9));align-self:center;justify-self:center}
+  body:not(.editing) #sub{grid-column:2;grid-row:2;width:100%;height:100%}
+}
+
+/* PDF y créditos: solo icono */
+.bar button#pdf,.bar button#creditsBtn{flex:0 0 auto;width:38px;height:38px;padding:0!important;font-size:0}
+
+/* Subtítulos siempre en una sola línea */
+#sub{flex-wrap:nowrap!important;justify-content:safe center;overflow:hidden}
+#sub figure{flex:0 0 auto;max-width:none}
+#sub figcaption{white-space:nowrap;overflow-wrap:normal;word-break:keep-all}
+/* Subtítulos pegados bajo el vídeo: la caja se ajusta a su contenido */
+body:not(.editing) #sub{flex:0 1 auto;height:auto;align-content:center;min-height:min(calc(clamp(44px,min(13vw,13dvh),120px) + 64px),32dvh)}
+/* Símbolos morados flotando al reproducir (decorativos, discretos) */
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}
+.fx-i{position:absolute;top:0;left:0;will-change:transform,opacity;animation:fxfall var(--d,12s) linear forwards}
+.fx-i>svg{display:block;width:var(--s,34px);height:var(--s,34px);color:var(--c,#8b5cf6);animation:fxsway var(--w,4s) ease-in-out infinite alternate}
+@keyframes fxfall{0%{transform:translateY(-8vh);opacity:0}14%{opacity:.55}72%{opacity:.45}100%{transform:translateY(96vh);opacity:0}}
+@keyframes fxsway{from{transform:translateX(-22px) rotate(-14deg)}to{transform:translateX(22px) rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){#fx{display:none}}
+/* Pegar letra y sincronizar */
+#lp{margin-bottom:8px}#lp textarea{width:100%;font:inherit;padding:8px;border:2px solid #dce8f4;border-radius:12px;color:var(--ink);resize:vertical}
+.hint{margin:0;padding:8px;text-align:center;font-weight:700;font-size:clamp(14px,3vw,20px);white-space:normal;flex:1 1 auto}
+.tools label input[type=text]{width:220px;max-width:100%}
+#syp{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;width:min(94vw,640px);display:none;gap:10px;align-items:center;background:#fff;border:4px solid #c9b8f2;border-radius:22px;padding:10px 12px;box-shadow:0 8px 28px #26345b44}
+#syp.show{display:flex}#syp .nx{flex:1;min-width:0;font-weight:800;font-size:clamp(14px,3.4vw,20px);color:var(--ink)}#syp .nx small{display:block;font-weight:600;opacity:.7}
+#syp #mk{background:var(--green);padding:14px 22px;font-size:1.1rem;width:auto;height:auto}#syp #sx{background:var(--pink);width:44px;height:44px;padding:0}
+/* Reproducción a pantalla completa: vídeo maximizado y, por delante, lluvia y subtítulos en blanco translúcido (≤ 20 % de la pantalla) */
+#fs{background:var(--blue)}#fs .i2{display:none}body.max #fs .i1{display:none}body.max #fs .i2{display:block}
+#cap{display:none}
+html body.max{display:block;height:100dvh;padding:0;overflow:hidden;background:#000}
+html body.max #v{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;background:#000;z-index:10}
+html body.max #cap{display:block;position:fixed;inset:0;z-index:12}
+html body.max.idle #cap{cursor:none}
+html body.max #ed{display:none}
+html body.max #sub{position:fixed;left:8px;right:8px;bottom:max(6px,env(safe-area-inset-bottom));width:auto;height:auto;min-height:0;max-height:calc(20dvh - 6px);margin:0;z-index:16;border:0;border-radius:18px;background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 2px 14px #0003;padding:clamp(3px,.8dvh,8px) clamp(6px,1.6vw,20px);gap:calc(var(--k,1)*10px);align-content:center}
+html body.max #sub figure{background:rgba(255,255,255,.5);box-shadow:none;border-radius:14px;padding:calc(var(--k,1)*4px);gap:calc(var(--k,1)*2px)}
+html body.max #sub figure img{height:calc(var(--k,1)*clamp(34px,min(11vw,11dvh),100px))}
+html body.max #sub figcaption{font-size:calc(var(--k,1)*clamp(12px,min(2.8vw,3dvh),24px))}
+html body.max .bar{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:auto;max-width:calc(100vw - 16px);z-index:30;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:opacity .35s}
+html body.max.idle .bar{opacity:0;pointer-events:none}
+html body.max .bar #eb,html body.max .bar #pdf,html body.max .bar #creditsBtn,html body.max .bar #lf{display:none}
+html body.max #syp{bottom:calc(20dvh + 8px)}
+</style>
+</head>
+<body>
+<div class="bar"><button id="pl" title="Reproducir" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><button id="st" title="Parar y volver al comienzo" aria-label="Parar"><svg viewBox="0 0 24 24"><path fill="#000" d="M5 5h14v14H5z"/></svg></button><button id="fs" title="Pantalla completa" aria-label="Pantalla completa"><svg class="i1" viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zM20 4v6h-2V6h-4V4zM4 20v-6h2v4h4v2zM20 20h-6v-2h4v-4h2z"/></svg><svg class="i2" viewBox="0 0 24 24"><path d="M10 4v6H4V8h4V4zM14 4h2v4h4v2h-6zM4 14h6v6H8v-4H4zM14 14h6v2h-4v4h-2z"/></svg></button><button id="lf" title="Cargar MP3 o MP4" aria-label="Cargar MP3 o MP4"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button><button id="eb" title="Modo edición" aria-label="Modo edición"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button><button id="pdf" title="Exportar letra y pictogramas a PDF A4 vertical" aria-label="Exportar letra y pictogramas a PDF A4 vertical"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 1.5L18.5 9H13zM11 11h2v4.2l1.6-1.6 1.4 1.4-4 4-4-4 1.4-1.4 1.6 1.6z"/></svg></button><button id="creditsBtn" type="button" aria-haspopup="dialog" aria-controls="creditsDialog" title="Copyright y créditos" aria-label="Copyright y créditos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.2-11.5c1 0 1.8.5 2.2 1.3l1.6-.9a4.3 4.3 0 0 0-3.8-2.4A5.5 5.5 0 0 0 7 12a5.5 5.5 0 0 0 5.2 5.5c1.7 0 3.1-.8 3.8-2l-1.6-.9c-.4.8-1.2 1.3-2.2 1.3A3.6 3.6 0 0 1 8.8 12a3.6 3.6 0 0 1 3.4-3.5z"/></svg></button></div>
+<div id="v"><iframe id="yt" title="Vídeo" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><video id="lv" playsinline hidden></video><p id="ph" hidden>La página se ha abierto como archivo local y YouTube no permite incrustar vídeos así (error 153). Sube este HTML al mismo sitio web donde tienes la app original, o ábrelo desde http://localhost, y el vídeo aparecerá incrustado. Mientras tanto puedes elegir un archivo con la carpeta (o arrastrarlo aquí).</p></div>
+<div id="cap" aria-hidden="true"></div>
+<input type="file" id="fi" accept="video/*,audio/*" hidden>
+<div id="creditsDialog" role="dialog" aria-modal="true" aria-labelledby="creditsTitle"><div class="panel"><h2 id="creditsTitle">Créditos ARASAAC</h2><p><strong>Autores de los tutoriales y videoturiales:</strong> ARASAAC</p><p><strong>Procedencia:</strong> Aula Abierta de ARASAAC (<a href="https://aulaabierta.arasaac.org/" target="_blank" rel="noopener noreferrer">https://aulaabierta.arasaac.org/</a>)</p><p><strong>Licencia:</strong> CC (BY-NC-SA)</p><p><strong>Propiedad:</strong> Gobierno de Aragón</p><button class="close" id="creditsClose" type="button">Cerrar</button></div></div>
+<div id="sub"></div>
+<div id="ed">
+<div class="tools"><button id="yb">Volver a YouTube</button><label>Desplazar todo (s) <input id="off" type="number" step="0.5" value="0"></label></div>
+<div class="tools"><label>Título <input id="ti" type="text" placeholder="Título de la canción"></label><button id="pg">Pegar letra</button><button id="sy">Sincronizar</button></div>
+<div class="tools"><button id="al" title="Pausa el vídeo justo cuando empieza a cantarse la primera línea y pulsa aquí">Alinear 1.ª línea</button><button id="lrf">Cargar .lrc</button></div><input type="file" id="lrfi" accept=".lrc,.txt" hidden>
+<div id="lp" hidden><textarea id="lt" rows="8" placeholder="Pega aquí la letra: una línea de subtítulo por renglón"></textarea><div class="tools"><button id="lok">Crear subtítulos</button><button id="lno">Cancelar</button></div></div>
+<div id="sr" hidden><div class="f"><input id="q" placeholder="Buscar pictograma…"><button id="x">✕</button></div><div id="rs"></div></div>
+<div id="rows"></div>
+</div>
+<div id="syp" role="region" aria-label="Sincronizar letra"><div class="nx" id="sn"></div><button id="mk" type="button">MARCAR</button><button id="sx" type="button" aria-label="Terminar">✕</button></div>
+<script>
+const API='https://api.arasaac.org/v1/pictograms/es/',
+IMG=i=>`https://static.arasaac.org/pictograms/${i}/${i}_300.png`,
+$=s=>document.querySelector(s),
+esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),
+norm=w=>w.toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),
+RAW=[[25000,"No hay límites capaces de parar"],[27246,"a una persona que lucha por sus sueños"],[30000,"Ay, pero existen miles de barreras"],[32464,"que se levantan al paso pa frenarla"],[35000,"Cada persona repleta está de posibilidades"],[39000,"que le hacen machacar en el aro del mediocre"],[41933,"que se pone enfrente tu #Talento Sin Etiquetas"],[45000,"No consientas que nadie se crea más que nadie"],[48407,"no, porque no lo es, no, no, no, no"],[51000,"Jambo loco no lo es"],[53000,"Valiente ante la injusticia"],[55000,"Tu mayor discriminación que la indiferencia no existe"],[60000,"Ponte en el lugar del otro anda"],[62531,"y míralo de frente"],[64000,"A la misma altura, sin calificativos ni etiquetas"],[68000,"Porque tienes delante a una persona enfilada hacia sus metas"],[72000,"A la misma altura, sin calificativos ni etiquetas"],[76000,"Pero con sus derrotas, también sus victorias"],[79293,"con la capacidad de no rendirse jamás"],[82000,"A los miedos, sí sí, coraje"],[83836,"ey, valentía, sería lo previsible"],[86000,"Enfréntate a los prejuicios primo"],[88960,"y a todas las palabras que limitan"],[92000,"No señalemos las debilidades del otro, porque no morela..."],[96000,"quédate si ves con la mejor versión"],[98258,"de cada persona aquí en esta bola, en la Tierra"],[101355,"allí ya no sé, aquí chungali de la cangrí"],[104000,"Échale el cable a superarse"],[105957,"pero no me allanes el camino hacia la meta"],[109000,"o perderá todo el sentido porque no hay mayor logro"],[112091,"que aquellas cosas que se consiguen con esfuerzo"],[115000,"No nos vengáis ahora con la jodienda de siempre oigan"],[119000,"A la misma altura sin calificativos ni etiquetas"],[124000,"Porque tienes delante a una persona enfilada hacia sus metas"],[128000,"A la misma altura sin calificativos ni etiquetas"],[133000,"Pero con sus derrotas, también sus victorias"],[136293,"con la capacidad de no rendirse jamás"]]
+let L,C={},TT='#NoHayLímites',HT='Pulsa el lápiz y elige «Pegar letra» para escribir los subtítulos de esta canción.',cur=-1,sel=null,P,tm,ed=false;
+try{const s=JSON.parse(localStorage.getItem('pk4-AfFKzdeBaOk'));if(s&&s.T)TT=s.T;if(s&&s.L){L=s.L;if(s.v===3)C=s.C||{};else L.forEach(l=>l.w.forEach(o=>delete o.id))}}catch(e){}
+L=L||RAW.map(([t,x])=>({t,x,w:x.split(/\s+/).map(k=>({k}))}));
+// Pictogramas solicitados: prevalecen sobre datos guardados de sesiones anteriores.
+const PICTOS_MANUALES={librada:11488,quiero:37799,normal:4667,se:16885,tan:7168,haya:9001,el:8476,interpretaciones:36398,asi:6612,a:3049,va:8142,las:8477,la:8476};
+L.forEach(l=>l.w.forEach(o=>{
+  if(o.k.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')==='sé')return;
+  const k=o.k.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  if(Object.prototype.hasOwnProperty.call(PICTOS_MANUALES,k)){
+    o.id=PICTOS_MANUALES[k];
+    C[k]=PICTOS_MANUALES[k];
+  }
+}));
+const save=()=>{try{localStorage.setItem('pk4-AfFKzdeBaOk',JSON.stringify({L,C,T:TT,v:3}))}catch(e){}},
+end=i=>Math.min(i+1<L.length?L[i+1].t:1e12,L[i].t+10000,P.getDuration()*1000||1e12),
+hl=()=>document.querySelectorAll('.row').forEach((r,j)=>r.classList.toggle('cur',j===cur));
+save();
+function show(){
+  if(!L.length||L[0].t>=1e9){$('#sub').innerHTML='<p class="hint">'+esc(HT)+'</p>';return}
+  const l=L[cur];
+  $('#sub').innerHTML=l?l.w.map(o=>`<figure>${o.id?`<img src="${IMG(o.id)}" alt="">`:''}<figcaption>${esc(o.k)}</figcaption></figure>`).join(''):'';
+}
+function build(){
+  $('#rows').innerHTML=L.map((l,i)=>`<div class="row" data-i="${i}"><div><button data-a="s" title="Ir aquí">▶</button> <button data-a="t" title="Usar el tiempo actual">⏱</button></div><input type="number" step="0.1" min="0" value="${(l.t/1000).toFixed(2)}" data-a="n"><input value="${esc(l.x)}" data-a="x"><div class="th">${l.w.map((o,j)=>`<span data-j="${j}"${sel&&sel.i===i&&sel.j===j?' class="sel"':''}>${o.id?`<img src="${IMG(o.id)}" alt="">`:'∅'}${esc(o.k)}</span>`).join('')}</div></div>`).join('');
+  hl();
+}
+const fix=()=>{L.sort((a,b)=>a.t-b.t);save();build();cur=-2};
+const strip=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),
+FIX={pegan:9000,sabes:9034,saben:9034,van:35093,voy:35093,pasaria:11749,hubiera:24731,siguiendo:7038,sintiendome:30196,insegura:39248,vulnerable:39248,soy:36480,intenciones:36380,hace:11749,haces:11749,hacen:11749,hacemos:11749,librada:11488,quiero:37799,normal:4667,interpretaciones:36398,son:5581,sea:5581,miles:29258,historias:39846,estan:24035,permanecer:24035,enterradas:38072,escucha:6572,tantas:7168,tantos:7168,inevitables:15525,deba:15525,logramos:24208,salir:2806,salga:2806,quedarnos:27206,callada:25453,ileso:37797,sufra:30620,pretender:5441,sentirse:30196,volvere:6630,callarnos:6071,cosas:11318,realidad:8715,dobles:7027,dime:9693,ni:11313,una:8474};
+Object.assign(FIX,PICTOS_MANUALES);
+/* Pictogramas: los verbos se buscan en infinitivo y, si una palabra no tiene pictograma, se prueba un sinónimo */
+Object.assign(FIX,{ser:5581,hacer:11749,estar:24035,saber:9034,ir:35093});
+const DIS={'sé':'saber','está':'estar','sería':'ser'},
+INF={hay:'haber',lucha:'luchar',existen:'existir',existe:'existir',levantan:'levantar',frenarla:'frenar',pone:'poner',ponte:'poner',consientas:'consentir',crea:'creer',es:'ser',anda:'andar',miralo:'mirar',tienes:'tener',enfilada:'enfilar',rendirse:'rendir',enfrentate:'enfrentar',limitan:'limitar',senalemos:'señalar',quedate:'quedar',ves:'ver',echale:'echar',superarse:'superar',allanes:'allanar',perdera:'perder',consiguen:'conseguir',vengais:'venir',oigan:'oír'},
+SYN={haber:['existir','tener'],mediocre:['regular','mediano','corriente'],indiferencia:['ignorar','desinterés','no importar'],discriminacion:['rechazo','excluir','injusticia'],prejuicios:['prejuicio','juicio','opinión'],calificativos:['adjetivo','palabra','nombre'],etiquetas:['etiqueta','pegatina','nombre'],derrotas:['derrota','perder','fracaso'],victorias:['victoria','ganar','triunfo'],coraje:['valentía','valiente','fuerza'],valentia:['valiente','coraje','fuerza'],valiente:['valentía','coraje','fuerte'],enfilar:['dirigir','apuntar','camino'],barreras:['barrera','valla','obstáculo','muro'],limites:['límite','frontera','borde'],injusticia:['injusto','no justo'],debilidades:['débil','debilidad','flojo'],posibilidades:['posible','oportunidad','opción'],repleta:['lleno','llena'],capaces:['capaz','poder'],jodienda:['fastidio','molestia','pesado'],chungali:['feo','malo'],bola:['planeta','mundo','pelota'],aro:['canasta','círculo'],frenar:['parar','detener'],machacar:['aplastar','golpear','encestar'],allanar:['facilitar','ayudar','quitar'],consentir:['permitir','dejar','aceptar'],enfrentar:['afrontar','luchar'],senalar:['indicar','apuntar'],quedar:['quedarse','esperar','permanecer'],echar:['tirar','lanzar','dar'],oir:['escuchar'],limitar:['prohibir','impedir'],rendir:['rendirse','abandonar','dejar'],superar:['mejorar','vencer'],logro:['éxito','conseguir'],esfuerzo:['esforzarse','fuerza'],talento:['habilidad','inteligente'],altura:['alto','estatura'],misma:['igual'],mismo:['igual'],delante:['enfrente','frente'],enfrente:['delante','frente'],metas:['meta','objetivo'],meta:['objetivo','llegada'],miedos:['miedo','asustar'],jamas:['nunca'],sentido:['significado','sentir'],previsible:['esperado','normal','seguro']},
+NF=new Set();
+const srch=async q=>{
+  if(q in C&&typeof C[q]==='number')return C[q];
+  if(NF.has(q))return null;
+  try{
+    const r=await fetch(API+'bestsearch/'+encodeURIComponent(q));
+    if(r.status===404){NF.add(q);return null}
+    if(!r.ok)return;
+    const j=await r.json();
+    if(j[0])return j[0]._id;
+    NF.add(q);return null;
+  }catch(e){}
+},
+lemmas=z=>{
+  const out=[];
+  if(z.length<5)return out;
+  for(const e of ['aban','aron','ando','iendo','ieron','amos','emos','imos','ais','eis','an','en','as','es','io','ia','ian','a','e','o'])
+    if(z.endsWith(e)&&z.length-e.length>=3){const b=z.slice(0,-e.length);['ar','er','ir'].forEach(v=>out.push(b+v))}
+  return [...new Set(out)].slice(0,6);
+},
+vars=z=>[...new Set([z.replace(/(es|s)$/,''),z.replace(/a$/,'o'),z.replace(/as$/,'o')])].filter(v=>v.length>2&&v!==z);
+async function find(k){
+  const d=DIS[k],z=strip(k),inf=d||INF[z];
+  if(!d){const f=FIX[z];if(typeof f==='number')return f}
+  if(k in C&&C[k]!==null)return C[k];
+  const fi=inf&&FIX[strip(inf)];
+  if(typeof fi==='number')return C[k]=fi;
+  const cand=[...(inf?[inf]:[]),k,...lemmas(z),...vars(z),...(SYN[z]||[]),...(inf?SYN[strip(inf)]||[]:[])];
+  for(const c of new Set(cand)){
+    const id=await srch(c);
+    if(id===undefined)return;
+    if(id!==null)return C[k]=id;
+  }
+  return C[k]=null;
+}
+async function fill(){
+  const ks=[...new Set(L.flatMap(l=>l.w.filter(o=>o.id===undefined||o.id===null).map(o=>norm(o.k))))].filter(Boolean);
+  let n=0;
+  await Promise.all([1,2,3,4].map(async()=>{
+    while(n<ks.length){
+      const k=ks[n++],id=await find(k);
+      if(id!==undefined){L.forEach(l=>l.w.forEach(o=>{if((o.id===undefined||o.id===null)&&norm(o.k)===k)o.id=id}));show()}
+    }
+  }));
+  save();
+  if(ed&&!document.activeElement.matches('input'))build();
+}
+setInterval(()=>{
+  if(!P||!P.getCurrentTime)return;
+  const t=P.getCurrentTime()*1000;let i=-1;
+  for(let j=0;j<L.length&&L[j].t<=t;j++)i=j;
+  if(i>=0&&t>=end(i))i=-1;
+  if(i!==cur){cur=i;show();hl()}
+},120);
+const IP='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',IPA='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+let Y,loc=false,bad=!/^https?:$/.test(location.protocol);
+const lab=()=>{const p=P.getPlayerState()===1,t=p?'Pausar':'Reproducir';$('#pl').innerHTML=p?IPA:IP;$('#pl').title=t;$('#pl').setAttribute('aria-label',t)},
+mode=l=>{loc=l;$('#lv').hidden=!l;$('#yt').hidden=l||bad;$('#ph').hidden=l||!bad};
+mode(false);
+if(!bad){
+  $('#yt').src='https://www.youtube.com/embed/AfFKzdeBaOk?enablejsapi=1&playsinline=1&rel=0&origin='+encodeURIComponent(location.origin);
+  const give=e=>{bad=true;mode(loc);$('#ph').innerHTML=esc('YouTube no puede reproducir este vídeo aquí (error '+e.data+'). Pulsa la carpeta y elige un archivo de vídeo o audio.')+' <a href="https://www.youtube.com/watch?v=AfFKzdeBaOk" target="_blank" rel="noopener" style="color:#fff;font-weight:700">Abrir en YouTube</a>'};
+  let rt=false;
+  window.onYouTubeIframeAPIReady=()=>{Y=new YT.Player('yt',{events:{onError:e=>{
+    if(e.data===153&&!rt){
+      /* Segundo intento: el propio reproductor crea el iframe y envía la identificación de la página */
+      rt=true;const d=document.createElement('div');d.id='yt';$('#yt').replaceWith(d);
+      Y=new YT.Player('yt',{videoId:'AfFKzdeBaOk',playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onError:give,onStateChange:()=>{if(!loc)lab()}}});
+      return}
+    give(e)},onStateChange:()=>{if(!loc)lab()}}})};
+  const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.append(sc);
+}
+const V=$('#lv');
+P={getDuration:()=>loc?(V.duration||0):Y&&Y.getDuration?Y.getDuration()||0:0,
+getCurrentTime:()=>loc?V.currentTime:Y&&Y.getCurrentTime?Y.getCurrentTime():0,
+getPlayerState:()=>loc?(V.paused?2:1):Y&&Y.getPlayerState?Y.getPlayerState():-1,
+playVideo:()=>loc?V.play():Y&&Y.playVideo&&Y.playVideo(),
+pauseVideo:()=>loc?V.pause():Y&&Y.pauseVideo&&Y.pauseVideo(),
+stopVideo:()=>{if(loc){V.pause();V.currentTime=0}else if(Y&&Y.stopVideo)Y.stopVideo()},
+seekTo:s=>{if(loc)V.currentTime=s;else if(Y&&Y.seekTo)Y.seekTo(s,true)}};
+V.onplay=V.onpause=V.onended=lab;
+function use(f){
+  if(!f)return;
+  if(!loc&&P.getPlayerState()===1)P.pauseVideo();
+  V.src=URL.createObjectURL(f);mode(true);
+  V.play().catch(()=>{});
+}
+$('#fi').onchange=e=>use(e.target.files[0]);
+$('#lf').onclick=()=>$('#fi').click();
+
+const creditsDialog=$('#creditsDialog');
+$('#creditsBtn').onclick=()=>creditsDialog.classList.add('open');
+$('#creditsClose').onclick=()=>creditsDialog.classList.remove('open');
+creditsDialog.onclick=e=>{if(e.target===creditsDialog)creditsDialog.classList.remove('open')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')creditsDialog.classList.remove('open')});
+$('#pdf').onclick=()=>{
+  // Cada palabra aparece junto a su pictograma: texto arriba e imagen debajo.
+  // Si no hay pictograma, se mantiene el espacio reservado en blanco.
+  // Exportación A4 vertical en exactamente 2 páginas: el tamaño de pictogramas
+  // y texto se calcula automáticamente para que toda la letra quepa.
+  const lines=L.filter(l=>l.w.length).map(l=>`<div class="line">${l.w.map(o=>`<span class="word"><span class="label">${esc(o.k.toUpperCase())}</span>${o.id?`<img src="${IMG(o.id)}" alt="">`:'<span class="blank" aria-hidden="true"></span>'}</span>`).join('')}</div>`).join('');
+  const w=window.open('','_blank');
+  if(!w){alert('El navegador ha bloqueado la ventana de impresión. Permite las ventanas emergentes para exportar el PDF.');return;}
+  w.document.open();
+  w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(TT)} · Letra con pictogramas</title><style>
+  @page{size:A4 portrait;margin:10mm}
+  *{box-sizing:border-box}
+  :root{--u:1}
+  html,body{margin:0;padding:0;font-family:Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{width:190mm;height:276mm;position:relative;overflow:hidden;break-after:page;page-break-after:always;margin:0;padding:0}
+  .page:last-child{break-after:auto;page-break-after:auto}
+  .run{height:6mm;text-align:center;font-size:9pt;font-weight:700;letter-spacing:.4px}
+  .pn{position:absolute;bottom:0;right:0;font-size:8pt;color:#666}
+  .line{display:flex;flex-wrap:wrap;align-items:flex-end;gap:calc(1.5mm*var(--u)) calc(2.5mm*var(--u));padding:calc(1.6mm*var(--u)) .5mm;border-bottom:.15mm solid #ddd}
+  .word{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:calc(.5mm*var(--u));line-height:1;flex:0 0 auto}
+  .word img,.word .blank{display:block;width:calc(9mm*var(--u));height:calc(9mm*var(--u));object-fit:contain}
+  .word .label{display:block;font-size:calc(8.5pt*var(--u));font-weight:700;line-height:1.05;white-space:nowrap;color:#111;text-transform:uppercase}
+  .word .blank{visibility:hidden}
+  #m{position:absolute;left:0;top:0;width:190mm;visibility:hidden}
+  #probe{position:absolute;left:0;top:0;width:1px;height:264mm;visibility:hidden}
+  @media screen{
+    html{background:#ddd}
+    body{zoom:var(--z,1)}
+    .page{width:210mm;height:296mm;padding:10mm;margin:10px auto;background:#fff;box-shadow:0 2px 12px #888}
+    .pn{right:10mm;bottom:8mm}
+  }
+  </style></head><body data-t="${esc(TT)}"><div id="m">${lines}</div><div id="probe"></div><div id="out"></div><script>
+  (function(){
+    var root=document.documentElement,m=document.getElementById('m'),probe=document.getElementById('probe'),out=document.getElementById('out');
+    var nodes=[].slice.call(m.querySelectorAll('.line'));
+    function plan(){
+      var h=nodes.map(function(n){return n.getBoundingClientRect().height}),lim=probe.getBoundingClientRect().height-2,tot=0,i;
+      for(i=0;i<h.length;i++)tot+=h[i];
+      var best=-1,bs=1e12,p1=0;
+      for(i=0;i<=h.length;i++){
+        if(p1<=lim&&tot-p1<=lim){var sc=Math.abs(p1-tot/2);if(sc<bs){bs=sc;best=i}}
+        if(i<h.length)p1+=h[i];
+      }
+      return best;
+    }
+    function fits(u){root.style.setProperty('--u',u);return plan()>=0}
+    function build(){
+      var lo=.15,hi=1.6,u,i;
+      if(fits(hi))u=hi;else{for(i=0;i<16;i++){var mid=(lo+hi)/2;if(fits(mid))lo=mid;else hi=mid}u=lo}
+      root.style.setProperty('--u',u);
+      var idx=plan();if(idx<0)idx=Math.ceil(nodes.length/2);
+      var groups=[nodes.slice(0,idx),nodes.slice(idx)].filter(function(g){return g.length});
+      if(!groups.length)groups=[[]];
+      groups.forEach(function(g,pi){
+        var sec=document.createElement('section');sec.className='page';
+        sec.innerHTML='<div class="run"></div><div class="lines"></div><div class="pn">'+(pi+1)+' / '+groups.length+'</div>';
+        sec.querySelector('.run').textContent=(document.body.dataset.t||'').toUpperCase()+' · LETRA CON PICTOGRAMAS';var box=sec.querySelector('.lines');g.forEach(function(n){box.appendChild(n)});
+        out.appendChild(sec);
+      });
+      m.remove();probe.remove();
+      zoom();
+    }
+    function zoom(){var pg=out.firstChild;if(!pg)return;root.style.setProperty('--z',1);var wpx=pg.getBoundingClientRect().width+20;root.style.setProperty('--z',Math.min(1,innerWidth/wpx))}
+    window.addEventListener('resize',zoom);
+    window.addEventListener('load',function(){
+      var imgs=[].slice.call(document.images);
+      Promise.all(imgs.map(function(im){return im.complete?Promise.resolve():new Promise(function(r){im.onload=r;im.onerror=r})})).then(function(){build();setTimeout(function(){window.print()},350)});
+    });
+  })();
+  <\/script></body></html>`);
+  w.document.close();
+};
+$('#yb').onclick=()=>{if(bad)return;V.pause();mode(false);lab()};
+$('#off').onchange=e=>{const d=Math.round(parseFloat(e.target.value)*1000)||0;e.target.value=0;if(d){L.forEach(l=>l.t=Math.max(0,l.t+d));fix()}};
+document.ondragover=e=>e.preventDefault();
+document.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&/\.(lrc|txt)$/i.test(f.name))readLRC(f);else use(f)};
+$('#pl').onclick=()=>{if(bad&&!loc)return;if(P.getPlayerState()===1)P.pauseVideo();else{P.playVideo();maxOn()}lab();wake()};
+$('#st').onclick=()=>{P.stopVideo();lab()};
+$('#eb').onclick=()=>{ed=!ed;$('#ed').classList.toggle('show',ed);$('#eb').classList.toggle('on',ed);if(ed)build()};
+async function look(){
+  const q=$('#q').value.trim().toLowerCase();
+  if(!q){$('#rs').innerHTML='';return}
+  try{
+    const r=await fetch(API+'search/'+encodeURIComponent(q)),j=r.ok?await r.json():[];
+    $('#rs').innerHTML='<b data-id="0" title="Sin pictograma">∅</b>'+j.slice(0,40).map(p=>`<img data-id="${p._id}" src="${IMG(p._id)}" alt="" loading="lazy">`).join('');
+  }catch(e){$('#rs').textContent='Sin conexión'}
+}
+$('#q').oninput=()=>{clearTimeout(tm);tm=setTimeout(look,300)};
+$('#x').onclick=()=>{sel=null;$('#sr').hidden=true;build()};
+$('#rs').onclick=e=>{
+  const id=e.target.dataset.id;
+  if(id===undefined||!sel)return;
+  const o=L[sel.i].w[sel.j],k=norm(o.k);
+  C[k]=+id||null;
+  L.forEach(l=>l.w.forEach(w=>{if(norm(w.k)===k)w.id=C[k]}));
+  sel=null;$('#sr').hidden=true;save();build();show();
+};
+$('#rows').onclick=e=>{
+  const r=e.target.closest('.row');if(!r)return;
+  const i=+r.dataset.i,l=L[i],a=e.target.dataset.a,sp=e.target.closest('span');
+  if(a==='s'&&P)P.seekTo(l.t/1000,true);
+  if(a==='t'&&P){l.t=Math.round(P.getCurrentTime()*1000);fix()}
+  if(sp){sel={i,j:+sp.dataset.j};$('#sr').hidden=false;$('#q').value=l.w[sel.j].k.replace(/[^\p{L}\p{N}]/gu,'');look();build()}
+};
+$('#rows').onchange=e=>{
+  const r=e.target.closest('.row');if(!r)return;
+  const l=L[+r.dataset.i],a=e.target.dataset.a;
+  if(a==='n'){l.t=Math.max(0,Math.round(parseFloat(e.target.value)*1000)||0);fix()}
+  if(a==='x'){
+    const old=l.w;l.x=e.target.value.trim();
+    l.w=l.x.split(/\s+/).filter(Boolean).map((k,j)=>({k,id:old[j]&&norm(old[j].k)===norm(k)?old[j].id:undefined}));
+    save();build();show();fill();
+  }
+};
+/* Título, pegar letra y sincronizar tocando */
+document.title=TT;$('#ti').value=TT;
+$('#ti').onchange=e=>{TT=e.target.value.trim()||'#NoHayLímites';e.target.value=TT;document.title=TT;save()};
+$('#pg').onclick=()=>{const p=$('#lp');p.hidden=!p.hidden;if(!p.hidden){$('#lt').value=L.map(l=>l.x).join('\n');$('#lt').focus()}};
+$('#lno').onclick=()=>{$('#lp').hidden=true};
+$('#lok').onclick=()=>{
+  const ls=$('#lt').value.split(/\r?\n/).map(t=>t.trim()).filter(t=>t&&!/^\[[^\]]*\]$/.test(t));
+  if(!ls.length)return;
+  if(L.length&&!confirm('Se sustituirá la letra actual. ¿Continuar?'))return;
+  const d=P.getDuration()*1000,step=d>10000?(d-8000)/ls.length:4000;
+  L=ls.map((x,i)=>({t:Math.round(2000+i*step),x,w:x.split(/\s+/).map(k=>({k}))}));
+  cur=-1;sel=null;$('#lp').hidden=true;save();build();show();fill();
+};
+let sy=-1,sb=[];
+const sn=()=>{const l=L[sy];$('#sn').innerHTML=l?`<small>${sy+1} / ${L.length}</small>${esc(l.x)}`:''};
+function syStop(pause){
+  if(sy<0)return;
+  let prev=-1;
+  L.forEach((l,i)=>{if(i<sy)prev=l.t;else{l.t=Math.max(sb[i],prev+2000);prev=l.t}});
+  sy=-1;$('#syp').classList.remove('show');$('#sy').classList.remove('on');
+  if(pause)P.pauseVideo();
+  fix();lab();
+}
+function mark(){
+  if(sy<0)return;
+  L[sy].t=Math.max(Math.round(P.getCurrentTime()*1000)-200,sy?L[sy-1].t+100:0);
+  sy++;
+  if(sy>=L.length)syStop(false);else sn();
+}
+$('#sy').onclick=()=>{
+  if(sy>=0)return syStop(true);
+  if(!L.length)return $('#pg').click();
+  if(bad&&!loc)return;
+  sb=L.map(l=>l.t);sy=0;L.forEach((l,i)=>l.t=1e9+i);
+  cur=-1;show();sn();$('#syp').classList.add('show');$('#sy').classList.add('on');
+  P.seekTo(0);P.playVideo();
+};
+$('#mk').onpointerdown=e=>{e.preventDefault();mark()};
+$('#mk').onclick=e=>{if(e.detail===0)mark()};
+$('#sx').onclick=()=>syStop(true);
+document.addEventListener('keydown',e=>{if(sy>=0&&(e.key===' '||e.key==='Enter')&&!e.target.closest('input,textarea,button')){e.preventDefault();mark()}});
+/* Cargar letra con tiempos desde un archivo .lrc */
+function parseLRC(t){
+  const out=[];
+  for(const raw of t.split(/\r?\n/)){
+    const m=raw.match(/^\s*((?:\[\d+:\d+(?:[.:]\d+)?\])+)\s*(.*)$/);
+    if(!m)continue;
+    const x=m[2].trim();if(!x)continue;
+    for(const g of m[1].matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g))out.push([Math.round((+g[1]*60+parseFloat(g[2].replace(':','.')))*1000),x]);
+  }
+  return out.sort((a,b)=>a[0]-b[0]);
+}
+function setLines(rows){
+  L=rows.map(([t,x])=>({t,x,w:x.split(/\s+/).map(k=>({k}))}));
+  cur=-1;sel=null;save();build();show();fill();
+}
+/* Alinea cada línea de la letra con la línea más parecida de LRCLIB (en orden) y toma su tiempo */
+const nz=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(Boolean);
+function alignTimes(us,rows){
+  const bg=x=>{const z=' '+nz(x).join(' ')+' ',m=new Map();for(let i=0;i<z.length-1;i++){const k=z.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}return{m,n:z.length-1}};
+  const A=us.map(bg),B=rows.map(r=>bg(r[1])),n=A.length,m=B.length,T=.45;
+  const sim=(a,b)=>{let o=0;a.m.forEach((v,k)=>{const w=b.m.get(k);if(w)o+=Math.min(v,w)});return 2*o/(a.n+b.n)};
+  const S=Array.from({length:n+1},()=>new Float32Array(m+1)),P=Array.from({length:n+1},()=>new Uint8Array(m+1));
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){
+    const q=sim(A[i-1],B[j-1]);let best=S[i-1][j],p=1;
+    if(S[i][j-1]>best){best=S[i][j-1];p=2}
+    if(q>=T&&S[i-1][j-1]+q>best){best=S[i-1][j-1]+q;p=3}
+    S[i][j]=best;P[i][j]=p;
+  }
+  const J=new Array(n).fill(-1);let i=n,j=m;
+  while(i>0&&j>0){const p=P[i][j];if(p===3){J[i-1]=j-1;i--;j--}else if(p===1)i--;else j--}
+  if(J.filter(v=>v>=0).length<n*.4)return null;
+  const used=new Set(J.filter(v=>v>=0));
+  J.forEach((v,k)=>{while(v>0&&!used.has(v-1)&&sim(A[k],B[v-1])>=.8){used.delete(v);v--;used.add(v)}J[k]=v});
+  const M=J.map(v=>v>=0?rows[v][0]:null);
+  const t=M.slice();
+  for(let k=0;k<n;k++)if(t[k]==null){
+    let a=k-1;while(a>=0&&M[a]==null)a--;
+    let b=k+1;while(b<n&&M[b]==null)b++;
+    t[k]=a>=0&&b<n?M[a]+(M[b]-M[a])*(k-a)/(b-a):a>=0?M[a]+3500*(k-a):Math.max(0,M[b]-3000*(b-k));
+  }
+  for(let k=1;k<n;k++)t[k]=Math.max(t[k],t[k-1]+300);
+  return t.map(Math.round);
+}
+function applyRows(rows,manual){
+  const t=alignTimes(L.map(l=>l.x),rows);
+  if(!t){
+    if(manual&&confirm('La letra del archivo no coincide con la actual. ¿Usar el texto y los tiempos del archivo?')){setLines(rows);return true}
+    return false;
+  }
+  L.forEach((l,i)=>l.t=t[i]);fix();return true;
+}
+/* Vídeo cambiable, alinear primera línea y cargar .lrc */
+$('#al').onclick=()=>{
+  if(!L.length)return;
+  const d=Math.round(P.getCurrentTime()*1000-L[0].t);
+  if(!d)return;
+  L.forEach(l=>l.t=Math.max(0,l.t+d));fix();
+};
+function readLRC(f){
+  const r=new FileReader();
+  r.onload=()=>{const rows=parseLRC(String(r.result));if(rows.length)applyRows(rows,true);else alert('El archivo no tiene letra sincronizada (formato LRC).')};
+  r.readAsText(f);
+}
+$('#lrf').onclick=()=>$('#lrfi').click();
+$('#lrfi').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)readLRC(f)};
+fill();show();
+</script>
+<script>
+/* Ajuste visual: reduce el tamaño de los pictogramas hasta que los subtítulos quepan en su zona */
+(()=>{const sub=document.getElementById('sub'),ed=document.getElementById('ed');
+function fit(){
+  const editing=document.body.classList.contains('editing')&&!document.body.classList.contains('max');
+  let k=1;sub.style.setProperty('--k',k);
+  for(let n=0;n<14&&k>.06;n++){
+    const ow=sub.scrollWidth>sub.clientWidth+1, oh=!editing&&sub.scrollHeight>sub.clientHeight+1;
+    if(!ow&&!oh)break;
+    let f=.96;
+    if(ow)f=Math.min(f,sub.clientWidth/sub.scrollWidth*.98);
+    if(oh)f=Math.min(f,sub.clientHeight/sub.scrollHeight*.98);
+    k*=f;sub.style.setProperty('--k',k.toFixed(4));
+  }
+}
+new MutationObserver(fit).observe(sub,{childList:true});
+new MutationObserver(()=>{document.body.classList.toggle('editing',ed.classList.contains('show'));fit()}).observe(ed,{attributes:true,attributeFilter:['class']});
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);addEventListener('orientationchange',fit);
+sub.addEventListener('load',fit,true);sub.addEventListener('error',fit,true);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+fit();})();
+</script>
+<script>
+/* Decoración: corazones y manos unidas morados que caen despacio y se desvanecen mientras se reproduce el vídeo */
+(()=>{
+const A='<svg viewBox="0 0 24 24" aria-hidden="true">';
+const KINDS=[
+  A+'<path fill="currentColor" d="M12 21.2C5 15.6 2.5 12 2.5 8.4 2.5 5.6 4.6 3.6 7.2 3.6c1.9 0 3.7 1 4.8 2.7 1.1-1.7 2.9-2.7 4.8-2.7 2.6 0 4.7 2 4.7 4.8 0 3.6-2.5 7.2-9.5 12.8z"/></svg>',
+  A+'<g fill="currentColor"><rect x="0.8" y="8" width="4" height="9.5" rx="1.2"/><rect x="19.2" y="8" width="4" height="9.5" rx="1.2"/><rect x="5.6" y="8.4" width="12.8" height="8.4" rx="3.2"/><circle cx="12" cy="8.2" r="2.3"/><circle cx="8.6" cy="17" r="1.7"/><circle cx="11.5" cy="17.6" r="1.7"/><circle cx="14.5" cy="17.6" r="1.7"/><circle cx="17.2" cy="17" r="1.5"/></g><path d="M8.8 9.6l3.4 3.2 3.2 3.6" fill="none" stroke="#4a2487" stroke-width="1.1" stroke-linecap="round"/></svg>'
+];
+const COLORS=['#8b5cf6','#a47cf0','#7c4dd6','#9b6ee8'];
+const fx=document.createElement('div');fx.id='fx';fx.setAttribute('aria-hidden','true');document.body.appendChild(fx);
+let last=0,was=false,k=Math.floor(Math.random()*2);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function playing(){try{return loc?!V.paused:!!(P&&P.getPlayerState&&P.getPlayerState()===1)}catch(e){return false}}
+function spawn(){
+  if(fx.childElementCount>=(document.body.classList.contains('max')?7:4))return;
+  const d=document.createElement('div');d.className='fx-i';
+  d.style.left=rnd(4,90)+'%';
+  d.style.setProperty('--d',rnd(10,14).toFixed(1)+'s');
+  d.style.setProperty('--w',rnd(3,5).toFixed(1)+'s');
+  d.style.setProperty('--s',Math.round(rnd(28,44)*(document.body.classList.contains('max')?1.4:1))+'px');
+  d.style.setProperty('--c',COLORS[Math.floor(Math.random()*COLORS.length)]);
+  d.innerHTML=KINDS[k++%KINDS.length];
+  d.addEventListener('animationend',e=>{if(e.target===d)d.remove()});
+  fx.appendChild(d);
+}
+setInterval(()=>{const p=playing(),now=Date.now();if(p&&(!was||now-last>(document.body.classList.contains('max')?2200:3300))){spawn();last=now}was=p},500);
+})();
+</script>
+<script>
+/* Pantalla completa al reproducir: el vídeo se maximiza y los subtítulos y la lluvia quedan por delante */
+(()=>{
+const B=document.body,mx=()=>B.classList.contains('max'),refit=()=>requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+let act=Date.now();
+window.wake=()=>{act=Date.now();B.classList.remove('idle')};
+window.maxOn=()=>{
+  B.classList.add('max');wake();
+  const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(rq&&!document.fullscreenElement&&!document.webkitFullscreenElement){try{const r=rq.call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  refit();
+};
+window.maxOff=()=>{
+  if(!mx())return;
+  B.classList.remove('max','idle');
+  const ex=document.exitFullscreen||document.webkitExitFullscreen;
+  if((document.fullscreenElement||document.webkitFullscreenElement)&&ex){try{const r=ex.call(document);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  refit();
+};
+$('#fs').onclick=()=>{if(mx())maxOff();else if(!(bad&&!loc))maxOn()};
+$('#cap').addEventListener('pointermove',wake);$('#cap').addEventListener('click',wake);
+$('#st').addEventListener('click',maxOff);
+V.addEventListener('ended',maxOff);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)maxOff()});
+document.addEventListener('webkitfullscreenchange',()=>{if(!document.webkitFullscreenElement)maxOff()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')maxOff();
+  else if(e.key===' '&&mx()&&sy<0&&!e.target.closest('input,textarea,button')){e.preventDefault();$('#pl').click()}
+});
+setInterval(()=>{
+  if(!mx())return;
+  try{
+    const st=P.getPlayerState();
+    if(!loc&&st===0)maxOff();
+    else if(st===1&&Date.now()-act>3500)B.classList.add('idle');
+    else if(st!==1)B.classList.remove('idle');
+  }catch(e){}
+},500);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>A Carreira dos Camelos: Nadal e Reis</title>
+<style>
+  /* Interfaz mínima: carrera arriba, pregunta y respuestas. Sin secciones extra. */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #1d2f63 0%, #0b1530 55%, #070f24 100%);
+    color: #fdf6e0;
+  }
+  /* La app ocupa exactamente la pantalla: sin scroll durante la partida */
+  .app {
+    max-width: 1100px; margin: 0 auto;
+    height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 8px 12px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  .oculto { display: none !important; }
+  /* Turno, temporizador y voz solo se ven jugando */
+  .app:not([data-pantalla="xogo"]) .so-xogo { display: none !important; }
+
+  /* Barra superior compacta: turno, tiempo e iconos */
+  .barra-superior { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  .quenda-banner {
+    font-size: clamp(.9rem, 3.8vw, 1.3rem); font-weight: 900; color: #fff;
+    padding: 7px 11px; border-radius: 999px; border: 2px solid rgba(255,255,255,.55);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  }
+  .pildora-tempo {
+    flex: none; display: flex; align-items: center; gap: 4px;
+    font-size: 1.08rem; font-weight: 900; color: #ffd75e;
+    background: #141f42; border: 2px solid #33477f; border-radius: 999px; padding: 4px 9px;
+  }
+  .barra-iconos { margin-left: auto; flex: none; display: flex; gap: 6px; }
+  .boton-icono {
+    width: 44px; height: 44px; font-size: 1.3rem; line-height: 1; cursor: pointer;
+    background: #1a2952; color: #fdf6e0; border: 2px solid #3a4f8f; border-radius: 13px;
+  }
+  .boton-icono:hover, .boton-icono:focus-visible { background: #24366b; outline: 3px solid #ffd75e; outline-offset: 2px; }
+
+  /* Carrera compacta; se encoge si hace falta sitio para la respuesta */
+  .escena-marco {
+    flex: 0 2 32dvh; min-height: 76px; max-height: 380px;
+    border: 3px solid #3a4f8f; border-radius: 16px; overflow: hidden; background: #0e1a3d;
+  }
+  canvas#escena { display: block; width: 100%; height: 100%; }
+  /* En el final la carrera es más baja para dejar sitio al repaso */
+  .app[data-pantalla="final"] .escena-marco { flex-basis: 19dvh; min-height: 92px; }
+  /* Barra fina del temporizador bajo la carrera */
+  .barra-tempo-marco { flex: none; height: 7px; background: #0a1330; border: 1px solid #33477f; border-radius: 999px; overflow: hidden; }
+  .barra-tempo-marco > div { height: 100%; width: 100%; background: #37c978; border-radius: 999px; }
+
+  /* Paneles: ocupan el resto de la pantalla */
+  .panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  h1 { font-size: clamp(1.4rem, 5.8vw, 2.7rem); margin: 0; color: #ffd75e; text-align: center; line-height: 1.12; }
+  .mellor-resultado { text-align: center; font-size: .98rem; color: #ffe9a3; font-weight: 700; margin: 0; }
+  .mellor-resultado:empty { display: none; }
+
+  /* Inicio mínimo: modo, dificultad, nombres y empezar */
+  .panel-inicio { justify-content: center; overflow-y: auto; gap: 12px; }
+  .opciones-modo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tarxeta-modo, .boton-dificultade {
+    cursor: pointer; font: inherit; font-weight: 900; color: #fdf6e0;
+    background: #101c40; border: 3px solid #33477f; border-radius: 16px; padding: 12px 8px;
+  }
+  .tarxeta-modo { font-size: clamp(1.1rem, 4.5vw, 1.45rem); min-height: 58px; }
+  .grupo-dificultade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .boton-dificultade { font-size: clamp(.95rem, 3.8vw, 1.3rem); min-height: 52px; padding: 12px 4px; white-space: nowrap; }
+  .tarxeta-modo.seleccionado, .boton-dificultade.seleccionado {
+    border-color: #ffd75e; background: #23346e; box-shadow: 0 0 0 3px rgba(255,215,94,.35);
+  }
+  .tarxeta-modo:focus-visible, .boton-dificultade:focus-visible { outline: 3px solid #ffd75e; outline-offset: 2px; }
+  .nomes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .nomes.un { grid-template-columns: minmax(0, 420px); justify-content: center; }
+  .campo-nome input {
+    width: 100%; font: inherit; font-size: 1.12rem; font-weight: 700; padding: 12px 14px; min-height: 52px;
+    border-radius: 14px; border: 3px solid #33477f; background: #fff8e7; color: #1b2340;
+  }
+  .campo-nome input:focus { outline: 3px solid #ffd75e; outline-offset: 1px; border-color: #ffd75e; }
+
+  /* Botones principales */
+  .boton-grande {
+    cursor: pointer; font: inherit; font-weight: 900;
+    font-size: clamp(1.25rem, 4.5vw, 1.7rem); min-height: 62px; padding: 12px 20px;
+    color: #3a2403; background: linear-gradient(180deg, #ffe082, #ffb52e);
+    border: 3px solid #c47f0a; border-radius: 18px; box-shadow: 0 5px 0 #9a6206;
+  }
+  .boton-grande:hover { filter: brightness(1.05); }
+  .boton-grande:active { transform: translateY(3px); box-shadow: 0 2px 0 #9a6206; }
+  .boton-grande:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+  .boton-secundario {
+    cursor: pointer; font: inherit; font-size: 1.2rem; font-weight: 900; min-height: 62px; padding: 12px 20px;
+    color: #fdf6e0; background: #24366b; border: 3px solid #4a63ad; border-radius: 18px;
+  }
+  .boton-secundario:hover { background: #2d4280; }
+  .boton-secundario:focus-visible { outline: 3px solid #ffd75e; outline-offset: 2px; }
+
+  /* Juego: pregunta grande y tres respuestas que llenan el espacio */
+  .pregunta {
+    flex: none; background: #fff8e7; color: #1b2340; border-radius: 16px; border: 3px solid #ffd75e;
+    font-size: clamp(1.18rem, 4.4vw, 2.15rem); font-weight: 800; line-height: 1.28;
+    padding: clamp(11px, 2.5vw, 24px); text-align: center;
+  }
+  .respostas { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .resposta {
+    cursor: pointer; font: inherit; text-align: left; min-height: 56px; padding: 14px;
+    font-size: clamp(1.12rem, 3vw, 1.5rem); font-weight: 700; line-height: 1.32;
+    color: #1b2340; background: #ffffff; border: 4px solid #8fa3d9; border-radius: 18px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .resposta .letra {
+    flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+    background: #24366b; color: #ffd75e; font-size: 1.4rem; font-weight: 900;
+  }
+  .resposta:hover:not(:disabled) { border-color: #ffd75e; background: #fff3cf; }
+  .resposta:focus-visible { outline: 4px solid #ffd75e; outline-offset: 2px; }
+  .resposta:disabled { cursor: default; }
+  .resposta.correcta { background: #c9f2d4; border-color: #1e9e4f; }
+  .resposta.correcta .letra { background: #1e9e4f; color: #fff; }
+  .resposta.errada { background: #ffd2cc; border-color: #d63a2a; }
+  .resposta.errada .letra { background: #d63a2a; color: #fff; }
+  .resposta.apagada { opacity: .55; }
+
+  /* Resultado breve y botón de siguiente turno */
+  .fila-retro { flex: none; min-height: 0; display: flex; gap: 10px; align-items: stretch; }
+  .fila-retro:empty { display: none; }
+  .retroalimentacion {
+    flex: 1 1 auto; min-width: 0; min-height: 0; display: none; align-items: flex-start;
+    border-radius: 14px; padding: 9px 13px;
+    font-size: clamp(.98rem, 3.3vw, 1.28rem); line-height: 1.4; font-weight: 700;
+    max-height: 20dvh; overflow-y: auto;
+  }
+  .retroalimentacion.visible { display: flex; }
+  .retroalimentacion.ben { background: #123d24; border: 3px solid #37c978; color: #e4ffec; }
+  .retroalimentacion.mal { background: #4a1710; border: 3px solid #e0574a; color: #ffe9e5; }
+  .retroalimentacion.aviso { background: #3d2f07; border: 3px solid #ffb52e; color: #fff3cf; }
+  .fila-retro .boton-grande { flex: none; min-width: min(300px, 42vw); }
+
+  /* Final breve: clasificación y repaso compacto con scroll propio */
+  .gañador { flex: none; text-align: center; font-size: clamp(1.35rem, 5vw, 2.1rem); font-weight: 900; color: #ffd75e; line-height: 1.25; margin: 0; }
+  .record { flex: none; text-align: center; font-size: .94rem; font-weight: 800; color: #ffe9a3; margin: 0; }
+  .record:empty { display: none; }
+  .clasificacion { flex: none; list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .clasificacion li {
+    display: flex; align-items: center; gap: 8px; font-size: clamp(.98rem, 3.5vw, 1.3rem);
+    background: #101c40; border: 3px solid #33477f; border-radius: 14px; padding: 8px 12px;
+  }
+  .clasificacion li.primeiro { border-color: #ffd75e; background: #23346e; }
+  .clasificacion .posto { font-size: 1.3rem; flex: none; }
+  .punto-cor { width: 17px; height: 17px; border-radius: 50%; border: 2px solid #fff3; flex: none; }
+  .clasificacion .nome-final { font-weight: 900; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clasificacion .detalle-final { color: #d9e2ff; font-size: .95em; flex: none; }
+  .titulo-repaso { flex: none; font-size: 1.12rem; margin: 2px 0 0; color: #ffd75e; }
+  .repaso-marco { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  .repaso { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .repaso li { background: #fff8e7; color: #1b2340; border-radius: 12px; padding: 9px 13px; font-size: 1rem; line-height: 1.42; border: 2px solid #e5cf8a; }
+  .repaso .resposta-correcta { font-weight: 900; color: #146c36; }
+  .repaso .equipo-fallo { color: #5a4a12; font-weight: 700; }
+  .sen-fallos { font-size: 1.12rem; color: #c9f2d4; font-weight: 700; margin: 0; }
+  .fila-final { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fila-final .boton-grande, .fila-final .boton-secundario { font-size: clamp(1.05rem, 4vw, 1.35rem); min-height: 56px; padding: 10px 8px; white-space: nowrap; }
+
+  /* Escritorio y pizarra: la carrera aprovecha el alto y las respuestas no se estiran de más */
+  @media (min-width: 721px) {
+    .escena-marco { flex-grow: 1; max-height: 470px; }
+    .app[data-pantalla="final"] .escena-marco { flex-grow: 0; }
+    .respostas { max-height: 330px; }
+  }
+  /* Móvil vertical estrecho: respuestas en columna, todo visible sin scroll */
+  @media (max-width: 720px) {
+    .app { padding-left: 8px; padding-right: 8px; gap: 7px; }
+    .barra-superior { gap: 6px; }
+    .quenda-banner { font-size: .88rem; padding: 6px 10px; }
+    .pildora-tempo { font-size: 1rem; }
+    .panel { gap: 8px; }
+    .barra-iconos { gap: 5px; }
+    .boton-icono { width: 38px; height: 38px; }
+    .nomes { grid-template-columns: 1fr; gap: 8px; }
+    .respostas { grid-template-columns: 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .resposta { min-height: 0; padding: 7px 12px; font-size: 1.05rem; line-height: 1.22; overflow: hidden; }
+    .resposta .letra { width: 36px; height: 36px; font-size: 1.15rem; }
+    .fila-retro { flex-direction: column; }
+    .fila-retro .boton-grande { min-width: 0; min-height: 52px; }
+    .retroalimentacion { max-height: 16dvh; }
+  }
+  /* Pantallas muy bajas (móvil apaisado): todo más compacto, respuestas en fila */
+  @media (max-height: 620px) {
+    .escena-marco { flex-basis: 24dvh; min-height: 64px; }
+    .app[data-pantalla="final"] .escena-marco { flex-basis: 14dvh; min-height: 60px; }
+    .retroalimentacion { max-height: 14dvh; }
+  }
+  @media (max-height: 540px) {
+    .app { gap: 6px; padding-top: 6px; }
+    .barra-superior { min-height: 38px; }
+    .boton-icono { width: 38px; height: 38px; font-size: 1.15rem; }
+    .escena-marco { flex-basis: 23dvh; min-height: 78px; }
+    .panel { gap: 7px; }
+    .panel-inicio { gap: 8px; }
+    h1 { font-size: clamp(1.3rem, 5vh, 1.9rem); }
+    .tarxeta-modo { min-height: 46px; }
+    .boton-dificultade { min-height: 44px; }
+    .nomes { grid-template-columns: repeat(3, 1fr); }
+    .campo-nome input { min-height: 44px; padding: 8px 12px; }
+    .boton-grande, .boton-secundario { min-height: 50px; }
+    .pregunta { font-size: clamp(1.12rem, 4.6vh, 1.6rem); padding: 9px 14px; }
+    .respostas { grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .resposta { min-height: 48px; padding: 9px 11px; font-size: clamp(1rem, 3.4vh, 1.25rem); }
+    .resposta .letra { width: 36px; height: 36px; font-size: 1.1rem; }
+    .fila-retro { flex-direction: row; }
+    .fila-retro .boton-grande { min-height: 48px; }
+    .retroalimentacion { max-height: 17dvh; padding: 7px 12px; }
+    .clasificacion li { padding: 6px 12px; }
+  }
+  @media (max-width: 340px) {
+    .pildora-tempo span:first-child { display: none; }
+    .boton-icono { width: 36px; height: 36px; }
+    .gañador { font-size: 1.25rem; }
+    .record { font-size: .88rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .boton-grande { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app" data-pantalla="inicio">
+  <!-- Barra mínima: turno, temporizador e iconos de voz, sonido y pantalla completa -->
+  <header class="barra-superior">
+    <div class="quenda-banner so-xogo" id="quendaBanner"></div>
+    <div class="pildora-tempo so-xogo" id="pildoraTempo" aria-label="Tempo restante"><span aria-hidden="true">⏱️</span><span id="segundos">15</span></div>
+    <div class="barra-iconos">
+      <button type="button" class="boton-icono so-xogo" id="botonEscoitar" aria-label="Escoitar a pregunta" title="Escoitar a pregunta">🗣️</button>
+      <button type="button" class="boton-icono" id="botonSon" aria-label="Silenciar o son" title="Silenciar o son">🔊</button>
+      <button type="button" class="boton-icono" id="botonPantalla" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+    </div>
+  </header>
+
+  <!-- Carrera de camellos, siempre arriba -->
+  <div class="escena-marco">
+    <canvas id="escena" aria-label="Pista da carreira polo deserto ata o portal de Belén"></canvas>
+  </div>
+  <div class="barra-tempo-marco so-xogo" aria-hidden="true"><div id="barraTempo"></div></div>
+
+  <!-- Inicio mínimo: título, modo, dificultad, nombres y empezar -->
+  <section class="panel panel-inicio" id="pantallaInicio">
+    <h1>🐪 A Carreira dos Camelos</h1>
+    <p class="mellor-resultado" id="mellorResultado"></p>
+    <div class="opciones-modo">
+      <button type="button" class="tarxeta-modo seleccionado" id="modoEquipos" aria-pressed="true">👥 Tres equipos</button>
+      <button type="button" class="tarxeta-modo" id="modoIndividual" aria-pressed="false">🧒 Individual</button>
+    </div>
+    <div id="bloqueDificultade" class="oculto">
+      <div class="grupo-dificultade">
+        <button type="button" class="boton-dificultade" data-dificultade="facil" aria-pressed="false">😊 Fácil</button>
+        <button type="button" class="boton-dificultade seleccionado" data-dificultade="normal" aria-pressed="true">🙂 Normal</button>
+        <button type="button" class="boton-dificultade" data-dificultade="dificil" aria-pressed="false">😤 Difícil</button>
+      </div>
+    </div>
+    <div class="nomes" id="nomes">
+      <div class="campo-nome" id="campoMelchor">
+        <input id="nomeMelchor" type="text" maxlength="24" value="Equipo Melchor" autocomplete="off" aria-label="Nome do equipo de Melchor" style="border-left:12px solid #d63a2a">
+      </div>
+      <div class="campo-nome" id="campoGaspar">
+        <input id="nomeGaspar" type="text" maxlength="24" value="Equipo Gaspar" autocomplete="off" aria-label="Nome do equipo de Gaspar" style="border-left:12px solid #1e9e4f">
+      </div>
+      <div class="campo-nome" id="campoBaltasar">
+        <input id="nomeBaltasar" type="text" maxlength="24" value="Equipo Baltasar" autocomplete="off" aria-label="Nome do equipo de Baltasar" style="border-left:12px solid #7b3fd4">
+      </div>
+    </div>
+    <button type="button" class="boton-grande" id="botonComezar">▶ Comezar</button>
+  </section>
+
+  <!-- Juego: solo pregunta, respuestas y resultado breve -->
+  <section class="panel oculto" id="pantallaXogo">
+    <div class="pregunta" id="pregunta" aria-live="polite"></div>
+    <div class="respostas" id="respostas"></div>
+    <div class="fila-retro">
+      <div class="retroalimentacion" id="retroalimentacion" role="status" aria-live="polite"></div>
+      <button type="button" class="boton-grande oculto" id="botonSeguinte">Seguinte ▶</button>
+    </div>
+  </section>
+
+  <!-- Final breve: clasificación y repaso de falladas -->
+  <section class="panel oculto" id="pantallaFinal">
+    <p class="gañador" id="gañador"></p>
+    <p class="record" id="record"></p>
+    <ol class="clasificacion" id="clasificacion"></ol>
+    <h2 class="titulo-repaso">📚 Para repasar</h2>
+    <div class="repaso-marco" id="repaso"></div>
+    <div class="fila-final">
+      <button type="button" class="boton-grande" id="botonOutraVez">🔁 Outra vez</button>
+      <button type="button" class="boton-secundario" id="botonInicio">🏠 Inicio</button>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   A Carreira dos Camelos: Nadal e Reis
+   Juego educativo en un solo archivo, sin librerías externas.
+   Comentarios en español; todo el texto visible, en gallego.
+   ============================================================ */
+
+// Banco cerrado de 24 preguntas exactas (correcta = índice en "opciones")
+const PREGUNTAS = [
+  { pregunta: "Como se chama en galego o vehículo no que viaxa Papá Noel?", opciones: ["Carro de bois", "Trineo", "Barca"], correcta: 1,
+    explicacion: "O vehículo de Papá Noel chámase trineo e deslízase sobre a neve." },
+  { pregunta: "Que animais tiran do trineo de Papá Noel?", opciones: ["Renos", "Cabalos", "Cans"], correcta: 0,
+    explicacion: "Os renos tiran do trineo de Papá Noel polo ceo." },
+  { pregunta: "Por onde entra Papá Noel nas casas?", opciones: ["Pola xanela", "Pola cheminea", "Polo faiado"], correcta: 1,
+    explicacion: "Papá Noel entra nas casas pola cheminea." },
+  { pregunta: "Como se chama en galego a noite do 24 de decembro?", opciones: ["Noitevella", "Noiteboa", "Noite de Reis"], correcta: 1,
+    explicacion: "A noite do 24 de decembro chámase Noiteboa." },
+  { pregunta: "Que deixa Papá Noel baixo a árbore de Nadal?", opciones: ["Agasallos", "Castañas", "Carbón"], correcta: 0,
+    explicacion: "Papá Noel deixa agasallos baixo a árbore de Nadal." },
+  { pregunta: "Que personaxe galego do Nadal vive nas montañas do Courel?", opciones: ["O Apalpador", "Papá Noel", "Rei Baltasar"], correcta: 0,
+    explicacion: "O Apalpador vive nas montañas do Courel, en Lugo." },
+  { pregunta: "A que profesión se asocia tradicionalmente o Apalpador?", opciones: ["Mariñeiro", "Carboeiro", "Panadeiro"], correcta: 1,
+    explicacion: "O Apalpador é un carboeiro que fai carbón no monte." },
+  { pregunta: "Que fai o Apalpador cos nenos e nenas?", opciones: ["Apalpa a súa barriga para ver se comeron ben", "Cántalles unha canción", "Péntea o cabelo"], correcta: 0,
+    explicacion: "O Apalpador apalpa a barriga dos nenos e nenas para comprobar que comeron ben." },
+  { pregunta: "Que agasalla o Apalpador?", opciones: ["Castañas", "Laranxas", "Turrón"], correcta: 0,
+    explicacion: "O Apalpador agasalla castañas aos nenos e nenas." },
+  { pregunta: "Que froita se come coas campás de fin de ano?", opciones: ["Uvas", "Mazás", "Laranxas"], correcta: 0,
+    explicacion: "Coas campás de fin de ano cómense uvas." },
+  { pregunta: "Como se chaman os tres Reis Magos?", opciones: ["Melchor, Gaspar e Baltasar", "Marcos, Pedro e Xoán", "Mateo, Lucas e Paulo"], correcta: 0,
+    explicacion: "Os tres Reis Magos son Melchor, Gaspar e Baltasar." },
+  { pregunta: "En que animais viaxan os Reis Magos na nosa tradición?", opciones: ["En camelos", "En burros", "En cabalos"], correcta: 0,
+    explicacion: "Na nosa tradición, os Reis Magos viaxan en camelos." },
+  { pregunta: "Que guía os Reis Magos ata Belén?", opciones: ["A lúa", "Unha estrela", "Un farol"], correcta: 1,
+    explicacion: "Unha estrela guía os Reis Magos ata Belén." },
+  { pregunta: "Como se chama o desfile que se fai a tarde do 5 de xaneiro?", opciones: ["Cabalgata", "Procesión", "Magosto"], correcta: 0,
+    explicacion: "O desfile da tarde do 5 de xaneiro chámase cabalgata." },
+  { pregunta: "Como se chama o doce típico do día de Reis?", opciones: ["Rosca de Reis", "Filloa", "Rosquilla"], correcta: 0,
+    explicacion: "O doce típico do día de Reis é a rosca de Reis." },
+  { pregunta: "Que se deixa preto da cama a noite de Reis para recibir agasallos?", opciones: ["As botas de auga", "Os zapatos", "Os calcetíns de la"], correcta: 1,
+    explicacion: "A noite de Reis déixanse os zapatos preto da cama." },
+  { pregunta: "Que doce con aspecto de carbón se agasalla a quen non se portou ben?", opciones: ["Carbón doce", "Roscón", "Bolo de millo"], correcta: 0,
+    explicacion: "O carbón doce é para quen non se portou ben." },
+  { pregunta: "Que se come en España ás campás da Noitevella?", opciones: ["Doce uvas", "Doce castañas", "Doce polvoróns"], correcta: 0,
+    explicacion: "Ás campás da Noitevella cómense doce uvas." },
+  { pregunta: "Que mes vén despois de decembro?", opciones: ["Xaneiro", "Xullo", "Marzo"], correcta: 0,
+    explicacion: "Despois de decembro vén xaneiro, o primeiro mes do ano." },
+  { pregunta: "Cal destes é un doce típico do Nadal?", opciones: ["Turrón", "Caldo", "Empanada de xoubas"], correcta: 0,
+    explicacion: "O turrón é un doce típico do Nadal." },
+  { pregunta: 'Como se di en galego "Navidad"?', opciones: ["Navidade", "Nadal", "Nadale"], correcta: 1,
+    explicacion: "En galego, «Navidad» dise Nadal." },
+  { pregunta: 'Como se di en galego "estrella"?', opciones: ["Estrella", "Estrela", "Estrea"], correcta: 1,
+    explicacion: "En galego, «estrella» dise estrela." },
+  { pregunta: 'Como se di en galego "camello"?', opciones: ["Camelo", "Camello", "Camel"], correcta: 0,
+    explicacion: "En galego, «camello» dise camelo." },
+  { pregunta: "Como se chama en galego a noite do 31 de decembro?", opciones: ["Noiteboa", "Noitevella", "Noite de Reis"], correcta: 1,
+    explicacion: "A noite do 31 de decembro chámase Noitevella." }
+];
+
+// Constantes del juego
+const CASILLAS = 10;              // casillas de la pista; la 10 es el portal
+const TEMPO_PREGUNTA = 15;        // segundos por pregunta
+const TEMPO_RAPIDO = 7;           // responder antes da avance doble
+const ESPECIAIS = { 3: "oasis", 5: "tormenta", 7: "estrela" };
+const PROBABILIDADE_CPU = { facil: 0.4, normal: 0.6, dificil: 0.8 };
+const REIS = [
+  { rei: "Melchor", cor: "#d63a2a", corSuave: "#ff8a7a" },
+  { rei: "Gaspar", cor: "#1e9e4f", corSuave: "#7fe0a5" },
+  { rei: "Baltasar", cor: "#7b3fd4", corSuave: "#c39aff" }
+];
+
+// Estado global
+let modo = "equipos";             // "equipos" o "individual"
+let dificultade = "normal";
+let equipos = [];
+let quenda = 0;                   // índice del equipo en turno
+let baralla = [];                 // orden aleatorio de preguntas
+let preguntasUsadas = 0;
+let preguntaActual = null;        // objeto de PREGUNTAS en curso
+let ordeOpcions = [];             // orden mezclado de las opciones mostradas
+let fase = "inicio";              // inicio | pregunta | resposta | aviso | final
+let tempoRestante = TEMPO_PREGUNTA;
+let ultimoSegundoTick = TEMPO_PREGUNTA;
+let tempoCpu = 0;                 // cuenta atrás para que responda el ordenador
+let tempoAviso = 0;               // cuenta atrás del aviso de turno perdido
+let seguinteIndice = 0;           // próximo equipo tras un aviso
+let quendaExtra = false;          // el equipo repite turno (oasis)
+let finPendente = false;          // la partida termina al pulsar "Seguinte"
+let falladas = [];                // preguntas falladas para repasar
+let sonActivado = true;
+let tempoGlobal = 0;              // reloj para animaciones
+let efectos = [];                 // emojis flotantes
+let confeti = [];                 // partículas de celebración
+let estrelas = [];                // estrellas del cielo
+let anchoCss = 0;                 // ancho visible del lienzo (para adaptar el dibujo)
+let altoCss = 0;                  // alto visible del lienzo
+
+// Referencias al DOM
+const $ = (id) => document.getElementById(id);
+const canvas = $("escena");
+const ctx = canvas.getContext("2d");
+
+// ---------- Utilidades ----------
+
+// Mezcla una copia del array (Fisher-Yates)
+function mesturar(arr) {
+  const copia = arr.slice();
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+function escaparHtml(texto) {
+  return String(texto).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// ---------- Sonido con Web Audio API ----------
+let contextoAudio = null;
+function asegurarAudio() {
+  if (!contextoAudio) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) contextoAudio = new AC();
+  }
+  if (contextoAudio && contextoAudio.state === "suspended") contextoAudio.resume();
+}
+function tocarNota(frecuencia, inicio, duracion, tipo, volume) {
+  if (!sonActivado || !contextoAudio) return;
+  const osc = contextoAudio.createOscillator();
+  const gan = contextoAudio.createGain();
+  osc.type = tipo || "sine";
+  osc.frequency.value = frecuencia;
+  const t = contextoAudio.currentTime + (inicio || 0);
+  gan.gain.setValueAtTime(0.0001, t);
+  gan.gain.exponentialRampToValueAtTime(volume || 0.18, t + 0.02);
+  gan.gain.exponentialRampToValueAtTime(0.0001, t + duracion);
+  osc.connect(gan).connect(contextoAudio.destination);
+  osc.start(t);
+  osc.stop(t + duracion + 0.05);
+}
+function sonCorrecto() { [523.25, 659.25, 783.99].forEach((f, i) => tocarNota(f, i * 0.11, 0.28, "triangle", 0.2)); }
+function sonErrado() { tocarNota(196, 0, 0.35, "sawtooth", 0.08); tocarNota(155.56, 0.16, 0.45, "sawtooth", 0.08); }
+function sonEspecial() { [880, 1174.66].forEach((f, i) => tocarNota(f, i * 0.12, 0.3, "sine", 0.16)); }
+function sonTick() { tocarNota(1046.5, 0, 0.08, "square", 0.05); }
+function sonFanfarra() { [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, i) => tocarNota(f, i * 0.16, 0.4, "triangle", 0.2)); }
+
+// ---------- Lectura en voz alta (Web Speech API) ----------
+function lerPregunta() {
+  if (!preguntaActual || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const letras = ["A", "B", "C"];
+  const texto = preguntaActual.pregunta + " " +
+    ordeOpcions.map((op, i) => letras[i] + ": " + preguntaActual.opciones[op] + ".").join(" ");
+  const mensaxe = new SpeechSynthesisUtterance(texto);
+  mensaxe.lang = "gl-ES";
+  const voces = window.speechSynthesis.getVoices();
+  const vozGalega = voces.find((v) => v.lang && v.lang.toLowerCase().startsWith("gl"));
+  if (vozGalega) mensaxe.voice = vozGalega;
+  mensaxe.rate = 0.92;
+  window.speechSynthesis.speak(mensaxe);
+}
+
+// ---------- Mejor resultado en localStorage ----------
+function lerMellor() {
+  try {
+    const bruto = localStorage.getItem("carreira-camelos-mellor");
+    return bruto ? JSON.parse(bruto) : null;
+  } catch (e) { return null; }
+}
+function gardarMellor(nome, acertos) {
+  try { localStorage.setItem("carreira-camelos-mellor", JSON.stringify({ nome: nome, acertos: acertos })); } catch (e) { /* sin almacenamiento */ }
+}
+function mostrarMellor() {
+  const mellor = lerMellor();
+  $("mellorResultado").textContent = mellor
+    ? "🏆 " + mellor.acertos + (mellor.acertos === 1 ? " acerto" : " acertos") + " · " + mellor.nome
+    : "";
+}
+
+// ---------- Pantallas ----------
+function amosarPantalla(nome) {
+  $("app").dataset.pantalla = nome;
+  $("pantallaInicio").classList.toggle("oculto", nome !== "inicio");
+  $("pantallaXogo").classList.toggle("oculto", nome !== "xogo");
+  $("pantallaFinal").classList.toggle("oculto", nome !== "final");
+  requestAnimationFrame(redimensionarCanvas);
+}
+
+// ---------- Turno: píldora con el color y el nombre del equipo ----------
+function actualizarQuenda() {
+  const eq = equipos[quenda];
+  if (!eq) return;
+  const banner = $("quendaBanner");
+  banner.textContent = eq.nome + (eq.cpu ? " 🤖" : "");
+  banner.style.background = eq.cor;
+}
+
+// ---------- Inicio de la partida ----------
+function iniciarXogo() {
+  asegurarAudio();
+  // Nombres: en modo individual solo se pide el del jugador (Melchor)
+  const nomesIntroducidos = [$("nomeMelchor").value, $("nomeGaspar").value, $("nomeBaltasar").value];
+  equipos = REIS.map((rei, i) => {
+    let nome;
+    if (modo === "individual" && i > 0) nome = rei.rei;
+    else nome = (nomesIntroducidos[i] || "").trim() || ("Equipo " + rei.rei);
+    return {
+      nome: nome, rei: rei.rei, cor: rei.cor, corSuave: rei.corSuave,
+      cpu: modo === "individual" && i > 0,
+      posicion: 0, posicionVisual: 0, acertos: 0, fallos: 0, perdeQuenda: false
+    };
+  });
+  baralla = mesturar(PREGUNTAS.map((_, i) => i));
+  preguntasUsadas = 0;
+  quenda = 0;
+  falladas = [];
+  efectos = [];
+  confeti = [];
+  quendaExtra = false;
+  finPendente = false;
+  amosarPantalla("xogo");
+  actualizarQuenda();
+  mostrarPregunta();
+}
+
+// ---------- Mostrar la pregunta del turno ----------
+function mostrarPregunta() {
+  if (preguntasUsadas >= PREGUNTAS.length) { finalizarXogo(); return; }
+  preguntaActual = PREGUNTAS[baralla[preguntasUsadas]];
+  preguntasUsadas++;
+  ordeOpcions = mesturar([0, 1, 2]); // opciones mezcladas en cada partida
+  tempoRestante = TEMPO_PREGUNTA;
+  ultimoSegundoTick = TEMPO_PREGUNTA;
+  fase = "pregunta";
+  quendaExtra = false;
+  finPendente = false;
+
+  const eq = equipos[quenda];
+  actualizarQuenda();
+  $("pregunta").textContent = preguntaActual.pregunta;
+
+  const letras = ["A", "B", "C"];
+  $("respostas").innerHTML = ordeOpcions.map((op, i) =>
+    '<button type="button" class="resposta" data-indice="' + i + '">' +
+      '<span class="letra">' + letras[i] + "</span><span>" + escaparHtml(preguntaActual.opciones[op]) + "</span>" +
+    "</button>"
+  ).join("");
+  document.querySelectorAll(".resposta").forEach((boton) => {
+    boton.addEventListener("click", () => comprobarRespuesta(Number(boton.dataset.indice)));
+    if (eq.cpu) boton.disabled = true;
+  });
+
+  const retro = $("retroalimentacion");
+  retro.className = "retroalimentacion";
+  retro.textContent = "";
+  if (eq.cpu) tempoCpu = 1.6 + Math.random() * 1.1; // el ordenador "piensa" un momento
+  $("botonSeguinte").classList.add("oculto");
+  $("botonEscoitar").disabled = false;
+  actualizarTemporizador();
+}
+
+// ---------- Comprobar la respuesta (indiceMostrado = -1 si se acaba el tiempo) ----------
+function comprobarRespuesta(indiceMostrado) {
+  if (fase !== "pregunta") return;
+  fase = "resposta";
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  const eq = equipos[quenda];
+  const tempoUsado = TEMPO_PREGUNTA - tempoRestante;
+  const indiceCorrectoMostrado = ordeOpcions.indexOf(preguntaActual.correcta);
+  const acertou = indiceMostrado === indiceCorrectoMostrado;
+  const respostaCorrecta = preguntaActual.opciones[preguntaActual.correcta];
+
+  // Marcar botones: correcta en verde, elegida errónea en rojo
+  document.querySelectorAll(".resposta").forEach((boton, i) => {
+    boton.disabled = true;
+    if (i === indiceCorrectoMostrado) boton.classList.add("correcta");
+    else if (i === indiceMostrado) boton.classList.add("errada");
+    else boton.classList.add("apagada");
+  });
+
+  const retro = $("retroalimentacion");
+  let mensaxe = "";
+  if (acertou) {
+    eq.acertos++;
+    // Avance doble si responde en menos de 7 segundos (el ordenador simula su tiempo)
+    const tempoCpuSimulado = 3 + Math.random() * 7;
+    const rapido = eq.cpu ? tempoCpuSimulado < TEMPO_RAPIDO : tempoUsado < TEMPO_RAPIDO;
+    const avance = rapido ? 2 : 1;
+    sonCorrecto();
+    mensaxe = "🎉 Parabéns!" + (rapido ? " Avanzas 2 casiñas!" : " Avanzas 1 casiña.");
+    mensaxe += " " + avanzarCamelo(quenda, avance);
+    retro.className = "retroalimentacion visible ben";
+  } else {
+    eq.fallos++;
+    falladas.push({ pregunta: preguntaActual.pregunta, correcta: respostaCorrecta, equipo: eq.nome });
+    sonErrado();
+    mensaxe = indiceMostrado === -1 ? "⏰ Acabouse o tempo! " : "💪 ";
+    mensaxe += "A resposta correcta é «" + respostaCorrecta + "». " + preguntaActual.explicacion;
+    retro.className = "retroalimentacion visible mal";
+  }
+  retro.textContent = mensaxe;
+  requestAnimationFrame(redimensionarCanvas); // la carrera se encoge al aparecer el resultado
+
+  // ¿Termina la partida? Alguien llegó al portal o se acabaron las preguntas
+  finPendente = equipos.some((e) => e.posicion >= CASILLAS) || preguntasUsadas >= PREGUNTAS.length;
+  actualizarQuenda();
+
+  if (eq.cpu) {
+    // El ordenador pasa turno solo tras una pausa para leer el resultado
+    fase = "aviso";
+    tempoAviso = 2.4;
+    seguinteIndice = -1; // -1 = continuar el flujo normal
+  } else {
+    $("botonSeguinte").textContent = finPendente ? "Resultado 🏆" : "Seguinte ▶";
+    $("botonSeguinte").classList.remove("oculto");
+    $("botonSeguinte").focus();
+  }
+}
+
+// ---------- Avanzar un camello y aplicar la casilla especial ----------
+function avanzarCamelo(indice, casiñas) {
+  const eq = equipos[indice];
+  eq.posicion = Math.min(CASILLAS, eq.posicion + casiñas);
+  engadirEfecto("+" + casiñas, indice);
+  if (eq.posicion >= CASILLAS) {
+    engadirEfecto("⭐", indice);
+    return "🏁 Chegou ao portal de Belén!";
+  }
+  const especial = ESPECIAIS[eq.posicion];
+  if (especial === "oasis") {
+    quendaExtra = true;
+    sonEspecial();
+    engadirEfecto("🌴", indice);
+    return "🌴 Oasis: outra quenda!";
+  }
+  if (especial === "tormenta") {
+    eq.perdeQuenda = true;
+    sonEspecial();
+    engadirEfecto("🌪️", indice);
+    return "🌪️ Tormenta de area: perde a seguinte quenda.";
+  }
+  if (especial === "estrela") {
+    eq.posicion = Math.min(CASILLAS, eq.posicion + 1);
+    sonEspecial();
+    engadirEfecto("⭐", indice);
+    if (eq.posicion >= CASILLAS) return "⭐ A estrela guía lévao ata o portal de Belén! 🏁";
+    return "⭐ Estrela guía: 1 casiña máis!";
+  }
+  return "";
+}
+
+// Emoji flotante sobre el camello que se mueve
+function engadirEfecto(texto, indiceEquipo) {
+  efectos.push({ texto: texto, equipo: indiceEquipo, vida: 1.6, subida: 0 });
+}
+
+// ---------- Paso al siguiente turno ----------
+function seguinteQuenda() {
+  if (finPendente) { finalizarXogo(); return; }
+  if (quendaExtra) { mostrarPregunta(); return; } // oasis: repite el mismo equipo
+  let seguinte = (quenda + 1) % equipos.length;
+  // Saltar a quien perdió el turno por la tormenta, con aviso visible
+  if (equipos[seguinte].perdeQuenda) {
+    equipos[seguinte].perdeQuenda = false;
+    fase = "aviso";
+    tempoAviso = 2.2;
+    seguinteIndice = (seguinte + 1) % equipos.length;
+    const retro = $("retroalimentacion");
+    retro.className = "retroalimentacion visible aviso";
+    retro.textContent = "🌪️ " + equipos[seguinte].nome + " perde esta quenda pola tormenta de area.";
+    $("botonSeguinte").classList.add("oculto");
+    quenda = seguinte;
+    actualizarQuenda();
+    return;
+  }
+  quenda = seguinte;
+  mostrarPregunta();
+}
+
+// ---------- Final de la partida ----------
+function finalizarXogo() {
+  fase = "final";
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  const ordenados = equipos.slice().sort((a, b) => (b.posicion - a.posicion) || (b.acertos - a.acertos));
+  const maximaPosicion = ordenados[0].posicion;
+  const gañadores = ordenados.filter((e) => e.posicion === maximaPosicion);
+  const chegouAoPortal = maximaPosicion >= CASILLAS;
+
+  if (gañadores.length > 1) {
+    $("gañador").textContent = "🤝 Empate: " + gañadores.map((e) => e.nome).join(" e ") + "!";
+  } else {
+    $("gañador").textContent = "🎉 Gañou " + gañadores[0].nome + "!" + (chegouAoPortal ? " ⭐" : "");
+  }
+
+  // Récord de aciertos entre los equipos humanos
+  const humanos = equipos.filter((e) => !e.cpu);
+  const mellorHumano = humanos.reduce((m, e) => (e.acertos > m.acertos ? e : m), humanos[0]);
+  const mellorAnterior = lerMellor();
+  if (mellorHumano && (!mellorAnterior || mellorHumano.acertos > mellorAnterior.acertos)) {
+    gardarMellor(mellorHumano.nome, mellorHumano.acertos);
+    $("record").textContent = "🏆 Novo récord: " + mellorHumano.acertos + (mellorHumano.acertos === 1 ? " acerto" : " acertos") + " · " + mellorHumano.nome;
+  } else {
+    $("record").textContent = mellorAnterior
+      ? "🏆 Récord: " + mellorAnterior.acertos + (mellorAnterior.acertos === 1 ? " acerto" : " acertos") + " · " + mellorAnterior.nome
+      : "";
+  }
+
+  const medallas = ["🥇", "🥈", "🥉"];
+  $("clasificacion").innerHTML = ordenados.map((eq, i) =>
+    '<li' + (i === 0 ? ' class="primeiro"' : "") + ">" +
+      '<span class="posto">' + medallas[i] + "</span>" +
+      '<span class="punto-cor" style="background:' + eq.cor + '"></span>' +
+      '<span class="nome-final">' + escaparHtml(eq.nome) + (eq.cpu ? " 🤖" : "") + "</span>" +
+      '<span class="detalle-final">' + eq.posicion + "/" + CASILLAS + " · ✔ " + eq.acertos + "</span>" +
+    "</li>"
+  ).join("");
+
+  if (falladas.length === 0) {
+    $("repaso").innerHTML = '<p class="sen-fallos">🌟 Sen fallos. Parabéns!</p>';
+  } else {
+    $("repaso").innerHTML = '<ul class="repaso">' + falladas.map((f) =>
+      "<li><span class=\"equipo-fallo\">" + escaparHtml(f.equipo) + ":</span> " + escaparHtml(f.pregunta) +
+      '<br>Resposta correcta: <span class="resposta-correcta">' + escaparHtml(f.correcta) + "</span></li>"
+    ).join("") + "</ul>";
+  }
+
+  amosarPantalla("final");
+  actualizarQuenda();
+  sonFanfarra();
+  lanzarConfeti();
+  mostrarMellor();
+}
+
+// ---------- Temporizador visual ----------
+function actualizarTemporizador() {
+  const fraccion = Math.max(0, tempoRestante / TEMPO_PREGUNTA);
+  const barra = $("barraTempo");
+  barra.style.width = (fraccion * 100) + "%";
+  barra.style.background = tempoRestante > 7 ? "#37c978" : (tempoRestante > 3.5 ? "#ffb52e" : "#e0574a");
+  $("segundos").textContent = Math.ceil(Math.max(0, tempoRestante));
+  $("pildoraTempo").style.color = tempoRestante > 3.5 ? "#ffd75e" : "#ff9d8a";
+}
+
+// ---------- Actualización con delta time ----------
+function actualizar(dt) {
+  tempoGlobal += dt;
+
+  // Movimiento suave de los camellos hacia su casilla
+  equipos.forEach((eq) => {
+    const diferencia = eq.posicion - eq.posicionVisual;
+    if (Math.abs(diferencia) > 0.001) {
+      eq.posicionVisual += Math.sign(diferencia) * Math.min(Math.abs(diferencia), dt * 2.2);
+    } else {
+      eq.posicionVisual = eq.posicion;
+    }
+  });
+
+  // Efectos flotantes y confeti
+  efectos = efectos.filter((e) => (e.vida -= dt) > 0);
+  efectos.forEach((e) => { e.subida += dt * 42; });
+  confeti = confeti.filter((c) => c.y < canvas.height + 30);
+  confeti.forEach((c) => {
+    c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 130 * dt; c.xiro += c.vxiro * dt;
+  });
+
+  if (fase === "pregunta") {
+    tempoRestante -= dt;
+    const segundoActual = Math.ceil(tempoRestante);
+    if (segundoActual !== ultimoSegundoTick && segundoActual <= 3 && segundoActual > 0) sonTick();
+    ultimoSegundoTick = segundoActual;
+    actualizarTemporizador();
+    const eq = equipos[quenda];
+    if (eq.cpu) {
+      tempoCpu -= dt;
+      if (tempoCpu <= 0) {
+        // El ordenador acierta según la dificultad elegida
+        const indiceCorrecto = ordeOpcions.indexOf(preguntaActual.correcta);
+        if (Math.random() < PROBABILIDADE_CPU[dificultade]) {
+          comprobarRespuesta(indiceCorrecto);
+        } else {
+          const erradas = [0, 1, 2].filter((i) => i !== indiceCorrecto);
+          comprobarRespuesta(erradas[Math.floor(Math.random() * erradas.length)]);
+        }
+      }
+    } else if (tempoRestante <= 0) {
+      tempoRestante = 0;
+      actualizarTemporizador();
+      comprobarRespuesta(-1); // tiempo agotado
+    }
+  } else if (fase === "aviso") {
+    tempoAviso -= dt;
+    if (tempoAviso <= 0) {
+      if (seguinteIndice === -1) {
+        seguinteQuenda();
+      } else {
+        // Tras el aviso de tormenta puede haber otro equipo que también pierde turno
+        quenda = seguinteIndice;
+        if (equipos[quenda].perdeQuenda) {
+          quenda = (quenda + equipos.length - 1) % equipos.length;
+          seguinteQuenda();
+        } else {
+          mostrarPregunta();
+        }
+      }
+    }
+  }
+}
+
+// ---------- Dibujo de la escena en Canvas ----------
+function redimensionarCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  anchoCss = rect.width;
+  altoCss = rect.height;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(320, Math.round(rect.width * dpr));
+  canvas.height = Math.max(200, Math.round(rect.height * dpr));
+  // Estrellas del cielo, generadas una vez por tamaño
+  estrelas = [];
+  for (let i = 0; i < 130; i++) {
+    estrelas.push({
+      x: Math.random(), y: Math.random() * 0.55,
+      r: 0.8 + Math.random() * 1.8, fase: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+function lanzarConfeti() {
+  const cores = ["#ffd75e", "#d63a2a", "#37c978", "#7b3fd4", "#fff8e7"];
+  for (let i = 0; i < 140; i++) {
+    confeti.push({
+      x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.5,
+      vx: -40 + Math.random() * 80, vy: 60 + Math.random() * 120,
+      ancho: 5 + Math.random() * 7, alto: 8 + Math.random() * 8,
+      cor: cores[i % cores.length], xiro: Math.random() * Math.PI, vxiro: -3 + Math.random() * 6
+    });
+  }
+}
+
+// Posición horizontal de una casilla (0 = salida, 10 = portal)
+function xCasilla(posicion, ancho) {
+  const inicio = ancho * 0.09;
+  const fin = ancho * 0.865;
+  return inicio + (posicion / CASILLAS) * (fin - inicio);
+}
+
+function dibujarPalmera(x, y, escala) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(escala, escala);
+  ctx.strokeStyle = "#123524";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(4, -26, 10, -48);
+  ctx.stroke();
+  ctx.strokeStyle = "#1d6b41";
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 6; i++) {
+    const angulo = Math.PI * (0.08 + i * 0.17);
+    ctx.beginPath();
+    ctx.moveTo(10, -48);
+    ctx.quadraticCurveTo(10 + Math.cos(angulo) * 22, -48 - Math.sin(angulo) * 16 - 6,
+                         10 + Math.cos(angulo) * 36, -48 - Math.sin(angulo) * 10 + 12);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function dibujarPortal(x, yBase, escala) {
+  ctx.save();
+  ctx.translate(x, yBase);
+  ctx.scale(escala, escala);
+  // Resplandor cálido del portal
+  const brillo = ctx.createRadialGradient(0, -34, 4, 0, -34, 62);
+  brillo.addColorStop(0, "rgba(255,205,80,0.85)");
+  brillo.addColorStop(1, "rgba(255,205,80,0)");
+  ctx.fillStyle = brillo;
+  ctx.fillRect(-62, -96, 124, 96);
+  // Paredes y tejado del establo
+  ctx.fillStyle = "#8a5a2b";
+  ctx.fillRect(-30, -46, 60, 46);
+  ctx.fillStyle = "#5d3a17";
+  ctx.beginPath();
+  ctx.moveTo(-38, -44); ctx.lineTo(0, -72); ctx.lineTo(38, -44); ctx.closePath(); ctx.fill();
+  // Arco iluminado y pesebre
+  ctx.fillStyle = "#ffdf8a";
+  ctx.beginPath();
+  ctx.moveTo(-16, 0); ctx.lineTo(-16, -26);
+  ctx.quadraticCurveTo(0, -42, 16, -26);
+  ctx.lineTo(16, 0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#a8742c";
+  ctx.fillRect(-11, -12, 22, 7);
+  ctx.strokeStyle = "#7a521f";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-8, -5); ctx.lineTo(-12, 0);
+  ctx.moveTo(8, -5); ctx.lineTo(12, 0);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function dibujarEstrelaGuia(x, y, radio) {
+  const pulso = 1 + Math.sin(tempoGlobal * 2.4) * 0.12;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(pulso, pulso);
+  const brillo = ctx.createRadialGradient(0, 0, 2, 0, 0, radio * 3.2);
+  brillo.addColorStop(0, "rgba(255,226,120,0.9)");
+  brillo.addColorStop(1, "rgba(255,226,120,0)");
+  ctx.fillStyle = brillo;
+  ctx.beginPath(); ctx.arc(0, 0, radio * 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ffe27a";
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? radio : radio * 0.45;
+    const a = -Math.PI / 2 + i * Math.PI / 5;
+    const px = Math.cos(a) * r, py = Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function dibujarCamelo(eq, x, y, tamaño, enQuenda) {
+  const movendose = Math.abs(eq.posicion - eq.posicionVisual) > 0.02;
+  const trote = movendose ? Math.abs(Math.sin(tempoGlobal * 11)) * tamaño * 0.09
+                           : Math.sin(tempoGlobal * 1.8 + eq.posicion) * tamaño * 0.015;
+  // Sombra y anillo del equipo en turno
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.28)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + tamaño * 0.42, tamaño * 0.52, tamaño * 0.13, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (enQuenda && fase !== "final" && fase !== "inicio") {
+    ctx.strokeStyle = "#ffd75e";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    ctx.ellipse(x, y + tamaño * 0.42, tamaño * 0.66, tamaño * 0.2, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // Disco oscuro con anillo del color del equipo tras el camello
+  ctx.beginPath();
+  ctx.arc(x, y - trote, tamaño * 0.6, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(10,20,50,0.62)";
+  ctx.fill();
+  ctx.strokeStyle = eq.cor;
+  ctx.lineWidth = Math.max(3, tamaño * 0.07);
+  ctx.stroke();
+  // Camello (emoji mirando a la derecha) con balanceo de trote
+  ctx.translate(x, y - trote);
+  ctx.rotate(movendose ? Math.sin(tempoGlobal * 11) * 0.045 : 0);
+  ctx.font = tamaño + "px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.save();
+  ctx.scale(-1, 1);
+  ctx.fillText("🐪", 0, 0);
+  ctx.restore();
+  // Manta de color del equipo sobre el lomo
+  ctx.fillStyle = eq.cor;
+  ctx.beginPath();
+  ctx.roundRect(-tamaño * 0.2, -tamaño * 0.34, tamaño * 0.4, tamaño * 0.2, tamaño * 0.06);
+  ctx.fill();
+  ctx.strokeStyle = "#ffd75e";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // Banderín del equipo
+  const ondeo = Math.sin(tempoGlobal * 6 + eq.posicionVisual) * tamaño * 0.05;
+  ctx.strokeStyle = "#fff8e7";
+  ctx.lineWidth = Math.max(2, tamaño * 0.045);
+  ctx.beginPath();
+  ctx.moveTo(-tamaño * 0.05, -tamaño * 0.3);
+  ctx.lineTo(-tamaño * 0.05, -tamaño * 0.86);
+  ctx.stroke();
+  ctx.fillStyle = eq.cor;
+  ctx.beginPath();
+  ctx.moveTo(-tamaño * 0.05, -tamaño * 0.86);
+  ctx.lineTo(tamaño * 0.42, -tamaño * 0.74 + ondeo);
+  ctx.lineTo(-tamaño * 0.05, -tamaño * 0.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Nombre sobre el camello (solo si hay sitio; en móvil basta el color y la píldora de turno)
+  if (anchoCss < 540 || altoCss < 150) return;
+  ctx.save();
+  ctx.font = "800 " + Math.max(12, tamaño * 0.3) + "px 'Trebuchet MS', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+  const nomeCurto = eq.nome.length > 16 ? eq.nome.slice(0, 15) + "…" : eq.nome;
+  const anchoTexto = ctx.measureText(nomeCurto).width + 14;
+  const altoEtiqueta = tamaño * 0.4;
+  // A la derecha del camello; cerca del portal pasa a la izquierda
+  const xEtiqueta = x > canvas.width * 0.68 ? x - tamaño * 0.72 - anchoTexto : x + tamaño * 0.72;
+  ctx.fillStyle = "rgba(7,15,36,0.82)";
+  ctx.beginPath();
+  ctx.roundRect(xEtiqueta, y - tamaño * 0.62, anchoTexto, altoEtiqueta, 8);
+  ctx.fill();
+  ctx.strokeStyle = eq.cor;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = eq.corSuave;
+  ctx.textBaseline = "middle";
+  ctx.fillText(nomeCurto, xEtiqueta + anchoTexto / 2, y - tamaño * 0.62 + altoEtiqueta / 2 + 1);
+  ctx.restore();
+}
+
+function dibujar() {
+  const ancho = canvas.width;
+  const alto = canvas.height;
+  if (!ancho || !alto) return;
+
+  // Cielo nocturno
+  const ceo = ctx.createLinearGradient(0, 0, 0, alto);
+  ceo.addColorStop(0, "#0a1740");
+  ceo.addColorStop(0.55, "#16295e");
+  ceo.addColorStop(1, "#2a3a6e");
+  ctx.fillStyle = ceo;
+  ctx.fillRect(0, 0, ancho, alto);
+
+  // Estrellas parpadeantes
+  estrelas.forEach((e) => {
+    const alfa = 0.45 + 0.55 * Math.abs(Math.sin(tempoGlobal * 1.6 + e.fase));
+    ctx.fillStyle = "rgba(255,248,220," + alfa.toFixed(2) + ")";
+    ctx.beginPath();
+    ctx.arc(e.x * ancho, e.y * alto, e.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Luna
+  ctx.save();
+  ctx.fillStyle = "#fdf3c4";
+  ctx.beginPath(); ctx.arc(ancho * 0.07, alto * 0.16, alto * 0.075, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#101f4d";
+  ctx.beginPath(); ctx.arc(ancho * 0.095, alto * 0.135, alto * 0.065, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Estrella guía sobre el portal
+  dibujarEstrelaGuia(xCasilla(CASILLAS, ancho) + ancho * 0.045, alto * 0.17, Math.max(13, alto * 0.055));
+
+  // Dunas lejanas y cercanas
+  ctx.fillStyle = "#c9a35f";
+  ctx.beginPath();
+  ctx.moveTo(0, alto * 0.52);
+  ctx.quadraticCurveTo(ancho * 0.22, alto * 0.38, ancho * 0.45, alto * 0.5);
+  ctx.quadraticCurveTo(ancho * 0.68, alto * 0.62, ancho, alto * 0.46);
+  ctx.lineTo(ancho, alto); ctx.lineTo(0, alto); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#e3c07c";
+  ctx.beginPath();
+  ctx.moveTo(0, alto * 0.66);
+  ctx.quadraticCurveTo(ancho * 0.3, alto * 0.54, ancho * 0.58, alto * 0.64);
+  ctx.quadraticCurveTo(ancho * 0.82, alto * 0.72, ancho, alto * 0.62);
+  ctx.lineTo(ancho, alto); ctx.lineTo(0, alto); ctx.closePath(); ctx.fill();
+
+  // Palmeras decorativas
+  dibujarPalmera(ancho * 0.52, alto * 0.6, Math.max(0.4, alto / 460));
+  dibujarPalmera(ancho * 0.965, alto * 0.7, Math.max(0.6, alto / 320));
+
+  // Carriles de la pista
+  const yCarriles = [alto * 0.54, alto * 0.72, alto * 0.9];
+  const tamañoCamelo = Math.max(22, Math.min(62, alto * 0.16));
+  ctx.save();
+  yCarriles.forEach((y) => {
+    ctx.strokeStyle = "rgba(122,82,31,0.55)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath();
+    ctx.moveTo(xCasilla(0, ancho) - tamañoCamelo * 0.55, y + tamañoCamelo * 0.46);
+    ctx.lineTo(xCasilla(CASILLAS, ancho) + tamañoCamelo * 0.4, y + tamañoCamelo * 0.46);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // Casillas: líneas, números y símbolos especiales
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (let c = 1; c <= CASILLAS; c++) {
+    const x = xCasilla(c, ancho);
+    ctx.strokeStyle = "rgba(90,58,18,0.4)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, alto * 0.43);
+    ctx.lineTo(x, alto * 0.985);
+    ctx.stroke();
+    ctx.font = "800 " + Math.max(11, alto * 0.045) + "px 'Trebuchet MS', sans-serif";
+    ctx.fillStyle = "rgba(70,44,10,0.85)";
+    ctx.fillText(String(c), x, alto * 0.455);
+    const especial = ESPECIAIS[c];
+    if (especial) {
+      ctx.font = Math.max(16, alto * 0.075) + "px 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif";
+      const simbolo = especial === "oasis" ? "🌴" : (especial === "tormenta" ? "🌪️" : "⭐");
+      ctx.fillText(simbolo, x, alto * 0.385);
+    }
+  }
+  ctx.restore();
+
+  // Portal de Belén al final
+  dibujarPortal(xCasilla(CASILLAS, ancho) + ancho * 0.05, alto * 0.97, Math.max(0.8, alto / 300));
+
+  // Camellos (antes de empezar se muestran los tres Reyes en la salida)
+  const camelos = equipos.length === 3 ? equipos : REIS.map((r) => ({
+    nome: r.rei, cor: r.cor, corSuave: r.corSuave, posicion: 0, posicionVisual: 0
+  }));
+  camelos.forEach((eq, i) => {
+    dibujarCamelo(eq, xCasilla(eq.posicionVisual, ancho), yCarriles[i], tamañoCamelo, i === quenda);
+  });
+
+  // Efectos flotantes (+1, 🌴, 🌪️, ⭐)
+  efectos.forEach((e) => {
+    const eq = equipos[e.equipo];
+    if (!eq) return;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, e.vida));
+    ctx.font = "900 " + Math.max(20, alto * 0.09) + "px 'Trebuchet MS', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffd75e";
+    ctx.strokeStyle = "rgba(7,15,36,0.8)";
+    ctx.lineWidth = 4;
+    const x = xCasilla(eq.posicionVisual, ancho);
+    const y = yCarriles[e.equipo] - tamañoCamelo * 1.35 - e.subida;
+    ctx.strokeText(e.texto, x, y);
+    ctx.fillText(e.texto, x, y);
+    ctx.restore();
+  });
+
+  // Confeti de la celebración final
+  confeti.forEach((c) => {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.xiro);
+    ctx.fillStyle = c.cor;
+    ctx.fillRect(-c.ancho / 2, -c.alto / 2, c.ancho, c.alto);
+    ctx.restore();
+  });
+}
+
+// Bucle principal con requestAnimationFrame y delta time
+let ultimoTempo = null;
+function bucle(marcaTempo) {
+  if (ultimoTempo === null) ultimoTempo = marcaTempo;
+  const dt = Math.min(0.05, (marcaTempo - ultimoTempo) / 1000);
+  ultimoTempo = marcaTempo;
+  actualizar(dt);
+  dibujar();
+  requestAnimationFrame(bucle);
+}
+
+// ---------- Controles de la pantalla de inicio ----------
+function seleccionarModo(novoModo) {
+  modo = novoModo;
+  const esEquipos = modo === "equipos";
+  $("modoEquipos").classList.toggle("seleccionado", esEquipos);
+  $("modoIndividual").classList.toggle("seleccionado", !esEquipos);
+  $("modoEquipos").setAttribute("aria-pressed", String(esEquipos));
+  $("modoIndividual").setAttribute("aria-pressed", String(!esEquipos));
+  $("bloqueDificultade").classList.toggle("oculto", esEquipos);
+  $("campoGaspar").classList.toggle("oculto", !esEquipos);
+  $("campoBaltasar").classList.toggle("oculto", !esEquipos);
+  $("nomes").classList.toggle("un", !esEquipos);
+  $("nomeMelchor").setAttribute("aria-label", esEquipos ? "Nome do equipo de Melchor" : "O teu nome (ti es Melchor)");
+}
+$("modoEquipos").addEventListener("click", () => { asegurarAudio(); seleccionarModo("equipos"); });
+$("modoIndividual").addEventListener("click", () => { asegurarAudio(); seleccionarModo("individual"); });
+document.querySelectorAll(".boton-dificultade").forEach((boton) => {
+  boton.addEventListener("click", () => {
+    dificultade = boton.dataset.dificultade;
+    document.querySelectorAll(".boton-dificultade").forEach((b) => {
+      const activo = b === boton;
+      b.classList.toggle("seleccionado", activo);
+      b.setAttribute("aria-pressed", String(activo));
+    });
+  });
+});
+$("botonComezar").addEventListener("click", iniciarXogo);
+$("botonOutraVez").addEventListener("click", iniciarXogo);
+$("botonInicio").addEventListener("click", () => {
+  fase = "inicio";
+  equipos = [];
+  confeti = [];
+  efectos = [];
+  amosarPantalla("inicio");
+  mostrarMellor();
+});
+$("botonSeguinte").addEventListener("click", seguinteQuenda);
+$("botonEscoitar").addEventListener("click", lerPregunta);
+
+// Botón de silencio
+$("botonSon").addEventListener("click", () => {
+  sonActivado = !sonActivado;
+  const boton = $("botonSon");
+  boton.textContent = sonActivado ? "🔊" : "🔇";
+  boton.setAttribute("aria-label", sonActivado ? "Silenciar o son" : "Activar o son");
+  boton.title = sonActivado ? "Silenciar o son" : "Activar o son";
+  if (!sonActivado && "speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+
+// Botón de pantalla completa
+$("botonPantalla").addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+});
+
+// Teclas A, B, C y 1, 2, 3 para responder en la pizarra digital
+document.addEventListener("keydown", (evento) => {
+  if (fase !== "pregunta" || !equipos[quenda] || equipos[quenda].cpu) return;
+  const tecla = evento.key.toLowerCase();
+  const indice = { a: 0, b: 1, c: 2, "1": 0, "2": 1, "3": 2 }[tecla];
+  if (indice !== undefined) comprobarRespuesta(indice);
+});
+
+// Arranque
+window.addEventListener("resize", redimensionarCanvas);
+if ("ResizeObserver" in window) new ResizeObserver(redimensionarCanvas).observe(canvas);
+redimensionarCanvas();
+mostrarMellor();
+requestAnimationFrame(bucle);
+</script>
+</body>
+</html>

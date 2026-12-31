@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía 25N · Asistente para o Manifesto de 6º de Primaria</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#F7F3EB',
+              200: '#EFE6D5',
+            },
+            violeta: {
+              50: '#F5F3FF',
+              100: '#EDE9FE',
+              200: '#DDD6FE',
+              500: '#8B5CF6',
+              600: '#7C3AED',
+              700: '#6D28D9',
+              800: '#5B21B6',
+            },
+            teal: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              500: '#14B8A6',
+              600: '#0D9488',
+              700: '#0F766E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Estilos personalizados para scrollbars e impresión */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #DDD6FE;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8B5CF6;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-enter {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    /* Estilos específicos para imprimir o manifesto */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-area, #printable-area * {
+        visibility: visible;
+      }
+      #printable-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        padding: 2rem !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cream-50 text-slate-800 min-h-screen flex flex-col font-sans selection:bg-violeta-200 selection:text-violeta-900">
+
+  <!-- Cabeceira superior -->
+  <header class="bg-white border-b border-violeta-100 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- Logo e título -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violeta-600 to-teal-500 flex items-center justify-center text-white shadow-md shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21a9 9 0 0 0 9-9c0-4.97-4.03-9-9-9s-9 4.03-9 9a9 9 0 0 0 9 9Z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-lg sm:text-xl text-violeta-800 tracking-tight">Guía 25N</h1>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-100 text-teal-700">Alumnado Maior</span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">Asistente educativo para crear o noso Manifesto polo Bo Trato e a Igualdade</p>
+        </div>
+      </div>
+
+      <!-- Barra de progreso visual dos pasos -->
+      <div class="hidden lg:flex items-center gap-1 bg-cream-100 px-3 py-1.5 rounded-2xl border border-cream-200 overflow-x-auto max-w-2xl" id="step-indicator-desktop" aria-label="Progreso dos pasos">
+        <!-- Xérase por JS -->
+      </div>
+
+      <!-- Botóns de utilidade -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleModal('roles-modal')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-violeta-50 text-violeta-700 hover:bg-violeta-100 border border-violeta-200 transition active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Roles de grupo</span>
+        </button>
+
+        <!-- Botón móbil para alternar entre Chat e Borrador -->
+        <button onclick="toggleMobileView()" id="mobile-view-btn" class="md:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-teal-600 text-white shadow-sm active:scale-95">
+          <span id="mobile-view-label">Ver Borrador</span>
+          <span id="draft-badge" class="bg-white text-teal-700 px-1.5 py-0.2 rounded-full text-[11px]">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de progreso móbil/tablet -->
+    <div class="lg:hidden px-4 pb-2 bg-white border-t border-slate-100 pt-1.5">
+      <div class="flex items-center justify-between text-xs text-slate-600 mb-1">
+        <span id="mobile-step-name" class="font-semibold text-violeta-700">Paso 0: Benvida</span>
+        <span id="mobile-step-count" class="font-medium">0 / 7</span>
+      </div>
+      <div class="w-full h-2 bg-violeta-100 rounded-full overflow-hidden">
+        <div id="mobile-progress-bar" class="h-full bg-gradient-to-r from-violeta-500 to-teal-500 transition-all duration-300" style="width: 10%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Aviso discreto de acompañamento docente -->
+  <div class="bg-violeta-50/80 border-b border-violeta-100 px-4 py-1.5 text-center">
+    <p class="text-xs text-violeta-800 flex items-center justify-center gap-1.5">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-violeta-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      <span>Lembranza: esta guía axúdache a ordenar as túas ideas, pero o teu mestre ou mestra acompaña e valida todo o proceso. Non escribas nomes reais nin datos persoais.</span>
+    </p>
+  </div>
+
+  <!-- Contedor principal dividido (Chat á esquerda, Borrador á dereita) -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 overflow-hidden">
+
+    <!-- COLUMNA ESQUERDA: ASISTENTE CONVERSACIONAL -->
+    <section id="chat-panel" class="md:col-span-7 flex flex-col bg-white rounded-3xl shadow-sm border border-violeta-100 overflow-hidden h-[calc(100vh-145px)] md:h-[calc(100vh-135px)]">
+      <!-- Cabeceira do chat -->
+      <div class="px-4 py-3 bg-gradient-to-r from-violeta-50 to-teal-50 border-b border-violeta-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-violeta-600 text-white flex items-center justify-center font-display font-bold text-sm shadow-sm">
+            25N
+          </div>
+          <div>
+            <h2 class="font-display font-bold text-sm text-slate-800">Conversa con Guía 25N</h2>
+            <p class="text-[11px] text-teal-700 font-medium flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-teal-500 inline-block"></span> En liña · Paso a paso
+            </p>
+          </div>
+        </div>
+
+        <!-- Botón de pistas rápidas -->
+        <button onclick="requestHint()" id="hint-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300 transition flex items-center gap-1 active:scale-95">
+          <span>💡 Necesito pistas</span>
+        </button>
+      </div>
+
+      <!-- Zona de mensaxes -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-cream-50/40">
+        <!-- As mensaxes engádense dinámicamente -->
+      </div>
+
+      <!-- Zona de botóns de resposta rápida (Chips) -->
+      <div id="quick-replies" class="px-4 py-2.5 bg-white border-t border-slate-100 flex flex-wrap gap-2">
+        <!-- Botóns dinámicos segundo o estado -->
+      </div>
+
+      <!-- Formulario de entrada de texto -->
+      <form id="chat-form" onsubmit="handleUserSubmit(event)" class="p-3 bg-white border-t border-violeta-100 flex items-center gap-2">
+        <input
+          type="text"
+          id="user-input"
+          autocomplete="off"
+          placeholder="Escribe aquí a túa resposta ou idea..."
+          class="flex-1 px-4 py-3 rounded-2xl bg-cream-50 border border-violeta-200 focus:outline-none focus:ring-2 focus:ring-violeta-500 focus:bg-white text-sm text-slate-800 placeholder-slate-400 transition"
+        />
+        <button
+          type="submit"
+          class="px-5 py-3 rounded-2xl bg-violeta-600 hover:bg-violeta-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-1.5 active:scale-95 shrink-0"
+        >
+          <span>Enviar</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- COLUMNA DEREITA: BORRADOR DO MANIFESTO EN TEMPO REAL -->
+    <section id="draft-panel" class="hidden md:flex md:col-span-5 flex-col bg-white rounded-3xl shadow-sm border border-teal-100 overflow-hidden h-[calc(100vh-145px)] md:h-[calc(100vh-135px)]">
+      <!-- Cabeceira do borrador -->
+      <div class="px-4 py-3 bg-gradient-to-r from-teal-50 to-cream-100 border-b border-teal-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <h2 class="font-display font-bold text-sm text-slate-800">Borrador do Manifesto</h2>
+        </div>
+
+        <!-- Indicador das 5 ideas clave -->
+        <div class="flex items-center gap-1" title="Progreso das 5 ideas clave">
+          <span class="text-[11px] text-slate-500 mr-1">5 Ideas:</span>
+          <span id="idea-dot-A" class="w-2.5 h-2.5 rounded-full bg-slate-200 transition-colors" title="A: Bo trato diario"></span>
+          <span id="idea-dot-B" class="w-2.5 h-2.5 rounded-full bg-slate-200 transition-colors" title="B: Sen estereotipos"></span>
+          <span id="idea-dot-C" class="w-2.5 h-2.5 rounded-full bg-slate-200 transition-colors" title="C: Consentimento"></span>
+          <span id="idea-dot-D" class="w-2.5 h-2.5 rounded-full bg-slate-200 transition-colors" title="D: Avisar é coidar"></span>
+          <span id="idea-dot-E" class="w-2.5 h-2.5 rounded-full bg-slate-200 transition-colors" title="E: Exemplo de 6º"></span>
+        </div>
+      </div>
+
+      <!-- Contido editable do borrador -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-cream-50/60" id="draft-content">
+        
+        <!-- Bloque: Título -->
+        <div class="bg-white p-3.5 rounded-2xl border border-violeta-100 shadow-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-violeta-600">Título do Manifesto</span>
+            <button onclick="editDraftField('title')" class="text-xs text-slate-400 hover:text-violeta-600 font-medium">Editar</button>
+          </div>
+          <p id="draft-title" class="font-display font-extrabold text-base sm:text-lg text-slate-800 italic text-slate-400">
+            Aínda sen título...
+          </p>
+        </div>
+
+        <!-- Bloque: Introdución -->
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">1. Introdución (Quen somos)</span>
+            <button onclick="editDraftField('intro')" class="text-xs text-slate-400 hover:text-teal-600 font-medium">Editar</button>
+          </div>
+          <p id="draft-intro" class="text-sm text-slate-500 italic">
+            Aquí aparecerá quen asina o manifesto...
+          </p>
+        </div>
+
+        <!-- Bloque: Rexeitamos... -->
+        <div class="bg-white p-3.5 rounded-2xl border border-rose-100 shadow-xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">2. Rexeitamos...</span>
+            <span class="text-[11px] text-slate-400" id="reject-count">0 frases</span>
+          </div>
+          <ul id="draft-reject-list" class="space-y-2 text-sm text-slate-700">
+            <li class="text-slate-400 italic text-xs">As frases sobre o que rexeitamos irán aparecendo aquí.</li>
+          </ul>
+        </div>
+
+        <!-- Bloque: Comprometémonos a... -->
+        <div class="bg-white p-3.5 rounded-2xl border border-teal-200/80 shadow-xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">3. Comprometémonos a...</span>
+            <span class="text-[11px] text-slate-400" id="commit-count">0 frases</span>
+          </div>
+          <ul id="draft-commit-list" class="space-y-2 text-sm text-slate-700">
+            <li class="text-slate-400 italic text-xs">Os nosos compromisos aparecerán aquí.</li>
+          </ul>
+        </div>
+
+        <!-- Bloque: Peche -->
+        <div class="bg-white p-3.5 rounded-2xl border border-violeta-100 shadow-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-violeta-700">4. Peche e chamada ao colexio</span>
+            <button onclick="editDraftField('closing')" class="text-xs text-slate-400 hover:text-violeta-600 font-medium">Editar</button>
+          </div>
+          <p id="draft-closing" class="text-sm text-slate-500 italic">
+            Peche final con chamada a todo o colexio...
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Barra inferior do borrador -->
+      <div class="p-3 bg-white border-t border-teal-100 flex items-center justify-between gap-2">
+        <button onclick="openChecklistModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold text-xs border border-teal-200 transition flex items-center justify-center gap-1.5">
+          <span>✅ Checklist (8 puntos)</span>
+        </button>
+        <button onclick="openFinalModal()" id="btn-final-view" class="flex-1 py-2.5 px-3 rounded-xl bg-violeta-600 hover:bg-violeta-700 text-white font-semibold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+          <span>📄 Ver Manifesto Final</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       MODAIS INTERACTIVOS (Roles de grupo, Edición rápida, Checklist, Final)
+       ===================================================================== -->
+
+  <!-- MODAL 1: ROLES DE GRUPO -->
+  <div id="roles-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-xl border border-violeta-100 animate-fadeIn">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🤝</span>
+          <h3 class="font-display font-extrabold text-lg text-violeta-800">Roles para traballar en equipo</h3>
+        </div>
+        <button onclick="toggleModal('roles-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">
+        Se estades a traballar en pequeno grupo, repartide estas 4 funcións para organizádesvos mellor:
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+        <div class="p-3.5 rounded-2xl bg-violeta-50 border border-violeta-200">
+          <div class="font-display font-bold text-violeta-800 text-sm mb-1">🗣️ Moderador / Moderadora</div>
+          <p class="text-xs text-slate-600">Dá a quenda de palabra para que todas as persoas do grupo poidan opinar con respecto.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-200">
+          <div class="font-display font-bold text-teal-800 text-sm mb-1">⌨️ Secretario / Secretaria</div>
+          <p class="text-xs text-slate-600">Escribe no ordenador ou tableta as frases que acordades entre todos e todas.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+          <div class="font-display font-bold text-amber-800 text-sm mb-1">📢 Portavoz</div>
+          <p class="text-xs text-slate-600">Le en voz alta as frases para comprobar como soan e presenta o traballo ao final.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+          <div class="font-display font-bold text-rose-800 text-sm mb-1">⏱️ Controlador/a do tempo</div>
+          <p class="text-xs text-slate-600">Axuda a non deterse demasiado nunha soa pregunta para que dea tempo a rematar.</p>
+        </div>
+      </div>
+      <button onclick="toggleModal('roles-modal')" class="w-full py-3 rounded-2xl bg-violeta-600 hover:bg-violeta-700 text-white font-semibold text-sm transition">
+        Entendido, volvemos ao manifesto!
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: EDICIÓN DE TEXTO DO BORRADOR -->
+  <div id="edit-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-violeta-100">
+      <h3 id="edit-modal-title" class="font-display font-extrabold text-lg text-violeta-800 mb-2">Editar texto</h3>
+      <p class="text-xs text-slate-500 mb-3">Lembra usar frases curtas, en plural ("nós", "o alumnado") e sen nomes reais.</p>
+      <textarea id="edit-modal-input" rows="3" class="w-full p-3 rounded-2xl bg-cream-50 border border-violeta-200 focus:outline-none focus:ring-2 focus:ring-violeta-500 text-sm text-slate-800 mb-4"></textarea>
+      <div class="flex gap-2">
+        <button onclick="toggleModal('edit-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">Cancelar</button>
+        <button onclick="saveDraftField()" class="flex-1 py-2.5 rounded-xl bg-violeta-600 hover:bg-violeta-700 text-white font-semibold text-sm">Gardar cambio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CHECKLIST DE REVISIÓN (PASO 6) -->
+  <div id="checklist-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-xl border border-teal-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display font-extrabold text-lg text-teal-800">✅ Revisión do Manifesto (Checklist)</h3>
+        <button onclick="toggleModal('checklist-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 mb-4">Comprobade punto por punto se o voso manifesto cumpre estas 8 condicións antes de pechalo:</p>
+
+      <div id="checklist-items" class="space-y-2.5 mb-5">
+        <!-- Xérase dinámicamente -->
+      </div>
+
+      <div id="missing-ideas-alert" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 mb-4">
+        <!-- Aviso se falta algunha das 5 ideas -->
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="toggleModal('checklist-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">Seguir editando</button>
+        <button onclick="toggleModal('checklist-modal'); openFinalModal();" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm">Ir á versión final →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: VERSIÓN FINAL PARA COPIAR, LER EN VOZ ALTA E IMPRIMIR (PASO 7) -->
+  <div id="final-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl border border-violeta-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4 no-print">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Paso 7 · Traballo rematado</span>
+          <h3 class="font-display font-extrabold text-xl text-violeta-900">O noso Manifesto do 25N</h3>
+        </div>
+        <button onclick="toggleModal('final-modal')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+
+      <!-- Pestanas da versión final -->
+      <div class="flex gap-2 mb-4 border-b border-slate-200 pb-2 no-print">
+        <button onclick="switchFinalTab('texto')" id="tab-texto" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violeta-600 text-white transition">
+          📄 Texto completo
+        </button>
+        <button onclick="switchFinalTab('voces')" id="tab-voces" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          🎙️ Versión para ler en voz alta
+        </button>
+      </div>
+
+      <!-- Área imprimible -->
+      <div id="printable-area" class="bg-cream-50 p-5 sm:p-6 rounded-2xl border border-violeta-200 text-slate-800 space-y-4">
+        <!-- Contido inxectado por JS -->
+      </div>
+
+      <!-- Consellos para a cartolina e lembranza -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 no-print">
+        <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-200">
+          <h4 class="font-display font-bold text-xs text-teal-800 uppercase mb-1">🎨 Consello para a cartolina</h4>
+          <p class="text-xs text-slate-700">Escribide con <strong>letra grande e clara</strong>, deixade espazo separado entre cada frase e engadide unha decoración sinxela (lazo violeta, mans unidas ou debuxos de bo trato).</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-violeta-50 border border-violeta-200">
+          <h4 class="font-display font-bold text-xs text-violeta-800 uppercase mb-1">💜 Lembranza importante</h4>
+          <p class="text-xs text-slate-700">Este manifesto é <strong>voso</strong>, nacido das vosas ideas e palabras. Guía 25N só axudou a darlle orde. Presentádeo agora ao voso mestre ou mestra.</p>
+        </div>
+      </div>
+
+      <!-- Botóns de acción final -->
+      <div class="flex flex-wrap items-center justify-end gap-2 mt-5 no-print">
+        <span id="copy-feedback" class="text-xs font-semibold text-teal-700 mr-auto hidden">✅ Texto copiado ao portapapeis!</span>
+        <button onclick="copyManifesto()" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition active:scale-95">
+          <span>📋 Copiar texto</span>
+        </button>
+        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-violeta-600 hover:bg-violeta-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition active:scale-95">
+          <span>🖨️ Imprimir / Gardar PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       LÓXICA CONVERSACIONAL E MÁQUINA DE ESTADOS EN GALEGO (JAVASCRIPT)
+       ===================================================================== -->
+  <script>
+    /**
+     * ESTADO GLOBAL DA APLICACIÓN
+     */
+    const state = {
+      step: 0, // 0: Inicio, 1: Quen somos, 2: Reflexión previa (5 casos), 3: Título, 4: 5 Ideas, 5: Orde e Peche, 6: Revisar, 7: Manifesto
+      reflectionCaseIndex: 0, // 0..4 para os 5 casos do nivel previo
+      currentIdeaIndex: 0, // 0..4 para as ideas A, B, C, D, E
+      ideaPhase: 'reject', // 'reject' ou 'commit' ou 'confirm'
+      pendingSentence: '',
+      pendingType: 'reject',
+      mobileView: 'chat',
+      editingField: null,
+
+      // Datos do manifesto
+      manifesto: {
+        signer: '',
+        title: '',
+        intro: '',
+        rejects: [],
+        commits: [],
+        closing: ''
+      },
+
+      // Estado dos 8 puntos da checklist
+      checklist: [
+        { id: 'c1', label: 'Aparecen as cinco ideas clave (bo trato, sen estereotipos, consentimento, avisar é coidar, exemplo de 6º)?', checked: false },
+        { id: 'c2', label: 'As frases son curtas, claras e enténdense con facilidade?', checked: false },
+        { id: 'c3', label: 'Emprega a primeira persoa do plural ("nós", "o alumnado", "todas as persoas")?', checked: false },
+        { id: 'c4', label: 'Non inclúe nomes reais nin casos persoais?', checked: false },
+        { id: 'c5', label: 'Non contén insultos nin violencia explícita?', checked: false },
+        { id: 'c6', label: 'Propón compromisos concretos que podemos cumprir no colexio?', checked: false },
+        { id: 'c7', label: 'Pódese ler en voz alta en 1 ou 2 minutos?', checked: false },
+        { id: 'c8', label: 'O ton é respectuoso, positivo e firme?', checked: false }
+      ]
+    };
+
+    /**
+     * BANCO DE 5 CASOS DE REFLEXIÓN PREVIA (Un por cada tema clave)
+     */
+    const REFLECTION_CASES = [
+      {
+        theme: 'Bo trato diario',
+        title: 'Caso 1: No patio do colexio',
+        situation: 'No patio, un grupo de alumnado ri dun compañeiro porque tropezou e caeu ao chan mentres xogaba ao balón.',
+        question: 'Como debemos actuar ante esta situación?',
+        options: [
+          { label: 'Rirnos tamén para encaixar co grupo.', correct: false, feedback: 'Rirse dos demais nunca é a mellor opción. O bo trato comeza por respectar.' },
+          { label: 'Non dicir nada e mirar para outro lado.', correct: false, feedback: 'Mirar para outro lado deixa soa a quen o pasa mal. Podemos facer algo mellor.' },
+          { label: 'Achegarnos para axudalo a levantarse e dicir que non ten graza.', correct: true, feedback: 'Exacto! O bo trato significa coidar e apoiar aos compañeiros e compañeiras.' }
+        ]
+      },
+      {
+        theme: 'Estereotipos de xénero',
+        title: 'Caso 2: Na clase de Educación Física',
+        situation: 'Na clase de Educación Física, un compañeiro dille a unha nena que o fútbol é un deporte exclusivo para rapaces.',
+        question: 'Esta afirmación é correcta?',
+        options: [
+          { label: 'Si, cada xénero ten os seus propios deportes e xogos.', correct: false, feedback: 'Iso é un estereotipo. Os xogos e deportes son para todas as persoas por igual.' },
+          { label: 'Non, calquera persoa pode xogar e practicar o deporte que desexe.', correct: true, feedback: 'Moi ben! Rompemos cos estereotipos cando compartimos xogos sen distinción.' },
+          { label: 'Dá igual, os xogos do patio non importan.', correct: false, feedback: 'Os xogos no colexio son importantes para a convivencia e a igualdade.' }
+        ]
+      },
+      {
+        theme: 'Consentimento e control',
+        title: 'Caso 3: Unha aperta ou un xogo',
+        situation: 'Queres abrazar a un amigo ou amiga para felicitalo polo seu aniversario, pero pon cara de dúbida e non di nada claro.',
+        question: 'Que debes facer nese momento?',
+        options: [
+          { label: 'Abrazalo igual porque sodes bos amigos.', correct: false, feedback: 'Aínda que sexamos amigos, debemos respectar sempre o espazo e a vontade de cada persoa.' },
+          { label: 'Preguntarlle "queres unha aperta?" e aceptar un "non" con naturalidade.', correct: true, feedback: 'Perfecto! O consentimento é pedir permiso e aceptar sempre un "non" sen presionar.' },
+          { label: 'Insistir ata que ceda e me deixe.', correct: false, feedback: 'Insistir cando alguén dubida ou di que non vulnera o seu dereito a decidir.' }
+        ]
+      },
+      {
+        theme: 'Avisar non é chivarse',
+        title: 'Caso 4: Unha situación inxusta',
+        situation: 'Ves que todos os días deixan a un compañeiro illado na última fila sen deixar que participe en ningún grupo.',
+        question: 'Se avisas a un profesor ou titor, como se considera?',
+        options: [
+          { label: 'Chivarse e meterse nos asuntos dos demais.', correct: false, feedback: 'Avisar cando alguén sofre exclusión ou mal trato non é chivarse: é coidar.' },
+          { label: 'Coidar e protexer a un compañeiro que o está a pasar mal.', correct: true, feedback: 'Exacto! Protexer a quen o necesita é unha mostra de responsabilidade e amizade.' },
+          { label: 'Un asunto privado que o profesorado non debe saber.', correct: false, feedback: 'Cando hai illamento ou falta de bo trato no colexio, os adultos deben axudar.' }
+        ]
+      },
+      {
+        theme: 'Alumnado maior como exemplo',
+        title: 'Caso 5: A nosa responsabilidade como alumnado maior',
+        situation: 'Sodes o alumnado máis maior do colexio. Os nenos e nenas máis pequenos obsérvanvos no patio e nos corredores.',
+        question: 'Que responsabilidade temos con eles?',
+        options: [
+          { label: 'Ningunha, cada quen vai ao seu e que aprendan sós.', correct: false, feedback: 'Como alumnado maior, somos un referente visible para todo o centro.' },
+          { label: 'Ser un espello e un exemplo positivo de respecto, igualdade e bo trato.', correct: true, feedback: 'Excelente reflexión! O noso comportamento deixa pegada en todo o colexio.' },
+          { label: 'Mandar neles para que fagan o que nós queremos.', correct: false, feedback: 'Ser maiores significa coidar e guiar con respecto, nunca impoñernos pola forza.' }
+        ]
+      }
+    ];
+
+    /**
+     * BANCO DAS 5 IDEAS OBRIGATORIAS (A, B, C, D, E)
+     */
+    const IDEAS_BANK = [
+      {
+        code: 'A',
+        shortName: 'Bo trato diario',
+        explanation: 'A primeira idea trata das <strong>pequenas actitudes diarias de bo trato</strong>: non facer bromas que humillan, non excluír a ninguén, non rirse dos demais e respectar quendas e espazos.',
+        questionReject: 'Sobre isto, <strong>que actitudes rexeitamos</strong> no noso día a día no colexio?',
+        questionCommit: 'Moi ben. E fronte a iso, <strong>a que nos comprometemos</strong> para coidar o bo trato?',
+        hintsReject: [
+          'Rexeitamos as bromas que humillan ou fan sentir mal, aínda que parezan pequenas.',
+          'Rexeitamos deixar a ninguén fóra dos xogos ou dos grupos.',
+          'Rexeitamos rirnos de alguén ou ignorar a quen pide falar.'
+        ],
+        hintsCommit: [
+          'Comprometémonos a non excluír a ninguén no patio nin na aula.',
+          'Comprometémonos a tratar a todas as persoas con palabras e xestos respectuosos.',
+          'Comprometémonos a respectar as quendas e os espazos de cada persoa.'
+        ]
+      },
+      {
+        code: 'B',
+        shortName: 'Sen estereotipos',
+        explanation: 'A segunda idea é <strong>romper cos estereotipos de xénero</strong>: deixar de dicir que hai xogos, deportes, cores ou tarefas "de rapazas" ou "de rapaces".',
+        questionReject: 'Sobre os estereotipos, <strong>que cousas rexeitamos</strong> que se digan ou se fagan?',
+        questionCommit: 'Xenial. E <strong>a que nos comprometemos</strong> para que haxa igualdade real?',
+        hintsReject: [
+          'Rexeitamos dicir que hai xogos, deportes ou tarefas "de rapazas" ou "de rapaces".',
+          'Rexeitamos xulgar a alguén polos seus gustos ou pola súa forma de vestir.',
+          'Rexeitamos que as tarefas da aula ou da casa se repartan segundo o xénero.'
+        ],
+        hintsCommit: [
+          'Comprometémonos a repartir todas as tarefas por igual, sen estereotipos.',
+          'Comprometémonos a respectar que cada persoa elixa libremente os seus xogos e afeccións.',
+          'Comprometémonos a apoiar que rapazas e rapaces xoguemos xuntos en igualdade.'
+        ]
+      },
+      {
+        code: 'C',
+        shortName: 'Consentimento',
+        explanation: 'A terceira idea defende o <strong>consentimento fronte ao control</strong>. O consentimento significa <em>pedir permiso e aceptar un "non" sen enfadarse nin presionar</em>, e non controlar as amizades, mensaxes ou decisións doutra persoa.',
+        questionReject: 'Sobre o control e a falta de permiso, <strong>que rexeitamos</strong>?',
+        questionCommit: 'Iso é moi importante. E <strong>a que nos comprometemos</strong> para respectar o consentimento?',
+        hintsReject: [
+          'Rexeitamos presionar a alguén cando di "non" ou non quere facer algo.',
+          'Rexeitamos controlar as amizades, os xogos ou as decisións doutra persoa.',
+          'Rexeitamos coller cousas, abrazar ou tocar sen pedir permiso antes.'
+        ],
+        hintsCommit: [
+          'Comprometémonos a pedir permiso sempre e a aceptar un "non" con respecto.',
+          'Comprometémonos a respectar a liberdade e as decisións das nosas amizades.',
+          'Comprometémonos a non vixiar nin controlar o que fan ou pensan outras persoas.'
+        ]
+      },
+      {
+        code: 'D',
+        shortName: 'Avisar é coidar',
+        explanation: 'A cuarta idea lémbranos que <strong>non debemos mirar cara a outro lado</strong>: avisar a unha persoa adulta cando alguén está a ser mal tratado <strong>non é "chivarse", é coidar</strong>.',
+        questionReject: 'Cando vemos unha situación inxusta ou de mal trato, <strong>que actitude rexeitamos</strong>?',
+        questionCommit: 'Exacto! E <strong>a que nos comprometemos</strong> cando alguén o pasa mal?',
+        hintsReject: [
+          'Rexeitamos mirar cara a outro lado cando alguén está a sufrir mal trato.',
+          'Rexeitamos rirnos, aplaudir ou gravar situacións nas que se humilla a alguén.',
+          'Rexeitamos chamar "chivato" ou "chivata" a quen pide axuda para protexer a un compañeiro.'
+        ],
+        hintsCommit: [
+          'Comprometémonos a avisar a un adulto cando vexamos mal trato, porque avisar é coidar.',
+          'Comprometémonos a acompañar e apoiar a quen se sinta só ou mal tratado.',
+          'Comprometémonos a non ser cómplices do silencio diante das inxustizas.'
+        ]
+      },
+      {
+        code: 'E',
+        shortName: 'Exemplo do alumnado maior',
+        explanation: 'A quinta e última idea trata do <strong>orgullo de ser o alumnado maior do colexio</strong>: somos un espello para os máis pequenos e pequenas e queremos dar exemplo de respecto e igualdade.',
+        questionReject: 'Como alumnado maior do centro, <strong>que mal exemplo rexeitamos dar</strong>?',
+        questionCommit: 'Moi boa reflexión. Para rematar as ideas, <strong>a que nos comprometemos como alumnado maior</strong> ante todo o colexio?',
+        hintsReject: [
+          'Rexeitamos aproveitar que somos maiores para impoñernos ou abusar dos máis pequenos.',
+          'Rexeitamos dar mal exemplo con berros, faltas de respecto ou exclusións.'
+        ],
+        hintsCommit: [
+          'Comprometémonos a ser un espello de bo trato, igualdade e convivencia para todo o colexio.',
+          'Comprometémonos a coidar e axudar ao alumnado máis pequeno nos patios e corredores.',
+          'Comprometémonos a demostrar cada día que o respeto nos fai mellores.'
+        ]
+      }
+    ];
+
+    const TITLE_EXAMPLES = [
+      'Manifesto 25N: Por un colexio con bo trato',
+      'Manifesto pola igualdade e o respecto',
+      'O noso manifesto 25N: Coidar é respectar'
+    ];
+
+    const STEP_LABELS = [
+      '0. Inicio',
+      '1. Quen somos',
+      '2. Reflexión previa',
+      '3. Título',
+      '4. As 5 ideas',
+      '5. Orde e Peche',
+      '6. Revisar',
+      '7. Manifesto'
+    ];
+
+    const SIGNER_OPTIONS = [
+      {
+        label: 'En nome do alumnado maior do CEIP Novo Mesoiro (A Coruña)',
+        introText: 'o alumnado maior do CEIP Novo Mesoiro (A Coruña)'
+      },
+      {
+        label: 'En nome de todas las nenas e nenos do mundo',
+        introText: 'todas as nenas e nenos do mundo'
+      }
+    ];
+
+    /**
+     * INICIALIZACIÓN DA APLICACIÓN
+     */
+    window.onload = function () {
+      renderStepIndicators();
+      updateDraftUI();
+      addBotMessage(
+        'Ola! Son <strong>Guía 25N</strong>. Imos crear un manifesto para o 25N. Antes de redactalo, faremos unha breve reflexión a través de casos cotiáns e despois escolleremos as frases.<br><br>Queres empezar xa coa presentación e quen asina?',
+        [
+          { label: 'Comezar coa actividade', action: () => processUserMessage('Comezar coa actividade') },
+          { label: 'Que é un manifesto?', action: () => processUserMessage('Que é un manifesto?') }
+        ]
+      );
+    };
+
+    /**
+     * DETECCIÓN DE SEGURIDADE E REGRAS DE ACTUACIÓN
+     */
+    function checkSafetyAndSpecialCases(text) {
+      const lower = text.toLowerCase().trim();
+
+      const seriousKeywords = [
+        'pégame', 'péganme', 'maltrato', 'maltrátanme', 'ameaza', 'ameázanme',
+        'autolesión', 'cortarme', 'suicidio', 'matarme', 'quitarme a vida',
+        'abuso', 'tocamentos', 'violación', 'medo na casa', 'pégalle á miña nai',
+        'violencia na casa', 'sangue', 'feridas'
+      ];
+      if (seriousKeywords.some(kw => lower.includes(kw))) {
+        addBotMessage(
+          '💛 <strong>Grazas por contalo. Isto é importante e non tes que resolvelo só ou soa. Fala co teu titor ou titora ou cun adulto de confianza do colexio.</strong><br><br>Se che apetece, podemos continuar coa actividade do manifesto cando queiras, ou parar aquí.',
+          [
+            { label: 'Continuar co manifesto', action: () => resumeCurrentStep() }
+          ]
+        );
+        return true;
+      }
+
+      const writeAllKeywords = [
+        'escríbeo ti', 'escribeo ti', 'faino ti', 'fai ti todo', 'escríbeme o manifesto',
+        'escribeme o manifesto', 'dáme o manifesto feito', 'dame o manifesto feito',
+        'escríbelo todo', 'redactao ti', 'redáctao ti'
+      ];
+      if (writeAllKeywords.some(kw => lower.includes(kw))) {
+        addBotMessage(
+          'Axúdoche a construílo. Dime que idea queres defender e convertémola nunha frase.'
+        );
+        return true;
+      }
+
+      return false;
+    }
+
+    /**
+     * XESTIÓN DO ENVÍO DE MENSAXES DO ALUMNADO
+     */
+    function handleUserSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('user-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      processUserMessage(text);
+    }
+
+    function processUserMessage(text) {
+      addUserMessage(text);
+
+      if (checkSafetyAndSpecialCases(text)) {
+        return;
+      }
+
+      const lower = text.toLowerCase();
+
+      // PASO 0: Inicio
+      if (state.step === 0) {
+        if (lower.includes('que é') || lower.includes('manifesto')) {
+          addBotMessage(
+            'Un <strong>manifesto</strong> é un texto breve e público onde un grupo di que rexeita, que se compromete a facer e que pide aos demais.<br><br>Imos comezar indicando quen asina o manifesto.'
+          );
+        }
+        state.step = 1;
+        updateStepIndicators();
+        askForSigner();
+        return;
+      }
+
+      // PASO 1: Quen asina e Introdución
+      if (state.step === 1) {
+        let signerText = text.replace(/^en nome d[eo]s?\s+/i, '').trim();
+        if (lower.includes('novo mesoiro') || lower.includes('coruña')) {
+          signerText = SIGNER_OPTIONS[0].introText;
+        } else if (lower.includes('mundo') || lower.includes('todas as nenas')) {
+          signerText = SIGNER_OPTIONS[1].introText;
+        }
+
+        state.manifesto.signer = signerText;
+        state.manifesto.intro = `Nós, ${signerText}, alzamos a nosa voz este 25N para defender o bo trato, a igualdade e o respecto entre todas as persoas.`;
+        updateDraftUI();
+
+        // Pasar ao Nivel Previo de Reflexión (Paso 2) e lanzar directamente o Caso 1
+        state.step = 2;
+        state.reflectionCaseIndex = 0;
+        updateStepIndicators();
+        showReflectionCase(0, true);
+        return;
+      }
+
+      // PASO 2: Nivel Previo de Reflexión (Casos do día a día)
+      if (state.step === 2) {
+        const currentCase = REFLECTION_CASES[state.reflectionCaseIndex];
+        const matchedOpt = currentCase.options.find(
+          o => o.label.toLowerCase() === text.toLowerCase().trim()
+        );
+        if (matchedOpt) {
+          handleReflectionAnswer(matchedOpt);
+        } else {
+          // Resposta libre escrita polo alumnado no caso de reflexión
+          const isLast = state.reflectionCaseIndex >= REFLECTION_CASES.length - 1;
+          addBotMessage(
+            `Boa achega! Pensar sobre estas situacións axúdanos a ter claro que queremos defender no manifesto.<br><br>${
+              isLast
+                ? 'Xa completamos os 5 casos de reflexión!'
+                : 'Imos ver o seguinte caso.'
+            }`,
+            [
+              {
+                label: isLast ? 'Pasar a elixir o Título →' : 'Seguinte caso →',
+                action: () => {
+                  if (isLast) {
+                    state.step = 3;
+                    updateStepIndicators();
+                    askForTitle();
+                  } else {
+                    state.reflectionCaseIndex++;
+                    showReflectionCase(state.reflectionCaseIndex);
+                  }
+                }
+              }
+            ]
+          );
+        }
+        return;
+      }
+
+      // PASO 3: Título do Manifesto
+      if (state.step === 3) {
+        if (isChangeOrCancelIntent(text)) {
+          askForTitle();
+          return;
+        }
+        const cleanTitle = text.replace(/^["«]|["»]$/g, '').trim();
+        state.manifesto.title = cleanTitle;
+        updateDraftUI();
+
+        state.step = 4;
+        state.currentIdeaIndex = 0;
+        state.ideaPhase = 'reject';
+        updateStepIndicators();
+        addBotMessage(`Encántame ese título: <strong>"${escapeHTML(cleanTitle)}"</strong>!<br><br>Imos agora coas 5 ideas clave do manifesto.`);
+        setTimeout(() => introduceIdea(0), 400);
+        return;
+      }
+
+      // PASO 4: Traballar as 5 ideas unha a unha
+      if (state.step === 4) {
+        const currentIdea = IDEAS_BANK[state.currentIdeaIndex];
+
+        if (state.ideaPhase === 'confirm') {
+          if (isConfirmIntent(text)) {
+            const entry = {
+              id: Date.now() + Math.random(),
+              ideaCode: currentIdea.code,
+              text: state.pendingSentence
+            };
+            if (state.pendingType === 'reject') {
+              state.manifesto.rejects.push(entry);
+              updateDraftUI();
+              state.ideaPhase = 'commit';
+              addBotMessage(
+                `Estupendo, engadida! ${currentIdea.questionCommit}`,
+                [
+                  { label: '💡 Ver 3 pistas', action: () => requestHint() }
+                ]
+              );
+            } else {
+              state.manifesto.commits.push(entry);
+              updateDraftUI();
+              if (state.currentIdeaIndex < IDEAS_BANK.length - 1) {
+                state.currentIdeaIndex++;
+                state.ideaPhase = 'reject';
+                addBotMessage('Esta frase xa soa a manifesto! Imos coa seguinte idea.');
+                setTimeout(() => introduceIdea(state.currentIdeaIndex), 400);
+              } else {
+                goToStep5();
+              }
+            }
+          } else if (isChangeOrCancelIntent(text)) {
+            state.ideaPhase = state.pendingType;
+            const hints = state.pendingType === 'reject' ? currentIdea.hintsReject : currentIdea.hintsCommit;
+            addBotMessage(
+              'Sen problema! Imos probar doutra maneira. Escolle unha destas opcións ou escribe a túa propia idea:',
+              hints.slice(0, 3).map(h => ({
+                label: h,
+                action: () => processUserMessage(h)
+              }))
+            );
+          } else {
+            const formatted = formatManifestoSentence(text, state.pendingType);
+            state.pendingSentence = formatted;
+            addBotMessage(
+              `Imos darlle forma. Quedaría así:<br>👉 <strong>"${escapeHTML(formatted)}"</strong><br><br>Sóache ben esta frase ou queres cambiala?`,
+              [
+                { label: '✅ Sona ben, gardar', action: () => processUserMessage('Sona ben, gardar') },
+                { label: '✏️ Quero cambiala', action: () => processUserMessage('Quero cambiala') }
+              ]
+            );
+          }
+          return;
+        }
+
+        if (isChangeOrCancelIntent(text)) {
+          const hints = state.ideaPhase === 'reject' ? currentIdea.hintsReject : currentIdea.hintsCommit;
+          addBotMessage(
+            'Aquí tes 3 propostas para inspirarte. Escolle unha ou escribe a túa:',
+            hints.slice(0, 3).map(h => ({
+              label: h,
+              action: () => processUserMessage(h)
+            }))
+          );
+          return;
+        }
+
+        const formatted = formatManifestoSentence(text, state.ideaPhase);
+        state.pendingSentence = formatted;
+        state.pendingType = state.ideaPhase;
+        state.ideaPhase = 'confirm';
+
+        const validations = ['Boa idea!', 'Iso é importante.', 'Estades a facelo moi ben!', 'Imos darlle forma.'];
+        const randomVal = validations[Math.floor(Math.random() * validations.length)];
+
+        addBotMessage(
+          `${randomVal} Podemos dicilo así para que se entenda ben no manifesto:<br>👉 <strong>"${escapeHTML(formatted)}"</strong><br><br>Sóache ben esta frase ou queres cambiala?`,
+          [
+            { label: '✅ Sona ben, gardar', action: () => processUserMessage('Sona ben, gardar') },
+            { label: '✏️ Quero cambiala', action: () => processUserMessage('Quero cambiala') }
+          ]
+        );
+        return;
+      }
+
+      // PASO 5: Peche e chamada ao colexio
+      if (state.step === 5) {
+        if (isChangeOrCancelIntent(text)) {
+          state.manifesto.closing = '';
+          updateDraftUI();
+          requestHint();
+          return;
+        }
+        let closingText = text.trim();
+        if (!/[.!?]$/.test(closingText)) closingText += '.';
+        closingText = closingText.charAt(0).toUpperCase() + closingText.slice(1);
+        state.manifesto.closing = closingText;
+        updateDraftUI();
+
+        addBotMessage(
+          `Que gran peche! Engadímolo ao final:<br>👉 <strong>"${escapeHTML(closingText)}"</strong><br><br>Agora imos revisar o manifesto completo coa nosa <strong>Checklist de 8 puntos</strong>.`,
+          [
+            { label: '✅ Abrir Checklist de revisión', action: () => { openChecklistModal(); goToStep6(); } },
+            { label: '✏️ Cambiar peche', action: () => processUserMessage('Quero cambiala') }
+          ]
+        );
+        return;
+      }
+
+      // PASO 6 e 7
+      if (state.step >= 6) {
+        addBotMessage(
+          'O voso manifesto está listo! Podes revisar a <strong>Checklist</strong> ou abrir directamente a <strong>Versión Final</strong>.',
+          [
+            { label: '✅ Revisar Checklist', action: () => openChecklistModal() },
+            { label: '📄 Ver Manifesto Final', action: () => openFinalModal() }
+          ]
+        );
+      }
+    }
+
+    /**
+     * PREGUNTA DE SINATURA (PASO 1) COAS 2 OPCIÓNS SOLICITADAS
+     */
+    function askForSigner() {
+      addBotMessage(
+        'Para empezar: <strong>en nome de quen facemos este manifesto?</strong> Escolle unha opción ou escribe outra no cadro de abaixo:',
+        SIGNER_OPTIONS.map(opt => ({
+          label: opt.label,
+          action: () => processUserMessage(opt.label)
+        }))
+      );
+    }
+
+    /**
+     * LÓXICA DO NIVEL 1: CASOS DE REFLEXIÓN DO DÍA A DÍA
+     */
+    function showReflectionCase(index, isFirstIntro = false) {
+      const c = REFLECTION_CASES[index];
+      if (!c) {
+        state.step = 3;
+        updateStepIndicators();
+        askForTitle();
+        return;
+      }
+
+      const introBanner = isFirstIntro
+        ? 'Excelente! Xa temos a introdución no borrador.<br><br>Antes de escoller as frases finais, pasamos ao <strong>Nivel 1: Casos de reflexión do día a día</strong>. Imos ver 5 situacións cotiás para pensar un pouco:<br><br>'
+        : '';
+
+      const html = `
+        ${introBanner}
+        <div class="p-3 rounded-2xl bg-violeta-50/90 border border-violeta-200 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-violeta-700">Reflexión ${index + 1} de ${REFLECTION_CASES.length} · ${c.theme}</span>
+          </div>
+          <h4 class="font-display font-bold text-slate-900">${c.title}</h4>
+          <p class="text-slate-700">${c.situation}</p>
+          <p class="font-semibold text-violeta-900 pt-1">${c.question}</p>
+        </div>
+      `;
+
+      addBotMessage(
+        html,
+        c.options.map(opt => ({
+          label: opt.label,
+          action: () => processUserMessage(opt.label)
+        }))
+      );
+    }
+
+    function handleReflectionAnswer(selectedOpt) {
+      const isLast = state.reflectionCaseIndex >= REFLECTION_CASES.length - 1;
+      const badge = selectedOpt.correct ? '✅' : '💭';
+
+      addBotMessage(
+        `${badge} ${selectedOpt.feedback}`,
+        [
+          {
+            label: isLast ? 'Rematar reflexión e elixir Título →' : 'Seguinte caso de reflexión →',
+            action: () => {
+              if (isLast) {
+                state.step = 3;
+                updateStepIndicators();
+                addBotMessage('Parabéns por completar os 5 casos de reflexión! Agora xa temos todas as ideas frescas para redactar.');
+                setTimeout(() => askForTitle(), 350);
+              } else {
+                state.reflectionCaseIndex++;
+                showReflectionCase(state.reflectionCaseIndex);
+              }
+            }
+          }
+        ]
+      );
+    }
+
+    /**
+     * DETECCIÓN DE INTENCIÓNS META-CONVERSACIONAIS (CONFIRMAR / CAMBIAR)
+     */
+    function isConfirmIntent(text) {
+      const clean = text.toLowerCase().replace(/[✅✏️!?.]/g, '').trim();
+      const confirmPatterns = [
+        'si', 'sí', 'vale', 'ok', 'gústame', 'gustame', 'perfecto',
+        'sona ben', 'sóame ben', 'soame ben', 'sona ben gardar',
+        'gardar', 'está ben', 'esta ben', 'adiante'
+      ];
+      return confirmPatterns.some(p => clean === p || clean.startsWith(p));
+    }
+
+    function isChangeOrCancelIntent(text) {
+      const clean = text.toLowerCase().replace(/[✅✏️!?.]/g, '').trim();
+      const changePatterns = [
+        'quero cambiala', 'quero cambialo', 'cambiala', 'cambialo',
+        'cambiar', 'non', 'outra', 'outro', 'non me gusta',
+        'prefiro outra', 'prefiro outro', 'modificar', 'corrixir',
+        'volver empezar', 'non sona ben', 'non sóame ben'
+      ];
+      return changePatterns.some(p => clean === p || clean.includes(p));
+    }
+
+    /**
+     * FORMATEO AMABLE DAS FRASES DO ALUMNADO
+     */
+    function formatManifestoSentence(rawText, type) {
+      let clean = rawText.trim().replace(/\.+$/, '');
+      clean = clean.charAt(0).toUpperCase() + clean.slice(1);
+      if (!/[.!?]$/.test(clean)) {
+        clean += '.';
+      }
+
+      const lower = clean.toLowerCase();
+      if (type === 'reject') {
+        if (!lower.startsWith('rexeitamos') && !lower.startsWith('non queremos') && !lower.startsWith('defendemos')) {
+          const firstLower = clean.charAt(0).toLowerCase() + clean.slice(1);
+          return `Rexeitamos ${firstLower}`;
+        }
+      } else if (type === 'commit') {
+        if (!lower.startsWith('comprometémonos') && !lower.startsWith('prometemos') && !lower.startsWith('defendemos') && !lower.startsWith('pedimos') && !lower.startsWith('queremos')) {
+          const firstLower = clean.charAt(0).toLowerCase() + clean.slice(1);
+          return `Comprometémonos a ${firstLower}`;
+        }
+      }
+      return clean;
+    }
+
+    function askForTitle() {
+      addBotMessage(
+        'Escolle un destes 3 exemplos de título ou escribe un propio que vos guste:',
+        TITLE_EXAMPLES.map(t => ({
+          label: t,
+          action: () => processUserMessage(t)
+        }))
+      );
+    }
+
+    function introduceIdea(index) {
+      const idea = IDEAS_BANK[index];
+      addBotMessage(
+        `<span class="inline-block px-2 py-0.5 rounded-md bg-violeta-100 text-violeta-800 font-bold text-xs mb-1">Idea ${index + 1} de 5 · ${idea.shortName}</span><br>${idea.explanation}<br><br>${idea.questionReject}`,
+        [
+          { label: '💡 Ver 3 pistas', action: () => requestHint() }
+        ]
+      );
+    }
+
+    function goToStep5() {
+      state.step = 5;
+      updateStepIndicators();
+
+      const missing = getMissingIdeas();
+      let missingNote = '';
+      if (missing.length > 0) {
+        missingNote = `<br><br>⚠️ <em>Nota amable:</em> Fáltanos incluír unha idea importante: <strong>${missing[0].shortName}</strong>. Podes engadila no borrador se o desexas.`;
+      }
+
+      addBotMessage(
+        `Parabéns! Xa traballastes as 5 ideas clave e tedes unhas frases moi axeitadas no borrador.${missingNote}<br><br>Para rematar o texto falta o <strong>peche</strong>: unha frase final con chamada a todo o colexio e orgullo de ser o alumnado maior do centro. <strong>Que frase de peche vos gustaría poñer?</strong>`,
+        [
+          { label: '💡 Ver 3 pistas de peche', action: () => requestHint() }
+        ]
+      );
+    }
+
+    function goToStep6() {
+      state.step = 6;
+      updateStepIndicators();
+      addBotMessage(
+        'Estamos no <strong>Paso 6: Revisión</strong>. Comproba a <strong>Checklist</strong> e despois preme en <strong>Ver Manifesto Final</strong>.',
+        [
+          { label: '✅ Abrir Checklist', action: () => openChecklistModal() },
+          { label: '📄 Ver Manifesto Final', action: () => openFinalModal() }
+        ]
+      );
+    }
+
+    function resumeCurrentStep() {
+      if (state.step <= 1) {
+        askForSigner();
+      } else if (state.step === 2) {
+        showReflectionCase(state.reflectionCaseIndex);
+      } else if (state.step === 3) {
+        askForTitle();
+      } else if (state.step === 4) {
+        introduceIdea(state.currentIdeaIndex);
+      } else {
+        goToStep5();
+      }
+    }
+
+    /**
+     * BOTÓN "NECESITO PISTAS"
+     */
+    function requestHint() {
+      if (state.step <= 1) {
+        askForSigner();
+        return;
+      }
+
+      if (state.step === 2) {
+        showReflectionCase(state.reflectionCaseIndex);
+        return;
+      }
+
+      if (state.step === 3) {
+        askForTitle();
+        return;
+      }
+
+      if (state.step === 4) {
+        const idea = IDEAS_BANK[state.currentIdeaIndex];
+        const phase = state.ideaPhase === 'confirm' ? state.pendingType : state.ideaPhase;
+        const hints = phase === 'reject' ? idea.hintsReject : idea.hintsCommit;
+
+        addBotMessage(
+          'Aquí tes <strong>3 pistas</strong> para inspirarte:',
+          hints.slice(0, 3).map(h => ({
+            label: h,
+            action: () => processUserMessage(h)
+          }))
+        );
+        return;
+      }
+
+      if (state.step >= 5) {
+        const closingHints = [
+          'Como alumnado maior, convidamos a todo o colexio a construír cada día un espazo seguro, igualitario e de bo trato.',
+          'Hoxe 25N e todos os anos, sumámonos ao respecto e ao coidado. Contamos con todo o colexio!',
+          'Porque coidar é respectar, pedimos a todas as clases que sexamos exemplo de bo trato e igualdade.'
+        ];
+        addBotMessage(
+          'Aquí tes <strong>3 ideas de peche</strong> para chamar a todo o colexio:',
+          closingHints.map(h => ({
+            label: h,
+            action: () => processUserMessage(h)
+          }))
+        );
+      }
+    }
+
+    /**
+     * RENDERIZADO DE MENSAXES NO CHAT
+     */
+    function addBotMessage(htmlContent, quickReplies = []) {
+      const container = document.getElementById('chat-messages');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex items-start gap-2.5 msg-enter';
+
+      wrapper.innerHTML = `
+        <div class="w-8 h-8 rounded-2xl bg-violeta-600 text-white flex items-center justify-center font-display font-bold text-xs shrink-0 mt-0.5 shadow-xs">
+          25N
+        </div>
+        <div class="bg-white border border-violeta-100 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-700 shadow-xs max-w-[88%] leading-relaxed">
+          ${htmlContent}
+        </div>
+      `;
+
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+      setQuickReplies(quickReplies);
+    }
+
+    function addUserMessage(text) {
+      const container = document.getElementById('chat-messages');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex items-end justify-end msg-enter';
+
+      const safeText = escapeHTML(text);
+      wrapper.innerHTML = `
+        <div class="bg-teal-600 text-white rounded-2xl rounded-tr-none px-4 py-2.5 text-sm shadow-xs max-w-[85%] leading-relaxed">
+          ${safeText}
+        </div>
+      `;
+
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+      setQuickReplies([]);
+    }
+
+    function setQuickReplies(replies) {
+      const container = document.getElementById('quick-replies');
+      container.innerHTML = '';
+      if (!replies || replies.length === 0) {
+        container.classList.add('hidden');
+        return;
+      }
+      container.classList.remove('hidden');
+      replies.forEach(rep => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'text-left text-xs font-medium px-3 py-2 rounded-xl bg-violeta-50 hover:bg-violeta-100 text-violeta-800 border border-violeta-200 transition active:scale-95';
+        btn.textContent = rep.label;
+        btn.onclick = rep.action;
+        container.appendChild(btn);
+      });
+    }
+
+    /**
+     * ACTUALIZACIÓN DO PANEL LATERAL DO BORRADOR
+     */
+    function updateDraftUI() {
+      const m = state.manifesto;
+
+      const titleEl = document.getElementById('draft-title');
+      if (m.title) {
+        titleEl.textContent = m.title;
+        titleEl.classList.remove('italic', 'text-slate-400');
+        titleEl.classList.add('text-violeta-900');
+      } else {
+        titleEl.textContent = 'Aínda sen título...';
+        titleEl.classList.add('italic', 'text-slate-400');
+      }
+
+      const introEl = document.getElementById('draft-intro');
+      if (m.intro) {
+        introEl.textContent = m.intro;
+        introEl.classList.remove('italic', 'text-slate-500');
+        introEl.classList.add('text-slate-700');
+      } else {
+        introEl.textContent = 'Aquí aparecerá quen asina o manifesto...';
+        introEl.classList.add('italic', 'text-slate-500');
+      }
+
+      const rejectList = document.getElementById('draft-reject-list');
+      document.getElementById('reject-count').textContent = `${m.rejects.length} frases`;
+      if (m.rejects.length === 0) {
+        rejectList.innerHTML = '<li class="text-slate-400 italic text-xs">As frases sobre o que rexeitamos irán aparecendo aquí.</li>';
+      } else {
+        rejectList.innerHTML = '';
+        m.rejects.forEach((item, idx) => {
+          rejectList.appendChild(createDraftListItem(item, 'reject', idx, m.rejects.length));
+        });
+      }
+
+      const commitList = document.getElementById('draft-commit-list');
+      document.getElementById('commit-count').textContent = `${m.commits.length} frases`;
+      if (m.commits.length === 0) {
+        commitList.innerHTML = '<li class="text-slate-400 italic text-xs">Os nosos compromisos aparecerán aquí.</li>';
+      } else {
+        commitList.innerHTML = '';
+        m.commits.forEach((item, idx) => {
+          commitList.appendChild(createDraftListItem(item, 'commit', idx, m.commits.length));
+        });
+      }
+
+      const closingEl = document.getElementById('draft-closing');
+      if (m.closing) {
+        closingEl.textContent = m.closing;
+        closingEl.classList.remove('italic', 'text-slate-500');
+        closingEl.classList.add('text-slate-700');
+      } else {
+        closingEl.textContent = 'Peche final con chamada a todo o colexio...';
+        closingEl.classList.add('italic', 'text-slate-500');
+      }
+
+      const coveredCodes = new Set([
+        ...m.rejects.map(r => r.ideaCode),
+        ...m.commits.map(c => c.ideaCode)
+      ]);
+      ['A', 'B', 'C', 'D', 'E'].forEach(code => {
+        const dot = document.getElementById(`idea-dot-${code}`);
+        if (coveredCodes.has(code)) {
+          dot.classList.remove('bg-slate-200');
+          dot.classList.add('bg-teal-500');
+        } else {
+          dot.classList.add('bg-slate-200');
+          dot.classList.remove('bg-teal-500');
+        }
+      });
+
+      const totalItems = (m.title ? 1 : 0) + (m.intro ? 1 : 0) + m.rejects.length + m.commits.length + (m.closing ? 1 : 0);
+      document.getElementById('draft-badge').textContent = totalItems;
+    }
+
+    function createDraftListItem(item, type, index, total) {
+      const li = document.createElement('li');
+      li.className = 'flex items-start justify-between gap-2 p-2 rounded-xl bg-cream-50 border border-slate-200/70 group';
+
+      const badgeColor = type === 'reject' ? 'bg-rose-100 text-rose-700' : 'bg-teal-100 text-teal-700';
+      li.innerHTML = `
+        <div class="flex items-start gap-2">
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeColor} mt-0.5 shrink-0">${item.ideaCode}</span>
+          <span class="text-xs sm:text-sm text-slate-800 leading-snug">${escapeHTML(item.text)}</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          ${index > 0 ? `<button onclick="moveDraftItem('${type}', ${index}, -1)" title="Subir" class="p-1 text-slate-400 hover:text-violeta-600 text-xs">↑</button>` : ''}
+          ${index < total - 1 ? `<button onclick="moveDraftItem('${type}', ${index}, 1)" title="Baixar" class="p-1 text-slate-400 hover:text-violeta-600 text-xs">↓</button>` : ''}
+          <button onclick="deleteDraftItem('${type}', ${index})" title="Eliminar" class="p-1 text-slate-400 hover:text-rose-600 text-xs">✕</button>
+        </div>
+      `;
+      return li;
+    }
+
+    function moveDraftItem(type, index, direction) {
+      const arr = type === 'reject' ? state.manifesto.rejects : state.manifesto.commits;
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= arr.length) return;
+      const temp = arr[index];
+      arr[index] = arr[newIndex];
+      arr[newIndex] = temp;
+      updateDraftUI();
+    }
+
+    function deleteDraftItem(type, index) {
+      const arr = type === 'reject' ? state.manifesto.rejects : state.manifesto.commits;
+      arr.splice(index, 1);
+      updateDraftUI();
+    }
+
+    function editDraftField(field) {
+      state.editingField = field;
+      const titles = {
+        title: 'Editar Título do Manifesto',
+        intro: 'Editar Introdución',
+        closing: 'Editar Peche final'
+      };
+      document.getElementById('edit-modal-title').textContent = titles[field];
+      document.getElementById('edit-modal-input').value = state.manifesto[field] || '';
+      toggleModal('edit-modal');
+    }
+
+    function saveDraftField() {
+      const val = document.getElementById('edit-modal-input').value.trim();
+      if (state.editingField) {
+        state.manifesto[state.editingField] = val;
+        updateDraftUI();
+      }
+      toggleModal('edit-modal');
+    }
+
+    /**
+     * INDICADORES DE PROGRESO DOS PASOS
+     */
+    function renderStepIndicators() {
+      const desktopContainer = document.getElementById('step-indicator-desktop');
+      desktopContainer.innerHTML = '';
+      STEP_LABELS.forEach((label, idx) => {
+        const span = document.createElement('button');
+        span.type = 'button';
+        span.onclick = () => jumpToStep(idx);
+        span.className = `px-2.5 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+          idx === state.step
+            ? 'bg-violeta-600 text-white shadow-xs'
+            : idx < state.step
+            ? 'bg-teal-100 text-teal-800 hover:bg-teal-200'
+            : 'text-slate-500 hover:bg-white'
+        }`;
+        span.textContent = label;
+        desktopContainer.appendChild(span);
+      });
+
+      document.getElementById('mobile-step-name').textContent = `Paso ${STEP_LABELS[state.step]}`;
+      document.getElementById('mobile-step-count').textContent = `${state.step} / 7`;
+      const pct = Math.max(10, Math.round((state.step / 7) * 100));
+      document.getElementById('mobile-progress-bar').style.width = `${pct}%`;
+    }
+
+    function updateStepIndicators() {
+      renderStepIndicators();
+    }
+
+    function jumpToStep(targetStep) {
+      state.step = targetStep;
+      updateStepIndicators();
+      if (targetStep <= 1) {
+        askForSigner();
+      } else if (targetStep === 2) {
+        showReflectionCase(state.reflectionCaseIndex);
+      } else if (targetStep === 3) {
+        askForTitle();
+      } else if (targetStep === 4) {
+        state.currentIdeaIndex = 0;
+        state.ideaPhase = 'reject';
+        introduceIdea(0);
+      } else if (targetStep === 5) {
+        goToStep5();
+      } else if (targetStep === 6) {
+        openChecklistModal();
+      } else if (targetStep === 7) {
+        openFinalModal();
+      }
+    }
+
+    /**
+     * CHECKLIST INTERACTIVA (PASO 6)
+     */
+    function getMissingIdeas() {
+      const covered = new Set([
+        ...state.manifesto.rejects.map(r => r.ideaCode),
+        ...state.manifesto.commits.map(c => c.ideaCode)
+      ]);
+      return IDEAS_BANK.filter(idea => !covered.has(idea.code));
+    }
+
+    function openChecklistModal() {
+      const container = document.getElementById('checklist-items');
+      container.innerHTML = '';
+
+      const missing = getMissingIdeas();
+      state.checklist[0].checked = missing.length === 0;
+
+      state.checklist.forEach((item, idx) => {
+        const label = document.createElement('label');
+        label.className = 'flex items-start gap-3 p-3 rounded-2xl bg-cream-50 hover:bg-violeta-50/60 border border-slate-200 cursor-pointer transition';
+        label.innerHTML = `
+          <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheckItem(${idx})" class="mt-0.5 w-4 h-4 rounded text-teal-600 focus:ring-teal-500">
+          <span class="text-xs sm:text-sm text-slate-700">${item.label}</span>
+        `;
+        container.appendChild(label);
+      });
+
+      const alertBox = document.getElementById('missing-ideas-alert');
+      if (missing.length > 0) {
+        alertBox.classList.remove('hidden');
+        alertBox.innerHTML = `<strong>Fáltanos algunha idea importante:</strong> ${missing.map(m => m.shortName).join(', ')}. Podes engadila no borrador.`;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      toggleModal('checklist-modal');
+    }
+
+    function toggleCheckItem(idx) {
+      state.checklist[idx].checked = !state.checklist[idx].checked;
+    }
+
+    /**
+     * VERSIÓN FINAL DO MANIFESTO (PASO 7)
+     */
+    function openFinalModal() {
+      state.step = 7;
+      updateStepIndicators();
+      switchFinalTab('texto');
+      toggleModal('final-modal');
+    }
+
+    function switchFinalTab(tab) {
+      const tabTexto = document.getElementById('tab-texto');
+      const tabVoces = document.getElementById('tab-voces');
+      const area = document.getElementById('printable-area');
+
+      const m = state.manifesto;
+      const title = m.title || 'Manifesto 25N: Por un colexio con bo trato e igualdade';
+      const intro = m.intro || 'Nós, o alumnado maior do CEIP Novo Mesoiro (A Coruña), alzamos a nosa voz este 25N para defender o bo trato, a igualdade e o respecto entre todas as persoas.';
+      const closing = m.closing || 'Como alumnado maior, convidamos a todo o colexio a construír cada día un espazo seguro, respectuoso e libre de violencia.';
+
+      if (tab === 'texto') {
+        tabTexto.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violeta-600 text-white transition';
+        tabVoces.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+
+        const rejectsHTML = m.rejects.length > 0
+          ? m.rejects.map(r => `<li class="flex items-start gap-2"><span class="text-rose-600 font-bold">•</span><span>${escapeHTML(r.text)}</span></li>`).join('')
+          : '<li class="text-slate-400 italic">Aínda non engadiches frases de rexeitamento.</li>';
+
+        const commitsHTML = m.commits.length > 0
+          ? m.commits.map(c => `<li class="flex items-start gap-2"><span class="text-teal-600 font-bold">•</span><span>${escapeHTML(c.text)}</span></li>`).join('')
+          : '<li class="text-slate-400 italic">Aínda non engadiches compromisos.</li>';
+
+        area.innerHTML = `
+          <div class="text-center border-b border-violeta-200 pb-3">
+            <span class="text-xs font-bold uppercase tracking-widest text-violeta-600">25 de Novembro · Día Internacional contra a Violencia cara ás Mulleres</span>
+            <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mt-1">${escapeHTML(title)}</h2>
+          </div>
+          <p class="text-sm sm:text-base leading-relaxed text-slate-800">${escapeHTML(intro)}</p>
+          <div>
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-rose-700 mb-2">Rexeitamos:</h4>
+            <ul class="space-y-1.5 text-sm sm:text-base text-slate-800">${rejectsHTML}</ul>
+          </div>
+          <div>
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-teal-700 mb-2">Comprometémonos a:</h4>
+            <ul class="space-y-1.5 text-sm sm:text-base text-slate-800">${commitsHTML}</ul>
+          </div>
+          <p class="text-sm sm:text-base font-medium leading-relaxed text-violeta-950 pt-2 border-t border-violeta-200">${escapeHTML(closing)}</p>
+        `;
+      } else {
+        tabVoces.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violeta-600 text-white transition';
+        tabTexto.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+
+        const allPhrases = [
+          ...m.rejects.map(r => r.text),
+          ...m.commits.map(c => c.text)
+        ];
+
+        const voicesHTML = allPhrases.length > 0
+          ? allPhrases.map((phrase, idx) => {
+              const voiceNum = (idx % 3) + 1;
+              const badgeClass = voiceNum === 1 ? 'bg-violeta-100 text-violeta-800' : voiceNum === 2 ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800';
+              return `
+                <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200">
+                  <span class="px-2 py-0.5 rounded-lg text-xs font-bold ${badgeClass} shrink-0">Voz ${voiceNum}</span>
+                  <span class="text-sm text-slate-800">${escapeHTML(phrase)}</span>
+                </div>
+              `;
+            }).join('')
+          : '<p class="text-sm text-slate-500 italic">Engade primeiro frases no borrador para repartilas entre varias voces.</p>';
+
+        area.innerHTML = `
+          <div class="mb-2">
+            <h3 class="font-display font-extrabold text-lg text-violeta-900">🎙️ Guión para lectura en grupo (1-2 minutos)</h3>
+            <p class="text-xs text-slate-500">Repartide as quendas para ler amodo, vocalizando ben e facendo pequenas pausas.</p>
+          </div>
+          <div class="space-y-2.5">
+            <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-violeta-50 border border-violeta-200">
+              <span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-violeta-600 text-white shrink-0">Todos/as</span>
+              <span class="text-sm font-bold text-violeta-950">${escapeHTML(title)}</span>
+            </div>
+            <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200">
+              <span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-violeta-100 text-violeta-800 shrink-0">Voz 1</span>
+              <span class="text-sm text-slate-800">${escapeHTML(intro)}</span>
+            </div>
+            ${voicesHTML}
+            <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-teal-50 border border-teal-200">
+              <span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-teal-600 text-white shrink-0">Todos/as</span>
+              <span class="text-sm font-semibold text-teal-950">${escapeHTML(closing)}</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function copyManifesto() {
+      const m = state.manifesto;
+      const title = m.title || 'Manifesto 25N: Por un colexio con bo trato e igualdade';
+      const intro = m.intro || 'Nós, o alumnado maior do CEIP Novo Mesoiro (A Coruña), alzamos a nosa voz este 25N para defender o bo trato, a igualdade e o respecto entre todas as persoas.';
+      const closing = m.closing || 'Como alumnado maior, convidamos a todo o colexio a construír cada día un espazo seguro, respectuoso e libre de violencia.';
+
+      const plainText = [
+        title.toUpperCase(),
+        '',
+        intro,
+        '',
+        'REXEITAMOS:',
+        ...m.rejects.map(r => `- ${r.text}`),
+        '',
+        'COMPROMETÉMONOS A:',
+        ...m.commits.map(c => `- ${c.text}`),
+        '',
+        closing
+      ].join('\n');
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = plainText;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        const fb = document.getElementById('copy-feedback');
+        fb.classList.remove('hidden');
+        setTimeout(() => fb.classList.add('hidden'), 3000);
+      } catch (err) {
+        console.error('Non se puido copiar:', err);
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function toggleModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      } else {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function toggleMobileView() {
+      const chatPanel = document.getElementById('chat-panel');
+      const draftPanel = document.getElementById('draft-panel');
+      const label = document.getElementById('mobile-view-label');
+
+      if (state.mobileView === 'chat') {
+        state.mobileView = 'draft';
+        chatPanel.classList.add('hidden');
+        draftPanel.classList.remove('hidden');
+        draftPanel.classList.add('flex');
+        label.textContent = 'Volver ao Chat';
+      } else {
+        state.mobileView = 'chat';
+        draftPanel.classList.add('hidden');
+        draftPanel.classList.remove('flex');
+        chatPanel.classList.remove('hidden');
+        label.textContent = 'Ver Borrador';
+      }
+    }
+
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

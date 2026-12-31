@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creador de Llaveros de Rutinas Visuales (TEA)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Librerías de Exportación (html2canvas y jsPDF) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Google Fonts: Lexend (Optimizada para legibilidad y dislexia) -->
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { background-color: #f3f4f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        /* Estilos específicos para la zona de impresión / llavero */
+        .print-container {
+            width: 210mm; /* Simula ancho A4 para exportar con buena resolución */
+            min-height: 297mm;
+            background: white;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .llavero-card {
+            width: 140px;
+            height: 140px;
+            border: 3px solid #374151;
+            border-radius: 12px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 6px 8px 6px;
+            background: white;
+            page-break-inside: avoid;
+            box-sizing: border-box;
+        }
+
+        /* Fuente adaptada para dislexia / alta legibilidad */
+        .dyslexic-font {
+            font-family: 'Lexend', 'Comic Sans MS', sans-serif !important;
+            letter-spacing: 0.04em;
+            word-spacing: 0.08em;
+        }
+
+        /* Marca para hacer el agujero del llavero */
+        .hole-punch {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #9ca3af;
+            background-color: white;
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            z-index: 10;
+        }
+
+        /* Ajuste de contenedor de texto del pictograma para evitar desbordamiento y cortes en exportación */
+        .card-text-container {
+            width: 100%;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 2px;
+        }
+
+        .card-text {
+            font-weight: 700;
+            line-height: 1.15;
+            word-break: break-word;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Ocultar barra de desplazamiento en la preview */
+        .preview-scroll::-webkit-scrollbar { width: 8px; }
+        .preview-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+<div id="app" class="h-screen flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white p-4 shadow-md flex flex-wrap justify-between items-center gap-3 z-10 shrink-0">
+        <h1 class="text-xl md:text-2xl font-bold flex items-center gap-2">
+            <i class="fa-solid fa-key"></i> Llavero de Rutinas (ARASAAC)
+        </h1>
+        <div class="flex gap-3">
+            <button @click="exportToJPG" class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg font-semibold text-sm transition shadow flex items-center gap-2">
+                <i class="fa-solid fa-image"></i> Guardar JPG
+            </button>
+            <button @click="exportToPDF" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg font-semibold text-sm transition shadow flex items-center gap-2">
+                <i class="fa-solid fa-file-pdf"></i> Guardar PDF
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="flex flex-1 overflow-hidden flex-col md:flex-row">
+
+        <!-- SIDEBAR: Lista de Rutinas -->
+        <aside class="w-full md:w-1/4 bg-white border-r overflow-y-auto shrink-0 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] z-0">
+            <div class="p-4 bg-gray-50 border-b sticky top-0">
+                <h2 class="font-bold text-gray-700 uppercase text-sm tracking-wider">Mis Rutinas</h2>
+            </div>
+            <ul>
+                <li v-for="routine in routines" :key="routine.id"
+                    @click="selectRoutine(routine)"
+                    class="p-4 border-b cursor-pointer transition hover:bg-indigo-50 border-l-4 flex justify-between items-center"
+                    :class="activeRoutine.id === routine.id ? 'bg-indigo-50 border-l-indigo-500 font-bold' : 'border-l-transparent'">
+                    <span>{{ routine.title }}</span>
+                    <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- MIDDLE: Editor de la Rutina y Configuración de Impresión -->
+        <main class="w-full md:w-2/4 bg-gray-50 p-6 overflow-y-auto flex-1 border-r">
+            <div class="max-w-xl mx-auto space-y-6">
+
+                <!-- Configuración de la Rutina -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <label class="block text-sm font-semibold text-gray-600 mb-2">Título de la Rutina</label>
+                    <input v-model="activeRoutine.title" type="text" class="w-full border p-3 rounded-lg text-lg font-bold focus:ring-2 focus:ring-indigo-300 outline-none">
+                </div>
+
+                <!-- Opciones de Formato e Impresión (Columnas, Mayúsculas, Tamaño y Dislexia) -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4">
+                    <h3 class="font-bold text-gray-700 text-sm uppercase tracking-wider border-b pb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-indigo-500"></i> Formato y Tipografía del Llavero
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Columnas por Hoja</label>
+                            <select v-model.number="printConfig.columns" class="w-full border p-2 rounded-lg text-sm bg-gray-50 font-semibold focus:ring-2 focus:ring-indigo-300 outline-none">
+                                <option :value="1">1 Columna</option>
+                                <option :value="2">2 Columnas</option>
+                                <option :value="3">3 Columnas</option>
+                                <option :value="4">4 Columnas</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Caja del Texto</label>
+                            <select v-model="printConfig.textTransform" class="w-full border p-2 rounded-lg text-sm bg-gray-50 font-semibold focus:ring-2 focus:ring-indigo-300 outline-none">
+                                <option value="uppercase">MAYÚSCULAS</option>
+                                <option value="lowercase">minúsculas</option>
+                                <option value="none">Normal</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Tamaño de Texto</label>
+                            <select v-model="printConfig.fontSize" class="w-full border p-2 rounded-lg text-sm bg-gray-50 font-semibold focus:ring-2 focus:ring-indigo-300 outline-none">
+                                <option value="0.7rem">Pequeño (11px)</option>
+                                <option value="0.8rem">Mediano (13px)</option>
+                                <option value="0.95rem">Grande (15px)</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center pt-5">
+                            <label class="flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" v-model="printConfig.dyslexicFont" class="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500">
+                                <span class="text-xs font-semibold text-gray-700">Fuente Dislexia (Lexend)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de pasos editables con Drag & Drop y botones de reorden -->
+                <div class="space-y-4">
+                    <h3 class="font-bold text-gray-700 text-sm uppercase tracking-wider flex items-center justify-between">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-indigo-500"></i> Pasos de la Rutina
+                        </span>
+                        <span class="text-xs text-gray-400 font-normal">Arrastra o usa flechas para ordenar</span>
+                    </h3>
+                    
+                    <div v-for="(step, index) in activeRoutine.steps" :key="index"
+                         draggable="true"
+                         @dragstart="onDragStart(index)"
+                         @dragover.prevent
+                         @drop="onDrop(index)"
+                         class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex items-center gap-3 group cursor-move hover:border-indigo-300 transition">
+
+                        <!-- Indicador / Selector de arrastre -->
+                        <div class="text-gray-300 hover:text-gray-600 px-1">
+                            <i class="fa-solid fa-grip-vertical"></i>
+                        </div>
+
+                        <!-- Botones rápidos de ordenación (táctil / accesible) -->
+                        <div class="flex flex-col gap-1 text-gray-400">
+                            <button @click.stop="moveStep(index, -1)" :disabled="index === 0" class="hover:text-indigo-600 disabled:opacity-30 p-0.5 text-xs" title="Mover arriba">
+                                <i class="fa-solid fa-chevron-up"></i>
+                            </button>
+                            <button @click.stop="moveStep(index, 1)" :disabled="index === activeRoutine.steps.length - 1" class="hover:text-indigo-600 disabled:opacity-30 p-0.5 text-xs" title="Mover abajo">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                        </div>
+
+                        <!-- Miniatura -->
+                        <div class="w-16 h-16 shrink-0 bg-gray-100 rounded-lg border flex items-center justify-center overflow-hidden">
+                            <img v-if="step.picUrl" :src="step.picUrl" class="w-full h-full object-contain p-1" crossorigin="anonymous">
+                            <i v-else class="fa-solid fa-image text-gray-300 text-2xl"></i>
+                        </div>
+
+                        <!-- Edición -->
+                        <div class="flex-1">
+                            <input v-model="step.text" type="text" placeholder="Texto del pictograma" class="w-full border-b border-gray-300 focus:border-indigo-500 py-1 mb-2 outline-none font-semibold text-gray-700">
+                            <button @click="openSearchModal(step)" class="text-sm text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1">
+                                <i class="fa-solid fa-search"></i> Cambiar Pictograma
+                            </button>
+                        </div>
+
+                        <!-- Borrar -->
+                        <button @click="removeStep(index)" class="text-red-400 hover:text-red-600 p-2 opacity-60 group-hover:opacity-100 transition" title="Eliminar paso">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button @click="addStep" class="w-full mt-2 py-4 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:text-indigo-600 hover:border-indigo-400 hover:bg-indigo-50 transition font-semibold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Añadir Nuevo Paso
+                </button>
+            </div>
+        </main>
+
+        <!-- RIGHT: Preview (Llavero) -->
+        <aside class="w-full md:w-1/4 bg-gray-200 flex-1 flex flex-col shrink-0">
+            <div class="p-4 bg-gray-300 border-b shadow-inner flex justify-between items-center shrink-0">
+                <h2 class="font-bold text-gray-700"><i class="fa-solid fa-eye"></i> Vista Previa (Impresión)</h2>
+                <span class="text-xs bg-white px-2 py-1 rounded-md text-gray-500 shadow-sm">Formato A4</span>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 preview-scroll relative flex justify-center items-start">
+
+                <!-- Contenedor que será capturado por html2canvas -->
+                <div id="print-area" class="print-container shadow-xl transform origin-top md:scale-50 lg:scale-75 mb-[200px] md:mb-0"
+                     :class="{ 'dyslexic-font': printConfig.dyslexicFont }">
+                    <h2 class="text-3xl font-bold text-center mb-8 text-gray-800 uppercase tracking-wide border-b pb-4">{{ activeRoutine.title }}</h2>
+
+                    <!-- Disposición configurable por columnas -->
+                    <div class="grid gap-6 justify-items-center"
+                         :style="{
+                             gridTemplateColumns: `repeat(${printConfig.columns}, minmax(0, 1fr))`
+                         }">
+                        <!-- Tarjeta de Llavero -->
+                        <div v-for="(step, index) in activeRoutine.steps" :key="'print-'+index" class="llavero-card">
+                            <div class="hole-punch"></div>
+                            <div class="w-16 h-16 flex items-center justify-center mt-3 shrink-0">
+                                <img v-if="step.picUrl" :src="step.picUrl" class="w-full h-full object-contain" crossorigin="anonymous">
+                                <i v-else class="fa-solid fa-image text-gray-300 text-3xl"></i>
+                            </div>
+                            <!-- Contenedor con espacio flexible y sin clipping en html2canvas -->
+                            <div class="card-text-container">
+                                <p class="card-text" :style="{ textTransform: printConfig.textTransform, fontSize: printConfig.fontSize }">
+                                    {{ step.text }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Modal de Búsqueda ARASAAC -->
+    <div v-if="isModalOpen" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col max-h-[90vh]">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-6 border-b">
+                <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass text-indigo-600"></i> Buscar en ARASAAC
+                </h3>
+                <button @click="closeSearchModal" class="text-gray-400 hover:text-gray-700">
+                    <i class="fa-solid fa-times text-2xl"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 flex-1 overflow-y-auto">
+                <div class="flex gap-2 mb-6">
+                    <input v-model="searchQuery" @keyup.enter="searchArasaac" type="text" placeholder="Escribe una palabra (ej. manzana, lavar)..." class="flex-1 border p-3 rounded-lg focus:ring-2 focus:ring-indigo-300 outline-none text-lg">
+                    <button @click="searchArasaac" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 rounded-lg font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-search"></i> Buscar
+                    </button>
+                </div>
+
+                <div v-if="isSearching" class="text-center py-12">
+                    <i class="fa-solid fa-spinner fa-spin text-4xl text-indigo-500 mb-4"></i>
+                    <p class="text-gray-500 font-medium">Buscando pictogramas en ARASAAC...</p>
+                </div>
+
+                <div v-else-if="searchResults.length === 0 && searchDone" class="text-center py-12 text-gray-500">
+                    <i class="fa-regular fa-face-frown text-4xl mb-4"></i>
+                    <p class="font-semibold">No se encontraron pictogramas para "{{ lastQuery }}".</p>
+                    <p class="text-sm mt-1">Prueba con un sinónimo o una palabra más sencilla.</p>
+                </div>
+
+                <!-- Grid de resultados -->
+                <div v-else class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                    <div v-for="res in searchResults" :key="res.id"
+                         @click="selectPictogram(res.url)"
+                         class="border-2 border-transparent hover:border-indigo-500 rounded-lg p-3 cursor-pointer transition shadow-sm bg-gray-50 hover:bg-white group relative flex flex-col items-center">
+                        <img :src="res.url" class="w-24 h-24 object-contain rounded" crossorigin="anonymous">
+                        <div class="absolute inset-0 bg-indigo-500/10 opacity-0 group-hover:opacity-100 rounded-lg transition"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación Personalizada -->
+    <div v-if="errorMessage" class="fixed bottom-6 right-6 bg-red-600 text-white px-6 py-3 rounded-xl shadow-2xl z-50 flex items-center gap-3">
+        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+        <span class="font-semibold">{{ errorMessage }}</span>
+    </div>
+
+</div>
+
+<script>
+const { createApp, ref, reactive, watch, onMounted } = Vue;
+
+const app = createApp({
+    setup() {
+        const errorMessage = ref('');
+        const showError = (msg) => {
+            errorMessage.value = msg;
+            setTimeout(() => { errorMessage.value = ''; }, 4000);
+        };
+
+        // Configuración de visualización, impresión y tipografía
+        const printConfig = reactive({
+            columns: 4,
+            textTransform: 'uppercase', // 'uppercase', 'lowercase', 'none'
+            fontSize: '0.8rem',          // '0.7rem', '0.8rem', '0.95rem'
+            dyslexicFont: false          // true / false
+        });
+
+        // Datos por defecto (10 Rutinas de ejemplo con palabras clave)
+        const routines = ref([
+            { id: 1, title: 'Lavarse las manos', steps: [
+                { text: 'Abrir grifo', keyword: 'grifo', picUrl: null },
+                { text: 'Mojar manos', keyword: 'mojar', picUrl: null },
+                { text: 'Echar jabón', keyword: 'jabón', picUrl: null },
+                { text: 'Frotar', keyword: 'frotar', picUrl: null },
+                { text: 'Enjuagar', keyword: 'enjuagar', picUrl: null },
+                { text: 'Cerrar grifo', keyword: 'cerrar', picUrl: null },
+                { text: 'Secar', keyword: 'secar', picUrl: null }
+            ]},
+            { id: 2, title: 'Ir al baño', steps: [
+                { text: 'Bajar pantalón', keyword: 'pantalón', picUrl: null },
+                { text: 'Sentarse', keyword: 'sentarse', picUrl: null },
+                { text: 'Hacer pipí / caca', keyword: 'retrete', picUrl: null },
+                { text: 'Limpiarse', keyword: 'papel higiénico', picUrl: null },
+                { text: 'Subir pantalón', keyword: 'subir', picUrl: null },
+                { text: 'Tirar de la cadena', keyword: 'cadena', picUrl: null },
+                { text: 'Lavar manos', keyword: 'lavar', picUrl: null }
+            ]},
+            { id: 3, title: 'Llegada al colegio', steps: [
+                { text: 'Entrar', keyword: 'colegio', picUrl: null },
+                { text: 'Saludar', keyword: 'saludar', picUrl: null },
+                { text: 'Colgar abrigo', keyword: 'perchero', picUrl: null },
+                { text: 'Dejar mochila', keyword: 'mochila', picUrl: null },
+                { text: 'Sentarse', keyword: 'sentarse', picUrl: null }
+            ]},
+            { id: 4, title: 'Salida del colegio', steps: [
+                { text: 'Recoger mesa', keyword: 'recoger', picUrl: null },
+                { text: 'Coger mochila', keyword: 'mochila', picUrl: null },
+                { text: 'Poner abrigo', keyword: 'abrigo', picUrl: null },
+                { text: 'Hacer fila', keyword: 'fila', picUrl: null },
+                { text: 'Despedirse', keyword: 'despedirse', picUrl: null },
+                { text: 'Salir', keyword: 'salir', picUrl: null }
+            ]},
+            { id: 5, title: 'Hacer una tarea', steps: [
+                { text: 'Sentarse', keyword: 'sentarse', picUrl: null },
+                { text: 'Escuchar', keyword: 'escuchar', picUrl: null },
+                { text: 'Coger lápiz', keyword: 'lápiz', picUrl: null },
+                { text: 'Trabajar', keyword: 'trabajar', picUrl: null },
+                { text: 'Terminar', keyword: 'terminar', picUrl: null },
+                { text: 'Entregar', keyword: 'entregar', picUrl: null }
+            ]},
+            { id: 6, title: 'Hora del recreo', steps: [
+                { text: 'Hacer fila', keyword: 'fila', picUrl: null },
+                { text: 'Salir al patio', keyword: 'patio', picUrl: null },
+                { text: 'Jugar', keyword: 'jugar', picUrl: null },
+                { text: 'Escuchar timbre', keyword: 'timbre', picUrl: null },
+                { text: 'Hacer fila', keyword: 'fila', picUrl: null },
+                { text: 'Entrar a clase', keyword: 'clase', picUrl: null }
+            ]},
+            { id: 7, title: 'Comer el almuerzo', steps: [
+                { text: 'Abrir mochila', keyword: 'mochila', picUrl: null },
+                { text: 'Sacar comida', keyword: 'bocadillo', picUrl: null },
+                { text: 'Comer', keyword: 'comer', picUrl: null },
+                { text: 'Beber agua', keyword: 'agua', picUrl: null },
+                { text: 'Recoger', keyword: 'recoger', picUrl: null },
+                { text: 'Tirar basura', keyword: 'papelera', picUrl: null }
+            ]},
+            { id: 8, title: 'Lavarse los dientes', steps: [
+                { text: 'Coger cepillo', keyword: 'cepillo de dientes', picUrl: null },
+                { text: 'Echar pasta', keyword: 'pasta de dientes', picUrl: null },
+                { text: 'Cepillar', keyword: 'cepillarse', picUrl: null },
+                { text: 'Escupir', keyword: 'escupir', picUrl: null },
+                { text: 'Enjuagar', keyword: 'enjuagar', picUrl: null },
+                { text: 'Limpiar cepillo', keyword: 'limpiar', picUrl: null }
+            ]},
+            { id: 9, title: 'Cambio de actividad', steps: [
+                { text: 'Terminar tarea', keyword: 'terminar', picUrl: null },
+                { text: 'Guardar cosas', keyword: 'guardar', picUrl: null },
+                { text: 'Levantarse', keyword: 'levantarse', picUrl: null },
+                { text: 'Caminar tranquilo', keyword: 'caminar', picUrl: null },
+                { text: 'Sentarse', keyword: 'sentarse', picUrl: null },
+                { text: 'Empezar', keyword: 'empezar', picUrl: null }
+            ]},
+            { id: 10, title: 'Vuelta a la calma', steps: [
+                { text: 'Parar', keyword: 'parar', picUrl: null },
+                { text: 'Respirar', keyword: 'respirar', picUrl: null },
+                { text: 'Contar hasta 10', keyword: 'contar', picUrl: null },
+                { text: 'Pedir ayuda', keyword: 'ayuda', picUrl: null },
+                { text: 'Estar tranquilo', keyword: 'tranquilo', picUrl: null }
+            ]}
+        ]);
+
+        const activeRoutine = ref(routines.value[0]);
+
+        // Estado del Modal ARASAAC
+        const isModalOpen = ref(false);
+        const currentEditingStep = ref(null);
+        const searchQuery = ref('');
+        const lastQuery = ref('');
+        const searchResults = ref([]);
+        const isSearching = ref(false);
+        const searchDone = ref(false);
+
+        // Estado para Drag & Drop
+        let draggedIndex = null;
+        const onDragStart = (index) => {
+            draggedIndex = index;
+        };
+        const onDrop = (index) => {
+            if (draggedIndex === null || draggedIndex === index) return;
+            const movedItem = activeRoutine.value.steps.splice(draggedIndex, 1)[0];
+            activeRoutine.value.steps.splice(index, 0, movedItem);
+            draggedIndex = null;
+        };
+
+        const moveStep = (index, direction) => {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= activeRoutine.value.steps.length) return;
+            const steps = activeRoutine.value.steps;
+            const temp = steps[index];
+            steps[index] = steps[targetIndex];
+            steps[targetIndex] = temp;
+        };
+
+        // Cargar imágenes de pictogramas por defecto
+        const loadImagesForRoutine = async (routine) => {
+            for (let step of routine.steps) {
+                if (!step.picUrl && step.keyword) {
+                    try {
+                        const response = await fetch(`https://api.arasaac.org/api/pictograms/es/search/${encodeURIComponent(step.keyword)}`);
+                        const data = await response.json();
+                        if (data && data.length > 0) {
+                            step.picUrl = `https://static.arasaac.org/pictograms/${data[0]._id}/${data[0]._id}_300.png`;
+                        }
+                    } catch (error) {
+                        console.error("Error al cargar imagen automática:", error);
+                    }
+                }
+            }
+        };
+
+        const selectRoutine = (routine) => {
+            activeRoutine.value = routine;
+        };
+
+        // Vigilar cambios en la rutina activa para autocompletar imágenes
+        watch(activeRoutine, (newRoutine) => {
+            loadImagesForRoutine(newRoutine);
+        });
+
+        // Acciones del editor de pasos
+        const addStep = () => {
+            activeRoutine.value.steps.push({ text: 'Nuevo paso', keyword: '', picUrl: null });
+        };
+
+        const removeStep = (index) => {
+            activeRoutine.value.steps.splice(index, 1);
+        };
+
+        // Modal de búsqueda
+        const openSearchModal = (step) => {
+            currentEditingStep.value = step;
+            searchQuery.value = step.text;
+            searchResults.value = [];
+            searchDone.value = false;
+            isModalOpen.value = true;
+            if (searchQuery.value) searchArasaac();
+        };
+
+        const closeSearchModal = () => {
+            isModalOpen.value = false;
+            currentEditingStep.value = null;
+        };
+
+        const searchArasaac = async () => {
+            if (!searchQuery.value.trim()) return;
+
+            isSearching.value = true;
+            searchDone.value = false;
+            lastQuery.value = searchQuery.value;
+            searchResults.value = [];
+
+            try {
+                const response = await fetch(`https://api.arasaac.org/api/pictograms/es/search/${encodeURIComponent(searchQuery.value)}`);
+                const data = await response.json();
+
+                if (data && data.length > 0) {
+                    searchResults.value = data.map(item => ({
+                        id: item._id,
+                        url: `https://static.arasaac.org/pictograms/${item._id}/${item._id}_300.png`
+                    }));
+                }
+            } catch (error) {
+                console.error("Error buscando en ARASAAC:", error);
+            } finally {
+                isSearching.value = false;
+                searchDone.value = true;
+            }
+        };
+
+        const selectPictogram = (url) => {
+            if (currentEditingStep.value) {
+                currentEditingStep.value.picUrl = url;
+            }
+            closeSearchModal();
+        };
+
+        // Funciones de Exportación a JPG / PDF
+        const _getPrintCanvas = async () => {
+            const printElement = document.getElementById('print-area');
+            const originalTransform = printElement.style.transform;
+            printElement.style.transform = 'scale(1)';
+
+            const canvas = await html2canvas(printElement, {
+                useCORS: true,
+                scale: 2,
+                backgroundColor: '#ffffff'
+            });
+
+            printElement.style.transform = originalTransform;
+            return canvas;
+        };
+
+        const exportToJPG = async () => {
+            try {
+                const canvas = await _getPrintCanvas();
+                const link = document.createElement('a');
+                link.download = `Rutina_${activeRoutine.value.title.replace(/\s+/g, '_')}.jpg`;
+                link.href = canvas.toDataURL('image/jpeg', 0.9);
+                link.click();
+            } catch (error) {
+                showError("Hubo un error al generar la imagen. Reintenta.");
+                console.error(error);
+            }
+        };
+
+        const exportToPDF = async () => {
+            try {
+                const { jsPDF } = window.jspdf;
+                const canvas = await _getPrintCanvas();
+                const imgData = canvas.toDataURL('image/jpeg', 0.9);
+
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+                pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+                pdf.save(`Rutina_${activeRoutine.value.title.replace(/\s+/g, '_')}.pdf`);
+            } catch (error) {
+                showError("Hubo un error al generar el PDF. Reintenta.");
+                console.error(error);
+            }
+        };
+
+        onMounted(() => {
+            loadImagesForRoutine(activeRoutine.value);
+        });
+
+        return {
+            printConfig,
+            routines,
+            activeRoutine,
+            selectRoutine,
+            addStep,
+            removeStep,
+            onDragStart,
+            onDrop,
+            moveStep,
+
+            // Modal y Búsqueda
+            isModalOpen,
+            searchQuery,
+            lastQuery,
+            searchResults,
+            isSearching,
+            searchDone,
+            openSearchModal,
+            closeSearchModal,
+            searchArasaac,
+            selectPictogram,
+
+            // Errores
+            errorMessage,
+
+            // Exportación
+            exportToJPG,
+            exportToPDF
+        };
+    }
+});
+
+app.mount('#app');
+</script>
+
+</body>
+</html>

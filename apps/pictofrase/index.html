@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PictoFrase - Herramienta Logopédica Interactiva</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter para UI legible -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- html2canvas para exportación de fichas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-popIn {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: absolute;
+            top: -10px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-100 flex flex-col selection:bg-blue-200">
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- HEADER DE NAVEGACIÓN -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-inner">
+                    Pf
+                </div>
+                <h1 class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 tracking-tight">
+                    PictoFrase
+                </h1>
+            </div>
+
+            <nav class="flex gap-2">
+                <button id="btn-nav-game" class="flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition bg-blue-50 text-blue-700">
+                    <!-- Gamepad2 SVG Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="3" ry="3"/></svg>
+                    <span class="hidden sm:inline">Juego</span>
+                </button>
+                <button id="btn-nav-settings" class="flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition text-gray-500 hover:bg-gray-50">
+                    <!-- Settings SVG Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span class="hidden sm:inline">Ajustes</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ÁREA DE CONTENIDO -->
+    <main class="flex-1 flex flex-col relative overflow-hidden" id="main-content">
+
+        <!-- VISTA DE JUEGO -->
+        <div id="view-game" class="flex-1 flex flex-col items-center w-full max-w-5xl mx-auto p-4 gap-6">
+
+            <!-- Barra de control de Juego -->
+            <div class="w-full flex flex-wrap justify-between items-center bg-white p-4 rounded-2xl shadow-sm gap-4">
+                <div class="flex gap-2" id="level-selector-container">
+                    <!-- Generado dinámicamente -->
+                </div>
+                <div class="text-gray-500 font-medium" id="game-progress-indicator">
+                    Cargando juego...
+                </div>
+                <div class="flex gap-2">
+                    <button id="btn-speak-sentence" class="p-2 rounded-full bg-blue-100 text-blue-600 hover:bg-blue-200 transition" title="Escuchar frase">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    </button>
+                    <button id="btn-print-sheet" class="p-2 rounded-full bg-green-100 text-green-600 hover:bg-green-200 transition" title="Exportar ficha de trabajo">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel de visualización de pictogramas objetivos -->
+            <div id="picto-display-board" class="w-full bg-white p-6 rounded-3xl shadow-md border-b-4 border-gray-200 flex flex-wrap justify-center gap-4 sm:gap-8 min-h-[200px] items-center">
+                <!-- Se inyectan dinámicamente -->
+            </div>
+
+            <!-- Área de colocación de palabras (Zonas interactivas de construcción) -->
+            <div id="selected-words-slots" class="w-full flex flex-wrap justify-center gap-3 p-4 min-h-[100px] items-center transition-transform">
+                <!-- Se inyectan dinámicamente -->
+            </div>
+
+            <!-- Indicador de Error / Acierto -->
+            <div id="feedback-alert" class="hidden text-red-500 font-bold text-xl flex items-center gap-2 animate-bounce">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                <span>¡Casi! Inténtalo de nuevo.</span>
+            </div>
+
+            <!-- Controles auxiliares de pista/reintento -->
+            <div class="flex gap-4">
+                <button id="btn-game-retry" class="flex items-center gap-2 px-6 py-3 bg-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-300 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    Reintentar
+                </button>
+                <button id="btn-game-hint" class="flex items-center gap-2 px-6 py-3 bg-yellow-100 text-yellow-700 rounded-xl font-bold hover:bg-yellow-200 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .6 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                    Pista (<span id="hint-level-badge">N1</span>)
+                </button>
+            </div>
+
+            <!-- Bolsa de selección / Distractores -->
+            <div id="word-pool-board" class="w-full bg-blue-50 p-6 rounded-3xl mt-4 flex flex-wrap justify-center gap-4">
+                <!-- Se inyectan dinámicamente -->
+            </div>
+        </div>
+
+        <!-- VISTA DE AJUSTES -->
+        <div id="view-settings" class="hidden flex-1 w-full max-w-4xl mx-auto p-4 lg:p-8 flex flex-col gap-8 bg-white my-8 rounded-3xl shadow-lg">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-800 flex items-center gap-3 mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    Configuración Logopeda
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Ajustes del juego -->
+                    <div class="space-y-6">
+                        <h3 class="text-xl font-bold text-gray-700 border-b pb-2">Ajustes del Juego</h3>
+                        <div>
+                            <label class="block text-gray-700 font-bold mb-2">Nivel de Ayuda Visual por Defecto</label>
+                            <select id="select-help-level" class="w-full p-3 border-2 border-gray-200 rounded-xl bg-gray-50 font-medium focus:border-blue-500 focus:outline-none">
+                                <option value="1">Nivel 1: Sin pistas (Solo pictogramas)</option>
+                                <option value="2">Nivel 2: Silueta de color gramatical</option>
+                                <option value="3">Nivel 3: Color gramatical + Primera letra</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-bold mb-2">Número de Distractores</label>
+                            <div class="flex items-center gap-4">
+                                <input type="range" id="slider-distractors" min="0" max="6" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                <span id="label-distractors-count" class="font-bold text-xl w-8 text-blue-600">3</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ajustes de Síntesis de voz -->
+                    <div class="space-y-6">
+                        <h3 class="text-xl font-bold text-gray-700 border-b pb-2">Síntesis de Voz</h3>
+                        <div>
+                            <label class="block text-gray-700 font-bold mb-2">Voz (Navegador)</label>
+                            <select id="select-speech-voice" class="w-full p-3 border-2 border-gray-200 rounded-xl bg-gray-50 font-medium focus:border-blue-500 focus:outline-none">
+                                <!-- Cargado dinámicamente -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-bold mb-2">Velocidad</label>
+                            <div class="flex items-center gap-4">
+                                <input type="range" id="slider-speech-rate" min="0.5" max="1.5" step="0.1" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                <span id="label-speech-rate" class="font-bold text-xl w-8 text-blue-600">0.9x</span>
+                            </div>
+                        </div>
+                        <button id="btn-test-voice" class="w-full py-3 bg-blue-100 text-blue-700 font-bold rounded-xl flex justify-center items-center gap-2 hover:bg-blue-200 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                            Probar Voz
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN DEL BANCO DE FRASES -->
+            <div class="mt-8 border-t pt-8">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b pb-3">
+                    <h3 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                        Banco de Frases (<span id="sentences-total-count">0</span>)
+                    </h3>
+                    <div class="flex gap-2 self-start sm:self-auto">
+                        <button id="btn-add-phrase-modal" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg flex items-center gap-1 hover:bg-blue-700 transition font-semibold text-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Añadir Frase
+                        </button>
+                        <button id="btn-export-backup" class="text-sm bg-green-100 text-green-700 px-3 py-1.5 rounded-lg flex items-center gap-1 hover:bg-green-200 transition font-semibold">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Exportar
+                        </button>
+                        <label class="text-sm bg-orange-100 text-orange-700 px-3 py-1.5 rounded-lg flex items-center gap-1 hover:bg-orange-200 transition font-semibold cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            Importar
+                            <input type="file" id="file-import-backup" accept=".json" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mt-4 max-h-96 overflow-y-auto pr-2 space-y-3" id="sentences-manager-list">
+                    <!-- Se inyectan dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- CRÉDITOS / PIE DE PÁGINA -->
+    <footer class="bg-white border-t border-gray-200 py-4 text-center text-sm text-gray-500 flex flex-col sm:flex-row justify-center items-center gap-2">
+        <span>Símbolos pictográficos utilizados bajo licencia CC (BY-NC-SA).</span>
+        <a href="https://arasaac.org" target="_blank" rel="noreferrer" class="font-bold text-blue-600 hover:underline">
+            Autor: Sergio Palao. Origen: ARASAAC.
+        </a>
+    </footer>
+
+    <!-- MODAL DE CREACIÓN / EDICIÓN DE FRASES -->
+    <div id="modal-editor" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 shadow-2xl flex flex-col relative animate-popIn">
+
+            <div class="flex justify-between items-center pb-4 border-b">
+                <h3 id="modal-title" class="text-2xl font-extrabold text-gray-800">Nueva Frase Personalizada</h3>
+                <button id="btn-close-editor-modal" class="p-2 rounded-full hover:bg-gray-100 text-gray-500 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                </button>
+            </div>
+
+            <div class="space-y-6 mt-6 flex-1">
+                <!-- Nivel -->
+                <div>
+                    <label class="block text-gray-700 font-extrabold mb-2">Nivel de la Frase</label>
+                    <div class="flex gap-2" id="modal-level-selector">
+                        <button type="button" data-level="1" class="flex-1 py-2.5 rounded-xl font-bold bg-blue-600 text-white shadow-md transition">Nivel 1</button>
+                        <button type="button" data-level="2" class="flex-1 py-2.5 rounded-xl font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">Nivel 2</button>
+                        <button type="button" data-level="3" class="flex-1 py-2.5 rounded-xl font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">Nivel 3</button>
+                        <button type="button" data-level="4" class="flex-1 py-2.5 rounded-xl font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">Nivel 4</button>
+                    </div>
+                </div>
+
+                <!-- Lista de palabras -->
+                <div>
+                    <div class="flex justify-between items-center mb-3">
+                        <label class="block text-gray-700 font-extrabold">Estructura de la frase (Palabras y Categorías)</label>
+                        <button type="button" id="btn-modal-add-word" class="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-bold flex items-center gap-1 hover:bg-blue-200 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Añadir Palabra
+                        </button>
+                    </div>
+
+                    <div id="modal-words-container" class="space-y-3">
+                        <!-- Campos inyectados dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-3 pt-6 border-t mt-6">
+                <button type="button" id="btn-cancel-editor" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition">
+                    Cancelar
+                </button>
+                <button type="button" id="btn-save-editor" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition">
+                    Guardar Cambios
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE BÚSQUEDA DE PICTOGRAMAS (ARASAAC) -->
+    <div id="modal-picto-search" class="hidden fixed inset-0 bg-black bg-opacity-60 z-[60] flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl flex flex-col relative animate-popIn">
+
+            <div class="flex justify-between items-center pb-4 border-b">
+                <h4 class="text-xl font-bold text-gray-800">
+                    Buscador de Pictograma Personalizado
+                </h4>
+                <button id="btn-close-search-modal" class="p-2 rounded-full hover:bg-gray-100 text-gray-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                </button>
+            </div>
+
+            <div class="flex gap-2 my-4">
+                <input type="text" id="input-picto-query" placeholder="Buscar término en ARASAAC..." class="flex-1 p-3 border-2 border-gray-200 rounded-xl font-bold focus:border-blue-500 focus:outline-none">
+                <button id="btn-execute-picto-search" class="px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold flex items-center gap-1 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    Buscar
+                </button>
+            </div>
+
+            <div class="mb-4">
+                <button id="btn-reset-to-auto-picto" class="px-4 py-2 text-xs bg-gray-100 text-gray-700 hover:bg-gray-200 font-bold rounded-lg transition">
+                    Restablecer a pictograma automático
+                </button>
+            </div>
+
+            <!-- Área de Resultados de búsqueda -->
+            <div id="search-results-box" class="flex-1 overflow-y-auto min-h-[250px] max-h-[400px]">
+                <div class="text-center py-12 text-gray-400 font-semibold">
+                    Escribe un término y haz clic en Buscar para explorar el catálogo.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOCUMENTO OCULTO PARA EXPORTACIÓN DE FICHAS A4 (Estructura de arriba a abajo) -->
+    <div style="position: absolute; left: -9999px; top: -9999px;">
+        <div id="printable-worksheet-a4" style="width: 210mm; height: 297mm; background-color: white; padding: 20mm 15mm; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; font-family: 'Arial', sans-serif;">
+
+            <!-- 1. TÍTULO -->
+            <div style="text-align: center; border-bottom: 3px solid #3b82f6; padding-bottom: 12px; margin-bottom: 10px;">
+                 <h1 style="font-size: 26px; color: #1e3a8a; margin: 0; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">PictoFrase — Ficha de Trabajo</h1>
+                 <p style="font-size: 13px; color: #64748b; margin-top: 6px; margin-bottom: 0;">Nivel de Estructuración <span id="print-sheet-level">1</span> — Ejercicio Práctico de Lectoescritura</p>
+            </div>
+
+            <!-- 2. PICTOGRAMAS -->
+            <div style="margin-bottom: 15px;">
+                <h2 style="font-size: 14px; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; margin-top: 0; border-left: 4px solid #3b82f6; padding-left: 8px; font-weight: bold;">
+                    1. Observa los siguientes pictogramas de la secuencia
+                </h2>
+                <div id="print-sheet-pictos-row" style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; background-color: #f8fafc; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0;">
+                    <!-- Se inyectan dinámicamente -->
+                </div>
+            </div>
+
+            <!-- 3. ESPACIO PARA ESCRIBIR O PEGAR LA TRANCRIPCIÓN -->
+            <div style="margin-bottom: 15px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h2 style="font-size: 14px; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px; margin-top: 0; border-left: 4px solid #10b981; padding-left: 8px; font-weight: bold;">
+                        2. Ordena la frase escribiendo o pegando las etiquetas en su lugar
+                    </h2>
+                    <div id="print-sheet-slots-row" style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 10px;">
+                        <!-- Se inyectan dinámicamente -->
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; padding: 0 10px;">
+                    <p style="font-size: 12px; color: #64748b; font-style: italic; margin-bottom: 5px; margin-top: 0;">Trascripción de la frase completa:</p>
+                    <div style="width: 100%; height: 32px; border-bottom: 1px dashed #cbd5e1; margin-top: 10px;"></div>
+                    <div style="width: 100%; height: 32px; border-bottom: 1px solid #94a3b8; margin-top: 5px;"></div>
+                </div>
+            </div>
+
+            <!-- 4. BANCO DE PALABRAS PARA RECORTAR Y PEGAR -->
+            <div style="border-top: 3px dashed #94a3b8; padding-top: 15px; background-color: #fff7ed; padding: 15px; border-radius: 12px; position: relative; margin-bottom: 15px;">
+                <div style="position: absolute; top: -14px; left: 30px; background-color: white; padding: 0 8px; font-size: 18px;">✂️</div>
+                <h2 style="font-size: 14px; color: #c2410c; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; margin-top: 0; border-left: 4px solid #f97316; padding-left: 8px; font-weight: bold;">
+                    3. Banco de palabras (Recorta o copia de forma ordenada)
+                </h2>
+
+                <div id="print-sheet-shuffled-words" style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 5px 0;">
+                    <!-- Se inyectan dinámicamente -->
+                </div>
+            </div>
+
+            <!-- 5. REFERENCIA A ARASAAC -->
+            <div style="text-align: center; font-size: 10px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 10px; line-height: 1.4;">
+                Los símbolos pictográficos utilizados son propiedad del Gobierno de Aragón y han sido creados por Sergio Palao para ARASAAC (<a href="http://www.arasaac.org" target="_blank" rel="noreferrer" style="color: #3b82f6; text-decoration: none;">http://www.arasaac.org</a>), que los distribuye bajo Licencia Creative Commons BY-NC-SA. Ficha lista para imprimir.
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE CONTROL PRINCIPAL -->
+    <script>
+        // CONFIGURACIÓN DE COLORES DE CATEGORÍA
+        const CATEGORY_COLORS = {
+            'Sustantivo': { bg: 'bg-yellow-100', border: 'border-yellow-400', borderHex: '#FEF9C3', text: 'text-yellow-800', hex: '#FEF9C3' },
+            'Verbo': { bg: 'bg-red-100', border: 'border-red-400', borderHex: '#FEE2E2', text: 'text-red-800', hex: '#FEE2E2' },
+            'Adjetivo': { bg: 'bg-blue-100', border: 'border-blue-400', borderHex: '#DBEAFE', text: 'text-blue-800', hex: '#DBEAFE' },
+            'Artículo': { bg: 'bg-purple-100', border: 'border-purple-400', borderHex: '#F3E8FF', text: 'text-purple-800', hex: '#F3E8FF' },
+            'Pronombre': { bg: 'bg-pink-100', border: 'border-pink-400', borderHex: '#FCE7F3', text: 'text-pink-800', hex: '#FCE7F3' },
+            'Preposición': { bg: 'bg-green-100', border: 'border-green-400', borderHex: '#DCFCE7', text: 'text-green-800', hex: '#DCFCE7' },
+            'Adverbio': { bg: 'bg-orange-100', border: 'border-orange-400', borderHex: '#FFEDD5', text: 'text-orange-800', hex: '#FFEDD5' }
+        };
+
+        const LEMMAS = {
+            'COMO': 'comer', 'COME': 'comer', 'COMEMOS': 'comer',
+            'DUERME': 'dormir', 'LLORA': 'llorar', 'JUEGAS': 'jugar', 'JUEGA': 'jugar',
+            'BEBE': 'beber', 'BEBO': 'beber', 'BEBEMOS': 'beber',
+            'BAILAMOS': 'bailar', 'CANTA': 'cantar', 'CANTAN': 'cantar',
+            'LEE': 'leer', 'LADRA': 'ladrar', 'LANZAS': 'lanzar', 'LANZA': 'lanzar',
+            'SALTA': 'saltar', 'SALTÁIS': 'saltar', 'CORREN': 'correr',
+            'PINTA': 'pintar', 'PINTAMOS': 'pintar', 'CORTA': 'cortar',
+            'RÍE': 'reír', 'PASEA': 'pasear', 'LAVO': 'lavar',
+            'QUIERES': 'querer', 'PEINA': 'peinar', 'MIRA': 'mirar',
+            'ROJA': 'rojo', 'BLANCA': 'blanco', 'SUCIAS': 'sucio',
+            'MIS': 'mi', 'FRÍO': 'frío', 'CALIENTE': 'caliente'
+        };
+
+        const INITIAL_SENTENCES = [
+            // NIVEL 1
+            { id: 1, level: 1, elements: ["YO", "COMO"], categories: ["Pronombre", "Verbo"] },
+            { id: 2, level: 1, elements: ["ÉL", "DUERME"], categories: ["Pronombre", "Verbo"] },
+            { id: 3, level: 1, elements: ["ELLA", "LLORA"], categories: ["Pronombre", "Verbo"] },
+            { id: 4, level: 1, elements: ["TÚ", "JUEGAS"], categories: ["Pronombre", "Verbo"] },
+            { id: 5, level: 1, elements: ["EL", "PERRO"], categories: ["Artículo", "Sustantivo"] },
+            { id: 6, level: 1, elements: ["LA", "NIÑA"], categories: ["Artículo", "Sustantivo"] },
+            { id: 7, level: 1, elements: ["BEBE", "AGUA"], categories: ["Verbo", "Sustantivo"] },
+            { id: 8, level: 1, elements: ["MI", "MAMÁ"], categories: ["Artículo", "Sustantivo"] },
+            { id: 9, level: 1, elements: ["UN", "GATO"], categories: ["Artículo", "Sustantivo"] },
+            { id: 10, level: 1, elements: ["NOSOTROS", "BAILAMOS"], categories: ["Pronombre", "Verbo"] },
+            { id: 11, level: 1, elements: ["ELLA", "CANTA"], categories: ["Pronombre", "Verbo"] },
+            { id: 12, level: 1, elements: ["EL", "LIBRO"], categories: ["Artículo", "Sustantivo"] },
+            { id: 51, level: 1, elements: ["VOSOTROS", "SALTÁIS"], categories: ["Pronombre", "Verbo"] },
+            { id: 52, level: 1, elements: ["ELLOS", "CORREN"], categories: ["Pronombre", "Verbo"] },
+            { id: 53, level: 1, elements: ["ELLAS", "CANTAN"], categories: ["Pronombre", "Verbo"] },
+            // NIVEL 2
+            { id: 13, level: 2, elements: ["EL", "NIÑO", "COME"], categories: ["Artículo", "Sustantivo", "Verbo"] },
+            { id: 14, level: 2, elements: ["LA", "MAMÁ", "DUERME"], categories: ["Artículo", "Sustantivo", "Verbo"] },
+            { id: 15, level: 2, elements: ["YO", "BEBO", "LECHE"], categories: ["Pronombre", "Verbo", "Sustantivo"] },
+            { id: 16, level: 2, elements: ["ÉL", "LEE", "UN", "LIBRO"], categories: ["Pronombre", "Verbo", "Artículo", "Sustantivo"] },
+            { id: 17, level: 2, elements: ["EL", "PERRO", "LADRA"], categories: ["Artículo", "Sustantivo", "Verbo"] },
+            { id: 18, level: 2, elements: ["ELLA", "COME", "UNA", "MANZANA"], categories: ["Pronombre", "Verbo", "Artículo", "Sustantivo"] },
+            { id: 19, level: 2, elements: ["TÚ", "LANZAS", "LA", "PELOTA"], categories: ["Pronombre", "Verbo", "Artículo", "Sustantivo"] },
+            { id: 20, level: 2, elements: ["MI", "HERMANO", "JUEGA"], categories: ["Artículo", "Sustantivo", "Verbo"] },
+            { id: 21, level: 2, elements: ["EL", "GATO", "SALTA"], categories: ["Artículo", "Sustantivo", "Verbo"] },
+            { id: 22, level: 2, elements: ["ELLA", "PINTA", "LA", "CASA"], categories: ["Pronombre", "Verbo", "Artículo", "Sustantivo"] },
+            { id: 23, level: 2, elements: ["PAPÁ", "CORTA", "EL", "PAN"], categories: ["Sustantivo", "Verbo", "Artículo", "Sustantivo"] },
+            { id: 24, level: 2, elements: ["NOSOTROS", "COMEMOS", "GALLETAS"], categories: ["Pronombre", "Verbo", "Sustantivo"] },
+            { id: 25, level: 2, elements: ["LA", "NIÑA", "RÍE"], categories: ["Artículo", "Sustantivo", "Verbo"] },
+            // NIVEL 3
+            { id: 26, level: 3, elements: ["EL", "NIÑO", "COME", "MANZANAS"], categories: ["Artículo", "Sustantivo", "Verbo", "Sustantivo"] },
+            { id: 27, level: 3, elements: ["LA", "MAMÁ", "BEBE", "LECHE"], categories: ["Artículo", "Sustantivo", "Verbo", "Sustantivo"] },
+            { id: 28, level: 3, elements: ["ÉL", "LEE", "LIBRO", "GRANDE"], categories: ["Pronombre", "Verbo", "Sustantivo", "Adjetivo"] },
+            { id: 29, level: 3, elements: ["EL", "PERRO", "JUEGA", "PELOTA"], categories: ["Artículo", "Sustantivo", "Verbo", "Sustantivo"] },
+            { id: 30, level: 3, elements: ["ELLA", "PASEA", "POR", "PARQUE"], categories: ["Pronombre", "Verbo", "Preposición", "Sustantivo"] },
+            { id: 31, level: 3, elements: ["YO", "LAVO", "MIS", "MANOS"], categories: ["Pronombre", "Verbo", "Artículo", "Sustantivo"] },
+            { id: 32, level: 3, elements: ["EL", "GATO", "DUERME", "SOFÁ"], categories: ["Artículo", "Sustantivo", "Verbo", "Sustantivo"] },
+            { id: 33, level: 3, elements: ["TÚ", "QUIERES", "GALLETA", "GRANDE"], categories: ["Pronombre", "Verbo", "Sustantivo", "Adjetivo"] },
+            { id: 34, level: 3, elements: ["LA", "NIÑA", "PEINA", "PELO"], categories: ["Artículo", "Sustantivo", "Verbo", "Sustantivo"] },
+            { id: 35, level: 3, elements: ["ÉL", "BEBE", "ZUMO", "FRÍO"], categories: ["Pronombre", "Verbo", "Sustantivo", "Adjetivo"] },
+            { id: 36, level: 3, elements: ["NOSOTROS", "PINTAMOS", "PARED", "BLANCA"], categories: ["Pronombre", "Verbo", "Sustantivo", "Adjetivo"] },
+            { id: 37, level: 3, elements: ["MAMÁ", "CORTA", "PAN", "CUCHILLO"], categories: ["Sustantivo", "Verbo", "Sustantivo", "Sustantivo"] },
+            { id: 38, level: 3, elements: ["ABUELO", "MIRA", "TELE", "GRANDE"], categories: ["Sustantivo", "Verbo", "Sustantivo", "Adjetivo"] },
+            // NIVEL 4
+            { id: 39, level: 4, elements: ["EL", "NIÑO", "COME", "MANZANA", "ROJA"], categories: ["Artículo", "Sustantivo", "Verbo", "Sustantivo", "Adjetivo"] },
+            { id: 40, level: 4, elements: ["MAMÁ", "BEBE", "LECHE", "EN", "COCINA"], categories: ["Sustantivo", "Verbo", "Sustantivo", "Preposición", "Sustantivo"] },
+            { id: 41, level: 4, elements: ["ÉL", "LEE", "LIBRO", "EN", "SOFÁ"], categories: ["Pronombre", "Verbo", "Sustantivo", "Preposición", "Sustantivo"] },
+            { id: 42, level: 4, elements: ["EL", "PERRO", "JUEGA", "CON", "PELOTA"], categories: ["Artículo", "Sustantivo", "Verbo", "Preposición", "Sustantivo"] },
+            { id: 43, level: 4, elements: ["ELLA", "PASEA", "POR", "EL", "PARQUE"], categories: ["Pronombre", "Verbo", "Preposición", "Artículo", "Sustantivo"] },
+            { id: 44, level: 4, elements: ["YO", "LAVO", "MANOS", "CON", "JABÓN"], categories: ["Pronombre", "Verbo", "Sustantivo", "Preposición", "Sustantivo"] },
+            { id: 45, level: 4, elements: ["GATO", "DUERME", "ENCIMA", "DEL", "SOFÁ"], categories: ["Sustantivo", "Verbo", "Adverbio", "Artículo", "Sustantivo"] },
+            { id: 46, level: 4, elements: ["TÚ", "QUIERES", "GALLETA", "Y", "CHOCOLATE"], categories: ["Pronombre", "Verbo", "Sustantivo", "Preposición", "Sustantivo"] },
+            { id: 47, level: 4, elements: ["ÉL", "LANZA", "PELOTA", "A", "NIÑA"], categories: ["Pronombre", "Verbo", "Sustantivo", "Preposición", "Sustantivo"] },
+            { id: 48, level: 4, elements: ["ABUELA", "LEE", "CUENTO", "A", "NIETO"], categories: ["Sustantivo", "Verbo", "Sustantivo", "Preposición", "Sustantivo"] },
+            { id: 49, level: 4, elements: ["NOSOTROS", "BEBEMOS", "ZUMO", "EN", "VASO"], categories: ["Pronombre", "Verbo", "Sustantivo", "Preposición", "Sustantivo"] },
+            { id: 50, level: 4, elements: ["ELLA", "CANTA", "CANCIÓN", "PARA", "MAMÁ"], categories: ["Pronombre", "Verbo", "Sustantivo", "Preposición", "Sustantivo"] }
+        ];
+
+        // VARIABLES DE ESTADO LOCAL GLOBAL
+        let sentences = JSON.parse(localStorage.getItem('pictofrase_sentences')) || INITIAL_SENTENCES;
+        let settings = JSON.parse(localStorage.getItem('pictofrase_settings')) || {
+            helpLevel: 1,
+            distractors: 3,
+            voiceURI: null,
+            speechRate: 0.9
+        };
+
+        const apiCache = {};
+        let currentLevel = 1;
+        let sentenceIndex = 0;
+        let selectedWords = [];
+        let wordPool = [];
+        let status = 'idle'; // idle, success, error
+        let currentPictoIds = [];
+        let voices = [];
+
+        // Estado temporal para editor/buscador de pictogramas
+        let editingSentenceId = null;
+        let editLevel = 1;
+        let editElements = ["", ""];
+        let editCategories = ["Sustantivo", "Verbo"];
+        let editCustomPictoIds = ["", ""];
+        let searchIndex = null;
+        let searchResults = [];
+
+        // ELEMENTOS DEL DOM
+        const viewGame = document.getElementById('view-game');
+        const viewSettings = document.getElementById('view-settings');
+        const btnNavGame = document.getElementById('btn-nav-game');
+        const btnNavSettings = document.getElementById('btn-nav-settings');
+        const levelSelectorContainer = document.getElementById('level-selector-container');
+        const gameProgressIndicator = document.getElementById('game-progress-indicator');
+        const btnSpeakSentence = document.getElementById('btn-speak-sentence');
+        const btnPrintSheet = document.getElementById('btn-print-sheet');
+        const pictoDisplayBoard = document.getElementById('picto-display-board');
+        const selectedWordsSlots = document.getElementById('selected-words-slots');
+        const feedbackAlert = document.getElementById('feedback-alert');
+        const btnGameRetry = document.getElementById('btn-game-retry');
+        const btnGameHint = document.getElementById('btn-game-hint');
+        const hintLevelBadge = document.getElementById('hint-level-badge');
+        const wordPoolBoard = document.getElementById('word-pool-board');
+
+        // Controles de Ajustes
+        const selectHelpLevel = document.getElementById('select-help-level');
+        const sliderDistractors = document.getElementById('slider-distractors');
+        const labelDistractorsCount = document.getElementById('label-distractors-count');
+        const selectSpeechVoice = document.getElementById('select-speech-voice');
+        const sliderSpeechRate = document.getElementById('slider-speech-rate');
+        const labelSpeechRate = document.getElementById('label-speech-rate');
+        const btnTestVoice = document.getElementById('btn-test-voice');
+        const sentencesTotalCount = document.getElementById('sentences-total-count');
+        const btnAddPhraseModal = document.getElementById('btn-add-phrase-modal');
+        const btnExportBackup = document.getElementById('btn-export-backup');
+        const fileImportBackup = document.getElementById('file-import-backup');
+        const sentencesManagerList = document.getElementById('sentences-manager-list');
+
+        // Modal Editor de Frases
+        const modalEditor = document.getElementById('modal-editor');
+        const modalTitle = document.getElementById('modal-title');
+        const btnCloseEditorModal = document.getElementById('btn-close-editor-modal');
+        const modalLevelSelector = document.getElementById('modal-level-selector');
+        const btnModalAddWord = document.getElementById('btn-modal-add-word');
+        const modalWordsContainer = document.getElementById('modal-words-container');
+        const btnCancelEditor = document.getElementById('btn-cancel-editor');
+        const btnSaveEditor = document.getElementById('btn-save-editor');
+
+        // Modal Buscador de Pictogramas
+        const modalPictoSearch = document.getElementById('modal-picto-search');
+        const btnCloseSearchModal = document.getElementById('btn-close-search-modal');
+        const inputPictoQuery = document.getElementById('input-picto-query');
+        const btnExecutePictoSearch = document.getElementById('btn-execute-picto-search');
+        const btnResetToAutoPicto = document.getElementById('btn-reset-to-auto-picto');
+        const searchResultsBox = document.getElementById('search-results-box');
+
+        // Inicializar voces del sintetizador
+        function initVoices() {
+            if (typeof speechSynthesis === 'undefined') return;
+            voices = speechSynthesis.getVoices().filter(v => v.lang.startsWith('es'));
+            selectSpeechVoice.innerHTML = '';
+            voices.forEach(voice => {
+                const opt = document.createElement('option');
+                opt.value = voice.voiceURI;
+                opt.textContent = voice.name;
+                if (settings.voiceURI === voice.voiceURI) {
+                    opt.selected = true;
+                }
+                selectSpeechVoice.appendChild(opt);
+            });
+            if (voices.length > 0 && !settings.voiceURI) {
+                settings.voiceURI = voices[0].voiceURI;
+                saveSettings();
+            }
+        }
+        if (typeof speechSynthesis !== 'undefined') {
+            speechSynthesis.onvoiceschanged = initVoices;
+            initVoices();
+        }
+
+        // CONTROLADORES DE UTILIDAD
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `px-6 py-3.5 rounded-2xl shadow-xl font-bold flex items-center gap-2 text-white animate-popIn ${type === 'error' ? 'bg-red-600' : 'bg-green-600'}`;
+
+            const icon = type === 'error'
+                ? '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+                : '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+
+            toast.innerHTML = `${icon}<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        function shuffleArray(array) {
+            let newArr = [...array];
+            for (let i = newArr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+            }
+            return newArr;
+        }
+
+        function speak(text) {
+            if (typeof speechSynthesis === 'undefined') return;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = settings.speechRate;
+            if (settings.voiceURI) {
+                const voice = voices.find(v => v.voiceURI === settings.voiceURI);
+                if (voice) utterance.voice = voice;
+            }
+            speechSynthesis.cancel();
+            speechSynthesis.speak(utterance);
+        }
+
+        function saveSettings() {
+            localStorage.setItem('pictofrase_settings', JSON.stringify(settings));
+        }
+
+        function saveSentences() {
+            localStorage.setItem('pictofrase_sentences', JSON.stringify(sentences));
+        }
+
+        // LOGIC DE NAVEGACIÓN Y VISTAS
+        btnNavGame.addEventListener('click', () => {
+            viewGame.classList.remove('hidden');
+            viewSettings.classList.add('hidden');
+            btnNavGame.className = "flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition bg-blue-50 text-blue-700";
+            btnNavSettings.className = "flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition text-gray-500 hover:bg-gray-50";
+            setupGame();
+        });
+
+        btnNavSettings.addEventListener('click', () => {
+            viewGame.classList.add('hidden');
+            viewSettings.classList.remove('hidden');
+            btnNavSettings.className = "flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition bg-blue-50 text-blue-700";
+            btnNavGame.className = "flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition text-gray-500 hover:bg-gray-50";
+            renderSettingsPanel();
+        });
+
+        // INICIALIZACIÓN Y FLUJO DE JUEGO
+        function getLevelSentences() {
+            const list = sentences.filter(s => s.level === currentLevel);
+            return list.length > 0 ? list : sentences.slice(0, 1);
+        }
+
+        function getCurrentSentence() {
+            const list = getLevelSentences();
+            return list[sentenceIndex] || list[0];
+        }
+
+        function setupGame() {
+            const list = getLevelSentences();
+            if (sentenceIndex >= list.length) {
+                sentenceIndex = 0;
+            }
+
+            // Renderizar selectores de nivel
+            levelSelectorContainer.innerHTML = '';
+            [1, 2, 3, 4].forEach(l => {
+                const btn = document.createElement('button');
+                btn.className = `px-4 py-2 rounded-lg font-bold transition-colors ${currentLevel === l ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`;
+                btn.textContent = `Nivel ${l}`;
+                btn.onclick = () => {
+                    currentLevel = l;
+                    sentenceIndex = 0;
+                    setupGame();
+                };
+                levelSelectorContainer.appendChild(btn);
+            });
+
+            // Progreso
+            gameProgressIndicator.textContent = `Frase ${sentenceIndex + 1} de ${list.length}`;
+            hintLevelBadge.textContent = `N${settings.helpLevel}`;
+
+            // Resetear estados de respuesta
+            selectedWords = [];
+            status = 'idle';
+            feedbackAlert.classList.add('hidden');
+            selectedWordsSlots.classList.remove('animate-shake');
+
+            loadCurrentPictograms();
+        }
+
+        async function loadCurrentPictograms() {
+            const phrase = getCurrentSentence();
+            if (!phrase) return;
+
+            pictoDisplayBoard.innerHTML = '<div class="w-full text-center py-8 text-gray-400 font-semibold flex flex-col items-center justify-center"><div class="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div><p class="mt-2">Cargando pictogramas...</p></div>';
+            currentPictoIds = [];
+
+            for (let i = 0; i < phrase.elements.length; i++) {
+                const word = phrase.elements[i];
+                const key = word.toUpperCase();
+
+                if (['EL', 'LA', 'LOS', 'LAS'].includes(key)) {
+                    currentPictoIds.push('text_only');
+                    continue;
+                }
+
+                if (phrase.customPictoIds && phrase.customPictoIds[i]) {
+                    currentPictoIds.push(phrase.customPictoIds[i]);
+                    continue;
+                }
+
+                if (apiCache[key]) {
+                    currentPictoIds.push(apiCache[key]);
+                } else {
+                    const searchWord = LEMMAS[key] || word.toLowerCase();
+                    try {
+                        const res = await fetch(`https://api.arasaac.org/v1/pictograms/es/search/${encodeURIComponent(searchWord)}`);
+                        const data = await res.json();
+                        if (data && data.length > 0) {
+                            apiCache[key] = data[0]._id;
+                            currentPictoIds.push(data[0]._id);
+                        } else {
+                            apiCache[key] = 'fallback';
+                            currentPictoIds.push('fallback');
+                        }
+                    } catch (e) {
+                        apiCache[key] = 'fallback';
+                        currentPictoIds.push('fallback');
+                    }
+                }
+            }
+
+            renderGamePictograms();
+            generateWordPool();
+        }
+
+        function renderGamePictograms() {
+            const phrase = getCurrentSentence();
+            pictoDisplayBoard.innerHTML = '';
+
+            phrase.elements.forEach((word, idx) => {
+                const category = phrase.categories[idx];
+                const pictoId = currentPictoIds[idx];
+                const colorData = CATEGORY_COLORS[category] || CATEGORY_COLORS['Sustantivo'];
+
+                const wrapper = document.createElement('div');
+                wrapper.className = "flex flex-col items-center gap-2";
+
+                const pictoCard = document.createElement('div');
+                // Estilos basados en nivel de pista
+                const borderClass = settings.helpLevel === 2 || settings.helpLevel === 3 ? colorData.border : 'border-gray-200';
+                pictoCard.className = `relative w-24 h-24 sm:w-32 sm:h-32 rounded-xl flex items-center justify-center overflow-hidden bg-white border-4 ${borderClass} shadow-sm transition-all`;
+
+                if (pictoId === 'text_only') {
+                    pictoCard.className += ` ${colorData.bg} ${colorData.text}`;
+                    pictoCard.innerHTML = `<span class="text-3xl sm:text-4xl font-extrabold">${word.toUpperCase()}</span>`;
+                } else if (pictoId === 'fallback') {
+                    pictoCard.className += ` ${colorData.bg} ${colorData.text}`;
+                    pictoCard.innerHTML = `<span class="text-4xl font-bold">${word.charAt(0)}</span>`;
+                } else {
+                    const img = document.createElement('img');
+                    img.src = `https://static.arasaac.org/pictograms/${pictoId}/${pictoId}_300.png`;
+                    img.alt = `Pictograma para ${word}`;
+                    img.className = "w-full h-full object-contain p-2 animate-popIn";
+                    img.crossOrigin = "anonymous";
+                    img.onerror = () => {
+                        pictoCard.className += ` ${colorData.bg} ${colorData.text}`;
+                        pictoCard.innerHTML = `<span class="text-4xl font-bold">${word.charAt(0)}</span>`;
+                    };
+                    pictoCard.appendChild(img);
+                }
+
+                // Pista de nivel 3: Añadir la letra de pista
+                if (settings.helpLevel === 3) {
+                    const badge = document.createElement('div');
+                    badge.className = `absolute bottom-0 right-0 w-8 h-8 ${colorData.bg} ${colorData.border} border-t-2 border-l-2 rounded-tl-lg flex items-center justify-center font-bold text-lg ${colorData.text}`;
+                    badge.textContent = word.charAt(0);
+                    pictoCard.appendChild(badge);
+                }
+
+                wrapper.appendChild(pictoCard);
+
+                // Barra de color debajo
+                if (settings.helpLevel === 2 || settings.helpLevel === 3) {
+                    const line = document.createElement('div');
+                    line.className = `w-full h-3 rounded-full ${colorData.bg} ${colorData.border} border`;
+                    wrapper.appendChild(line);
+                }
+
+                pictoDisplayBoard.appendChild(wrapper);
+            });
+
+            renderSlots();
+        }
+
+        function renderSlots() {
+            const phrase = getCurrentSentence();
+            selectedWordsSlots.innerHTML = '';
+
+            for (let i = 0; i < phrase.elements.length; i++) {
+                const wordObj = selectedWords[i];
+                if (!wordObj) {
+                    const empty = document.createElement('div');
+                    empty.className = "w-24 sm:w-32 h-12 sm:h-16 rounded-xl border-4 border-dashed border-gray-300 bg-gray-50 flex items-center justify-center";
+                    selectedWordsSlots.appendChild(empty);
+                } else {
+                    const color = CATEGORY_COLORS[wordObj.category] || CATEGORY_COLORS['Sustantivo'];
+                    const filled = document.createElement('button');
+                    filled.className = `w-24 sm:w-32 h-12 sm:h-16 rounded-xl border-4 ${color.border} ${color.bg} ${color.text} font-bold text-lg sm:text-xl shadow-sm transform transition hover:scale-105 active:scale-95 animate-popIn flex items-center justify-center`;
+                    filled.textContent = wordObj.word;
+                    filled.onclick = () => handleDeselectWord(wordObj, i);
+                    selectedWordsSlots.appendChild(filled);
+                }
+            }
+        }
+
+        function generateWordPool() {
+            const phrase = getCurrentSentence();
+            const correctWords = phrase.elements;
+
+            // Conseguir distractores
+            const allWords = new Set();
+            sentences.forEach(s => s.elements.forEach(w => allWords.add(w)));
+            correctWords.forEach(w => allWords.delete(w));
+            const availableDistractors = shuffleArray(Array.from(allWords));
+            const slicedDistractors = availableDistractors.slice(0, settings.distractors);
+
+            let pool = [
+                ...correctWords.map(w => ({ word: w, correct: true })),
+                ...slicedDistractors.map(w => ({ word: w, correct: false }))
+            ];
+            wordPool = shuffleArray(pool);
+            renderWordPool();
+        }
+
+        function renderWordPool() {
+            wordPoolBoard.innerHTML = '';
+            wordPool.forEach((item, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "px-6 py-4 bg-white border-b-4 border-gray-300 rounded-xl font-bold text-xl sm:text-2xl text-gray-800 shadow-sm hover:bg-gray-50 hover:border-blue-400 hover:text-blue-600 transform transition active:translate-y-1 active:border-b-0";
+                btn.textContent = item.word;
+                btn.onclick = () => handleSelectWord(item);
+                wordPoolBoard.appendChild(btn);
+            });
+        }
+
+        function handleSelectWord(wordObj) {
+            if (status !== 'idle' || selectedWords.length >= getCurrentSentence().elements.length) return;
+
+            const phrase = getCurrentSentence();
+            const correctIndex = phrase.elements.indexOf(wordObj.word);
+            let category = 'Sustantivo';
+
+            if (correctIndex !== -1) {
+                category = phrase.categories[correctIndex];
+            } else {
+                const found = sentences.find(s => s.elements.includes(wordObj.word));
+                if (found) category = found.categories[found.elements.indexOf(wordObj.word)];
+            }
+
+            selectedWords.push({ ...wordObj, category });
+            wordPool = wordPool.filter(w => w !== wordObj);
+
+            renderSlots();
+            renderWordPool();
+
+            if (selectedWords.length === phrase.elements.length) {
+                validateSelection();
+            }
+        }
+
+        function handleDeselectWord(wordObj, index) {
+            if (status === 'success') return;
+            selectedWords.splice(index, 1);
+            wordPool.push({ word: wordObj.word, correct: wordObj.correct });
+
+            renderSlots();
+            renderWordPool();
+        }
+
+        function validateSelection() {
+            const phrase = getCurrentSentence();
+            const isCorrect = selectedWords.every((w, i) => w.word === phrase.elements[i]);
+
+            if (isCorrect) {
+                status = 'success';
+                feedbackAlert.className = "hidden";
+                speak(phrase.elements.join(" "));
+                fireConfetti();
+
+                setTimeout(() => {
+                    const list = getLevelSentences();
+                    if (sentenceIndex < list.length - 1) {
+                        sentenceIndex++;
+                    } else {
+                        sentenceIndex = 0;
+                    }
+                    setupGame();
+                }, 3000);
+            } else {
+                status = 'error';
+                feedbackAlert.classList.remove('hidden');
+                selectedWordsSlots.classList.add('animate-shake');
+
+                setTimeout(() => {
+                    wordPool = [...wordPool, ...selectedWords.map(w => ({ word: w.word, correct: w.correct }))];
+                    selectedWords = [];
+                    status = 'idle';
+                    feedbackAlert.classList.add('hidden');
+                    selectedWordsSlots.classList.remove('animate-shake');
+                    renderSlots();
+                    renderWordPool();
+                }, 1200);
+            }
+        }
+
+        btnGameRetry.addEventListener('click', () => {
+            if (status === 'success') return;
+            wordPool = [...wordPool, ...selectedWords.map(w => ({ word: w.word, correct: w.correct }))];
+            selectedWords = [];
+            status = 'idle';
+            feedbackAlert.classList.add('hidden');
+            selectedWordsSlots.classList.remove('animate-shake');
+            renderSlots();
+            renderWordPool();
+        });
+
+        btnGameHint.addEventListener('click', () => {
+            settings.helpLevel = settings.helpLevel === 3 ? 1 : settings.helpLevel + 1;
+            saveSettings();
+            hintLevelBadge.textContent = `N${settings.helpLevel}`;
+            renderGamePictograms();
+        });
+
+        btnSpeakSentence.addEventListener('click', () => {
+            const phrase = getCurrentSentence();
+            if (phrase) speak(phrase.elements.join(" "));
+        });
+
+        // CONFETTI GENERATOR
+        function fireConfetti() {
+            const container = document.body;
+            const colors = ['#EF4444', '#3B82F6', '#F59E0B', '#10B981', '#8B5CF6'];
+
+            for (let i = 0; i < 50; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+                const duration = 1 + Math.random() * 2;
+                const delay = Math.random() * 0.5;
+                piece.style.animation = `fall ${duration}s linear ${delay}s forwards`;
+
+                container.appendChild(piece);
+                setTimeout(() => piece.remove(), (duration + delay) * 1000);
+            }
+        }
+
+        // GENERAR HOJA DE EXPORTACIÓN A4 E IMPRIMIR
+        btnPrintSheet.addEventListener('click', async () => {
+            const phrase = getCurrentSentence();
+            if (!phrase) return;
+
+            if (currentPictoIds.length !== phrase.elements.length || currentPictoIds.includes(undefined)) {
+                showToast("Espera a que carguen todos los pictogramas antes de exportar.", "error");
+                return;
+            }
+
+            // Actualizar textos del documento imprimible
+            document.getElementById('print-sheet-level').textContent = currentLevel;
+
+            // Fila de pictogramas
+            const printPictosRow = document.getElementById('print-sheet-pictos-row');
+            printPictosRow.innerHTML = '';
+
+            // Fila de casillas de escritura
+            const printSlotsRow = document.getElementById('print-sheet-slots-row');
+            printSlotsRow.innerHTML = '';
+
+            phrase.elements.forEach((word, idx) => {
+                const category = phrase.categories[idx];
+                const pictoId = currentPictoIds[idx];
+                const colorData = CATEGORY_COLORS[category] || CATEGORY_COLORS['Sustantivo'];
+
+                // Render del pictograma para el PDF
+                const block = document.createElement('div');
+                block.style.display = 'flex';
+                block.style.flexDirection = 'column';
+                block.style.alignItems = 'center';
+
+                const card = document.createElement('div');
+                card.style.width = '110px';
+                card.style.height = '110px';
+                card.style.border = `4px solid ${colorData.hex}`;
+                card.style.borderRadius = '14px';
+                card.style.padding = '10px';
+                card.style.backgroundColor = 'white';
+                card.style.display = 'flex';
+                card.style.alignItems = 'center';
+                card.style.justifyContent = 'center';
+
+                if (pictoId === 'text_only') {
+                    card.style.backgroundColor = colorData.hex;
+                    card.innerHTML = `<span style="font-size: 30px; font-weight: bold; color: #1e293b; text-transform: uppercase;">${word}</span>`;
+                } else if (pictoId === 'fallback') {
+                    card.style.backgroundColor = colorData.hex;
+                    card.innerHTML = `<span style="font-size: 34px; font-weight: bold; color: #1e293b;">${word.charAt(0)}</span>`;
+                } else {
+                    const img = document.createElement('img');
+                    img.src = `https://static.arasaac.org/pictograms/${pictoId}/${pictoId}_300.png`;
+                    img.style.width = '100%';
+                    img.style.height = '100%';
+                    img.style.objectFit = 'contain';
+                    img.crossOrigin = "anonymous";
+                    card.appendChild(img);
+                }
+
+                block.appendChild(card);
+                const numberLbl = document.createElement('span');
+                numberLbl.style.fontSize = '12px';
+                numberLbl.style.color = '#94a3b8';
+                numberLbl.style.marginTop = '6px';
+                numberLbl.style.fontWeight = 'bold';
+                numberLbl.textContent = idx + 1;
+                block.appendChild(numberLbl);
+
+                printPictosRow.appendChild(block);
+
+                // Casilla de escritura vacía
+                const slot = document.createElement('div');
+                slot.style.display = 'flex';
+                slot.style.flexDirection = 'column';
+                slot.style.alignItems = 'center';
+                slot.style.gap = '8px';
+
+                slot.innerHTML = `
+                    <div style="width: 135px; height: 75px; border: 2.5px dashed #cbd5e1; border-radius: 12px; background-color: #fafafa; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; box-sizing: border-box;">
+                        <div style="width: 100%; border-bottom: 1px dashed #94a3b8; margin-bottom: 5px;"></div>
+                        <div style="width: 100%; border-bottom: 1px solid #64748b;"></div>
+                    </div>
+                    <span style="font-size: 11px; color: #94a3b8; font-weight: 500;">Palabra ${idx + 1}</span>
+                `;
+                printSlotsRow.appendChild(slot);
+            });
+
+            // Fila de palabras desordenadas recortables
+            const printShuffledWords = document.getElementById('print-sheet-shuffled-words');
+            printShuffledWords.innerHTML = '';
+
+            const printList = phrase.elements.map((word, idx) => ({
+                word,
+                category: phrase.categories[idx]
+            }));
+
+            shuffleArray(printList).forEach((item) => {
+                const badge = document.createElement('div');
+                badge.style.border = '2px dotted #b45309';
+                badge.style.padding = '10px 20px';
+                badge.style.borderRadius = '8px';
+                badge.style.backgroundColor = 'white';
+                badge.style.fontSize = '20px';
+                badge.style.fontWeight = 'bold';
+                badge.style.color = '#1e293b';
+                badge.style.minWidth = '95px';
+                badge.style.textAlign = 'center';
+                badge.style.textTransform = 'uppercase';
+                badge.textContent = item.word;
+                printShuffledWords.appendChild(badge);
+            });
+
+            // Generar captura de pantalla
+            const container = document.getElementById('printable-worksheet-a4');
+            try {
+                showToast("Preparando la exportación del material...", "success");
+                const canvas = await html2canvas(container, { scale: 2, useCORS: true });
+                const dataUrl = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.download = `PictoFrase-Ficha-N${currentLevel}.png`;
+                link.href = dataUrl;
+                link.click();
+                showToast("¡Ficha de trabajo descargada correctamente!");
+            } catch (err) {
+                console.error("Error html2canvas", err);
+                showToast("Error al exportar la ficha de trabajo.", "error");
+            }
+        });
+
+        // SECCIÓN CONFIGURACIÓN LOGOPEDA
+        function renderSettingsPanel() {
+            selectHelpLevel.value = settings.helpLevel;
+            sliderDistractors.value = settings.distractors;
+            labelDistractorsCount.textContent = settings.distractors;
+            sliderSpeechRate.value = settings.speechRate;
+            labelSpeechRate.textContent = `${settings.speechRate}x`;
+            sentencesTotalCount.textContent = sentences.length;
+
+            renderSentenceManagerList();
+        }
+
+        // Eventos de controles de configuración
+        selectHelpLevel.addEventListener('change', (e) => {
+            settings.helpLevel = parseInt(e.target.value);
+            saveSettings();
+        });
+
+        sliderDistractors.addEventListener('input', (e) => {
+            settings.distractors = parseInt(e.target.value);
+            labelDistractorsCount.textContent = settings.distractors;
+            saveSettings();
+        });
+
+        sliderSpeechRate.addEventListener('input', (e) => {
+            settings.speechRate = parseFloat(e.target.value);
+            labelSpeechRate.textContent = `${settings.speechRate}x`;
+            saveSettings();
+        });
+
+        selectSpeechVoice.addEventListener('change', (e) => {
+            settings.voiceURI = e.target.value;
+            saveSettings();
+        });
+
+        btnTestVoice.addEventListener('click', () => {
+            speak("Prueba de voz en PictoFrase");
+        });
+
+        // GESTIÓN DEL LISTADO DE FRASES
+        function renderSentenceManagerList() {
+            sentencesManagerList.innerHTML = '';
+            sentences.forEach((s) => {
+                const card = document.createElement('div');
+                card.className = "p-4 border-2 border-gray-100 rounded-xl flex flex-col sm:flex-row justify-between sm:items-center gap-4 hover:border-blue-200 transition bg-gray-50";
+
+                const info = document.createElement('div');
+                info.className = "flex-1";
+
+                let catBadges = '';
+                s.categories.forEach((c, idx) => {
+                    const col = CATEGORY_COLORS[c] || CATEGORY_COLORS['Sustantivo'];
+                    catBadges += `<span class="text-xs px-2 py-0.5 rounded-full ${col.bg} ${col.text} font-bold border ${col.border} mr-1 mb-1 inline-block">${s.elements[idx]}: ${c}</span>`;
+                });
+
+                info.innerHTML = `
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="inline-block px-2.5 py-0.5 bg-gray-800 text-white text-xs font-bold rounded-md">N${s.level}</span>
+                        <span class="font-extrabold text-lg text-gray-900 tracking-wide">${s.elements.join(" ")}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mt-2">${catBadges}</div>
+                `;
+
+                const actions = document.createElement('div');
+                actions.className = "flex gap-2 items-center justify-end";
+
+                const btnEdit = document.createElement('button');
+                btnEdit.className = "p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition";
+                btnEdit.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+                btnEdit.onclick = () => openEditPhraseModal(s);
+
+                const containerDel = document.createElement('div');
+                containerDel.className = "flex gap-1";
+
+                const btnDel = document.createElement('button');
+                btnDel.className = "p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition";
+                btnDel.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+                btnDel.onclick = () => {
+                    btnDel.classList.add('hidden');
+                    const confirmDel = document.createElement('button');
+                    confirmDel.className = "px-2.5 py-1 bg-red-600 text-white text-xs font-bold rounded-lg hover:bg-red-700 transition animate-popIn";
+                    confirmDel.textContent = "Seguro";
+                    confirmDel.onclick = () => {
+                        if (sentences.length <= 1) {
+                            showToast("No puedes dejar el catálogo de frases vacío.", "error");
+                            btnDel.classList.remove('hidden');
+                            confirmDel.remove();
+                            cancelDel.remove();
+                            return;
+                        }
+                        sentences = sentences.filter(sent => sent.id !== s.id);
+                        saveSentences();
+                        renderSettingsPanel();
+                        showToast("Frase eliminada del catálogo.");
+                    };
+
+                    const cancelDel = document.createElement('button');
+                    cancelDel.className = "px-2.5 py-1 bg-gray-200 text-gray-700 text-xs font-bold rounded-lg hover:bg-gray-300 transition animate-popIn";
+                    cancelDel.textContent = "No";
+                    cancelDel.onclick = () => {
+                        btnDel.classList.remove('hidden');
+                        confirmDel.remove();
+                        cancelDel.remove();
+                    };
+
+                    containerDel.appendChild(confirmDel);
+                    containerDel.appendChild(cancelDel);
+                };
+
+                actions.appendChild(btnEdit);
+                actions.appendChild(btnDel);
+                actions.appendChild(containerDel);
+
+                card.appendChild(info);
+                card.appendChild(actions);
+                sentencesManagerList.appendChild(card);
+            });
+        }
+
+        // COPIA DE SEGURIDAD IMPORT/EXPORT
+        btnExportBackup.addEventListener('click', () => {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(sentences, null, 2));
+            const dl = document.createElement('a');
+            dl.setAttribute("href", dataStr);
+            dl.setAttribute("download", "PictoFrase_Banco_De_Frases.json");
+            document.body.appendChild(dl);
+            dl.click();
+            dl.remove();
+            showToast("Backup descargado con éxito.");
+        });
+
+        fileImportBackup.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.readAsText(file, "UTF-8");
+            reader.onload = (event) => {
+                try {
+                    const parsed = JSON.parse(event.target.result);
+                    if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].elements) {
+                        sentences = parsed;
+                        saveSentences();
+                        renderSettingsPanel();
+                        showToast("¡Banco de frases importado con éxito!");
+                    } else {
+                        showToast("El archivo seleccionado no tiene un formato válido.", "error");
+                    }
+                } catch (err) {
+                    showToast("Error al decodificar el archivo JSON.", "error");
+                }
+            };
+        });
+
+        // MODAL CREACIÓN / EDICIÓN DE FRASES
+        btnAddPhraseModal.addEventListener('click', () => {
+            editingSentenceId = null;
+            editLevel = 1;
+            editElements = ["", ""];
+            editCategories = ["Sustantivo", "Verbo"];
+            editCustomPictoIds = ["", ""];
+
+            modalTitle.textContent = "Nueva Frase Personalizada";
+            updateModalLevelButtons();
+            renderModalWordInputs();
+            modalEditor.classList.remove('hidden');
+        });
+
+        function openEditPhraseModal(s) {
+            editingSentenceId = s.id;
+            editLevel = s.level;
+            editElements = [...s.elements];
+            editCategories = [...s.categories];
+            editCustomPictoIds = s.customPictoIds ? [...s.customPictoIds] : Array(s.elements.length).fill("");
+
+            modalTitle.textContent = "Editar Frase";
+            updateModalLevelButtons();
+            renderModalWordInputs();
+            modalEditor.classList.remove('hidden');
+        }
+
+        function updateModalLevelButtons() {
+            const buttons = modalLevelSelector.querySelectorAll('button');
+            buttons.forEach(btn => {
+                const lvl = parseInt(btn.getAttribute('data-level'));
+                if (lvl === editLevel) {
+                    btn.className = "flex-1 py-2.5 rounded-xl font-bold bg-blue-600 text-white shadow-md transition";
+                } else {
+                    btn.className = "flex-1 py-2.5 rounded-xl font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition";
+                }
+            });
+        }
+
+        // Cambiar nivel en modal
+        modalLevelSelector.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            editLevel = parseInt(btn.getAttribute('data-level'));
+            updateModalLevelButtons();
+        });
+
+        btnModalAddWord.addEventListener('click', () => {
+            if (editElements.length >= 6) {
+                showToast("La longitud máxima es de 6 palabras por legibilidad.", "error");
+                return;
+            }
+            editElements.push("");
+            editCategories.push("Sustantivo");
+            editCustomPictoIds.push("");
+            renderModalWordInputs();
+        });
+
+        function renderModalWordInputs() {
+            modalWordsContainer.innerHTML = '';
+
+            editElements.forEach((word, idx) => {
+                const category = editCategories[idx];
+                const customPicto = editCustomPictoIds[idx];
+
+                const row = document.createElement('div');
+                row.className = "flex flex-col md:flex-row gap-3 items-stretch md:items-center p-4 bg-gray-50 rounded-2xl border-2 border-gray-100 animate-popIn";
+
+                // Número de palabra
+                const num = document.createElement('span');
+                num.className = "font-extrabold text-gray-400 self-center";
+                num.textContent = `#${idx + 1}`;
+
+                // Input de texto
+                const inputWrap = document.createElement('div');
+                inputWrap.className = "flex-1 min-w-[150px]";
+                const input = document.createElement('input');
+                input.type = "text";
+                input.value = word;
+                input.placeholder = "Escribe la palabra";
+                input.className = "w-full p-2.5 border border-gray-300 rounded-xl bg-white font-bold text-gray-800 uppercase focus:outline-none focus:border-blue-500";
+                input.oninput = (e) => {
+                    editElements[idx] = e.target.value;
+                };
+                inputWrap.appendChild(input);
+
+                // Dropdown de categorías
+                const selectWrap = document.createElement('div');
+                selectWrap.className = "min-w-[140px]";
+                const select = document.createElement('select');
+                select.className = "w-full p-2.5 border border-gray-300 rounded-xl bg-white font-semibold text-gray-700 focus:outline-none focus:border-blue-500";
+                Object.keys(CATEGORY_COLORS).forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat;
+                    opt.textContent = cat;
+                    if (cat === category) opt.selected = true;
+                    select.appendChild(opt);
+                });
+                select.onchange = (e) => {
+                    editCategories[idx] = e.target.value;
+                };
+                selectWrap.appendChild(select);
+
+                // Selector de pictograma ARASAAC personalizado
+                const pictoView = document.createElement('div');
+                pictoView.className = "flex items-center gap-2 bg-white p-2 rounded-xl border border-gray-200 justify-between";
+
+                const pictoImgBox = document.createElement('div');
+                pictoImgBox.className = "w-10 h-10 flex items-center justify-center overflow-hidden border rounded-lg bg-gray-50";
+
+                if (customPicto) {
+                    const img = document.createElement('img');
+                    img.src = `https://static.arasaac.org/pictograms/${customPicto}/${customPicto}_300.png`;
+                    img.className = "max-w-full max-h-full object-contain";
+                    pictoImgBox.appendChild(img);
+                } else {
+                    pictoImgBox.innerHTML = '<div style="font-size: 10px;" class="text-gray-400 font-bold text-center">Auto</div>';
+                }
+
+                const btnGroup = document.createElement('div');
+                btnGroup.className = "flex gap-1";
+
+                const btnSearch = document.createElement('button');
+                btnSearch.type = 'button';
+                btnSearch.className = "p-1.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition text-xs font-bold";
+                btnSearch.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+                btnSearch.onclick = () => openPictoSearchModal(idx);
+
+                btnGroup.appendChild(btnSearch);
+
+                if (customPicto) {
+                    const btnClear = document.createElement('button');
+                    btnClear.type = 'button';
+                    btnClear.className = "p-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition text-xs font-bold";
+                    btnClear.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>';
+                    btnClear.onclick = () => {
+                        editCustomPictoIds[idx] = "";
+                        showToast("Se usará la resolución automática.");
+                        renderModalWordInputs();
+                    };
+                    btnGroup.appendChild(btnClear);
+                }
+
+                pictoView.appendChild(pictoImgBox);
+                pictoView.appendChild(btnGroup);
+
+                // Botón de eliminar fila
+                const btnDeleteRow = document.createElement('button');
+                btnDeleteRow.type = 'button';
+                btnDeleteRow.className = "p-2.5 bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition";
+                btnDeleteRow.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+                btnDeleteRow.onclick = () => {
+                    if (editElements.length <= 2) {
+                        showToast("La frase debe contar con al menos 2 palabras.", "error");
+                        return;
+                    }
+                    editElements.splice(idx, 1);
+                    editCategories.splice(idx, 1);
+                    editCustomPictoIds.splice(idx, 1);
+                    renderModalWordInputs();
+                };
+
+                row.appendChild(num);
+                row.appendChild(inputWrap);
+                row.appendChild(selectWrap);
+                row.appendChild(pictoView);
+                row.appendChild(btnDeleteRow);
+
+                modalWordsContainer.appendChild(row);
+            });
+        }
+
+        // Guardar cambios del modal principal de frase
+        btnSaveEditor.addEventListener('click', () => {
+            if (editElements.some(el => el.trim() === "")) {
+                showToast("Todas las palabras de la frase deben tener texto.", "error");
+                return;
+            }
+
+            const formattedElements = editElements.map(el => el.trim().toUpperCase());
+
+            if (editingSentenceId === null) {
+                const newSentence = {
+                    id: Date.now(),
+                    level: editLevel,
+                    elements: formattedElements,
+                    categories: [...editCategories],
+                    customPictoIds: [...editCustomPictoIds]
+                };
+                sentences.push(newSentence);
+                showToast("Nueva frase incorporada.");
+            } else {
+                sentences = sentences.map(s => {
+                    if (s.id === editingSentenceId) {
+                        return {
+                            ...s,
+                            level: editLevel,
+                            elements: formattedElements,
+                            categories: [...editCategories],
+                            customPictoIds: [...editCustomPictoIds]
+                        };
+                    }
+                    return s;
+                });
+                showToast("Frase modificada con éxito.");
+            }
+
+            saveSentences();
+            modalEditor.classList.add('hidden');
+            renderSettingsPanel();
+        });
+
+        btnCancelEditor.addEventListener('click', () => modalEditor.classList.add('hidden'));
+        btnCloseEditorModal.addEventListener('click', () => modalEditor.classList.add('hidden'));
+
+        // MODAL BUSCADOR DE PICTOGRAMAS EN LA API ARASAAC
+        function openPictoSearchModal(idx) {
+            searchIndex = idx;
+            const term = editElements[idx] || "";
+            inputPictoQuery.value = term;
+            searchResultsBox.innerHTML = '<div class="text-center py-12 text-gray-400 font-semibold">Cargando sugerencias...</div>';
+            modalPictoSearch.classList.remove('hidden');
+
+            if (term.trim() !== "") {
+                executePictoSearch(term);
+            } else {
+                searchResultsBox.innerHTML = '<div class="text-center py-12 text-gray-400 font-semibold">Escribe un término para buscar.</div>';
+            }
+        }
+
+        async function executePictoSearch(query) {
+            if (!query.trim()) {
+                showToast("Escribe un término válido para buscar.", "error");
+                return;
+            }
+
+            searchResultsBox.innerHTML = '<div class="flex flex-col items-center justify-center py-12"><div class="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div><p class="text-gray-500 mt-4 font-semibold">Conectando con ARASAAC...</p></div>';
+
+            try {
+                const res = await fetch(`https://api.arasaac.org/v1/pictograms/es/search/${encodeURIComponent(query)}`);
+                const data = await res.json();
+
+                searchResults = data || [];
+                renderPictoSearchResults();
+            } catch (err) {
+                searchResultsBox.innerHTML = '<div class="text-center py-12 text-red-500 font-bold">Error de conexión con la base de datos de ARASAAC.</div>';
+            }
+        }
+
+        function renderPictoSearchResults() {
+            searchResultsBox.innerHTML = '';
+
+            if (searchResults.length === 0) {
+                searchResultsBox.innerHTML = '<div class="text-center py-12 text-gray-400 font-semibold">No se encontraron resultados para este término. Pruebe otra palabra.</div>';
+                return;
+            }
+
+            const grid = document.createElement('div');
+            grid.className = "grid grid-cols-2 sm:grid-cols-4 gap-4";
+
+            searchResults.forEach(res => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "p-3 border-2 border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 flex flex-col items-center gap-2 transition";
+                btn.onclick = () => selectCustomPicto(res._id);
+
+                const imgBox = document.createElement('div');
+                imgBox.className = "w-16 h-16 flex items-center justify-center";
+                const img = document.createElement('img');
+                img.src = `https://static.arasaac.org/pictograms/${res._id}/${res._id}_300.png`;
+                img.className = "max-w-full max-h-full object-contain";
+                imgBox.appendChild(img);
+
+                const label = document.createElement('span');
+                label.className = "text-[11px] font-bold text-gray-600 truncate w-full text-center";
+                label.textContent = res.keywords?.[0]?.keyword || `Ref: ${res._id}`;
+
+                btn.appendChild(imgBox);
+                btn.appendChild(label);
+                grid.appendChild(btn);
+            });
+
+            searchResultsBox.appendChild(grid);
+        }
+
+        function selectCustomPicto(pictoId) {
+            editCustomPictoIds[searchIndex] = String(pictoId);
+            modalPictoSearch.classList.add('hidden');
+            showToast("Pictograma personalizado asignado.");
+            renderModalWordInputs();
+        }
+
+        btnResetToAutoPicto.addEventListener('click', () => {
+            editCustomPictoIds[searchIndex] = "";
+            modalPictoSearch.classList.add('hidden');
+            showToast("Se usará la resolución automática.");
+            renderModalWordInputs();
+        });
+
+        btnExecutePictoSearch.addEventListener('click', () => executePictoSearch(inputPictoQuery.value));
+        btnCloseSearchModal.addEventListener('click', () => modalPictoSearch.classList.add('hidden'));
+
+        // INICIAR ENTORNO AL CARGAR EL DOM
+        window.addEventListener('DOMContentLoaded', () => {
+            setupGame();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sumar Agrupando - Aprendemos a Sumar Llevando</title>
+    
+    <!-- Tailwind CSS para diseño responsivo y minimalista -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuentes amigables para niños -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tone.js para efectos de sonido suaves y agradables -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <!-- html2pdf.js para generar y descargar las hojas A4 en PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --bg-cream: #FDFBF7;
+            --card-white: #FFFFFF;
+            --pastel-red: #FF8A8A;
+            --pastel-blue: #7CC6FE;
+            --pastel-green: #86EFAC;
+            --text-main: #334155;
+        }
+
+        body {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--text-main);
+            overflow-x: hidden;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Regletas de Decenas (Barras Rojas Pastel) - Escalado fluido */
+        .ten-rod {
+            width: clamp(10px, 2.2vw, 28px);
+            height: clamp(46px, 9.5vw, 112px);
+            background: linear-gradient(180deg, #FF9E9E 0%, #FF7A7A 100%);
+            border: 2px solid #F06565;
+            border-radius: clamp(4px, 0.8vw, 12px);
+            box-shadow: 0 3px 6px rgba(240, 101, 101, 0.2);
+            transition: all 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+        }
+
+        /* Decena recién formada por la llevada */
+        .ten-rod.from-units {
+            background: linear-gradient(180deg, #FDA4AF 0%, #FB7185 100%);
+            border-color: #E11D48;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28);
+        }
+
+        /* Cubitos de Unidades (Azules Pastel) - Escalado fluido */
+        .unit-cube {
+            width: clamp(10px, 2vw, 24px);
+            height: clamp(10px, 2vw, 24px);
+            background: linear-gradient(135deg, #93C5FD 0%, #60A5FA 100%);
+            border: 1.5px solid #3B82F6;
+            border-radius: clamp(2px, 0.4vw, 6px);
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+            transition: all 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+        }
+
+        /* Grupo de 10 unidades iluminadas en verde antes de formar una decena */
+        .unit-cube.group-ten {
+            background: linear-gradient(135deg, #86EFAC 0%, #4ADE80 100%);
+            border-color: #22C55E;
+            transform: scale(1.1);
+            box-shadow: 0 4px 10px rgba(34, 197, 94, 0.35);
+        }
+
+        /* Fichas arrastrables para interacción táctil y ratón */
+        .draggable-tile {
+            touch-action: none;
+            cursor: grab;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .draggable-tile:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+        }
+
+        /* Zonas de destino (Dropzones) */
+        .drop-zone {
+            transition: all 0.4s ease;
+        }
+        .drop-zone.active-target {
+            border-color: #38BDF8;
+            background-color: #F0F9FF;
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25);
+        }
+        .drop-zone.drag-over {
+            transform: scale(1.06);
+            background-color: #E0F2FE;
+            border-color: #0284C7;
+        }
+
+        /* Contenedor oculto para renderizar el PDF A4 */
+        #pdf-render-container {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            width: 210mm;
+            background: white;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- BARRA SUPERIOR MINIMALISTA -->
+    <header class="w-full bg-white/90 backdrop-blur-sm border-b border-stone-200/80 px-2 sm:px-6 xl:px-10 py-2 sm:py-3.5 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Selector de Niveles (N1 a N4) -->
+            <div class="flex items-center bg-stone-100 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl border border-stone-200/70 text-xs sm:text-sm" role="group" aria-label="Niveles de apoyo">
+                <button onclick="setLevel(1)" id="btn-lvl-1" class="lvl-btn px-2 sm:px-3.5 xl:px-4 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-bold transition-all bg-sky-200 text-sky-900 shadow-sm" title="Nivel 1: Máximo apoyo visual y guiado">
+                    N1 <span class="hidden md:inline font-medium text-xs xl:text-sm">Guiado</span>
+                </button>
+                <button onclick="setLevel(2)" id="btn-lvl-2" class="lvl-btn px-2 sm:px-3.5 xl:px-4 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-bold transition-all text-slate-500 hover:text-slate-700" title="Nivel 2: Apoyo visual con regletas interactivas">
+                    N2 <span class="hidden md:inline font-medium text-xs xl:text-sm">Visual</span>
+                </button>
+                <button onclick="setLevel(3)" id="btn-lvl-3" class="lvl-btn px-2 sm:px-3.5 xl:px-4 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-bold transition-all text-slate-500 hover:text-slate-700" title="Nivel 3: Apoyo parcial (sin bloques, solo llevada)">
+                    N3 <span class="hidden md:inline font-medium text-xs xl:text-sm">Parcial</span>
+                </button>
+                <button onclick="setLevel(4)" id="btn-lvl-4" class="lvl-btn px-2 sm:px-3.5 xl:px-4 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-bold transition-all text-slate-500 hover:text-slate-700" title="Nivel 4: Autónomo sin ayudas visuales">
+                    N4 <span class="hidden md:inline font-medium text-xs xl:text-sm">Reto</span>
+                </button>
+            </div>
+
+            <!-- Controles de Audio y Exportación PDF -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button onclick="toggleAudio()" id="btn-audio" class="p-1.5 sm:p-2.5 xl:p-3 rounded-xl sm:rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 transition-colors" title="Activar o silenciar voz">
+                    <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5 xl:w-6 xl:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                    </svg>
+                    <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 xl:w-6 xl:h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                    </svg>
+                </button>
+
+                <button onclick="openPdfModal()" class="flex items-center gap-1 px-2.5 sm:px-4 py-1.5 sm:py-2 xl:py-2.5 rounded-xl sm:rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm xl:text-base transition-colors shadow-sm">
+                    <svg class="w-4 h-4 xl:w-5 xl:h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span class="text-xs sm:text-sm">PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ÁREA PRINCIPAL DE TRABAJO -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-6 xl:px-10 py-2 sm:py-6 xl:py-8 flex flex-col items-center justify-center gap-2 sm:gap-6 xl:gap-8">
+
+        <!-- ESCENARIO CENTRAL: SUMA NUMÉRICA (IZQ) + REGLETAS BASE 10 (DER) -->
+        <div class="w-full max-w-6xl bg-white rounded-2xl sm:rounded-[2rem] p-3 sm:p-8 xl:p-12 border-2 border-stone-200/80 shadow-sm flex flex-col lg:flex-row items-center justify-around gap-4 sm:gap-10 xl:gap-14 relative overflow-x-hidden">
+
+            <!-- BLOQUE 1: REPRESENTACIÓN NUMÉRICA -->
+            <div class="flex flex-col items-center w-full lg:w-auto">
+                <div class="bg-stone-50/70 p-3 sm:p-6 xl:p-8 rounded-2xl sm:rounded-3xl border border-stone-200/60 w-full max-w-[280px] sm:max-w-none">
+                    <!-- Fila de Llevada (Decena extra) -->
+                    <div id="carry-row" class="grid grid-cols-3 gap-1.5 sm:gap-3 xl:gap-4 text-center mb-1 h-8 sm:h-12 xl:h-14 items-center">
+                        <div></div>
+                        <div id="slot-carry-tens" data-target="carry-tens" class="drop-zone w-9 h-8 sm:w-14 sm:h-11 xl:w-16 xl:h-12 mx-auto rounded-lg sm:rounded-xl border-2 border-dashed border-rose-200 bg-rose-50/40 flex items-center justify-center text-base sm:text-2xl xl:text-3xl font-bold text-rose-500">
+                        </div>
+                        <div></div>
+                    </div>
+
+                    <!-- Sumando 1 -->
+                    <div class="grid grid-cols-3 gap-1.5 sm:gap-3 xl:gap-4 text-center items-center text-3xl sm:text-6xl xl:text-7xl font-extrabold text-slate-800 my-1">
+                        <div></div>
+                        <div id="num-top-tens" class="w-10 sm:w-16 xl:w-20 mx-auto py-0.5 sm:py-1 rounded-xl transition-all">4</div>
+                        <div id="num-top-units" class="w-10 sm:w-16 xl:w-20 mx-auto py-0.5 sm:py-1 rounded-xl transition-all">7</div>
+                    </div>
+
+                    <!-- Sumando 2 -->
+                    <div class="grid grid-cols-3 gap-1.5 sm:gap-3 xl:gap-4 text-center items-center text-3xl sm:text-6xl xl:text-7xl font-extrabold text-slate-800 my-1">
+                        <div class="text-emerald-500 text-2xl sm:text-5xl xl:text-6xl">+</div>
+                        <div id="num-bot-tens" class="w-10 sm:w-16 xl:w-20 mx-auto py-0.5 sm:py-1">2</div>
+                        <div id="num-bot-units" class="w-10 sm:w-16 xl:w-20 mx-auto py-0.5 sm:py-1">8</div>
+                    </div>
+
+                    <!-- Línea horizontal de suma -->
+                    <div class="w-full h-1 sm:h-1.5 xl:h-2 bg-slate-800 rounded-full my-2 sm:my-3.5"></div>
+
+                    <!-- Resultado -->
+                    <div class="grid grid-cols-3 gap-1.5 sm:gap-3 xl:gap-4 text-center items-center text-3xl sm:text-6xl xl:text-7xl font-extrabold">
+                        <div></div>
+                        <div id="slot-res-tens" data-target="res-tens" class="drop-zone w-10 h-12 sm:w-16 sm:h-18 xl:w-20 xl:h-24 mx-auto rounded-xl sm:rounded-2xl border-2 border-dashed border-slate-300 bg-white flex items-center justify-center text-rose-500">
+                        </div>
+                        <div id="slot-res-units" data-target="res-units" class="drop-zone w-10 h-12 sm:w-16 sm:h-18 xl:w-20 xl:h-24 mx-auto rounded-xl sm:rounded-2xl border-2 border-dashed border-slate-300 bg-white flex items-center justify-center text-sky-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BLOQUE 2: REPRESENTACIÓN MANIPULATIVA CON REGLETAS -->
+            <div id="visual-blocks-panel" class="flex flex-col items-center w-full lg:w-auto transition-all duration-700">
+                <div class="flex items-center gap-3 sm:gap-6 mb-1.5 sm:mb-3">
+                    <span class="text-[11px] xl:text-sm font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1">
+                        <span class="w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-rose-400 inline-block"></span> Decenas
+                    </span>
+                    <span class="text-[11px] xl:text-sm font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1">
+                        <span class="w-2 h-2 sm:w-3 sm:h-3 rounded-sm bg-sky-400 inline-block"></span> Unidades
+                    </span>
+                </div>
+
+                <!-- Tablero de Regletas -->
+                <div class="bg-stone-50/70 p-2 sm:p-6 xl:p-8 rounded-2xl sm:rounded-3xl border border-stone-200/60 flex flex-col items-center w-full max-w-[300px] sm:max-w-none sm:min-w-[340px] xl:min-w-[460px] overflow-hidden">
+                    
+                    <!-- ZONA SUPERIOR (SUMANDO 1 + LLEVADA) -->
+                    <div class="flex items-end justify-center gap-2 sm:gap-6 xl:gap-8 min-h-[54px] sm:min-h-[115px] xl:min-h-[145px] w-full px-1">
+                        <div id="blocks-top-tens" class="flex items-end gap-1 sm:gap-2 xl:gap-2.5 min-h-[48px] sm:min-h-[95px] xl:min-h-[125px] p-0.5 sm:p-1 rounded-xl transition-all flex-wrap justify-center max-w-[165px] sm:max-w-none">
+                        </div>
+
+                        <div class="border-2 border-slate-200/80 bg-white/80 rounded-xl sm:rounded-2xl p-1 sm:p-2.5 xl:p-3 min-w-[40px] sm:min-w-[76px] xl:min-w-[96px] min-h-[52px] sm:min-h-[105px] xl:min-h-[135px] flex items-end justify-center transition-all">
+                            <div id="blocks-top-units" class="grid grid-cols-3 gap-1 sm:gap-1.5 xl:gap-2 items-end">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ZONA MEDIA (SUMANDO 2) -->
+                    <div class="flex items-center justify-center gap-2 sm:gap-6 xl:gap-8 min-h-[52px] sm:min-h-[105px] xl:min-h-[135px] w-full px-1 mt-2 sm:mt-4 relative">
+                        <span class="text-lg sm:text-3xl xl:text-4xl font-extrabold text-emerald-500 mr-0.5">+</span>
+                        
+                        <div id="blocks-bot-tens" class="flex items-end gap-1 sm:gap-2 xl:gap-2.5 min-h-[46px] sm:min-h-[90px] xl:min-h-[120px] p-0.5 sm:p-1 rounded-xl flex-wrap justify-center max-w-[165px] sm:max-w-none">
+                        </div>
+
+                        <div class="border-2 border-slate-200/80 bg-white/80 rounded-xl sm:rounded-2xl p-1 sm:p-2.5 xl:p-3 min-w-[40px] sm:min-w-[76px] xl:min-w-[96px] min-h-[48px] sm:min-h-[96px] xl:min-h-[126px] flex items-end justify-center">
+                            <div id="blocks-bot-units" class="grid grid-cols-3 gap-1 sm:gap-1.5 xl:gap-2 items-end">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Línea horizontal de suma -->
+                    <div class="w-full h-1 sm:h-1.5 xl:h-2 bg-slate-800 rounded-full my-2 sm:my-3.5"></div>
+
+                    <!-- ZONA INFERIOR (RESULTADO) -->
+                    <div class="flex items-end justify-center gap-3 sm:gap-8 xl:gap-10 min-h-[52px] sm:min-h-[105px] xl:min-h-[135px] w-full px-1">
+                        <div id="blocks-res-tens" class="flex items-end gap-1 sm:gap-2 xl:gap-2.5 min-h-[46px] sm:min-h-[90px] xl:min-h-[120px] min-w-[36px] sm:min-w-[70px] xl:min-w-[90px] justify-center flex-wrap">
+                        </div>
+                        <div id="blocks-res-units" class="grid grid-cols-3 gap-1 sm:gap-1.5 xl:gap-2 items-end min-h-[46px] sm:min-h-[90px] xl:min-h-[120px] min-w-[34px] sm:min-w-[66px] xl:min-w-[86px]">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ZONA DE INTERACCIÓN INFERIOR -->
+        <div class="w-full max-w-4xl flex flex-col items-center gap-2 sm:gap-4">
+            
+            <!-- Bandeja de Fichas Arrastrables / Tocables -->
+            <div id="number-tray-container" class="hidden w-full bg-white rounded-2xl sm:rounded-3xl p-2.5 sm:p-5 border-2 border-amber-200/80 shadow-sm flex flex-col items-center gap-2">
+                <span id="tray-label" class="text-[11px] sm:text-xs xl:text-sm font-bold uppercase tracking-wider text-amber-700 text-center">
+                    Arrastra o toca el número correcto:
+                </span>
+                <div id="number-tray" class="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+                </div>
+            </div>
+
+            <!-- Botones de Acción Principales -->
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <button id="btn-primary-action" onclick="handlePrimaryAction()" class="px-5 sm:px-8 xl:px-10 py-2.5 sm:py-4 rounded-xl sm:rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-white font-bold text-xs sm:text-lg xl:text-xl shadow-md shadow-emerald-200 transition-all active:scale-95 flex items-center gap-2">
+                    <span id="btn-primary-text">Agrupar 10 unidades</span>
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 xl:w-6 xl:h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </button>
+
+                <button id="btn-next-problem" onclick="newProblem()" class="hidden px-5 sm:px-8 xl:px-10 py-2.5 sm:py-4 rounded-xl sm:rounded-2xl bg-sky-400 hover:bg-sky-500 text-white font-bold text-xs sm:text-lg xl:text-xl shadow-md shadow-sky-200 transition-all active:scale-95 flex items-center gap-2">
+                    <span>¡Siguiente Suma!</span>
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 xl:w-6 xl:h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Tarjeta de Instrucción Auditiva / Visual -->
+            <div class="w-full bg-white rounded-2xl sm:rounded-3xl px-3 sm:px-6 py-2.5 sm:py-4 border-2 border-sky-100 shadow-sm flex items-center justify-between gap-2.5 sm:gap-4 mt-1">
+                <div class="flex items-center gap-2.5 sm:gap-4">
+                    <button onclick="repeatInstruction()" class="w-9 h-9 sm:w-12 sm:h-12 xl:w-14 xl:h-14 shrink-0 rounded-xl sm:rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-600 flex items-center justify-center transition-transform active:scale-95" title="Escuchar instrucción de nuevo">
+                        <svg class="w-4 h-4 sm:w-6 sm:h-6 xl:w-7 xl:h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                        </svg>
+                    </button>
+                    <p id="instruction-text" class="text-xs sm:text-lg xl:text-xl font-semibold text-slate-700 leading-snug">
+                        Observa las unidades. Al juntarlas pasan de 9, así que podemos formar 1 decena.
+                    </p>
+                </div>
+                <!-- Indicador de progreso de pasos -->
+                <div class="hidden sm:flex items-center gap-2 shrink-0" id="step-dots">
+                    <span class="w-3 h-3 xl:w-3.5 xl:h-3.5 rounded-full bg-sky-400"></span>
+                    <span class="w-3 h-3 xl:w-3.5 xl:h-3.5 rounded-full bg-slate-200"></span>
+                    <span class="w-3 h-3 xl:w-3.5 xl:h-3.5 rounded-full bg-slate-200"></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL PARA EXPORTAR A PDF EN FORMATO A4 -->
+    <div id="pdf-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 border-2 border-emerald-100 shadow-xl flex flex-col gap-5">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">📄</span>
+                    Exportar Fichas A4 (PDF)
+                </h2>
+                <button onclick="closePdfModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed">
+                Se generará un documento PDF en tamaño <strong>A4</strong> con <strong>4 sumas con llevadas aleatorias</strong> por cada página, adaptadas al nivel <strong id="modal-level-badge" class="text-sky-600">Nivel 1</strong>.
+            </p>
+
+            <!-- Selector de cantidad de páginas A4 -->
+            <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200 flex flex-col gap-2">
+                <label for="pdf-pages-input" class="text-sm font-bold text-slate-700">
+                    ¿Cuántas hojas A4 deseas exportar?
+                </label>
+                <div class="flex items-center justify-center gap-4 mt-1">
+                    <button onclick="adjustPdfPages(-1)" class="w-11 h-11 rounded-xl bg-white border border-stone-300 font-bold text-xl text-slate-700 hover:bg-stone-100 active:scale-95">−</button>
+                    <input id="pdf-pages-input" type="number" min="1" max="20" value="1" class="w-20 text-center text-2xl font-extrabold text-slate-800 bg-white border-2 border-emerald-200 rounded-xl py-1.5 focus:outline-none">
+                    <button onclick="adjustPdfPages(1)" class="w-11 h-11 rounded-xl bg-white border border-stone-300 font-bold text-xl text-slate-700 hover:bg-stone-100 active:scale-95">+</button>
+                </div>
+                <span class="text-xs text-center text-slate-400 mt-1" id="pdf-total-exercises">Total: 4 sumas con llevadas</span>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button onclick="closePdfModal()" class="px-4 py-2.5 rounded-xl text-slate-500 font-bold hover:bg-slate-100 transition-colors">
+                    Cancelar
+                </button>
+                <button id="btn-generate-pdf" onclick="generatePDF()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold shadow-md shadow-emerald-200 transition-all flex items-center gap-2">
+                    <span>Descargar PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MENSAJE FLOTANTE DE FEEDBACK -->
+    <div id="toast-message" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-5 py-3 rounded-2xl text-sm font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-500 z-50">
+        Mensaje
+    </div>
+
+    <!-- CONTENEDOR OCULTO PARA RENDERIZADO DE PÁGINAS A4 -->
+    <div id="pdf-render-container"></div>
+
+    <script>
+        /**
+         * ESTADO GLOBAL DE LA APLICACIÓN DE SUMA CON LLEVADAS
+         * Step 0: Juntar unidades y agrupar 10 cubitos -> 1 decena nueva arriba (llevada = 1) y bajar unidades sobrantes.
+         * Step 1: Completar el número de la llevada (1) y las unidades resultantes.
+         * Step 2: Sumar todas las decenas (1 + topTens + botTens) -> Bajar regletas rojas al resultado y completar cifra.
+         */
+        const state = {
+            level: 1, // 1: Guiado total, 2: Visual interactivo, 3: Parcial (sin regletas), 4: Reto sin ayudas
+            step: 0,
+            topTens: 4,
+            topUnits: 7,
+            botTens: 2,
+            botUnits: 8,
+            audioEnabled: true,
+            isAnimating: false,
+            expectedSlot: null,
+            expectedValue: null,
+            isFirstLoad: true,
+            highlightTimer: null
+        };
+
+        let synth = null;
+        function playGentleSound(type) {
+            if (!state.audioEnabled) return;
+            try {
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.08, decay: 0.3, sustain: 0.2, release: 0.8 }
+                    }).toDestination();
+                    synth.volume.value = -10;
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (type === 'pop') {
+                    synth.triggerAttackRelease("C5", "8n");
+                } else if (type === 'transform') {
+                    synth.triggerAttackRelease(["E4", "G4", "B4"], "4n");
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "2n");
+                } else if (type === 'gentle-error') {
+                    synth.triggerAttackRelease("A3", "8n");
+                }
+            } catch (e) {}
+        }
+
+        function speak(text) {
+            const instructionEl = document.getElementById('instruction-text');
+            instructionEl.textContent = text;
+            
+            if (!state.audioEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = 0.92;
+            utterance.pitch = 1.08;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function repeatInstruction() {
+            const text = document.getElementById('instruction-text').textContent;
+            speak(text);
+        }
+
+        function toggleAudio() {
+            state.audioEnabled = !state.audioEnabled;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !state.audioEnabled);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', state.audioEnabled);
+            if (!state.audioEnabled && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            } else {
+                repeatInstruction();
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-message');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2600);
+        }
+
+        function setLevel(lvl) {
+            state.level = lvl;
+            document.querySelectorAll('.lvl-btn').forEach((btn, idx) => {
+                if (idx + 1 === lvl) {
+                    btn.className = "lvl-btn px-2 sm:px-3.5 xl:px-4 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-bold transition-all bg-sky-200 text-sky-900 shadow-sm";
+                } else {
+                    btn.className = "lvl-btn px-2 sm:px-3.5 xl:px-4 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-bold transition-all text-slate-500 hover:text-slate-700";
+                }
+            });
+
+            const levelNames = {
+                1: "Nivel 1 (Apoyo total)",
+                2: "Nivel 2 (Apoyo visual)",
+                3: "Nivel 3 (Apoyo parcial)",
+                4: "Nivel 4 (Autónomo)"
+            };
+            document.getElementById('modal-level-badge').textContent = levelNames[lvl];
+            newProblem();
+        }
+
+        // Genera una suma con llevadas válida (topUnits + botUnits >= 10, resultado < 100)
+        function generateCarryingAddition() {
+            if (state.isFirstLoad) {
+                state.isFirstLoad = false;
+                return { topTens: 4, topUnits: 7, botTens: 2, botUnits: 8 };
+            }
+            const topTens = Math.floor(Math.random() * 5) + 1; // 1 a 5
+            const botTens = Math.floor(Math.random() * (8 - topTens)) + 1; // Asegura topTens + botTens + 1 <= 9
+            const topUnits = Math.floor(Math.random() * 8) + 2; // 2 a 9
+            const minBotUnits = 10 - topUnits;
+            const botUnits = Math.floor(Math.random() * (10 - minBotUnits)) + minBotUnits; // topUnits + botUnits >= 10
+            return { topTens, topUnits, botTens, botUnits };
+        }
+
+        function newProblem() {
+            const prob = generateCarryingAddition();
+            state.topTens = prob.topTens;
+            state.topUnits = prob.topUnits;
+            state.botTens = prob.botTens;
+            state.botUnits = prob.botUnits;
+            state.step = 0;
+            state.isAnimating = false;
+
+            const visualPanel = document.getElementById('visual-blocks-panel');
+            const carryRow = document.getElementById('carry-row');
+            
+            if (state.level === 1 || state.level === 2) {
+                visualPanel.classList.remove('hidden');
+                carryRow.classList.remove('opacity-0');
+            } else if (state.level === 3) {
+                visualPanel.classList.add('hidden');
+                carryRow.classList.remove('opacity-0');
+            } else {
+                visualPanel.classList.add('hidden');
+                carryRow.classList.add('opacity-0');
+            }
+
+            document.getElementById('num-top-tens').textContent = state.topTens;
+            document.getElementById('num-top-units').textContent = state.topUnits;
+            document.getElementById('num-bot-tens').textContent = state.botTens;
+            document.getElementById('num-bot-units').textContent = state.botUnits;
+
+            ['slot-carry-tens', 'slot-res-tens', 'slot-res-units'].forEach(id => {
+                const el = document.getElementById(id);
+                el.innerHTML = '';
+                el.classList.remove('active-target', 'border-sky-400', 'bg-sky-50');
+            });
+
+            document.getElementById('btn-next-problem').classList.add('hidden');
+            document.getElementById('btn-primary-action').classList.remove('hidden');
+            document.getElementById('number-tray-container').classList.add('hidden');
+
+            renderInitialBlocks();
+            updateStepDots();
+            prepareCurrentStep();
+        }
+
+        function renderInitialBlocks() {
+            const topTensBox = document.getElementById('blocks-top-tens');
+            const topUnitsBox = document.getElementById('blocks-top-units');
+            const botTensBox = document.getElementById('blocks-bot-tens');
+            const botUnitsBox = document.getElementById('blocks-bot-units');
+            const resTensBox = document.getElementById('blocks-res-tens');
+            const resUnitsBox = document.getElementById('blocks-res-units');
+
+            topTensBox.innerHTML = '';
+            topUnitsBox.innerHTML = '';
+            botTensBox.innerHTML = '';
+            botUnitsBox.innerHTML = '';
+            resTensBox.innerHTML = '';
+            resUnitsBox.innerHTML = '';
+
+            // Decenas sumando 1
+            for (let i = 0; i < state.topTens; i++) {
+                const rod = document.createElement('div');
+                rod.className = 'ten-rod';
+                rod.id = `top-rod-${i}`;
+                topTensBox.appendChild(rod);
+            }
+
+            // Unidades sumando 1
+            for (let i = 0; i < state.topUnits; i++) {
+                const cube = document.createElement('div');
+                cube.className = 'unit-cube';
+                cube.id = `unit-cube-${i}`;
+                topUnitsBox.appendChild(cube);
+            }
+
+            // Decenas sumando 2
+            for (let i = 0; i < state.botTens; i++) {
+                const rod = document.createElement('div');
+                rod.className = 'ten-rod';
+                rod.id = `bot-rod-${i}`;
+                botTensBox.appendChild(rod);
+            }
+
+            // Unidades sumando 2
+            for (let i = 0; i < state.botUnits; i++) {
+                const cube = document.createElement('div');
+                cube.className = 'unit-cube';
+                cube.id = `unit-cube-${state.topUnits + i}`;
+                botUnitsBox.appendChild(cube);
+            }
+        }
+
+        function updateStepDots() {
+            const dots = document.getElementById('step-dots').children;
+            for (let i = 0; i < dots.length; i++) {
+                if (i < state.step) {
+                    dots[i].className = "w-3 h-3 rounded-full bg-emerald-400 transition-colors";
+                } else if (i === state.step) {
+                    dots[i].className = "w-3.5 h-3.5 rounded-full bg-sky-400 ring-4 ring-sky-100 transition-all";
+                } else {
+                    dots[i].className = "w-3 h-3 rounded-full bg-slate-200 transition-colors";
+                }
+            }
+        }
+
+        function prepareCurrentStep() {
+            const btnAction = document.getElementById('btn-primary-action');
+            const btnText = document.getElementById('btn-primary-text');
+            const trayContainer = document.getElementById('number-tray-container');
+
+            const sumUnits = state.topUnits + state.botUnits;
+            const remUnits = sumUnits - 10;
+
+            // PASO 0: AGRUPAR 10 UNIDADES EN 1 DECENA Y BAJAR SOBRANTES
+            if (state.step === 0) {
+                if (state.highlightTimer) clearTimeout(state.highlightTimer);
+
+                if (state.level === 1 || state.level === 2) {
+                    // Tras 1.8 segundos iluminar en verde los 10 cubitos que formarán una decena
+                    state.highlightTimer = setTimeout(() => {
+                        if (state.step === 0) {
+                            for (let i = 0; i < 10; i++) {
+                                const c = document.getElementById(`unit-cube-${i}`);
+                                if (c) c.classList.add('group-ten');
+                            }
+                        }
+                    }, 1800);
+
+                    btnAction.classList.remove('hidden');
+                    trayContainer.classList.add('hidden');
+                    btnText.textContent = "Agrupar 10 unidades";
+                    speak(`Sumamos las unidades: ${state.topUnits} más ${state.botUnits} son ${sumUnits}. Como llegamos a 10, agrupamos 10 unidades en 1 decena.`);
+                } else {
+                    // Nivel 3 y 4: El niño coloca primero las unidades sobrantes y luego la llevada
+                    btnAction.classList.add('hidden');
+                    setupInteractiveNumberInput('slot-res-units', remUnits, `${state.topUnits} más ${state.botUnits} son ${sumUnits}. ¿Qué número ponemos en las unidades?`);
+                }
+            }
+            // PASO 1: COMPLETAR LOS NÚMEROS DE LA LLEVADA Y LAS UNIDADES RESULTANTES (N2)
+            else if (state.step === 1) {
+                if (state.level === 1) {
+                    document.getElementById('slot-carry-tens').textContent = '1';
+                    document.getElementById('slot-res-units').textContent = remUnits;
+                    state.step = 2;
+                    updateStepDots();
+                    setTimeout(() => prepareCurrentStep(), 1100);
+                } else {
+                    btnAction.classList.add('hidden');
+                    setupInteractiveNumberInput('slot-carry-tens', 1, `Hemos formado 1 decena nueva. Coloca el 1 de la llevada arriba de las decenas.`);
+                }
+            }
+            // PASO 2: SUMAR LAS DECENAS (INCLUIDA LA LLEVADA)
+            else if (state.step === 2) {
+                const totalTens = 1 + state.topTens + state.botTens;
+
+                if (state.level === 1 || state.level === 2) {
+                    btnAction.classList.remove('hidden');
+                    trayContainer.classList.add('hidden');
+                    btnText.textContent = "Juntar las decenas";
+                    speak(`Ahora sumamos las decenas: 1 que llevamos, más ${state.topTens}, más ${state.botTens}.`);
+                } else {
+                    btnAction.classList.add('hidden');
+                    setupInteractiveNumberInput('slot-res-tens', totalTens, `Ahora suma las decenas: 1 que llevabas, más ${state.topTens}, más ${state.botTens}.`);
+                }
+            }
+        }
+
+        function handlePrimaryAction() {
+            if (state.isAnimating) return;
+
+            // ACCIÓN PASO 0 -> 10 UNIDADES VIAJAN A 1 DECENA ARRIBA + UNIDADES SOBRANTES BAJAN AL RESULTADO
+            if (state.step === 0) {
+                state.isAnimating = true;
+                playGentleSound('transform');
+
+                const sumUnits = state.topUnits + state.botUnits;
+                const remUnits = sumUnits - 10;
+                const topTensBox = document.getElementById('blocks-top-tens');
+                const resUnitsBox = document.getElementById('blocks-res-units');
+
+                // Crear regleta destino invisible en las decenas superiores
+                const targetRod = document.createElement('div');
+                targetRod.className = 'ten-rod from-units';
+                targetRod.style.opacity = '0';
+                topTensBox.appendChild(targetRod);
+
+                // Preparar flotantes para los 10 cubitos que se convierten en 1 decena
+                const groupTenItems = [];
+                for (let i = 0; i < 10; i++) {
+                    const cube = document.getElementById(`unit-cube-${i}`);
+                    if (cube) {
+                        cube.classList.add('group-ten');
+                        groupTenItems.push({ cube, startRect: cube.getBoundingClientRect() });
+                    }
+                }
+
+                // Preparar flotantes para los cubitos sobrantes que bajan al resultado
+                const survivorItems = [];
+                for (let i = 10; i < sumUnits; i++) {
+                    const cube = document.getElementById(`unit-cube-${i}`);
+                    if (cube) {
+                        const targetCube = document.createElement('div');
+                        targetCube.className = 'unit-cube';
+                        targetCube.style.opacity = '0';
+                        resUnitsBox.appendChild(targetCube);
+                        survivorItems.push({ cube, targetCube, startRect: cube.getBoundingClientRect() });
+                    }
+                }
+
+                requestAnimationFrame(() => {
+                    const rodEndRect = targetRod.getBoundingClientRect();
+
+                    // Viaje lento de los 10 cubitos hacia la columna de las decenas
+                    groupTenItems.forEach((item, idx) => {
+                        const floater = item.cube.cloneNode(true);
+                        floater.removeAttribute('id');
+                        floater.style.position = 'fixed';
+                        floater.style.left = `${item.startRect.left}px`;
+                        floater.style.top = `${item.startRect.top}px`;
+                        floater.style.width = `${item.startRect.width}px`;
+                        floater.style.height = `${item.startRect.height}px`;
+                        floater.style.margin = '0';
+                        floater.style.zIndex = '40';
+                        floater.style.pointerEvents = 'none';
+                        floater.style.transition = 'transform 1.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease 1.3s';
+                        document.body.appendChild(floater);
+
+                        item.cube.style.transition = 'opacity 0.4s ease';
+                        item.cube.style.opacity = '0';
+
+                        const dx = (rodEndRect.left + rodEndRect.width / 2) - (item.startRect.left + item.startRect.width / 2);
+                        const dy = (rodEndRect.top + (idx / 10) * rodEndRect.height) - item.startRect.top;
+
+                        setTimeout(() => {
+                            floater.style.transform = `translate(${dx}px, ${dy}px) scale(0.9)`;
+                            floater.style.opacity = '0';
+                        }, 60 + idx * 50);
+
+                        setTimeout(() => floater.remove(), 2100 + idx * 50);
+                    });
+
+                    // Aparece suavemente la nueva decena roja arriba
+                    setTimeout(() => {
+                        targetRod.style.opacity = '1';
+                    }, 1500);
+
+                    // Viaje lento de las unidades sobrantes hacia el resultado
+                    survivorItems.forEach((item, idx) => {
+                        const endRect = item.targetCube.getBoundingClientRect();
+                        const floater = item.cube.cloneNode(true);
+                        floater.removeAttribute('id');
+                        floater.style.position = 'fixed';
+                        floater.style.left = `${item.startRect.left}px`;
+                        floater.style.top = `${item.startRect.top}px`;
+                        floater.style.width = `${item.startRect.width}px`;
+                        floater.style.height = `${item.startRect.height}px`;
+                        floater.style.margin = '0';
+                        floater.style.zIndex = '40';
+                        floater.style.pointerEvents = 'none';
+                        floater.style.transition = 'transform 1.8s cubic-bezier(0.22, 1, 0.36, 1)';
+                        document.body.appendChild(floater);
+
+                        item.cube.style.transition = 'opacity 0.4s ease';
+                        item.cube.style.opacity = '0';
+
+                        const dx = endRect.left - item.startRect.left;
+                        const dy = endRect.top - item.startRect.top;
+
+                        setTimeout(() => {
+                            floater.style.transform = `translate(${dx}px, ${dy}px)`;
+                        }, 400 + idx * 90);
+
+                        setTimeout(() => {
+                            item.targetCube.style.opacity = '1';
+                            floater.remove();
+                        }, 2250 + idx * 90);
+                    });
+                });
+
+                const totalTime = 2450 + Math.max(10 * 50, survivorItems.length * 90);
+                setTimeout(() => {
+                    state.isAnimating = false;
+                    state.step = 1;
+                    updateStepDots();
+                    prepareCurrentStep();
+                }, totalTime);
+            }
+
+            // ACCIÓN PASO 2 -> TODAS LAS DECENAS BAJAN SUAVEMENTE AL RESULTADO
+            else if (state.step === 2) {
+                state.isAnimating = true;
+                playGentleSound('pop');
+
+                const totalTens = 1 + state.topTens + state.botTens;
+                const topRods = Array.from(document.getElementById('blocks-top-tens').children);
+                const botRods = Array.from(document.getElementById('blocks-bot-tens').children);
+                const allRods = [...topRods, ...botRods];
+                const resTensBox = document.getElementById('blocks-res-tens');
+
+                const movingRods = allRods.map(rod => {
+                    const startRect = rod.getBoundingClientRect();
+                    const targetRod = document.createElement('div');
+                    targetRod.className = rod.className;
+                    targetRod.style.opacity = '0';
+                    resTensBox.appendChild(targetRod);
+                    return { rod, targetRod, startRect };
+                });
+
+                requestAnimationFrame(() => {
+                    movingRods.forEach((item, idx) => {
+                        const endRect = item.targetRod.getBoundingClientRect();
+                        const floater = item.rod.cloneNode(true);
+                        floater.removeAttribute('id');
+                        floater.style.position = 'fixed';
+                        floater.style.left = `${item.startRect.left}px`;
+                        floater.style.top = `${item.startRect.top}px`;
+                        floater.style.width = `${item.startRect.width}px`;
+                        floater.style.height = `${item.startRect.height}px`;
+                        floater.style.margin = '0';
+                        floater.style.zIndex = '40';
+                        floater.style.pointerEvents = 'none';
+                        floater.style.transition = 'transform 1.9s cubic-bezier(0.22, 1, 0.36, 1)';
+                        document.body.appendChild(floater);
+
+                        item.rod.style.transition = 'opacity 0.5s ease';
+                        item.rod.style.opacity = '0';
+
+                        const dx = endRect.left - item.startRect.left;
+                        const dy = endRect.top - item.startRect.top;
+
+                        setTimeout(() => {
+                            floater.style.transform = `translate(${dx}px, ${dy}px)`;
+                        }, 60 + idx * 100);
+
+                        setTimeout(() => {
+                            item.targetRod.style.opacity = '1';
+                            floater.remove();
+                        }, 2000 + idx * 100);
+                    });
+                });
+
+                const totalTravelTime = 2150 + movingRods.length * 100;
+                setTimeout(() => {
+                    state.isAnimating = false;
+                    if (state.level === 1) {
+                        document.getElementById('slot-res-tens').textContent = totalTens;
+                        finishProblem();
+                    } else {
+                        document.getElementById('btn-primary-action').classList.add('hidden');
+                        setupInteractiveNumberInput('slot-res-tens', totalTens, `Cuenta cuántas decenas rojas hay en total abajo. ¿Cuántas son?`);
+                    }
+                }, totalTravelTime);
+            }
+        }
+
+        function setupInteractiveNumberInput(slotId, correctValue, promptText) {
+            state.expectedSlot = slotId;
+            state.expectedValue = correctValue;
+
+            document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('active-target'));
+            const targetEl = document.getElementById(slotId);
+            targetEl.classList.add('active-target');
+
+            const options = new Set([correctValue]);
+            while (options.size < 5) {
+                const offset = Math.floor(Math.random() * 7) - 3;
+                const candidate = correctValue + offset;
+                if (candidate >= 0 && candidate <= 15 && candidate !== correctValue) {
+                    options.add(candidate);
+                }
+            }
+            const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+
+            const tray = document.getElementById('number-tray');
+            tray.innerHTML = '';
+
+            shuffled.forEach(num => {
+                const tile = document.createElement('div');
+                tile.className = "draggable-tile w-11 h-11 sm:w-16 sm:h-16 xl:w-20 xl:h-20 rounded-xl sm:rounded-2xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-slate-800 font-extrabold text-xl sm:text-3xl xl:text-4xl flex items-center justify-center shadow-sm";
+                tile.textContent = num;
+                tile.draggable = true;
+
+                tile.addEventListener('click', () => validateNumberChoice(num));
+                tile.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', num.toString());
+                });
+
+                enableTouchDrag(tile, num);
+                tray.appendChild(tile);
+            });
+
+            document.getElementById('number-tray-container').classList.remove('hidden');
+            speak(promptText);
+        }
+
+        function enableTouchDrag(tile, num) {
+            let clone = null;
+            tile.addEventListener('touchstart', (e) => {
+                const touch = e.touches[0];
+                clone = tile.cloneNode(true);
+                clone.style.position = 'fixed';
+                clone.style.zIndex = '100';
+                clone.style.pointerEvents = 'none';
+                clone.style.opacity = '0.9';
+                clone.style.transform = 'scale(1.15)';
+                clone.style.left = `${touch.clientX - 30}px`;
+                clone.style.top = `${touch.clientY - 30}px`;
+                document.body.appendChild(clone);
+            }, { passive: true });
+
+            tile.addEventListener('touchmove', (e) => {
+                if (!clone) return;
+                const touch = e.touches[0];
+                clone.style.left = `${touch.clientX - 30}px`;
+                clone.style.top = `${touch.clientY - 30}px`;
+
+                const targetEl = document.getElementById(state.expectedSlot);
+                if (targetEl) {
+                    const rect = targetEl.getBoundingClientRect();
+                    if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+                        touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+                        targetEl.classList.add('drag-over');
+                    } else {
+                        targetEl.classList.remove('drag-over');
+                    }
+                }
+            }, { passive: true });
+
+            tile.addEventListener('touchend', (e) => {
+                if (clone) {
+                    clone.remove();
+                    clone = null;
+                }
+                const touch = e.changedTouches[0];
+                const targetEl = document.getElementById(state.expectedSlot);
+                if (targetEl) {
+                    targetEl.classList.remove('drag-over');
+                    const rect = targetEl.getBoundingClientRect();
+                    if (touch.clientX >= rect.left - 25 && touch.clientX <= rect.right + 25 &&
+                        touch.clientY >= rect.top - 25 && touch.clientY <= rect.bottom + 25) {
+                        validateNumberChoice(num);
+                    }
+                }
+            });
+        }
+
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (zone.id === state.expectedSlot) zone.classList.add('drag-over');
+            });
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                if (zone.id !== state.expectedSlot) return;
+                const val = parseInt(e.dataTransfer.getData('text/plain'), 10);
+                validateNumberChoice(val);
+            });
+        });
+
+        function validateNumberChoice(chosenValue) {
+            if (chosenValue !== state.expectedValue) {
+                playGentleSound('gentle-error');
+                showToast("¡Casi! Inténtalo de nuevo");
+                return;
+            }
+
+            playGentleSound('pop');
+            const targetEl = document.getElementById(state.expectedSlot);
+            targetEl.textContent = chosenValue;
+            targetEl.classList.remove('active-target');
+
+            const sumUnits = state.topUnits + state.botUnits;
+            const remUnits = sumUnits - 10;
+
+            if (state.level === 2) {
+                if (state.expectedSlot === 'slot-carry-tens') {
+                    setupInteractiveNumberInput('slot-res-units', remUnits, `¡Muy bien! Ahora cuenta las unidades azules que quedaron abajo. ¿Cuántas son?`);
+                } else if (state.expectedSlot === 'slot-res-units') {
+                    document.getElementById('number-tray-container').classList.add('hidden');
+                    state.step = 2;
+                    updateStepDots();
+                    prepareCurrentStep();
+                } else if (state.expectedSlot === 'slot-res-tens') {
+                    document.getElementById('number-tray-container').classList.add('hidden');
+                    finishProblem();
+                }
+            } else {
+                // Nivel 3 y Nivel 4
+                if (state.expectedSlot === 'slot-res-units') {
+                    if (state.level === 3) {
+                        setupInteractiveNumberInput('slot-carry-tens', 1, `¡Eso es! Como ${sumUnits} tiene 1 decena, coloca el 1 arriba de las decenas.`);
+                    } else {
+                        // Nivel 4 pasa directo a sumar las decenas mentalmente
+                        state.step = 2;
+                        updateStepDots();
+                        prepareCurrentStep();
+                    }
+                } else if (state.expectedSlot === 'slot-carry-tens') {
+                    document.getElementById('number-tray-container').classList.add('hidden');
+                    state.step = 2;
+                    updateStepDots();
+                    prepareCurrentStep();
+                } else if (state.expectedSlot === 'slot-res-tens') {
+                    document.getElementById('number-tray-container').classList.add('hidden');
+                    finishProblem();
+                }
+            }
+        }
+
+        function finishProblem() {
+            state.step = 3;
+            updateStepDots();
+            playGentleSound('success');
+
+            const sum1 = state.topTens * 10 + state.topUnits;
+            const sum2 = state.botTens * 10 + state.botUnits;
+            const result = sum1 + sum2;
+
+            document.getElementById('btn-primary-action').classList.add('hidden');
+            document.getElementById('btn-next-problem').classList.remove('hidden');
+
+            speak(`¡Fantástico! ${sum1} más ${sum2} es igual a ${result}.`);
+        }
+
+        /* =========================================================================
+           MÓDULO DE EXPORTACIÓN A PDF EN FORMATO A4 (4 SUMAS POR PÁGINA)
+           ========================================================================= */
+        function openPdfModal() {
+            document.getElementById('pdf-modal').classList.remove('hidden');
+        }
+
+        function closePdfModal() {
+            document.getElementById('pdf-modal').classList.add('hidden');
+        }
+
+        function adjustPdfPages(delta) {
+            const input = document.getElementById('pdf-pages-input');
+            let val = parseInt(input.value, 10) || 1;
+            val = Math.min(20, Math.max(1, val + delta));
+            input.value = val;
+            document.getElementById('pdf-total-exercises').textContent = `Total: ${val * 4} sumas con llevadas`;
+        }
+
+        document.getElementById('pdf-pages-input').addEventListener('input', (e) => {
+            let val = parseInt(e.target.value, 10) || 1;
+            if (val > 20) val = 20;
+            if (val < 1) val = 1;
+            document.getElementById('pdf-total-exercises').textContent = `Total: ${val * 4} sumas con llevadas`;
+        });
+
+        function createRandomAdditionForPdf() {
+            const topTens = Math.floor(Math.random() * 5) + 1;
+            const botTens = Math.floor(Math.random() * (8 - topTens)) + 1;
+            const topUnits = Math.floor(Math.random() * 8) + 2;
+            const minBotUnits = 10 - topUnits;
+            const botUnits = Math.floor(Math.random() * (10 - minBotUnits)) + minBotUnits;
+            return { topTens, topUnits, botTens, botUnits };
+        }
+
+        function renderPdfCardHTML(prob, index, level) {
+            let visualBlocksHTML = '';
+            if (level === 1 || level === 2) {
+                let topRods = '';
+                for (let i = 0; i < prob.topTens; i++) {
+                    topRods += `<div style="width:10px; height:42px; background:#FF9E9E; border:1px solid #F06565; border-radius:4px;"></div>`;
+                }
+                let topCubes = '';
+                for (let i = 0; i < prob.topUnits; i++) {
+                    topCubes += `<div style="width:10px; height:10px; background:#93C5FD; border:1px solid #3B82F6; border-radius:2px;"></div>`;
+                }
+                let botRods = '';
+                for (let i = 0; i < prob.botTens; i++) {
+                    botRods += `<div style="width:10px; height:42px; background:#FF9E9E; border:1px solid #F06565; border-radius:4px;"></div>`;
+                }
+                let botCubes = '';
+                for (let i = 0; i < prob.botUnits; i++) {
+                    botCubes += `<div style="width:10px; height:10px; background:#93C5FD; border:1px solid #3B82F6; border-radius:2px;"></div>`;
+                }
+
+                visualBlocksHTML = `
+                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; border-left:1px dashed #CBD5E1; padding-left:14px;">
+                        <div style="display:flex; align-items:flex-end; gap:10px; min-height:48px;">
+                            <div style="display:flex; gap:3px;">${topRods}</div>
+                            <div style="display:grid; grid-template-columns:repeat(3, 10px); gap:3px; border:1px solid #E2E8F0; padding:4px; border-radius:6px;">${topCubes}</div>
+                        </div>
+                        <div style="display:flex; align-items:flex-end; gap:10px; min-height:48px; margin-top:8px;">
+                            <span style="font-weight:bold; color:#10B981; font-size:18px;">+</span>
+                            <div style="display:flex; gap:3px;">${botRods}</div>
+                            <div style="display:grid; grid-template-columns:repeat(3, 10px); gap:3px; border:1px solid #E2E8F0; padding:4px; border-radius:6px;">${botCubes}</div>
+                        </div>
+                        <div style="width:100%; height:2px; background:#334155; margin:8px 0;"></div>
+                        <div style="height:44px; width:100%; border:1px dashed #CBD5E1; border-radius:8px; background:#F8FAFC;"></div>
+                    </div>
+                `;
+            }
+
+            const carryBoxesHTML = (level <= 3) ? `
+                <div style="display:flex; justify-content:flex-start; padding-left:24px; margin-bottom:4px;">
+                    <div style="width:32px; height:26px; border:1.5px dashed #FDA4AF; border-radius:6px; background:#FFF1F2;"></div>
+                </div>
+            ` : `<div style="height:24px;"></div>`;
+
+            return `
+                <div style="border:2px solid #E2E8F0; border-radius:18px; padding:16px; background:#FFFFFF; display:flex; flex-direction:column; justify-content:space-between; height:105mm;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #F1F5F9; padding-bottom:6px;">
+                        <span style="font-size:12px; font-weight:700; color:#64748B;">Ejercicio ${index}</span>
+                        <span style="font-size:11px; font-weight:600; color:#94A3B8;">Nivel ${level}</span>
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-around; flex:1; padding-top:8px;">
+                        <div style="display:flex; flex-direction:column; align-items:flex-end; font-family:'Fredoka', sans-serif;">
+                            ${carryBoxesHTML}
+                            <div style="display:flex; gap:12px; font-size:38px; font-weight:800; color:#1E293B; line-height:1.1;">
+                                <span style="width:34px; text-align:center;">${prob.topTens}</span>
+                                <span style="width:34px; text-align:center;">${prob.topUnits}</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:12px; font-size:38px; font-weight:800; color:#1E293B; line-height:1.1; margin-top:4px;">
+                                <span style="color:#10B981; font-size:30px;">+</span>
+                                <span style="width:34px; text-align:center;">${prob.botTens}</span>
+                                <span style="width:34px; text-align:center;">${prob.botUnits}</span>
+                            </div>
+                            <div style="width:110px; height:3px; background:#1E293B; border-radius:2px; margin:8px 0;"></div>
+                            <div style="display:flex; gap:10px;">
+                                <div style="width:36px; height:42px; border:2px dashed #CBD5E1; border-radius:8px;"></div>
+                                <div style="width:36px; height:42px; border:2px dashed #CBD5E1; border-radius:8px;"></div>
+                            </div>
+                        </div>
+
+                        ${visualBlocksHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function generatePDF() {
+            const numPages = Math.min(20, Math.max(1, parseInt(document.getElementById('pdf-pages-input').value, 10) || 1));
+            const btn = document.getElementById('btn-generate-pdf');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<span>Generando...</span>`;
+            btn.disabled = true;
+
+            const container = document.getElementById('pdf-render-container');
+            container.innerHTML = '';
+
+            for (let p = 0; p < numPages; p++) {
+                const pageDiv = document.createElement('div');
+                pageDiv.style.width = '210mm';
+                pageDiv.style.height = '296mm';
+                pageDiv.style.padding = '12mm';
+                pageDiv.style.boxSizing = 'border-box';
+                pageDiv.style.background = '#FFFFFF';
+                pageDiv.style.display = 'flex';
+                pageDiv.style.flexDirection = 'column';
+                pageDiv.style.justifyContent = 'space-between';
+                if (p < numPages - 1) {
+                    pageDiv.style.pageBreakAfter = 'always';
+                }
+
+                const headerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #E2E8F0; padding-bottom:8px; margin-bottom:10px; font-family:'Fredoka', sans-serif;">
+                        <div>
+                            <h1 style="font-size:20px; font-weight:800; color:#334155; margin:0;">Sumar Agrupando — Nivel ${state.level}</h1>
+                            <p style="font-size:12px; color:#64748B; margin:2px 0 0 0;">Nombre: _______________________________________ &nbsp;&nbsp; Fecha: ____ / ____ / ______</p>
+                        </div>
+                        <div style="background:#ECFDF5; border:1px solid #A7F3D0; color:#047857; padding:4px 12px; border-radius:12px; font-size:12px; font-weight:700;">
+                            Hoja ${p + 1} de ${numPages}
+                        </div>
+                    </div>
+                `;
+
+                let gridHTML = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:12mm; flex:1; align-content:center;">`;
+                for (let i = 1; i <= 4; i++) {
+                    const prob = createRandomAdditionForPdf();
+                    gridHTML += renderPdfCardHTML(prob, p * 4 + i, state.level);
+                }
+                gridHTML += `</div>`;
+
+                const footerHTML = `
+                    <div style="text-align:center; font-size:10px; color:#94A3B8; margin-top:8px; font-family:'Nunito', sans-serif;">
+                        Practica la suma con llevadas agrupando 10 unidades en 1 decena.
+                    </div>
+                `;
+
+                pageDiv.innerHTML = headerHTML + gridHTML + footerHTML;
+                container.appendChild(pageDiv);
+            }
+
+            const opt = {
+                margin: 0,
+                filename: `Sumas_Con_Llevadas_N${state.level}_${numPages}p.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            try {
+                await html2pdf().set(opt).from(container).save();
+                showToast("¡PDF descargado correctamente!");
+                closePdfModal();
+            } catch (err) {
+                showToast("Error al generar el PDF");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                container.innerHTML = '';
+            }
+        }
+
+        window.onload = function () {
+            newProblem();
+        };
+    </script>
+</body>
+</html>

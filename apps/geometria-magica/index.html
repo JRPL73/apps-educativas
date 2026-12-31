@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometría Mágica - Explorador de Perímetro y Área</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Inter for friendly typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-playful { font-family: 'Fredoka', cursive, sans-serif; }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-sky-50 text-slate-800 h-screen flex flex-col overflow-hidden select-none">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-sky-100 px-4 py-3 flex items-center justify-between shadow-sm z-30">
+        <div class="flex items-center space-x-3">
+            <button onclick="toggleLeftSidebar()" title="Ocultar/Mostrar Menú Izquierdo" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 transition md:hidden">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-md text-xl">
+                📐
+            </div>
+            <div>
+                <h1 class="font-playful text-xl font-bold text-sky-700 tracking-wide">Geometría Mágica</h1>
+                <p class="text-xs text-slate-500 hidden sm:block">Aprende área y perímetro jugando</p>
+            </div>
+        </div>
+
+        <!-- Top Right Actions -->
+        <div class="flex items-center space-x-2">
+            <button onclick="toggleLeftSidebar()" title="Alternar panel izquierdo" class="hidden md:flex p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 transition items-center space-x-1 text-xs font-bold">
+                <i class="fa-solid fa-sidebar text-base"></i>
+                <span id="left-toggle-text">Ocultar Menú</span>
+            </button>
+            <button onclick="toggleRightSidebar()" title="Alternar panel derecho" class="flex p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 transition items-center space-x-1 text-xs font-bold">
+                <span id="right-toggle-text" class="hidden sm:inline">Ocultar Medidas</span>
+                <i class="fa-solid fa-sidebar-flip text-base"></i>
+            </button>
+            <button onclick="toggleAccessibility()" title="Accesibilidad / Alto Contraste" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 transition">
+                <i class="fa-solid fa-universal-access text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Application Container -->
+    <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+
+        <!-- Left Sidebar: Tools & Modes -->
+        <aside id="left-sidebar" class="w-full md:w-72 bg-white border-r border-sky-100 flex flex-col z-20 shadow-sm transition-all duration-300">
+            <!-- Mode Tabs (Explore & Challenges only) -->
+            <div class="grid grid-cols-2 p-2 bg-sky-50/50 border-b border-sky-100 gap-1">
+                <button onclick="switchMode('explore')" id="mode-explore-btn" class="py-2 px-1 rounded-xl text-xs font-bold text-center bg-white text-sky-700 shadow-sm transition">
+                    <i class="fa-solid fa-compass block text-sm mb-0.5"></i> Explorar
+                </button>
+                <button onclick="switchMode('challenges')" id="mode-challenges-btn" class="py-2 px-1 rounded-xl text-xs font-bold text-center text-slate-600 hover:bg-white/60 transition">
+                    <i class="fa-solid fa-trophy block text-sm mb-0.5"></i> Retos
+                </button>
+            </div>
+
+            <!-- Scrollable Tool Area -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-5">
+                
+                <!-- Shapes Section -->
+                <div id="shapes-section">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 font-playful">Figuras Geométricas</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="createShape('rectangle')" class="flex items-center space-x-2 p-2.5 rounded-2xl border-2 border-sky-100 hover:border-sky-400 bg-sky-50/50 hover:bg-sky-50 transition text-left group">
+                            <span class="w-8 h-8 rounded-xl bg-sky-200 text-sky-800 flex items-center justify-center font-bold group-hover:scale-105 transition">▭</span>
+                            <div>
+                                <div class="text-xs font-bold text-slate-700">Rectángulo</div>
+                                <div class="text-[10px] text-slate-400">Lados rectos</div>
+                            </div>
+                        </button>
+                        <button onclick="createShape('square')" class="flex items-center space-x-2 p-2.5 rounded-2xl border-2 border-emerald-100 hover:border-emerald-400 bg-emerald-50/50 hover:bg-emerald-50 transition text-left group">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-200 text-emerald-800 flex items-center justify-center font-bold group-hover:scale-105 transition">⬜</span>
+                            <div>
+                                <div class="text-xs font-bold text-slate-700">Cuadrado</div>
+                                <div class="text-[10px] text-slate-400">Lados iguales</div>
+                            </div>
+                        </button>
+                        <button onclick="createShape('triangle')" class="flex items-center space-x-2 p-2.5 rounded-2xl border-2 border-amber-100 hover:border-amber-400 bg-amber-50/50 hover:bg-amber-50 transition text-left group">
+                            <span class="w-8 h-8 rounded-xl bg-amber-200 text-amber-800 flex items-center justify-center font-bold group-hover:scale-105 transition">△</span>
+                            <div>
+                                <div class="text-xs font-bold text-slate-700">Triángulo</div>
+                                <div class="text-[10px] text-slate-400">3 vértices</div>
+                            </div>
+                        </button>
+                        <button onclick="openPolygonModal()" class="flex items-center space-x-2 p-2.5 rounded-2xl border-2 border-purple-100 hover:border-purple-400 bg-purple-50/50 hover:bg-purple-50 transition text-left group">
+                            <span class="w-8 h-8 rounded-xl bg-purple-200 text-purple-800 flex items-center justify-center font-bold group-hover:scale-105 transition">⬠</span>
+                            <div>
+                                <div class="text-xs font-bold text-slate-700">Polígono</div>
+                                <div class="text-[10px] text-slate-400">3 a 12 lados</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Shapes List on Board -->
+                <div id="board-shapes-section" class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 font-playful">Figuras en el Tablero</h3>
+                        <span id="shapes-count-badge" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">1</span>
+                    </div>
+                    <div id="shapes-list-container" class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Canvas Options / Toggles -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 font-playful">Opciones de Visualización</h3>
+                    
+                    <div class="space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-xs font-medium text-slate-700">Cuadrícula de Unidad</span>
+                            <input type="checkbox" id="toggle-grid" checked onchange="render()" class="w-4 h-4 text-sky-600 rounded focus:ring-sky-500">
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-xs font-medium text-slate-700">Cuadrícula Ancha (Negra y Gruesa)</span>
+                            <input type="checkbox" id="toggle-thick-grid" onchange="render()" class="w-4 h-4 text-slate-800 rounded focus:ring-slate-500">
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-xs font-medium text-slate-700">Relleno de Cuadrados (Área)</span>
+                            <input type="checkbox" id="toggle-fill" checked onchange="render()" class="w-4 h-4 text-sky-600 rounded focus:ring-sky-500">
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-xs font-medium text-slate-700">Mostrar Medidas de Lados</span>
+                            <input type="checkbox" id="toggle-dimensions" checked onchange="render()" class="w-4 h-4 text-sky-600 rounded focus:ring-sky-500">
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-xs font-medium text-slate-700">Área en el Interior</span>
+                            <input type="checkbox" id="toggle-area-label" checked onchange="render()" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-xs font-medium text-slate-700">Perímetro en el Borde</span>
+                            <input type="checkbox" id="toggle-perimeter-label" checked onchange="render()" class="w-4 h-4 text-sky-600 rounded focus:ring-sky-500">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Color & Style -->
+                <div id="color-section" class="space-y-2">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 font-playful">Color de Figura</h3>
+                    <div class="flex space-x-2">
+                        <button onclick="setFigureColor('#38bdf8', '#bae6fd')" class="w-8 h-8 rounded-full bg-sky-400 border-2 border-white shadow-sm hover:scale-110 transition"></button>
+                        <button onclick="setFigureColor('#4ade80', '#bbf7d0')" class="w-8 h-8 rounded-full bg-emerald-400 border-2 border-white shadow-sm hover:scale-110 transition"></button>
+                        <button onclick="setFigureColor('#fbbf24', '#fef08a')" class="w-8 h-8 rounded-full bg-amber-400 border-2 border-white shadow-sm hover:scale-110 transition"></button>
+                        <button onclick="setFigureColor('#f472b6', '#fbcfe8')" class="w-8 h-8 rounded-full bg-pink-400 border-2 border-white shadow-sm hover:scale-110 transition"></button>
+                        <button onclick="setFigureColor('#c084fc', '#e9d5ff')" class="w-8 h-8 rounded-full bg-purple-400 border-2 border-white shadow-sm hover:scale-110 transition"></button>
+                    </div>
+                </div>
+
+                <!-- History Actions -->
+                <div class="pt-2 flex space-x-2">
+                    <button onclick="undo()" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center space-x-1">
+                        <i class="fa-solid fa-rotate-left"></i> <span>Deshacer</span>
+                    </button>
+                    <button onclick="deleteSelectedShape()" title="Borrar figura seleccionada" class="py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold transition flex items-center justify-center space-x-1">
+                        <i class="fa-solid fa-eraser"></i> <span>Borrar</span>
+                    </button>
+                    <button onclick="resetCanvas()" title="Limpiar tablero" class="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition flex items-center justify-center">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- Center: Interactive Canvas Area -->
+        <main class="flex-1 flex flex-col bg-white relative overflow-hidden">
+            
+            <!-- Dynamic Prompt Banner (Challenges / Exploration) -->
+            <div id="prompt-banner" class="bg-amber-100 border-b border-amber-200 px-4 py-2.5 flex items-center justify-between text-amber-900 text-xs md:text-sm font-medium z-10 transition-all">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xl">💡</span>
+                    <span id="prompt-text">Modo Exploración: ¡Arrastra los vértices o lados de la figura y observa las fórmulas en tiempo real!</span>
+                </div>
+            </div>
+
+            <!-- Challenge Quiz Overlay (Visible in Challenges Mode) -->
+            <div id="challenge-quiz-container" class="hidden absolute top-14 left-4 right-4 bg-white/95 backdrop-blur border-2 border-amber-300 rounded-3xl p-5 shadow-xl z-20 max-w-2xl mx-auto">
+                <div class="flex items-center justify-between mb-3 border-b border-amber-100 pb-2">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-2xl">🎯</span>
+                        <h3 class="font-playful text-base font-bold text-amber-900" id="quiz-title">Reto de Geometría</h3>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <select id="challenge-level-select" onchange="changeChallengeLevel(this.value)" class="bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1 text-xs font-semibold text-amber-800 focus:outline-none">
+                            <option value="all">🌟 Todos los Niveles</option>
+                            <option value="square">⬜ Cuadrado</option>
+                            <option value="rectangle">▭ Rectángulo</option>
+                            <option value="triangle">△ Triángulo</option>
+                        </select>
+                        <button onclick="nextQuizQuestion()" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-2.5 py-1 rounded-xl transition">
+                            Siguiente ➡️
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2 mb-4">
+                    <button onclick="speakCurrentQuestion()" title="Escuchar pregunta" class="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white transition shadow-sm flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-volume-high text-sm"></i>
+                    </button>
+                    <p id="quiz-question-text" class="text-sm font-semibold text-slate-700 flex-1">Crea un cuadrado de lado 4. ¿Cuál es su área?</p>
+                </div>
+                <div id="quiz-options-container" class="grid grid-cols-2 gap-2.5 mb-3">
+                    <!-- Populated dynamically -->
+                </div>
+                <div id="quiz-feedback" class="text-xs font-bold text-center py-1.5 rounded-xl hidden"></div>
+            </div>
+
+            <!-- Canvas Container -->
+            <div id="canvas-container" class="flex-1 relative cursor-crosshair overflow-hidden bg-white">
+                <!-- SVG Interactive Workspace -->
+                <svg id="geo-svg" class="w-full h-full block">
+                    <!-- Grid Lines generated via JS -->
+                    <g id="grid-layer"></g>
+                    <!-- Unit Squares Fill Layer -->
+                    <g id="fill-layer"></g>
+                    <!-- Shape Polygon -->
+                    <g id="shape-layer"></g>
+                    <!-- Formulas & Decomposition Overlay -->
+                    <g id="formulas-layer"></g>
+                    <!-- Dimension Labels & Handles -->
+                    <g id="handles-layer"></g>
+                </svg>
+
+                <!-- Floating Helper Mascot / Quick Hint -->
+                <div class="absolute bottom-4 left-4 bg-white/90 backdrop-blur border border-sky-200 px-4 py-2 rounded-2xl shadow-lg flex items-center space-x-3 pointer-events-none">
+                    <span class="text-2xl animate-bounce">🦊</span>
+                    <div class="text-xs">
+                        <div class="font-bold text-sky-700 font-playful">¡Consejo de Zubi!</div>
+                        <div id="mascot-tip" class="text-slate-600">El perímetro es el borde y el área lo de dentro.</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar: Real-Time Measurements & Data Log -->
+        <aside id="right-sidebar" class="w-full md:w-80 bg-white border-l border-sky-100 flex flex-col z-20 shadow-sm transition-all duration-300">
+            
+            <!-- Measurements Header -->
+            <div class="p-4 bg-sky-50/70 border-b border-sky-100">
+                <h3 class="font-playful text-sm font-bold text-sky-800 uppercase tracking-wide mb-3 flex items-center justify-between">
+                    <span>Medidas en Tiempo Real</span>
+                    <span class="text-xs bg-sky-200 text-sky-800 px-2 py-0.5 rounded-full font-inter font-semibold" id="unit-label">unidades</span>
+                </h3>
+
+                <!-- Metric Cards -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white p-3 rounded-2xl border border-sky-100 shadow-sm">
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase">Perímetro (Borde)</div>
+                        <div class="text-xl font-bold text-sky-600 font-playful mt-1">
+                            <span id="val-perimeter">20</span> <span class="text-xs font-normal text-slate-500">u</span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl border border-emerald-100 shadow-sm">
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase">Área (Superficie)</div>
+                        <div class="text-xl font-bold text-emerald-600 font-playful mt-1">
+                            <span id="val-area">24</span> <span class="text-xs font-normal text-slate-500">u²</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Info -->
+                <div id="formula-box" class="mt-3 text-xs bg-white p-2.5 rounded-xl border border-slate-100 text-slate-600 space-y-1">
+                    <div id="detail-sides" class="flex justify-between"><span>Lados:</span> <span class="font-semibold" id="val-sides-list">6, 4, 6, 4</span></div>
+                    <div id="detail-squares" class="flex justify-between"><span>Cuadrados unidad:</span> <span class="font-semibold text-emerald-600" id="val-squares-count">24 cuadrados</span></div>
+                </div>
+            </div>
+
+            <!-- Data Log Table Section -->
+            <div class="flex-1 flex flex-col p-4 overflow-hidden bg-slate-50/40">
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="font-playful text-xs font-bold text-slate-600 uppercase tracking-wide">Registro de Datos</h4>
+                    <button onclick="clearLog()" class="text-[10px] text-rose-500 hover:text-rose-700 font-semibold">Borrar Tabla</button>
+                </div>
+                
+                <div class="flex-1 overflow-y-auto bg-white rounded-2xl border border-slate-200/80 shadow-inner p-2">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-100 text-slate-400 font-semibold">
+                                <th class="pb-2 pl-1">Figura</th>
+                                <th class="pb-2 text-center">Perímetro</th>
+                                <th class="pb-2 text-right pr-1">Área</th>
+                            </tr>
+                        </thead>
+                        <tbody id="log-table-body" class="divide-y divide-slate-50">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <!-- Polygon Sides Selector Modal -->
+    <div id="polygon-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-purple-100 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-playful text-lg font-bold text-purple-700 flex items-center space-x-2">
+                    <span>⬠</span>
+                    <span>¿Cuántos lados tendrá el polígono?</span>
+                </h3>
+                <button onclick="closePolygonModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600">Elige un número de lados entre 3 y 12 para añadir el polígono al tablero:</p>
+            <div class="grid grid-cols-5 gap-2">
+                <button onclick="createPolygonWithSides(3)" class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-800 font-bold text-sm transition">3</button>
+                <button onclick="createPolygonWithSides(4)" class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-800 font-bold text-sm transition">4</button>
+                <button onclick="createPolygonWithSides(5)" class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-800 font-bold text-sm transition">5</button>
+                <button onclick="createPolygonWithSides(6)" class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-800 font-bold text-sm transition">6</button>
+                <button onclick="createPolygonWithSides(7)" class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-800 font-bold text-sm transition">7</button>
+                <button onclick="createPolygonWithSides(8)" class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-800 font-bold text-sm transition">8</button>
+                <button onclick="createPolygonWithSides(9)" class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-800 font-bold text-sm transition">9</button>
+                <button onclick="createPolygonWithSides(10)" class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-800 font-bold text-sm transition">10</button>
+                <button onclick="createPolygonWithSides(11)" class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-800 font-bold text-sm transition">11</button>
+                <button onclick="createPolygonWithSides(12)" class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-800 font-bold text-sm transition">12</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal / Alert Notification -->
+    <div id="notification-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto shadow-inner">
+                🎉
+            </div>
+            <h3 id="notif-title" class="font-playful text-xl font-bold text-slate-800">¡Reto Superado!</h3>
+            <p id="notif-message" class="text-xs text-slate-600">Has conseguido resolver el reto correctamente con destreza matemática.</p>
+            <button onclick="closeNotification()" class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl font-bold shadow-md transition">
+                ¡Continuar Explorando!
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- Application State & Global Variables ---
+        let currentMode = 'explore';    // explore, challenges
+        let leftSidebarVisible = true;
+        let rightSidebarVisible = true;
+
+        // Grid & Canvas offsets
+        let gridSize = 40;
+        let offsetX = 40;
+        let offsetY = 40;
+
+        // Shapes & Interaction state
+        let shapes = [
+            {
+                id: 1,
+                type: 'rectangle',
+                name: 'Rectángulo 1',
+                color: '#38bdf8',
+                fillColor: '#bae6fd',
+                vertices: [
+                    { x: 2, y: 2 },
+                    { x: 8, y: 2 },
+                    { x: 8, y: 6 },
+                    { x: 2, y: 6 }
+                ]
+            }
+        ];
+        let nextShapeId = 2;
+        let selectedShapeId = 1;
+
+        // Helper function to get the currently selected shape object
+        function getActiveShape() {
+            if (selectedShapeId === null) return shapes[0] || null;
+            return shapes.find(s => s.id === selectedShapeId) || shapes[0] || null;
+        }
+
+        let activeHandleIndex = null;
+        let activeEdgeIndex = null;
+        let isDraggingShape = false;
+        let dragStartMouse = { x: 0, y: 0 };
+        let shapeStartVertices = [];
+
+        let historyStack = [];
+        let dataLog = [];
+
+        // Challenge bank
+        let currentChallengeLevel = 'all';
+        let currentQuizItem = null;
+        const challengeBank = [
+            { level: 'square', type: 'area', targetVal: 16, question: "Crea un cuadrado de lado 4. ¿Cuál es su área?", options: [12, 16, 20, 8] },
+            { level: 'square', type: 'perimeter', targetVal: 16, question: "Crea un cuadrado de lado 4. ¿Cuál es su perímetro?", options: [12, 16, 14, 18] },
+            { level: 'rectangle', type: 'area', targetVal: 24, question: "Crea un rectángulo de 6 por 4. ¿Cuál es su área?", options: [20, 24, 28, 18] },
+            { level: 'rectangle', type: 'perimeter', targetVal: 20, question: "Crea un rectángulo de 6 por 4. ¿Cuál es su perímetro?", options: [20, 24, 18, 22] },
+            { level: 'triangle', type: 'area', targetVal: 15, question: "En un triángulo de base 6 y altura 5, ¿cuál es su área?", options: [12, 15, 30, 20] }
+        ];
+
+        function toggleLeftSidebar() {
+            const sidebar = document.getElementById('left-sidebar');
+            const toggleText = document.getElementById('left-toggle-text');
+            if (!sidebar) return;
+            leftSidebarVisible = !leftSidebarVisible;
+            if (leftSidebarVisible) {
+                sidebar.classList.remove('hidden', 'md:w-0', 'md:overflow-hidden');
+                sidebar.classList.add('md:w-72');
+                if (toggleText) toggleText.textContent = "Ocultar Menú";
+            } else {
+                sidebar.classList.add('hidden', 'md:w-0', 'md:overflow-hidden');
+                sidebar.classList.remove('md:w-72');
+                if (toggleText) toggleText.textContent = "Mostrar Menú";
+            }
+            setTimeout(render, 50);
+        }
+
+        function toggleRightSidebar() {
+            const sidebar = document.getElementById('right-sidebar');
+            const toggleText = document.getElementById('right-toggle-text');
+            if (!sidebar) return;
+            rightSidebarVisible = !rightSidebarVisible;
+            if (rightSidebarVisible) {
+                sidebar.classList.remove('hidden', 'md:w-0', 'md:overflow-hidden');
+                sidebar.classList.add('md:w-80');
+                if (toggleText) toggleText.textContent = "Ocultar Medidas";
+            } else {
+                sidebar.classList.add('hidden', 'md:w-0', 'md:overflow-hidden');
+                sidebar.classList.remove('md:w-80');
+                if (toggleText) toggleText.textContent = "Mostrar Medidas";
+            }
+            setTimeout(render, 50);
+        }
+
+        // --- Mode Management ---
+        function switchMode(mode) {
+            currentMode = mode;
+            ['explore', 'challenges'].forEach(m => {
+                const btn = document.getElementById(`mode-${m}-btn`);
+                if (!btn) return;
+                if (m === mode) {
+                    btn.className = "py-2 px-1 rounded-xl text-xs font-bold text-center bg-white text-sky-700 shadow-sm transition";
+                } else {
+                    btn.className = "py-2 px-1 rounded-xl text-xs font-bold text-center text-slate-600 hover:bg-white/60 transition";
+                }
+            });
+
+            const promptText = document.getElementById('prompt-text');
+            const quizContainer = document.getElementById('challenge-quiz-container');
+
+            if (mode === 'explore') {
+                if (promptText) promptText.textContent = "Modo Exploración: ¡Arrastra los vértices o lados de la figura y observa las fórmulas en tiempo real!";
+                if (quizContainer) quizContainer.classList.add('hidden');
+            } else if (mode === 'challenges') {
+                if (quizContainer) quizContainer.classList.remove('hidden');
+                loadRandomQuizQuestion();
+            }
+            render();
+        }
+
+        function changeChallengeLevel(level) {
+            currentChallengeLevel = level;
+            loadRandomQuizQuestion();
+        }
+
+        function loadRandomQuizQuestion() {
+            const filtered = currentChallengeLevel === 'all' 
+                ? challengeBank 
+                : challengeBank.filter(c => c.level === currentChallengeLevel);
+            
+            if (filtered.length === 0) return;
+            currentQuizItem = filtered[Math.floor(Math.random() * filtered.length)];
+
+            const qText = document.getElementById('quiz-question-text');
+            const optContainer = document.getElementById('quiz-options-container');
+            const feedback = document.getElementById('quiz-feedback');
+
+            if (qText) qText.textContent = currentQuizItem.question;
+            if (feedback) {
+                feedback.textContent = "";
+                feedback.classList.add('hidden');
+            }
+
+            if (optContainer) {
+                // Shuffle options
+                const shuffledOpts = [...currentQuizItem.options].sort(() => Math.random() - 0.5);
+                optContainer.innerHTML = shuffledOpts.map(opt => `
+                    <button onclick="checkQuizAnswer(${opt}, this)" class="py-3 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 text-amber-900 font-playful font-bold text-sm transition shadow-sm text-center">
+                        ${opt} ${currentQuizItem.type === 'area' ? 'u²' : 'u'}
+                    </button>
+                `).join('');
+            }
+
+            // Automatically speak the question aloud
+            speakCurrentQuestion();
+        }
+
+        function speakCurrentQuestion() {
+            if (!currentQuizItem || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentQuizItem.question);
+            utterance.lang = 'es-ES';
+            utterance.rate = 0.95;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function checkQuizAnswer(selectedVal, btnEl) {
+            const feedback = document.getElementById('quiz-feedback');
+            if (!currentQuizItem || !feedback) return;
+
+            let correct = false;
+            if (currentQuizItem.type === 'area') {
+                const active = getActiveShape();
+                const m = calculateMetrics(active);
+                correct = (m.area === currentQuizItem.targetVal) && (selectedVal === currentQuizItem.targetVal);
+            } else if (currentQuizItem.type === 'perimeter') {
+                const active = getActiveShape();
+                const m = calculateMetrics(active);
+                correct = (m.perimeter === currentQuizItem.targetVal) && (selectedVal === currentQuizItem.targetVal);
+            } else {
+                correct = (selectedVal === currentQuizItem.targetVal);
+            }
+
+            feedback.classList.remove('hidden');
+            if (selectedVal === currentQuizItem.targetVal) {
+                feedback.className = "text-xs font-bold text-center py-2 rounded-xl bg-emerald-100 text-emerald-800";
+                feedback.textContent = "🎉 ¡Correcto! Has seleccionado el valor exacto.";
+                showNotification("¡Reto Superado! 🏆", `¡Has respondido correctamente: ${selectedVal}!`);
+            } else {
+                feedback.className = "text-xs font-bold text-center py-2 rounded-xl bg-rose-100 text-rose-800";
+                feedback.textContent = `❌ No es correcto. Ajusta tu figura en el tablero para que cumpla el enunciado o prueba otra opción.`;
+            }
+        }
+
+        function nextQuizQuestion() {
+            loadRandomQuizQuestion();
+        }
+
+        // --- Shape Creation, Selection, Deletion & Styling ---
+        const shapePalettes = [
+            { color: '#38bdf8', fillColor: '#bae6fd' },
+            { color: '#4ade80', fillColor: '#bbf7d0' },
+            { color: '#fbbf24', fillColor: '#fef08a' },
+            { color: '#f472b6', fillColor: '#fbcfe8' },
+            { color: '#c084fc', fillColor: '#e9d5ff' }
+        ];
+
+        function openPolygonModal() {
+            const modal = document.getElementById('polygon-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closePolygonModal() {
+            const modal = document.getElementById('polygon-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function createPolygonWithSides(sides) {
+            closePolygonModal();
+            const count = Math.max(3, Math.min(12, parseInt(sides, 10) || 5));
+            const shift = (shapes.length % 5) * 1;
+            const cx = 6 + shift;
+            const cy = 5 + shift;
+            const radius = 3;
+            const vertices = [];
+            for (let i = 0; i < count; i++) {
+                const angle = -Math.PI / 2 + (2 * Math.PI * i) / count;
+                vertices.push({
+                    x: Math.round(cx + radius * Math.cos(angle)),
+                    y: Math.round(cy + radius * Math.sin(angle))
+                });
+            }
+            addShapeToBoard('polygon', `Polígono (${count} lados)`, vertices, { color: '#c084fc', fillColor: '#e9d5ff' });
+        }
+
+        function createShape(type) {
+            const shift = (shapes.length % 5) * 1;
+            let vertices = [];
+            let name = 'Figura';
+            let palette = shapePalettes[shapes.length % shapePalettes.length];
+
+            if (type === 'rectangle') {
+                name = `Rectángulo ${nextShapeId}`;
+                palette = { color: '#38bdf8', fillColor: '#bae6fd' };
+                vertices = [
+                    { x: 2 + shift, y: 2 + shift },
+                    { x: 8 + shift, y: 2 + shift },
+                    { x: 8 + shift, y: 6 + shift },
+                    { x: 2 + shift, y: 6 + shift }
+                ];
+            } else if (type === 'square') {
+                name = `Cuadrado ${nextShapeId}`;
+                palette = { color: '#4ade80', fillColor: '#bbf7d0' };
+                vertices = [
+                    { x: 3 + shift, y: 2 + shift },
+                    { x: 7 + shift, y: 2 + shift },
+                    { x: 7 + shift, y: 6 + shift },
+                    { x: 3 + shift, y: 6 + shift }
+                ];
+            } else if (type === 'triangle') {
+                name = `Triángulo ${nextShapeId}`;
+                palette = { color: '#fbbf24', fillColor: '#fef08a' };
+                vertices = [
+                    { x: 2 + shift, y: 6 + shift },
+                    { x: 8 + shift, y: 6 + shift },
+                    { x: 5 + shift, y: 2 + shift }
+                ];
+            }
+            addShapeToBoard(type, name, vertices, palette);
+        }
+
+        function addShapeToBoard(type, name, vertices, palette) {
+            saveHistory();
+            const newShape = {
+                id: nextShapeId++,
+                type,
+                name,
+                color: palette.color,
+                fillColor: palette.fillColor,
+                vertices
+            };
+            shapes.push(newShape);
+            selectedShapeId = newShape.id;
+            render();
+            logCurrentMetrics();
+            showToast(`¡${name} añadido al tablero! Haz clic en cualquier figura para editarla.`);
+        }
+
+        function selectShape(id) {
+            if (selectedShapeId !== id) {
+                selectedShapeId = id;
+                // Bring selected shape to front so overlapping shapes can be edited easily
+                const idx = shapes.findIndex(s => s.id === id);
+                if (idx !== -1) {
+                    const [item] = shapes.splice(idx, 1);
+                    shapes.push(item);
+                }
+                render();
+            }
+        }
+
+        function deleteShapeById(id, e) {
+            if (e) e.stopPropagation();
+            saveHistory();
+            shapes = shapes.filter(s => s.id !== id);
+            if (shapes.length === 0) {
+                selectedShapeId = null;
+            } else if (selectedShapeId === id) {
+                selectedShapeId = shapes[shapes.length - 1].id;
+            }
+            render();
+        }
+
+        function deleteSelectedShape() {
+            const active = getActiveShape();
+            if (!active) {
+                showToast("No hay ninguna figura seleccionada para borrar.");
+                return;
+            }
+            deleteShapeById(active.id);
+        }
+
+        function setFigureColor(stroke, fill) {
+            const active = getActiveShape();
+            if (!active) return;
+            saveHistory();
+            active.color = stroke;
+            active.fillColor = fill;
+            render();
+        }
+
+        function updateShapesListUI() {
+            const container = document.getElementById('shapes-list-container');
+            const badge = document.getElementById('shapes-count-badge');
+            if (badge) badge.textContent = shapes.length;
+            if (!container) return;
+
+            if (shapes.length === 0) {
+                container.innerHTML = `<div class="text-[11px] text-slate-400 italic text-center py-2">Tablero vacío. Añade una figura arriba.</div>`;
+                return;
+            }
+
+            container.innerHTML = shapes.map(s => {
+                const isSelected = s.id === selectedShapeId;
+                return `
+                    <div onclick="selectShape(${s.id})" class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border text-xs cursor-pointer transition ${isSelected ? 'bg-sky-50 border-sky-400 font-bold text-sky-900 shadow-xs' : 'bg-white border-slate-100 text-slate-600 hover:bg-slate-50'}">
+                        <div class="flex items-center space-x-2 truncate">
+                            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${s.color}"></span>
+                            <span class="truncate">${s.name}</span>
+                        </div>
+                        <button onclick="deleteShapeById(${s.id}, event)" title="Eliminar figura" class="text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded-lg hover:bg-rose-50 transition">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Geometric Calculations ---
+        function calculateMetrics(targetShape = getActiveShape()) {
+            if (!targetShape || !targetShape.vertices || targetShape.vertices.length === 0) {
+                return { perimeter: 0, area: 0, sideLengths: [] };
+            }
+            const pts = targetShape.vertices;
+            const n = pts.length;
+            let perimeter = 0;
+            let sideLengths = [];
+
+            for (let i = 0; i < n; i++) {
+                const p1 = pts[i];
+                const p2 = pts[(i + 1) % n];
+                const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+                const roundedDist = Math.round(dist * 10) / 10;
+                sideLengths.push(roundedDist);
+                perimeter += roundedDist;
+            }
+            perimeter = Math.round(perimeter * 10) / 10;
+
+            // Shoelace formula for polygon area
+            let area2 = 0;
+            for (let i = 0; i < n; i++) {
+                const p1 = pts[i];
+                const p2 = pts[(i + 1) % n];
+                area2 += (p1.x * p2.y - p2.x * p1.y);
+            }
+            const area = Math.round((Math.abs(area2) / 2) * 10) / 10;
+
+            return { perimeter, area, sideLengths };
+        }
+
+        // --- SVG Rendering ---
+        function drawSvgBadge(layer, cx, cy, lines, bg, border, textCol) {
+            const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            const maxLen = Math.max(...lines.map(l => l.length));
+            const boxW = Math.max(76, maxLen * 7.5 + 18);
+            const boxH = lines.length * 16 + 10;
+
+            const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+            rect.setAttribute("x", cx - boxW / 2);
+            rect.setAttribute("y", cy - boxH / 2);
+            rect.setAttribute("width", boxW);
+            rect.setAttribute("height", boxH);
+            rect.setAttribute("rx", "8");
+            rect.setAttribute("fill", bg);
+            rect.setAttribute("stroke", border);
+            rect.setAttribute("stroke-width", "1.5");
+            group.appendChild(rect);
+
+            lines.forEach((line, idx) => {
+                const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("x", cx);
+                text.setAttribute("y", cy - boxH / 2 + 15 + idx * 16);
+                text.setAttribute("text-anchor", "middle");
+                text.setAttribute("fill", textCol);
+                text.setAttribute("font-size", "11");
+                text.setAttribute("font-weight", "700");
+                text.textContent = line;
+                group.appendChild(text);
+            });
+
+            layer.appendChild(group);
+        }
+
+        function render() {
+            const svg = document.getElementById('geo-svg');
+            if (!svg) return;
+            const rect = svg.getBoundingClientRect();
+            const width = rect.width || 800;
+            const height = rect.height || 600;
+            svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+            const gridLayer = document.getElementById('grid-layer');
+            const fillLayer = document.getElementById('fill-layer');
+            const shapeLayer = document.getElementById('shape-layer');
+            const formulasLayer = document.getElementById('formulas-layer');
+            const handlesLayer = document.getElementById('handles-layer');
+
+            gridLayer.innerHTML = '';
+            fillLayer.innerHTML = '';
+            shapeLayer.innerHTML = '';
+            formulasLayer.innerHTML = '';
+            handlesLayer.innerHTML = '';
+
+            const showGrid = document.getElementById('toggle-grid')?.checked ?? true;
+            const showThickGrid = document.getElementById('toggle-thick-grid')?.checked ?? false;
+            const showFill = document.getElementById('toggle-fill')?.checked ?? true;
+            const showDims = document.getElementById('toggle-dimensions')?.checked ?? true;
+            const showAreaLabel = document.getElementById('toggle-area-label')?.checked ?? true;
+            const showPerimLabel = document.getElementById('toggle-perimeter-label')?.checked ?? true;
+
+            // 1. Render Perfect Square Grid
+            if (showGrid) {
+                for (let x = offsetX % gridSize; x < width; x += gridSize) {
+                    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    line.setAttribute("x1", x);
+                    line.setAttribute("y1", 0);
+                    line.setAttribute("x2", x);
+                    line.setAttribute("y2", height);
+                    line.setAttribute("stroke", showThickGrid ? "#1e293b" : "#e2e8f0");
+                    line.setAttribute("stroke-width", showThickGrid ? "2" : "1");
+                    gridLayer.appendChild(line);
+                }
+                for (let y = offsetY % gridSize; y < height; y += gridSize) {
+                    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    line.setAttribute("x1", 0);
+                    line.setAttribute("y1", y);
+                    line.setAttribute("x2", width);
+                    line.setAttribute("y2", y);
+                    line.setAttribute("stroke", showThickGrid ? "#1e293b" : "#e2e8f0");
+                    line.setAttribute("stroke-width", showThickGrid ? "2" : "1");
+                    gridLayer.appendChild(line);
+                }
+            }
+
+            // Render every shape on the board (non-selected first, selected on top)
+            const orderedShapes = [...shapes].sort((a, b) => (a.id === selectedShapeId ? 1 : b.id === selectedShapeId ? -1 : 0));
+
+            orderedShapes.forEach(item => {
+                const isSelected = item.id === selectedShapeId;
+                const pts = item.vertices;
+                const screenPts = pts.map(p => ({
+                    x: offsetX + p.x * gridSize,
+                    y: offsetY + p.y * gridSize
+                }));
+                const metrics = calculateMetrics(item);
+
+                // 2. Render Unit Squares inside Shape
+                if (showFill) {
+                    const minX = Math.floor(Math.min(...pts.map(p => p.x)));
+                    const maxX = Math.ceil(Math.max(...pts.map(p => p.x)));
+                    const minY = Math.floor(Math.min(...pts.map(p => p.y)));
+                    const maxY = Math.ceil(Math.max(...pts.map(p => p.y)));
+
+                    for (let gx = minX; gx < maxX; gx++) {
+                        for (let gy = minY; gy < maxY; gy++) {
+                            const center = { x: gx + 0.5, y: gy + 0.5 };
+                            if (pointInPolygon(center, pts)) {
+                                const sq = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                                sq.setAttribute("x", offsetX + gx * gridSize + 2);
+                                sq.setAttribute("y", offsetY + gy * gridSize + 2);
+                                sq.setAttribute("width", gridSize - 4);
+                                sq.setAttribute("height", gridSize - 4);
+                                sq.setAttribute("rx", "4");
+                                sq.setAttribute("fill", item.color);
+                                sq.setAttribute("fill-opacity", isSelected ? "0.28" : "0.14");
+                                sq.style.pointerEvents = "none";
+                                fillLayer.appendChild(sq);
+                            }
+                        }
+                    }
+                }
+
+                // 3. Render Polygon Body
+                const pointsAttr = screenPts.map(p => `${p.x},${p.y}`).join(' ');
+                const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+                polygon.setAttribute("points", pointsAttr);
+                polygon.setAttribute("fill", item.fillColor);
+                polygon.setAttribute("fill-opacity", isSelected ? "0.42" : "0.28");
+                polygon.setAttribute("stroke", item.color);
+                polygon.setAttribute("stroke-width", isSelected ? "4.5" : "2.5");
+                if (!isSelected) {
+                    polygon.setAttribute("stroke-dasharray", "6,3");
+                }
+                polygon.setAttribute("stroke-linejoin", "round");
+                polygon.style.cursor = "grab";
+                polygon.onmousedown = (e) => {
+                    e.stopPropagation();
+                    selectShape(item.id);
+                    startDragShape(e);
+                };
+                polygon.ontouchstart = (e) => {
+                    if (e.touches.length === 1) {
+                        e.stopPropagation();
+                        selectShape(item.id);
+                        startDragShape(e.touches[0]);
+                    }
+                };
+                shapeLayer.appendChild(polygon);
+
+                // Only show interactive vertex/edge handles and detailed formulas on the selected shape
+                if (isSelected) {
+                    // 3.5 Render Interactive Draggable Edges (Sides)
+                    for (let i = 0; i < screenPts.length; i++) {
+                        const p1 = screenPts[i];
+                        const p2 = screenPts[(i + 1) % screenPts.length];
+                        const dx = p2.x - p1.x;
+                        const dy = p2.y - p1.y;
+                        const isHorizontal = Math.abs(dy) < 2;
+                        const isVertical = Math.abs(dx) < 2;
+                        const edgeCursor = isHorizontal ? "ns-resize" : (isVertical ? "ew-resize" : "move");
+
+                        const hitLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                        hitLine.setAttribute("x1", p1.x);
+                        hitLine.setAttribute("y1", p1.y);
+                        hitLine.setAttribute("x2", p2.x);
+                        hitLine.setAttribute("y2", p2.y);
+                        hitLine.setAttribute("stroke", "transparent");
+                        hitLine.setAttribute("stroke-width", "18");
+                        hitLine.setAttribute("stroke-linecap", "round");
+                        hitLine.style.cursor = edgeCursor;
+                        hitLine.onmousedown = (e) => { e.stopPropagation(); startDragEdge(i, e); };
+                        hitLine.ontouchstart = (e) => { e.stopPropagation(); if (e.touches.length === 1) startDragEdge(i, e.touches[0]); };
+                        handlesLayer.appendChild(hitLine);
+
+                        const midX = (p1.x + p2.x) / 2;
+                        const midY = (p1.y + p2.y) / 2;
+                        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+                        const edgeGrip = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                        edgeGrip.setAttribute("x", midX - 10);
+                        edgeGrip.setAttribute("y", midY - 3.5);
+                        edgeGrip.setAttribute("width", "20");
+                        edgeGrip.setAttribute("height", "7");
+                        edgeGrip.setAttribute("rx", "3.5");
+                        edgeGrip.setAttribute("fill", "#ffffff");
+                        edgeGrip.setAttribute("stroke", item.color);
+                        edgeGrip.setAttribute("stroke-width", "2");
+                        edgeGrip.setAttribute("transform", `rotate(${angle} ${midX} ${midY})`);
+                        edgeGrip.style.cursor = edgeCursor;
+                        edgeGrip.onmousedown = (e) => { e.stopPropagation(); startDragEdge(i, e); };
+                        edgeGrip.ontouchstart = (e) => { e.stopPropagation(); if (e.touches.length === 1) startDragEdge(i, e.touches[0]); };
+                        handlesLayer.appendChild(edgeGrip);
+                    }
+
+                    // 4. Render Dimension Labels on Sides
+                    if (showDims) {
+                        for (let i = 0; i < screenPts.length; i++) {
+                            const p1 = screenPts[i];
+                            const p2 = screenPts[(i + 1) % screenPts.length];
+                            const midX = (p1.x + p2.x) / 2;
+                            const midY = (p1.y + p2.y) / 2;
+
+                            const badge = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                            badge.style.pointerEvents = "none";
+                            const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                            bg.setAttribute("x", midX - 18);
+                            bg.setAttribute("y", midY - 22);
+                            bg.setAttribute("width", "36");
+                            bg.setAttribute("height", "18");
+                            bg.setAttribute("rx", "6");
+                            bg.setAttribute("fill", "#ffffff");
+                            bg.setAttribute("stroke", "#cbd5e1");
+                            bg.setAttribute("stroke-width", "1");
+
+                            const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                            txt.setAttribute("x", midX);
+                            txt.setAttribute("y", midY - 9);
+                            txt.setAttribute("text-anchor", "middle");
+                            txt.setAttribute("font-size", "10");
+                            txt.setAttribute("font-weight", "bold");
+                            txt.setAttribute("fill", "#334155");
+                            txt.textContent = `${metrics.sideLengths[i]}u`;
+
+                            badge.appendChild(bg);
+                            badge.appendChild(txt);
+                            handlesLayer.appendChild(badge);
+                        }
+                    }
+
+                    // 5. Render Vertex Handles
+                    screenPts.forEach((p, idx) => {
+                        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                        circle.setAttribute("cx", p.x);
+                        circle.setAttribute("cy", p.y);
+                        circle.setAttribute("r", "10");
+                        circle.setAttribute("fill", "#ffffff");
+                        circle.setAttribute("stroke", item.color);
+                        circle.setAttribute("stroke-width", "4");
+                        circle.style.cursor = "pointer";
+                        circle.onmousedown = (e) => { e.stopPropagation(); startDragVertex(idx); };
+                        circle.ontouchstart = (e) => { e.stopPropagation(); if (e.touches.length === 1) startDragVertex(idx); };
+                        handlesLayer.appendChild(circle);
+                    });
+
+                    // 6. Render Formulas & Area/Perimeter Overlays
+                    renderFormulasOverlay(formulasLayer, item, screenPts, pts, metrics, showAreaLabel, showPerimLabel);
+                } else {
+                    // Compact name badge for unselected overlapping shapes
+                    const cx = screenPts.reduce((acc, p) => acc + p.x, 0) / screenPts.length;
+                    const cy = screenPts.reduce((acc, p) => acc + p.y, 0) / screenPts.length;
+                    drawSvgBadge(formulasLayer, cx, cy, [`${item.name} (A=${metrics.area}u²)`], "#ffffff", item.color, "#334155");
+                }
+            });
+
+            // 7. Update Sidebar List & Right Sidebar Readouts
+            updateShapesListUI();
+            const activeShape = getActiveShape();
+            const activeMetrics = calculateMetrics(activeShape);
+            const perimEl = document.getElementById('val-perimeter');
+            const areaEl = document.getElementById('val-area');
+            const sidesEl = document.getElementById('val-sides-list');
+            const squaresEl = document.getElementById('val-squares-count');
+
+            if (perimEl) perimEl.textContent = activeMetrics.perimeter;
+            if (areaEl) areaEl.textContent = activeMetrics.area;
+            if (sidesEl) sidesEl.textContent = activeMetrics.sideLengths.length ? activeMetrics.sideLengths.join(', ') : '-';
+            if (squaresEl) squaresEl.textContent = `${activeMetrics.area} cuadrados`;
+        }
+
+        function renderFormulasOverlay(layer, targetShape, screenPts, unitPts, metrics, showAreaLabel, showPerimLabel) {
+            const cx = screenPts.reduce((acc, p) => acc + p.x, 0) / screenPts.length;
+            const cy = screenPts.reduce((acc, p) => acc + p.y, 0) / screenPts.length;
+
+            if (showAreaLabel) {
+                if (targetShape.type === 'square' && metrics.sideLengths.length === 4) {
+                    const l = metrics.sideLengths[0];
+                    drawSvgBadge(layer, cx, cy, [
+                        "Área Cuadrado = L × L",
+                        `A = ${l} × ${l} = ${metrics.area} u²`
+                    ], "#ecfdf5", "#10b981", "#065f46");
+                } else if (targetShape.type === 'rectangle' && metrics.sideLengths.length === 4) {
+                    const b = metrics.sideLengths[0];
+                    const h = metrics.sideLengths[1];
+                    drawSvgBadge(layer, cx, cy, [
+                        "Área Rectángulo = b × h",
+                        `A = ${b} × ${h} = ${metrics.area} u²`
+                    ], "#ecfdf5", "#10b981", "#065f46");
+                } else if (targetShape.type === 'triangle' && unitPts.length === 3) {
+                    // Find best grid-aligned side as base
+                    let baseIdx = 0;
+                    for (let i = 0; i < 3; i++) {
+                        const p1 = unitPts[i];
+                        const p2 = unitPts[(i + 1) % 3];
+                        if (p1.y === p2.y || p1.x === p2.x) {
+                            baseIdx = i;
+                            break;
+                        }
+                    }
+                    const pA = unitPts[baseIdx];
+                    const pB = unitPts[(baseIdx + 1) % 3];
+                    const pC = unitPts[(baseIdx + 2) % 3];
+
+                    const baseLen = Math.round(Math.hypot(pB.x - pA.x, pB.y - pA.y) * 10) / 10;
+                    const dx = pB.x - pA.x;
+                    const dy = pB.y - pA.y;
+                    const lenSq = dx * dx + dy * dy || 1;
+                    const t = ((pC.x - pA.x) * dx + (pC.y - pA.y) * dy) / lenSq;
+                    const projX = pA.x + t * dx;
+                    const projY = pA.y + t * dy;
+                    const heightLen = Math.round(Math.hypot(pC.x - projX, pC.y - projY) * 10) / 10;
+
+                    // Draw dashed height line
+                    const hLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    hLine.setAttribute("x1", offsetX + pC.x * gridSize);
+                    hLine.setAttribute("y1", offsetY + pC.y * gridSize);
+                    hLine.setAttribute("x2", offsetX + projX * gridSize);
+                    hLine.setAttribute("y2", offsetY + projY * gridSize);
+                    hLine.setAttribute("stroke", "#d97706");
+                    hLine.setAttribute("stroke-width", "2");
+                    hLine.setAttribute("stroke-dasharray", "5,4");
+                    layer.appendChild(hLine);
+
+                    drawSvgBadge(layer, cx, cy, [
+                        "Área Triángulo = (b × h) / 2",
+                        `A = (${baseLen} × ${heightLen}) / 2 = ${metrics.area} u²`
+                    ], "#fffbeb", "#f59e0b", "#92400e");
+                } else {
+                    // Robust Ear-Clipping triangulation decomposition for general polygons
+                    let triAreas = [];
+                    let remainingPts = unitPts.map((p, idx) => ({ ...p, origIdx: idx }));
+                    let triLines = [];
+
+                    let safety = 0;
+                    while (remainingPts.length > 3 && safety < 100) {
+                        safety++;
+                        let earFound = false;
+                        for (let i = 0; i < remainingPts.length; i++) {
+                            const prev = remainingPts[(i - 1 + remainingPts.length) % remainingPts.length];
+                            const curr = remainingPts[i];
+                            const next = remainingPts[(i + 1) % remainingPts.length];
+
+                            // Check if curr is a convex vertex (turns left)
+                            const cross = (curr.x - prev.x) * (next.y - curr.y) - (curr.y - prev.y) * (next.x - curr.x);
+                            if (cross > 0) {
+                                // Check if any other point is inside this triangle (prev, curr, next)
+                                let hasPointsInside = false;
+                                for (let j = 0; j < remainingPts.length; j++) {
+                                    const pt = remainingPts[j];
+                                    if (pt === prev || pt === curr || pt === next) continue;
+                                    if (pointInPolygon(pt, [prev, curr, next])) {
+                                        hasPointsInside = true;
+                                        break;
+                                    }
+                                }
+                                if (!hasPointsInside) {
+                                    // Valid ear found! Calculate area and clip
+                                    const tArea = Math.round((Math.abs((curr.x - prev.x) * (next.y - prev.y) - (next.x - prev.x) * (curr.y - prev.y)) / 2) * 10) / 10;
+                                    triAreas.push(tArea);
+                                    triLines.push({ p1: prev, p2: next });
+                                    remainingPts.splice(i, 1);
+                                    earFound = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (!earFound) break; // Fallback if degenerate
+                    }
+
+                    // Last remaining triangle
+                    if (remainingPts.length === 3) {
+                        const prev = remainingPts[0];
+                        const curr = remainingPts[1];
+                        const next = remainingPts[2];
+                        const tArea = Math.round((Math.abs((curr.x - prev.x) * (next.y - prev.y) - (next.x - prev.x) * (curr.y - prev.y)) / 2) * 10) / 10;
+                        triAreas.push(tArea);
+                    }
+
+                    // Draw internal decomposition diagonals
+                    triLines.forEach(line => {
+                        const pA = screenPts.find((_, idx) => unitPts[idx].x === line.p1.x && unitPts[idx].y === line.p1.y) || screenPts[0];
+                        const pB = screenPts.find((_, idx) => unitPts[idx].x === line.p2.x && unitPts[idx].y === line.p2.y) || screenPts[1];
+                        const diag = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                        diag.setAttribute("x1", pA.x);
+                        diag.setAttribute("y1", pA.y);
+                        diag.setAttribute("x2", pB.x);
+                        diag.setAttribute("y2", pB.y);
+                        diag.setAttribute("stroke", "#9333ea");
+                        diag.setAttribute("stroke-width", "1.5");
+                        diag.setAttribute("stroke-dasharray", "4,4");
+                        layer.appendChild(diag);
+                    });
+
+                    const summaryText = triAreas.length <= 4 && triAreas.length > 0
+                        ? `Descomposición: ${triAreas.map((a, idx) => `T${idx + 1}=${a}`).join(' + ')}`
+                        : `Descomposición en ${triAreas.length} triángulos`;
+                    drawSvgBadge(layer, cx, cy, [
+                        summaryText,
+                        `Área Total = ${metrics.area} u²`
+                    ], "#faf5ff", "#a855f7", "#6b21a8");
+                }
+            }
+
+            if (showPerimLabel && screenPts.length >= 2) {
+                const p0 = screenPts[0];
+                const p1 = screenPts[1];
+                const midX = (p0.x + p1.x) / 2;
+                const midY = (p0.y + p1.y) / 2;
+                const vx = midX - cx;
+                const vy = midY - cy;
+                const vLen = Math.hypot(vx, vy) || 1;
+                const perimX = midX + (vx / vLen) * 38;
+                const perimY = midY + (vy / vLen) * 38;
+
+                const perimFormula = metrics.sideLengths.length <= 6
+                    ? `P = ${metrics.sideLengths.join(' + ')} = ${metrics.perimeter} u`
+                    : `P (${metrics.sideLengths.length} lados) = ${metrics.perimeter} u`;
+                drawSvgBadge(layer, perimX, perimY, [perimFormula], "#f0f9ff", "#0284c7", "#0369a1");
+            }
+        }
+
+        // Point-in-polygon helper (Ray Casting)
+        function pointInPolygon(pt, vs) {
+            let inside = false;
+            for (let i = 0, j = vs.length - 1; i < vs.length; j = i++) {
+                const xi = vs[i].x, yi = vs[i].y;
+                const xj = vs[j].x, yj = vs[j].y;
+                const intersect = ((yi > pt.y) !== (yj > pt.y)) &&
+                    (pt.x < (xj - xi) * (pt.y - yi) / ((yj - yi) || 1e-9) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+        const isPointInPolygon = pointInPolygon;
+
+        // --- Dragging Interactions (Vertices, Edges/Sides, and Whole Shape) ---
+        function getSvgMouseUnits(e) {
+            const svg = document.getElementById('geo-svg');
+            const rect = svg.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+            return {
+                x: Math.round((px - offsetX) / gridSize),
+                y: Math.round((py - offsetY) / gridSize)
+            };
+        }
+
+        function startDragVertex(idx) {
+            const active = getActiveShape();
+            if (!active) return;
+            saveHistory();
+            activeHandleIndex = idx;
+            activeEdgeIndex = null;
+            isDraggingShape = false;
+            shapeStartVertices = JSON.parse(JSON.stringify(active.vertices));
+        }
+
+        function startDragEdge(edgeIdx, e) {
+            const active = getActiveShape();
+            if (!active) return;
+            saveHistory();
+            activeEdgeIndex = edgeIdx;
+            activeHandleIndex = null;
+            isDraggingShape = false;
+            dragStartMouse = getSvgMouseUnits(e);
+            shapeStartVertices = JSON.parse(JSON.stringify(active.vertices));
+        }
+
+        function startDragShape(e) {
+            const active = getActiveShape();
+            if (!active) return;
+            saveHistory();
+            isDraggingShape = true;
+            activeHandleIndex = null;
+            activeEdgeIndex = null;
+            dragStartMouse = getSvgMouseUnits(e);
+            shapeStartVertices = JSON.parse(JSON.stringify(active.vertices));
+        }
+
+        function onSvgMouseDown(e) {
+            // Canvas background click handler
+        }
+
+        function onSvgMouseMove(e) {
+            if (activeHandleIndex === null && activeEdgeIndex === null && !isDraggingShape) return;
+            const active = getActiveShape();
+            if (!active) return;
+            const curr = getSvgMouseUnits(e);
+            const n = active.vertices.length;
+
+            if (activeHandleIndex !== null) {
+                const idx = activeHandleIndex;
+                if (active.type === 'rectangle' && n === 4) {
+                    const oppIdx = (idx + 2) % 4;
+                    const opp = shapeStartVertices[oppIdx];
+                    const newX = curr.x === opp.x ? opp.x + 1 : curr.x;
+                    const newY = curr.y === opp.y ? opp.y + 1 : curr.y;
+                    active.vertices[idx] = { x: newX, y: newY };
+                    active.vertices[(idx + 1) % 4] = { x: idx % 2 === 0 ? opp.x : newX, y: idx % 2 === 0 ? newY : opp.y };
+                    active.vertices[(idx + 3) % 4] = { x: idx % 2 === 0 ? newX : opp.x, y: idx % 2 === 0 ? opp.y : newY };
+                } else if (active.type === 'square' && n === 4) {
+                    const oppIdx = (idx + 2) % 4;
+                    const opp = shapeStartVertices[oppIdx];
+                    const dx = curr.x - opp.x;
+                    const dy = curr.y - opp.y;
+                    const side = Math.max(1, Math.max(Math.abs(dx), Math.abs(dy)));
+                    const sx = (dx >= 0 ? 1 : -1) * side;
+                    const sy = (dy >= 0 ? 1 : -1) * side;
+                    const newX = opp.x + sx;
+                    const newY = opp.y + sy;
+                    active.vertices[idx] = { x: newX, y: newY };
+                    active.vertices[(idx + 1) % 4] = { x: idx % 2 === 0 ? opp.x : newX, y: idx % 2 === 0 ? newY : opp.y };
+                    active.vertices[(idx + 3) % 4] = { x: idx % 2 === 0 ? newX : opp.x, y: idx % 2 === 0 ? opp.y : newY };
+                } else {
+                    active.vertices[idx] = { x: curr.x, y: curr.y };
+                }
+                render();
+            } else if (activeEdgeIndex !== null) {
+                const i1 = activeEdgeIndex;
+                const i2 = (activeEdgeIndex + 1) % n;
+                const orig1 = shapeStartVertices[i1];
+                const orig2 = shapeStartVertices[i2];
+                const dx = curr.x - dragStartMouse.x;
+                const dy = curr.y - dragStartMouse.y;
+
+                if (active.type === 'rectangle' && n === 4) {
+                    const isHorizontal = orig1.y === orig2.y;
+                    const oppY = shapeStartVertices[(i1 + 2) % 4].y;
+                    const oppX = shapeStartVertices[(i1 + 2) % 4].x;
+                    if (isHorizontal) {
+                        let newY = orig1.y + dy;
+                        if (newY === oppY) newY += (dy >= 0 ? 1 : -1);
+                        active.vertices[i1].y = newY;
+                        active.vertices[i2].y = newY;
+                    } else {
+                        let newX = orig1.x + dx;
+                        if (newX === oppX) newX += (dx >= 0 ? 1 : -1);
+                        active.vertices[i1].x = newX;
+                        active.vertices[i2].x = newX;
+                    }
+                } else if (active.type === 'square' && n === 4) {
+                    // Moving a side of a square resizes the square proportionally so it remains a square
+                    const isHorizontal = orig1.y === orig2.y;
+                    const oppIdx = (i1 + 2) % 4;
+                    const opp = shapeStartVertices[oppIdx];
+                    if (isHorizontal) {
+                        const dirY = orig1.y > opp.y ? 1 : -1;
+                        const newSide = Math.max(1, Math.abs((orig1.y + dy) - opp.y));
+                        const newY = opp.y + dirY * newSide;
+                        const dirX = orig2.x >= orig1.x ? 1 : -1;
+                        active.vertices[i1] = { x: orig1.x, y: newY };
+                        active.vertices[i2] = { x: orig1.x + dirX * newSide, y: newY };
+                        active.vertices[(i1 + 2) % 4] = { x: orig1.x + dirX * newSide, y: opp.y };
+                        active.vertices[(i1 + 3) % 4] = { x: orig1.x, y: opp.y };
+                    } else {
+                        const dirX = orig1.x > opp.x ? 1 : -1;
+                        const newSide = Math.max(1, Math.abs((orig1.x + dx) - opp.x));
+                        const newX = opp.x + dirX * newSide;
+                        const dirY = orig2.y >= orig1.y ? 1 : -1;
+                        active.vertices[i1] = { x: newX, y: orig1.y };
+                        active.vertices[i2] = { x: newX, y: orig1.y + dirY * newSide };
+                        active.vertices[(i1 + 2) % 4] = { x: opp.x, y: orig1.y + dirY * newSide };
+                        active.vertices[(i1 + 3) % 4] = { x: opp.x, y: orig1.y };
+                    }
+                } else {
+                    // For triangles and general polygons: translate the entire edge (both endpoints) parallel to itself
+                    active.vertices[i1] = { x: orig1.x + dx, y: orig1.y + dy };
+                    active.vertices[i2] = { x: orig2.x + dx, y: orig2.y + dy };
+                }
+                render();
+            } else if (isDraggingShape) {
+                const dx = curr.x - dragStartMouse.x;
+                const dy = curr.y - dragStartMouse.y;
+                active.vertices = shapeStartVertices.map(v => ({
+                    x: v.x + dx,
+                    y: v.y + dy
+                }));
+                render();
+            }
+        }
+
+        function onSvgMouseUp() {
+            if (activeHandleIndex !== null || activeEdgeIndex !== null || isDraggingShape) {
+                activeHandleIndex = null;
+                activeEdgeIndex = null;
+                isDraggingShape = false;
+                logCurrentMetrics();
+            }
+        }
+
+        // Touch support equivalents
+        function onSvgTouchStart(e) {
+            // Handled on individual vertex, edge, and shape targets
+        }
+        function onSvgTouchMove(e) {
+            if (e.touches.length === 1 && (activeHandleIndex !== null || activeEdgeIndex !== null || isDraggingShape)) {
+                e.preventDefault();
+                const touch = e.touches[0];
+                onSvgMouseMove({ clientX: touch.clientX, clientY: touch.clientY });
+            }
+        }
+        function onSvgTouchEnd() {
+            onSvgMouseUp();
+        }
+
+        // Explicitly bind SVG handlers to window so inline attributes always resolve cleanly
+        window.onSvgMouseDown = onSvgMouseDown;
+        window.onSvgMouseMove = onSvgMouseMove;
+        window.onSvgMouseUp = onSvgMouseUp;
+        window.onSvgTouchStart = onSvgTouchStart;
+        window.onSvgTouchMove = onSvgTouchMove;
+        window.onSvgTouchEnd = onSvgTouchEnd;
+
+        // Attach SVG listeners programmatically to avoid any inline attribute ReferenceErrors
+        const geoSvgEl = document.getElementById('geo-svg');
+        if (geoSvgEl) {
+            geoSvgEl.addEventListener('mousedown', onSvgMouseDown);
+            geoSvgEl.addEventListener('mousemove', onSvgMouseMove);
+            geoSvgEl.addEventListener('mouseup', onSvgMouseUp);
+            geoSvgEl.addEventListener('mouseleave', onSvgMouseUp);
+            geoSvgEl.addEventListener('touchstart', onSvgTouchStart, { passive: true });
+            geoSvgEl.addEventListener('touchmove', onSvgTouchMove, { passive: false });
+            geoSvgEl.addEventListener('touchend', onSvgTouchEnd);
+        }
+
+        // --- History & Data Logging ---
+        function saveHistory() {
+            historyStack.push(JSON.stringify({ shapes, selectedShapeId, nextShapeId }));
+            if (historyStack.length > 20) historyStack.shift();
+        }
+
+        function undo() {
+            if (historyStack.length > 0) {
+                const state = JSON.parse(historyStack.pop());
+                shapes = state.shapes;
+                selectedShapeId = state.selectedShapeId;
+                nextShapeId = state.nextShapeId;
+                render();
+            } else {
+                showToast("No hay más acciones para deshacer.");
+            }
+        }
+
+        function resetCanvas() {
+            saveHistory();
+            shapes = [];
+            nextShapeId = 1;
+            selectedShapeId = null;
+            createShape('rectangle');
+        }
+
+        function logCurrentMetrics() {
+            const active = getActiveShape();
+            if (!active) return;
+            const metrics = calculateMetrics(active);
+            dataLog.unshift({
+                name: active.name || 'Figura',
+                perimeter: metrics.perimeter,
+                area: metrics.area
+            });
+            if (dataLog.length > 30) dataLog.pop();
+            updateLogTable();
+        }
+
+        function updateLogTable() {
+            const tbody = document.getElementById('log-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = dataLog.map(row => `
+                <tr class="hover:bg-sky-50/50">
+                    <td class="py-1.5 pl-1 font-medium text-slate-700">${row.name}</td>
+                    <td class="py-1.5 text-center text-sky-600 font-semibold">${row.perimeter} u</td>
+                    <td class="py-1.5 text-right pr-1 text-emerald-600 font-semibold">${row.area} u²</td>
+                </tr>
+            `).join('');
+        }
+
+        function clearLog() {
+            dataLog = [];
+            updateLogTable();
+        }
+
+        // --- Accessibility, Modals & Teacher Panel ---
+        function toggleAccessibility() {
+            document.body.classList.toggle('contrast-125');
+            showToast("Modo de alto contraste alternado.");
+        }
+
+        function showNotification(title, message) {
+            const t = document.getElementById('notif-title');
+            const m = document.getElementById('notif-message');
+            const modal = document.getElementById('notification-modal');
+            if (t) t.textContent = title;
+            if (m) m.textContent = message;
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeNotification() {
+            const modal = document.getElementById('notification-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const tip = document.getElementById('mascot-tip');
+            if (tip) tip.textContent = msg;
+        }
+
+        // Initialize on load
+        window.addEventListener('resize', render);
+        window.onload = function () {
+            render();
+            logCurrentMetrics();
+        };
+    </script>
+</body>
+</html>

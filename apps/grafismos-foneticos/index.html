@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>GRAFISMO FONÉTICO - v36</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Librerías para exportar a PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Google Fonts dinámicas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Andika&family=Teachers:ital,wght@0,400..800;1,400..800&family=Playwrite+ES:wght@100..400&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Andika', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        #pdf-render-container {
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
+            width: 1123px;
+        }
+
+        .pdf-page {
+            width: 1123px;
+            height: 794px;
+            padding: 40px 60px;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+        }
+
+        .line-wrapper {
+            width: 100%;
+            border-bottom: 2px dashed #e2e8f0;
+            padding-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .line-container {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            gap: 60px;
+            align-items: flex-end;
+            white-space: nowrap;
+        }
+
+        .word-group {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .syllable-block {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 80px;
+        }
+
+        .text-row {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: baseline;
+            gap: 4px;
+            width: 100%;
+        }
+
+        .char-text {
+            font-size: 2.8rem;
+            line-height: 1.1;
+            margin-bottom: 12px;
+            color: black;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+
+        .grafismo-container {
+            width: 100%;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .grafismo-item {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 60px;
+        }
+
+        .grafismo-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .grafismo-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .icon-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            background-color: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            color: #475569;
+            transition: all 0.2s;
+        }
+        .icon-btn:hover {
+            background-color: #e2e8f0;
+            border-color: #cbd5e1;
+            color: #1e293b;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Indicador de carga para PDF -->
+    <div class="fixed inset-0 bg-slate-900/90 z-50 hidden flex-col items-center justify-center text-white" id="loading">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-white mb-4"></div>
+        <p class="text-xl font-bold tracking-wider">GENERANDO PDF...</p>
+    </div>
+
+    <!-- Confirmación Modal Personalizada -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-100 transform transition-all scale-95 opacity-0 duration-200" id="confirmModalContent">
+            <h3 class="text-xl font-bold text-slate-900 mb-2">¿Restablecer biblioteca?</h3>
+            <p class="text-slate-500 mb-6">Esta acción restablecerá todos los grafismos originales por defecto. Perderás cualquier imagen cargada de forma personalizada.</p>
+            <div class="flex gap-3 justify-end">
+                <button onclick="closeConfirmModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 transition-all">Cancelar</button>
+                <button onclick="executeResetToDefaults()" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white font-bold hover:bg-rose-700 transition-all">Restablecer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-6 py-3 rounded-2xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+        <svg class="h-5 w-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        <span id="toast-text" class="font-semibold text-sm"></span>
+    </div>
+
+    <div class="max-w-6xl mx-auto">
+        <header class="mb-10 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-4xl font-black text-slate-900 tracking-tighter uppercase">GRAFISMO <span class="text-indigo-600">FONÉTICO</span></h1>
+                <p class="text-slate-500 font-medium">Herramienta de apoyo a la lectoescritura v36</p>
+            </div>
+            <div class="flex items-center gap-3 no-print">
+                <nav class="flex bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200">
+                    <button class="px-6 py-2 bg-indigo-600 text-white rounded-xl font-bold shadow-md transition-all" id="btn-app" onclick="showSection('app')">Generador</button>
+                    <button class="px-6 py-2 text-slate-600 font-bold transition-all" id="btn-gestion" onclick="showSection('gestion')">Biblioteca</button>
+                </nav>
+                <a class="icon-btn" href="https://www.google.com/search?q=grafismo+fon%C3%A9tico+para+imprimir" target="_blank" title="Recursos externos para imprimir">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477-4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+                    </svg>
+                </a>
+            </div>
+        </header>
+
+        <!-- SECCIÓN GENERADOR -->
+        <section id="section-app">
+            <div class="bg-white p-6 md:p-8 rounded-3xl shadow-xl mb-10 no-print border border-slate-100 flex flex-col gap-6">
+                <div class="w-full">
+                    <label class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-2">Introduce las palabras o frases:</label>
+                    <textarea class="w-full p-6 border-2 border-slate-100 rounded-2xl focus:border-indigo-400 outline-none text-2xl bg-slate-50 mb-6" id="textInput" placeholder="Escribe tu texto aquí..." rows="4">Gato.
+ceNa.
+Cine.
+CoCHe.
+Wigwam.
+Bebé.</textarea>
+
+                    <!-- Configurador de Tipografías (Respeta case original) -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">Tipografía del Resultado (Respeta el formato del texto)</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <button type="button" onclick="setTextStyle('teachers')" id="opt-teachers" class="style-option-btn border-2 p-4 rounded-2xl flex flex-col items-center justify-center transition-all bg-white">
+                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Fuente</span>
+                                <span class="text-2xl font-black mt-1" style="font-family: 'Teachers', sans-serif;">Teachers</span>
+                            </button>
+                            <button type="button" onclick="setTextStyle('playwrite')" id="opt-playwrite" class="style-option-btn border-2 p-4 rounded-2xl flex flex-col items-center justify-center transition-all bg-white">
+                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Fuente</span>
+                                <span class="text-2xl font-black mt-1" style="font-family: 'Playwrite ES', cursive; font-weight: 400;">Playwrite España</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button class="flex-1 bg-slate-900 text-white py-4 rounded-2xl font-black text-xl hover:bg-black transition-all uppercase tracking-wide" onclick="processText()">Vista Previa</button>
+                        <button class="bg-indigo-600 text-white px-10 py-4 rounded-2xl font-black text-xl hover:bg-indigo-700 shadow-xl uppercase tracking-wide" onclick="exportToPDF()">PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lienzo de Salida -->
+            <div class="bg-white p-12 rounded-3xl shadow-inner min-h-[400px] border border-slate-50 overflow-x-auto" id="outputArea"></div>
+
+            <!-- Contenedor invisible para renderizar páginas de PDF -->
+            <div id="pdf-render-container"></div>
+        </section>
+
+        <!-- SECCIÓN BIBLIOTECA -->
+        <section class="hidden" id="section-gestion">
+            <div class="mb-6 p-4 bg-indigo-50 border border-indigo-100 rounded-2xl text-indigo-800 text-sm flex justify-between items-center gap-4">
+                <span>Biblioteca de grafismos. Nota: G tiene rotación de -90º y trazo fino en v36. W utiliza el de U. C utiliza "?" para CE/CI.</span>
+                <button class="text-rose-600 hover:text-rose-800 text-xs font-bold uppercase tracking-widest whitespace-nowrap" onclick="resetToDefaults()">Restablecer originales</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6" id="grafismosGrid"></div>
+            <input accept="image/*" class="hidden" id="imageUploader" onchange="handleImageUpload(event)" type="file" />
+        </section>
+    </div>
+
+    <script>
+        // Colores asignados a las vocales
+        const VOCAL_COLORS = {
+            'A': 'red', 'Á': 'red',
+            'E': '#00CC00', 'É': '#00CC00',
+            'I': '#EAB308', 'Í': '#EAB308',
+            'O': '#3B82F6', 'Ó': '#3B82F6',
+            'U': '#94A3B8', 'Ú': '#94A3B8'
+        };
+
+        // Tipografías disponibles (solo cambia la fuente y peso)
+        const TEXT_STYLES = {
+            'teachers': { font: "'Teachers', sans-serif", weight: 'bold' },
+            'playwrite': { font: "'Playwrite ES', cursive", weight: 'normal' }
+        };
+
+        const GRAFISMOS_BASE = [
+            { id: 'A', content: `<path d="M15,20 C25,20 40,19 70,12 L70,28 C40,21 25,20 15,20 Z" fill="currentColor" />`, type: 'svg' },
+            { id: 'E', content: `<g transform="translate(10, 5)"><path d="M5,5 Q30,15 60,35" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" /></g>`, type: 'svg' },
+            { id: 'I', content: `<path d="M40,35 L40,5" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" />`, type: 'svg' },
+            { id: 'O', content: `<g transform="translate(40, 20)"><path d="M0,0 C1,-2 3,-2 4,0 C6,4 2,8 -4,8 C-12,8 -16,-2 -8,-12 C4,-26 24,-18 24,0 C24,24 -2,32 -20,20 C-40,5 -35,-25 -15,-35" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>`, type: 'svg' },
+            { id: 'U', content: `<g transform="translate(40, 20) rotate(-7)"><line x1="0" y1="-18" x2="0" y2="18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="6" cy="-10" r="6" fill="none" stroke="currentColor" stroke-width="5"/></g>`, type: 'svg' },
+            { id: 'B', content: `<rect x="10" y="10" width="60" height="20" rx="10" ry="10" fill="currentColor" />`, type: 'svg' },
+            { id: 'CH', content: '<path d="M15,10 Q40,5 65,10 M15,20 Q40,15 65,20 M15,30 Q40,25 65,30" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>', type: 'svg' },
+            { id: 'D', content: '<path d="M15,5 L65,20 L15,35 Z" fill="currentColor" />', type: 'svg' },
+            { id: 'F', content: '<rect x="10" y="5" width="60" height="4" fill="currentColor"/><rect x="10" y="15" width="60" height="4" fill="currentColor"/><rect x="10" y="25" width="60" height="4" fill="currentColor"/>', type: 'svg' },
+            // G invertida horizontalmente (v35) -> Ahora Rotada -90º, centrada, escalada (para caber en la altura del viewbox) y con trazo fino (v36)
+            { id: 'G', content: `<g transform="translate(40, 20) scale(0.65) rotate(-90) translate(-35, -20)"><path d="M60,35 L60,5 Q60,5 55,5 L20,5 Q15,5 15,10 L15,25 Q15,25 20,25 L40,25 Q45,25 45,20 L45,15 Q45,15 40,15 L10,15" fill="none" stroke="black" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`, type: 'svg' },
+            { id: 'H', content: `<g transform="translate(0, -5)"><path d="M15,15 C20,10 30,10 40,15 Q50,18 65,15 C60,20 50,23 40,20 Q30,17 15,20 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><line x1="15" y1="17.5" x2="65" y2="17.5" stroke="currentColor" stroke-width="1.5"/><g transform="translate(0, 5)"><rect x="36" y="12.5" width="8" height="35" rx="4" ry="4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M25,55 C25,65 35,75 55,75 C70,75 75,65 75,55" fill="none" stroke="currentColor" stroke-width="4"/></g></g>`, type: 'svg' },
+            { id: 'J', content: '<path d="M35,15 L15,28 L65,28" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>', type: 'svg' },
+            { id: 'K', content: `<path d="M20,5 L50,20 L20,35" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`, type: 'svg' },
+            { id: 'L', content: '<path d="M10,12 Q40,-5 70,12 M40,8 Q55,20 40,35 Q25,20 40,8" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>', type: 'svg' },
+            { id: 'LL', content: `<path d="M10,32 C10,32 15,5 30,15 C35,20 25,45 25,30 C25,20 40,5 45,20 C50,35 40,45 40,30 C40,20 55,5 65,15 C75,25 70,32 70,32" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />`, type: 'svg' },
+            { id: 'M', content: '<path d="M10,35 A30,30 0 0,1 70,35" stroke="currentColor" stroke-width="12" fill="none" stroke-linecap="round"/>', type: 'svg' },
+            { id: 'N', content: `<g transform="translate(10, 10)"><path d="M0,10 C5,0 15,0 20,10 S35,20 40,10" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g>`, type: 'svg' },
+            { id: 'Ñ', content: '<path d="M10,30 C10,30 15,15 25,15 C35,15 35,30 45,30 C55,30 55,15 65,15 L65,5" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>', type: 'svg' },
+            { id: 'P', content: '<circle cx="40" cy="20" r="16" fill="currentColor"/>', type: 'svg' },
+            { id: 'QU', content: `<path d="M20,5 L50,20 L20,35" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`, type: 'svg' },
+            { id: 'R', content: `<g transform="translate(10, 10)"><path d="M0,10 L10,0 L20,10 L30,0 L40,10" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`, type: 'svg' },
+            { id: 'S', content: `<g transform="translate(40, 20) rotate(-90)"><path d="M0,8 L10,-8 L20,8 L30,-8 L40,8 L50,-8 L60,0" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g>`, type: 'svg' },
+            { id: 'T', content: `<path d="M40,5 L70,35 L10,35 Z" fill="currentColor" />`, type: 'svg' },
+            { id: 'X', content: `<g transform="scale(0.8) translate(5,0)"><g transform="translate(25,20) rotate(-90)"><path d="M0,8 L10,-8 L20,8 L30,-8 L40,8 L50,-8 L60,0" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></g><g transform="translate(60,20) rotate(-90)"><path d="M0,8 L10,-8 L20,8 L30,-8 L40,8 L50,-8 L60,0" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></g></g>`, type: 'svg' },
+            { id: 'W', content: `<g transform="translate(40, 20) rotate(-7)"><line x1="0" y1="-18" x2="0" y2="18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="6" cy="-10" r="6" fill="none" stroke="currentColor" stroke-width="5"/></g>`, type: 'svg' },
+            { id: 'C_SOFT', content: `<g transform="translate(25, 5) scale(1.2)"><path d="M5,10 C5,0 30,0 30,12 C30,22 15,22 15,30" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" /></g>`, type: 'svg' }
+        ];
+
+        let currentSimbolos = [];
+        let editingId = null;
+        let selectedTextStyle = 'teachers'; // Valor por defecto
+
+        function init() {
+            // Se actualiza la clave a v36 para forzar la carga de la nueva G
+            const saved = localStorage.getItem('grafismos_v36_data');
+            if (saved) {
+                currentSimbolos = JSON.parse(saved);
+            } else {
+                currentSimbolos = JSON.parse(JSON.stringify(GRAFISMOS_BASE));
+            }
+
+            // Cargar configuración de fuente
+            const savedStyle = localStorage.getItem('selectedTextStyle');
+            if (savedStyle && TEXT_STYLES[savedStyle]) {
+                setTextStyle(savedStyle);
+            } else {
+                setTextStyle('teachers');
+            }
+
+            renderGestion();
+            showSection('app');
+        }
+
+        // Configuración visual interactiva de tipografías
+        function setTextStyle(styleKey) {
+            selectedTextStyle = styleKey;
+
+            // Reasignar clases de selección de botones
+            document.querySelectorAll('.style-option-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'ring-2', 'ring-indigo-600/20', 'text-indigo-950', 'bg-indigo-50/30');
+                btn.classList.add('border-slate-100', 'text-slate-600', 'bg-white', 'hover:border-slate-300');
+            });
+            const activeBtn = document.getElementById(`opt-${styleKey}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-100', 'text-slate-600', 'bg-white', 'hover:border-slate-300');
+                activeBtn.classList.add('border-indigo-600', 'ring-2', 'ring-indigo-600/20', 'text-indigo-950', 'bg-indigo-50/30');
+            }
+
+            localStorage.setItem('selectedTextStyle', styleKey);
+            processText();
+        }
+
+        // Algoritmo fonético optimizado para mantener las tildes y el "case" original intactos
+        function getSyllables(word) {
+            const vocalRegex = /[AEIOUÁÉÍÓÚ]/i;
+            const phonemes = [];
+
+            // Usamos una versión en mayúsculas para las validaciones lógicas,
+            // pero extraemos la letra a pintar del string original "origW"
+            let upperW = word.toUpperCase();
+            let origW = word;
+
+            const getBaseId = (char) => {
+                const map = { 'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U' };
+                return map[char] || char;
+            };
+
+            let i = 0;
+            while (i < upperW.length) {
+                let m = false;
+                if (upperW.startsWith('CH', i)) { phonemes.push({id:'CH', orig: origW.substring(i, i+2)}); i+=2; m=true; }
+                else if (upperW.startsWith('LL', i)) { phonemes.push({id:'LL', orig: origW.substring(i, i+2)}); i+=2; m=true; }
+                else if (upperW.startsWith('RR', i)) { phonemes.push({id:'R', orig: origW.substring(i, i+2)}); i+=2; m=true; }
+                else if (upperW.startsWith('QU', i)) { phonemes.push({id:'QU', orig: origW.substring(i, i+2)}); i+=2; m=true; }
+                else if (upperW[i] === 'X') { phonemes.push({id:'X', orig: origW[i]}); i++; m=true; }
+                else if (upperW[i] === 'W') { phonemes.push({id:'W', orig: origW[i]}); i++; m=true; }
+                else if (upperW[i] === 'Y') {
+                    const nextClean = getBaseId(upperW[i+1] || '');
+                    if (vocalRegex.test(nextClean)) phonemes.push({id:'LL', orig: origW[i]});
+                    else phonemes.push({id:'I', orig: origW[i]});
+                    i++; m=true;
+                }
+                else if (upperW[i] === 'C') {
+                    const next = upperW[i+1] || '';
+                    const nextClean = getBaseId(next);
+                    if (/[EI]/.test(nextClean)) {
+                        phonemes.push({id:'C_SOFT', orig: origW[i]}); // Símbolo CE/CI suave
+                    } else {
+                        phonemes.push({id:'K', orig: origW[i]}); // Símbolo K
+                    }
+                    i++; m=true;
+                }
+                else if (upperW[i] === 'Q') { phonemes.push({id:'K', orig: origW[i]}); i++; m=true; }
+                else if (upperW[i] === 'Z') { phonemes.push({id:'C_SOFT', orig: origW[i]}); i++; m=true; }
+                else if (upperW[i] === 'V') { phonemes.push({id:'B', orig: origW[i]}); i++; m=true; }
+
+                if (!m) {
+                    const charUpper = upperW[i];
+                    const charOrig = origW[i];
+                    const baseId = getBaseId(charUpper);
+                    // Guardamos la letra original (con tilde y su case original) en 'orig'
+                    // y el ID de símbolo unificado en 'id'
+                    phonemes.push({id: baseId, orig: charOrig});
+                    i++;
+                }
+            }
+
+            const syllables = [];
+            let start = 0;
+            for (let j = 0; j < phonemes.length; j++) {
+                if (j > 0 && j < phonemes.length - 1) {
+                    const prev = phonemes[j-1];
+                    const curr = phonemes[j];
+                    const next = phonemes[j+1];
+
+                    const isPrevVocal = vocalRegex.test(prev.id);
+                    const isCurrVocal = vocalRegex.test(curr.id);
+                    const isNextVocal = vocalRegex.test(next.id);
+
+                    if (isPrevVocal && !isCurrVocal && isNextVocal) {
+                        syllables.push(phonemes.slice(start, j));
+                        start = j;
+                    }
+                    else if (isPrevVocal && !isCurrVocal && !isNextVocal && phonemes[j+2] && vocalRegex.test(phonemes[j+2].id)) {
+                        const incompatible = /^[PTCBDFG][RL]$|^CH$|^LL$|^RR$/.test(curr.id + next.id);
+                        if (incompatible) {
+                            syllables.push(phonemes.slice(start, j));
+                            start = j;
+                        } else {
+                            syllables.push(phonemes.slice(start, j + 1));
+                            start = j + 1;
+                        }
+                    }
+                }
+            }
+            syllables.push(phonemes.slice(start));
+            return syllables;
+        }
+
+        function renderSyllableBlock(phonemes, isPDF) {
+            const block = document.createElement('div');
+            block.className = 'syllable-block';
+
+            const vocalRegex = /[AEIOUÁÉÍÓÚ]/i;
+            const vocalPh = phonemes.find(p => vocalRegex.test(p.id));
+
+            // Asignación de color según vocal
+            const color = vocalPh ? VOCAL_COLORS[vocalPh.id] : 'black';
+            const firstIsVocal = vocalRegex.test(phonemes[0].id);
+            let grafismosHtml = '';
+
+            // Obtener texto limpio de la sílaba para buscar excepciones "za, ze, zi, zo, zu, ce, ci"
+            const syllableText = phonemes.map(p => p.orig).join('').toLowerCase();
+            const cleanSyllable = syllableText.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+            // REGLA ESPECIAL: Para "za, ze, zi, zo, zu, ce, ci" mostramos ÚNICAMENTE el grafismo 'C_SOFT' pintado con el color de su vocal
+            if (['za', 'ze', 'zi', 'zo', 'zu', 'ce', 'ci'].includes(cleanSyllable)) {
+                let specialColor = 'black';
+                if (cleanSyllable.includes('a')) specialColor = 'red';
+                else if (cleanSyllable.includes('e')) specialColor = '#00CC00';
+                else if (cleanSyllable.includes('i')) specialColor = '#EAB308';
+                else if (cleanSyllable.includes('o')) specialColor = '#3B82F6';
+                else if (cleanSyllable.includes('u')) specialColor = '#94A3B8';
+
+                let sim = currentSimbolos.find(x => x.id === 'C_SOFT');
+                if (sim) {
+                    let item = '';
+                    if (sim.type === 'image') {
+                        item = `<img src="${sim.content}" class="grafismo-img" style="filter: drop-shadow(0 0 0 ${specialColor})">`;
+                    } else if (sim.content) {
+                        item = `<svg viewBox="0 0 80 40" class="grafismo-svg" style="color: ${specialColor}">${sim.content}</svg>`;
+                    }
+                    if (item) {
+                        grafismosHtml = `<div class="grafismo-item">${item}</div>`;
+                    }
+                }
+            } else {
+                // Comportamiento regular para el resto de sílabas
+                phonemes.forEach((p) => {
+                    const isVocal = vocalRegex.test(p.id);
+
+                    // Mapeo inverso de tildes a vocales base para buscar el grafismo SVG correspondiente
+                    const baseIdMap = { 'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U' };
+                    const lookupId = baseIdMap[p.id] || p.id;
+
+                    let sim = currentSimbolos.find(x => x.id === lookupId);
+
+                    if (sim) {
+                        let shouldShow = true;
+                        if (!firstIsVocal && isVocal) shouldShow = false;
+
+                        if (shouldShow) {
+                            let finalColor = (sim.id === 'G') ? 'black' : color;
+                            let item = '';
+                            if (sim.type === 'image') {
+                                item = `<img src="${sim.content}" class="grafismo-img" style="filter: drop-shadow(0 0 0 ${finalColor})">`;
+                            } else if (sim.content) {
+                                item = `<svg viewBox="0 0 80 40" class="grafismo-svg" style="color: ${finalColor}">${sim.content}</svg>`;
+                            } else {
+                                shouldShow = false;
+                            }
+                            if (shouldShow) grafismosHtml += `<div class="grafismo-item">${item}</div>`;
+                        }
+                    }
+                });
+            }
+
+            // Recuperar estilo activo (Fuente)
+            const activeStyle = TEXT_STYLES[selectedTextStyle] || TEXT_STYLES['teachers'];
+
+            let textHtml = phonemes.map(p => {
+                // Aplicamos la fuente pero dibujamos directamente p.orig, respetando lo escrito por el usuario
+                return `<span class="char-text" style="font-family: ${activeStyle.font}; font-weight: ${activeStyle.weight}; ${isPDF ? 'font-size: 42pt;' : ''}">${p.orig}</span>`;
+            }).join('');
+
+            block.innerHTML = `
+                <div class="text-row">${textHtml}</div>
+                <div class="grafismo-container" style="${isPDF ? 'width: 100%; height: 110px;' : ''}">${grafismosHtml}</div>
+            `;
+            return block;
+        }
+
+        function createLineElement(text, isPDF = false) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'line-wrapper';
+            const container = document.createElement('div');
+            container.className = 'line-container';
+            text.trim().split(/\s+/).forEach(word => {
+                const group = document.createElement('div');
+                group.className = 'word-group';
+                getSyllables(word).forEach(syll => group.appendChild(renderSyllableBlock(syll, isPDF)));
+                container.appendChild(group);
+            });
+            wrapper.appendChild(container);
+            return wrapper;
+        }
+
+        function processText() {
+            const out = document.getElementById('outputArea');
+            out.innerHTML = '';
+            document.getElementById('textInput').value.split('\n').filter(x => x.trim()).forEach(l => out.appendChild(createLineElement(l)));
+        }
+
+        function renderGestion() {
+            const grid = document.getElementById('grafismosGrid');
+            grid.innerHTML = '';
+            [...currentSimbolos].sort((a,b) => a.id.localeCompare(b.id)).forEach(sim => {
+                const isVocal = VOCAL_COLORS[sim.id];
+                const color = (sim.id === 'G') ? 'black' : (isVocal ? VOCAL_COLORS[sim.id] : '#1e293b');
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-2xl border-2 border-slate-100 hover:border-indigo-400 cursor-pointer shadow-sm hover:shadow-md transition-all flex flex-col items-center group";
+                card.onclick = () => { editingId = sim.id; document.getElementById('imageUploader').click(); };
+
+                let contentHtml = sim.type === 'image' ? `<img src="${sim.content}" class="grafismo-img" style="filter: drop-shadow(0 0 0 ${color})">` :
+                                   (sim.content ? `<svg viewBox="0 0 80 40" class="grafismo-svg" style="color: ${color}">${sim.content}</svg>` : `<div class="text-xs text-slate-300 italic">...</div>`);
+
+                card.innerHTML = `<div class="flex justify-between w-full mb-3 items-center"><span class="text-xl font-black" style="color: ${color}">${sim.id.replace('_SOFT', '')}</span><span class="text-[10px] bg-slate-100 text-slate-400 px-2 py-0.5 rounded-full group-hover:bg-indigo-100 group-hover:text-indigo-500">EDITAR</span></div><div class="w-full h-16 flex items-center justify-center p-1">${contentHtml}</div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const idx = currentSimbolos.findIndex(s => s.id === editingId);
+                if (idx !== -1) {
+                    currentSimbolos[idx].type = 'image';
+                    currentSimbolos[idx].content = e.target.result;
+                    save();
+                    renderGestion();
+                    showToast("Grafismo actualizado");
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function save() {
+            localStorage.setItem('grafismos_v36_data', JSON.stringify(currentSimbolos));
+        }
+
+        // Modal de confirmación estilizado
+        function resetToDefaults() {
+            const modal = document.getElementById('confirmModal');
+            const content = document.getElementById('confirmModalContent');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            const content = document.getElementById('confirmModalContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 200);
+        }
+
+        function executeResetToDefaults() {
+            localStorage.removeItem('grafismos_v36_data');
+            currentSimbolos = JSON.parse(JSON.stringify(GRAFISMOS_BASE));
+            renderGestion();
+            processText();
+            closeConfirmModal();
+            showToast("Biblioteca restablecida con éxito");
+        }
+
+        // Sistema de notificaciones toast flotante
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            toastText.innerText = text;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        async function exportToPDF() {
+            const lines = document.getElementById('textInput').value.split('\n').filter(x => x.trim());
+            if (!lines.length) return;
+            document.getElementById('loading').style.display = 'flex';
+            const doc = new jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            const root = document.getElementById('pdf-render-container');
+            for (let i = 0; i < lines.length; i += 3) {
+                const page = document.createElement('div');
+                page.className = 'pdf-page';
+                lines.slice(i, i + 3).forEach(l => {
+                    const el = createLineElement(l, true);
+                    page.appendChild(el);
+                    root.appendChild(page);
+                    const container = el.querySelector('.line-container');
+                    if (container.scrollWidth > 1000) container.style.transform = `scale(${1000/container.scrollWidth})`;
+                });
+                const canvas = await html2canvas(page, { scale: 2 });
+                if (i > 0) doc.addPage();
+                doc.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 297, 210);
+                page.remove();
+            }
+            doc.save('Grafismo-Fonético-v36.pdf');
+            document.getElementById('loading').style.display = 'none';
+            showToast("Archivo PDF guardado");
+        }
+
+        function showSection(sec) {
+            document.getElementById('section-gestion').classList.toggle('hidden', sec !== 'gestion');
+            document.getElementById('section-app').classList.toggle('hidden', sec !== 'app');
+            const btnApp = document.getElementById('btn-app');
+            const btnGestion = document.getElementById('btn-gestion');
+            if(sec === 'app') {
+                btnApp.className = "px-6 py-2 bg-indigo-600 text-white rounded-xl font-bold shadow-md transition-all";
+                btnGestion.className = "px-6 py-2 text-slate-600 font-bold transition-all";
+            } else {
+                btnGestion.className = "px-6 py-2 bg-indigo-600 text-white rounded-xl font-bold shadow-md transition-all";
+                btnApp.className = "px-6 py-2 text-slate-600 font-bold transition-all";
+                renderGestion();
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XiloMaker Pro - Pentagrama Educativo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap');
+        body { font-family: 'Outfit', sans-serif; }
+        .staff-line { border-bottom: 1px solid #cbd5e1; height: 10px; }
+        .note-on-staff { position: absolute; transform: translateY(-50%); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <div id="splash" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center text-center transition-opacity duration-1000">
+        <div class="text-7xl mb-4 animate-pulse">🎼</div>
+        <h1 class="text-4xl font-black text-indigo-600 tracking-tighter">XILOMAKER PRO</h1>
+        <p class="text-slate-400 mt-2 uppercase tracking-widest text-xs">Configurando Pentagramas...</p>
+    </div>
+
+    <div class="min-h-screen flex flex-col">
+        <header class="bg-white border-b px-6 py-4 flex justify-between items-center no-print">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl text-indigo-600">🎼</span>
+                <span class="font-black text-xl tracking-tight text-slate-800 uppercase">Editor de Pentagramas</span>
+            </div>
+            <button onclick="downloadPDF()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2 rounded-full shadow-lg transition-all flex items-center gap-2 active:scale-95">
+                <span>Generar PDF con Pentagrama</span>
+            </button>
+        </header>
+
+        <main class="flex-1 max-w-7xl mx-auto w-full p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <aside class="lg:col-span-4 space-y-6 no-print">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                    <h2 class="font-black text-slate-400 text-xs uppercase tracking-widest mb-4">Composición Musical</h2>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Título</label>
+                            <input type="text" id="inputTitle" value="Escala de Do Mayor" oninput="updatePreview()"
+                                class="w-full bg-slate-50 border-2 border-transparent focus:border-indigo-500 rounded-xl px-4 py-2 outline-none font-bold text-lg">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Notas</label>
+                            <textarea id="inputNotes" rows="6" oninput="updatePreview()"
+                                class="w-full bg-slate-50 border-2 border-transparent focus:border-indigo-500 rounded-xl px-4 py-2 outline-none font-mono text-sm uppercase">Do Re Mi Fa Sol La Si Do&#10;Do Si La Sol Fa Mi Re Do</textarea>
+                            <p class="text-[10px] text-slate-400 mt-2">Introduce notas de la escala central (Do a Do).</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-2 pt-2">
+                            <button onclick="toggleBW()" id="btnBW" class="w-full py-3 rounded-xl text-xs font-black border-2 border-slate-100 bg-slate-50 text-slate-400 uppercase transition-all">Modo Color Xilófono</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 p-6 rounded-3xl text-white shadow-xl">
+                    <h3 class="font-bold mb-2">Información de Alturas</h3>
+                    <ul class="text-[11px] space-y-1 opacity-80">
+                        <li>• <b>Do:</b> Debajo del pentagrama</li>
+                        <li>• <b>Mi:</b> Primera línea</li>
+                        <li>• <b>Sol:</b> Segunda línea</li>
+                        <li>• <b>Si:</b> Tercera línea</li>
+                    </ul>
+                </div>
+            </aside>
+
+            <section class="lg:col-span-8 flex justify-center">
+                <div id="capture-area" class="bg-white shadow-2xl rounded-sm p-12 w-full max-w-[210mm] min-h-[297mm] flex flex-col">
+                    <div class="text-center mb-16">
+                        <h1 id="previewTitle" class="text-3xl font-black text-slate-800 uppercase tracking-widest">ESCALA DE DO MAYOR</h1>
+                    </div>
+
+                    <div id="previewNotesArea" class="flex-grow space-y-24">
+                        <!-- Pentagramas dinámicos aquí -->
+                    </div>
+
+                    <div class="mt-12 text-center">
+                        <p class="text-slate-300 text-[9px] font-bold uppercase tracking-[0.3em]">Método Visual para Xilófono</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Mapeo de notas a colores y posiciones (0 es la línea de arriba del pentagrama)
+        // Posiciones en unidades de 5px (mitad de espacio entre líneas)
+        const MUSIC_DATA = {
+            'DO': { color: '#FF4C4C', pos: 10 }, // Debajo (línea adicional)
+            'RE': { color: '#FF9F1C', pos: 9 },  // Debajo del todo
+            'MI': { color: '#FFE066', pos: 8 },  // 1ª línea
+            'FA': { color: '#2EC4B6', pos: 7 },  // 1º espacio
+            'SOL': { color: '#3A86FF', pos: 6 }, // 2ª línea
+            'LA': { color: '#9B5DE5', pos: 5 },  // 2º espacio
+            'SI': { color: '#F15BB5', pos: 4 },  // 3ª línea
+            'DO2': { color: '#FF4C4C', pos: 3 }  // 3º espacio (Octava)
+        };
+
+        let config = { isBW: false };
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('splash').style.opacity = '0';
+                setTimeout(() => document.getElementById('splash').style.display = 'none', 1000);
+            }, 1500);
+            updatePreview();
+        });
+
+        function toggleBW() {
+            config.isBW = !config.isBW;
+            const btn = document.getElementById('btnBW');
+            btn.classList.toggle('bg-slate-800');
+            btn.classList.toggle('text-white');
+            btn.classList.toggle('border-slate-800');
+            btn.innerText = config.isBW ? 'Modo Blanco y Negro' : 'Modo Color Xilófono';
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const title = document.getElementById('inputTitle').value;
+            const notesRaw = document.getElementById('inputNotes').value;
+            document.getElementById('previewTitle').innerText = title || "PARTITURA";
+
+            const area = document.getElementById('previewNotesArea');
+            area.innerHTML = '';
+
+            const lines = notesRaw.split('\n');
+            lines.forEach(lineStr => {
+                if(!lineStr.trim()) return;
+
+                // Crear contenedor de pentagrama
+                const staffContainer = document.createElement('div');
+                staffContainer.className = 'relative w-full h-[60px] border-l-2 border-r-2 border-slate-300';
+
+                // Añadir 5 líneas
+                for(let i=0; i<5; i++) {
+                    const line = document.createElement('div');
+                    line.className = 'absolute w-full border-t border-slate-300';
+                    line.style.top = (i * 12) + 'px';
+                    staffContainer.appendChild(line);
+                }
+
+                // Clave de Sol (Simulada con texto/emoji para estabilidad)
+                const clef = document.createElement('div');
+                clef.className = 'absolute -left-8 -top-2 text-4xl select-none';
+                clef.innerHTML = '𝄞';
+                staffContainer.appendChild(clef);
+
+                // Dibujar notas
+                const notes = lineStr.split(/\s+/);
+                let xPos = 40;
+                notes.forEach(word => {
+                    let noteKey = word.toUpperCase().trim().replace(/[^A-Z0-9]/g, '');
+                    // Soporte para Do octava alta si el usuario escribe Do2
+                    if(noteKey === 'DO' && notes.indexOf(word) > 4) { /* Lógica simple octava */ }
+
+                    const data = MUSIC_DATA[noteKey];
+                    if(data) {
+                        const noteEl = document.createElement('div');
+                        noteEl.className = 'absolute w-6 h-6 rounded-full flex items-center justify-center text-[8px] font-bold shadow-sm';
+                        noteEl.style.left = xPos + 'px';
+                        noteEl.style.top = (data.pos * 6) + 'px';
+                        noteEl.style.backgroundColor = config.isBW ? 'black' : data.color;
+                        noteEl.style.color = 'white';
+                        noteEl.innerText = noteKey.charAt(0) + noteKey.slice(1).toLowerCase();
+
+                        // Línea adicional para Do Grave
+                        if(noteKey === 'DO') {
+                            const extraLine = document.createElement('div');
+                            extraLine.className = 'absolute w-8 border-t border-slate-800';
+                            extraLine.style.left = (xPos - 4) + 'px';
+                            extraLine.style.top = (data.pos * 6 + 12) + 'px';
+                            staffContainer.appendChild(extraLine);
+                        }
+
+                        staffContainer.appendChild(noteEl);
+                        xPos += 50;
+                    }
+                });
+
+                area.appendChild(staffContainer);
+            });
+        }
+
+        async function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            const title = document.getElementById('inputTitle').value;
+            const notesRaw = document.getElementById('inputNotes').value;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(22);
+            doc.text(title.toUpperCase(), 105, 30, { align: 'center' });
+
+            let yBase = 60;
+            const lines = notesRaw.split('\n');
+
+            lines.forEach(lineStr => {
+                if(!lineStr.trim()) return;
+
+                // Dibujar 5 líneas del pentagrama
+                doc.setDrawColor(200);
+                doc.setLineWidth(0.2);
+                for(let i=0; i<5; i++) {
+                    const lineY = yBase + (i * 5);
+                    doc.line(25, lineY, 185, lineY);
+                }
+
+                // Clave de Sol decorativa
+                doc.setFontSize(30);
+                doc.setTextColor(100);
+                doc.text("G", 15, yBase + 15); // Representación simple
+
+                const words = lineStr.split(/\s+/);
+                let x = 40;
+
+                words.forEach(word => {
+                    const noteKey = word.toUpperCase().trim().replace(/[^A-Z]/g, '');
+                    const data = MUSIC_DATA[noteKey];
+
+                    if(data) {
+                        // Posición Y de la nota: yBase + (offset basado en escala)
+                        // Mi es la línea 1 (yBase + 20)
+                        const noteY = yBase + (data.pos * 2.5);
+
+                        // Color
+                        if(!config.isBW) {
+                            const hex = data.color;
+                            doc.setFillColor(parseInt(hex.slice(1,3), 16), parseInt(hex.slice(3,5), 16), parseInt(hex.slice(5,7), 16));
+                            doc.circle(x, noteY, 3.5, 'F');
+                        } else {
+                            doc.setFillColor(0);
+                            doc.circle(x, noteY, 3.5, 'F');
+                        }
+
+                        // Línea adicional para DO Grave
+                        if(noteKey === 'DO') {
+                            doc.setDrawColor(0);
+                            doc.line(x - 5, noteY, x + 5, noteY);
+                        }
+
+                        // Nombre nota dentro
+                        doc.setFontSize(6);
+                        doc.setTextColor(255);
+                        doc.text(noteKey.charAt(0) + noteKey.slice(1).toLowerCase(), x, noteY + 1, { align: 'center' });
+
+                        x += 18;
+                    }
+                });
+
+                yBase += 45;
+                if(yBase > 250) { doc.addPage(); yBase = 40; }
+            });
+
+            doc.save(`Partitura_Pentagrama_${title.replace(/\s+/g, '_')}.pdf`);
+        }
+    </script>
+</body>
+</html>

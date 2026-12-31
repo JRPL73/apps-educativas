@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Retumba la Jungla</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--bg1:#aee9ff;--bg2:#b6ef8d;--card:#fffaf0;--ink:#3b2a14;--sand:#f3d9a0;--sand2:#e0b866;--wood:#8d5524;--gold:#ffc720;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#0f2a3a;--bg2:#143d22;--card:#2a2115;--ink:#fdf1d8;--sand:#8a6d3b;--sand2:#6e5429}}
+:root[data-theme="dark"]{--bg1:#0f2a3a;--bg2:#143d22;--card:#2a2115;--ink:#fdf1d8;--sand:#8a6d3b;--sand2:#6e5429}
+[hidden]{display:none!important}
+body{margin:0;padding:10px 12px 28px;font-family:Fredoka,"Comic Sans MS",system-ui,sans-serif;color:var(--ink);background:var(--bg2) linear-gradient(var(--bg1),var(--bg2)) fixed}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid #228be6;outline-offset:3px}
+main{max-width:760px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;max-width:760px;margin:0 auto 12px}
+h1{margin:0;flex:1 1 280px;text-align:center;font-size:clamp(1.7rem,8vw,2.7rem);line-height:1.05;color:var(--gold);-webkit-text-stroke:2px #6b3e12;paint-order:stroke fill;text-shadow:0 4px 0 #6b3e12}
+.ib{border:0;border-radius:99px;padding:8px 16px;font-weight:600;font-size:1rem;background:var(--wood);color:#fff;box-shadow:0 4px 0 #5a3512}
+.ib:active{transform:translateY(3px);box-shadow:0 1px 0 #5a3512}
+.card{background:var(--card);border:5px solid var(--wood);border-radius:28px;padding:16px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.lead{text-align:center;font-size:1.25rem;margin:0 0 12px}
+h2{font-size:1.15rem;text-align:center;margin:10px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{min-width:54px;padding:8px 14px;border-radius:16px;border:3px solid var(--wood);background:var(--card);color:var(--ink);font-weight:700;font-size:1.25rem}
+.chip.on{background:var(--gold);color:#3b2a14;transform:scale(1.08)}
+.btn{border:0;border-radius:20px;padding:12px 22px;color:#fff;font-weight:700;font-size:1.3rem;background:#f76707;box-shadow:0 6px 0 #b34700}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #b34700}
+.go{display:block;margin:18px auto 12px;font-size:1.7rem;background:#2f9e44;box-shadow:0 6px 0 #1e6b2d}
+.how{margin:8px 0 0;padding-left:1.2rem;line-height:1.5}
+.players{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}
+.pc{display:flex;gap:5px;align-items:center;padding:3px 11px;background:var(--card);border:3px solid;border-radius:99px;font-weight:600;opacity:.75}
+.pc.on{opacity:1;transform:scale(1.07);box-shadow:0 0 0 3px var(--gold)}
+.board{position:relative;aspect-ratio:6/5;container-type:inline-size;overflow:hidden;border:6px solid var(--wood);border-radius:26px;background:radial-gradient(circle at 15% 12%,#8be15f,transparent 42%),radial-gradient(circle at 88% 85%,#34a853,transparent 48%),#58c25a;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+#trail,#grid,#decor,#tk,.rum{position:absolute;inset:0}
+#trail{width:100%;height:100%}
+#grid{display:grid;grid-template:repeat(5,1fr)/repeat(6,1fr)}
+.cell{margin:7%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-weight:700;color:#5a3512;background:var(--sand);border-radius:24%;box-shadow:inset 0 -.8cqw 0 rgba(0,0,0,.14),0 .6cqw 0 rgba(0,0,0,.22)}
+.cell span{font-size:6.4cqw}
+.cell .n{font-size:4.8cqw}
+.cell small{font-size:2.6cqw;opacity:.75}
+.b{background:#ffe066}.r{background:#74c0fc}.k{background:#adb5bd}.s{background:#b2f2bb}
+.e{background:radial-gradient(#fff6c0,#ffc720);box-shadow:0 0 3cqw 1cqw #ffd43b,0 .6cqw 0 rgba(0,0,0,.22);animation:glow 1s infinite alternate}
+@keyframes glow{to{transform:scale(1.08)}}
+#decor i{position:absolute;font-style:normal;font-size:5cqw;transform:translate(-50%,-50%);pointer-events:none}
+.tok{position:absolute;width:7.8%;aspect-ratio:1;display:grid;place-items:center;background:#fff;border:.8cqw solid;border-radius:50%;font-size:4.6cqw;transform:translate(-50%,-50%);transition:left .25s,top .25s;box-shadow:0 .8cqw 0 rgba(0,0,0,.25);z-index:3}
+.tok.on{animation:hop .6s infinite alternate}
+@keyframes hop{to{transform:translate(-50%,-70%)}}
+.rum{display:none;place-items:center;overflow:hidden;z-index:5;background:rgba(70,40,10,.4)}
+.rum.on{display:grid}
+.rum b{text-align:center;font-size:9cqw;line-height:1;color:#fff;-webkit-text-stroke:1.4cqw #5a3512;paint-order:stroke fill;animation:pop .3s infinite alternate}
+@keyframes pop{to{transform:scale(1.12) rotate(-3deg)}}
+.rum em{position:absolute;top:-20%;font-style:normal;font-size:10cqw;animation:fall 1s ease-in infinite}
+@keyframes fall{to{top:105%;transform:rotate(360deg)}}
+.shake{animation:shk .12s infinite}
+@keyframes shk{25%{transform:translate(4px,-3px)}50%{transform:translate(-4px,3px)}75%{transform:translate(3px,4px)}}
+.panel{margin-top:14px;text-align:center}
+#msg{min-height:2.7em;margin:0 0 8px;font-size:1.2rem;font-weight:600}
+.qt{font-size:1.4rem;margin-bottom:10px}
+.qt b{font-size:2.3rem;color:#e8590c;white-space:nowrap}
+.ans{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.a{min-width:92px;font-size:1.9rem;background:#1c7ed6;box-shadow:0 6px 0 #14558f}
+.a.ok{background:#2f9e44;box-shadow:0 6px 0 #1e6b2d}
+.a.no{background:#e03131;box-shadow:0 6px 0 #9c2020}
+.a:disabled{cursor:default}
+.a:disabled:not(.ok):not(.no){opacity:.5}
+#dz{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px}
+.dice{width:88px;height:88px;padding:12px;border:0;border-radius:22px;background:#fff;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);box-shadow:0 6px 0 #b8b8b8,inset 0 0 0 3px #e3e3e3;animation:pulse .7s infinite alternate}
+.dice.roll{animation:spin .3s linear infinite}
+.dice i{width:80%;aspect-ratio:1;margin:auto;border-radius:50%}
+.dice i.d{background:#e03131}
+@keyframes pulse{to{transform:scale(1.1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lg{margin:12px 0 0;font-size:.95rem;opacity:.85}
+.bar{text-align:center;margin-top:14px}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55);overflow:hidden}
+.ov .card{position:relative;z-index:1;max-width:420px;text-align:center}
+.ov h2{font-size:1.8rem}
+#cf span{position:absolute;top:-10%;font-size:1.8rem;animation:fall 2.6s linear infinite}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:#333;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🌴 Retumba la Jungla 🐒</h1>
+  <div class="row">
+    <button id="snd" class="ib" aria-label="Sonido">🔊</button>
+    <button id="fs" class="ib">⛶ <span>Pantalla completa</span></button>
+  </div>
+</header>
+
+<main id="menu" class="card">
+  <p class="lead">¡Sé el primer explorador en cruzar la selva y atrapar el <b>mono de oro</b>!</p>
+  <h2>¿Cuántos exploradores?</h2>
+  <div class="row" id="np"></div>
+  <h2>¿Qué tablas practicamos?</h2>
+  <div class="row" id="tb"></div>
+  <button id="go" class="btn go">¡A la aventura! 🧭</button>
+  <ul class="how">
+    <li>Resuelve la multiplicación 🧮</li>
+    <li>Si aciertas, tira el dado y avanza 🎲</li>
+    <li>Cuando retumba la jungla, las rocas pueden hacerte retroceder 🪨</li>
+    <li>Gana quien llegue primero al Templo y atrape el mono de oro 🐒</li>
+  </ul>
+</main>
+
+<main id="game" hidden>
+  <div class="players" id="pl"></div>
+  <div class="board" id="board">
+    <svg id="trail" viewBox="0 0 60 50" preserveAspectRatio="none"></svg>
+    <div id="grid"></div>
+    <div id="decor"></div>
+    <div id="tk"></div>
+    <div class="rum" id="rum"></div>
+  </div>
+  <section class="card panel">
+    <p id="msg" aria-live="polite"></p>
+    <div id="q"></div>
+    <div id="dz"></div>
+    <p class="lg">🍌 Plátano: +2 · 🌊 Río Salvaje: −2 · 🪨 ¡Retumba la jungla!</p>
+  </section>
+  <div class="bar"><button id="back" class="ib">☰ Menú</button></div>
+</main>
+
+<div id="win" class="ov" hidden>
+  <div id="cf"></div>
+  <div class="card">
+    <div style="font-size:4rem">🐒🏆</div>
+    <h2 id="wt"></h2>
+    <div class="row">
+      <button id="again" class="btn go" style="margin:8px">Jugar otra vez</button>
+      <button id="tomenu" class="ib">☰ Menú</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),rnd=n=>Math.floor(Math.random()*n);
+let gid=0;
+const wait=ms=>{const g=gid;return new Promise(r=>setTimeout(()=>g==gid&&r(),ms))};
+const N=30,W=6,H=5;
+const SP={4:"b",11:"b",17:"b",23:"b",7:"r",14:"r",21:"r",9:"k",16:"k",26:"k"};
+const ICON={b:"🍌",r:"🌊",k:"🪨"};
+const HEROES=[["🦊","#f76707","Zorro"],["🐯","#1c7ed6","Tigre"],["🐼","#2f9e44","Panda"],["🐸","#ae3ec9","Rana"]];
+const DEC=[["🌴",1,1],["🦜",3,1],["🌺",5,2],["🌿",2,3],["🦋",4,3],["🌴",5,4],["🦎",1,4]];
+const DOTS=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+let np=2,tb=new Set([2,3,4,5]),P=[],cur=0,busy=false,mute=false,Q,AC,tt;
+
+/* sonido */
+const beep=(f,d=.15,t="sine",v=.12,w=0)=>{if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+w;o.type=t;o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d)}catch(e){}};
+const sfx={
+  ok:()=>[660,880,1100].forEach((f,i)=>beep(f,.15,"triangle",.15,i*.1)),
+  bad:()=>{beep(220,.25,"sawtooth",.1);beep(160,.3,"sawtooth",.1,.15)},
+  step:()=>beep(480+rnd(120),.06,"sine",.08),
+  boom:()=>{for(let i=0;i<12;i++)beep(50+rnd(30),.2,"square",.12,i*.15)},
+  tada:()=>[523,659,784,1047,784,1047].forEach((f,i)=>beep(f,.2,"triangle",.15,i*.15))
+};
+const say=t=>$("#msg").textContent=t;
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2600)}
+
+/* pantalla completa y sonido */
+const de=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+$("#fs").onclick=async()=>{try{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else await(de.requestFullscreen||de.webkitRequestFullscreen).call(de)}catch(e){toast("Tu navegador no permite la pantalla completa aquí")}};
+["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{$("#fs span").textContent=fsOn()?"Salir":"Pantalla completa"}));
+$("#snd").onclick=()=>{mute=!mute;$("#snd").textContent=mute?"🔇":"🔊"};
+
+/* menú */
+HEROES.slice(1).forEach((_,k)=>{const n=k+2,b=document.createElement("button");b.className="chip"+(n==np?" on":"");b.textContent=HEROES.slice(0,n).map(h=>h[0]).join("");b.onclick=()=>{np=n;[...$("#np").children].forEach(c=>c.classList.toggle("on",c==b))};$("#np").append(b)});
+for(let t=1;t<=10;t++){const b=document.createElement("button");b.className="chip"+(tb.has(t)?" on":"");b.textContent="×"+t;b.onclick=()=>{if(tb.has(t)){if(tb.size==1)return toast("Elige al menos una tabla");tb.delete(t)}else tb.add(t);b.classList.toggle("on")};$("#tb").append(b)}
+$("#go").onclick=start;$("#again").onclick=start;
+function toMenu(){gid++;$("#game").hidden=true;$("#win").hidden=true;$("#menu").hidden=false}
+$("#back").onclick=toMenu;$("#tomenu").onclick=toMenu;
+
+/* tablero */
+const xy=p=>{const r=Math.floor(p/W),c=p%W;return[r%2?W-1-c:c,H-1-r]};
+function buildBoard(){
+  const g=$("#grid"),pts=[];g.innerHTML="";
+  for(let i=0;i<N;i++){
+    const[x,y]=xy(i),k=SP[i],d=document.createElement("div");
+    d.className="cell "+(k||"")+(i?"":" s")+(i==N-1?" e":"");
+    d.style.gridArea=`${y+1}/${x+1}`;
+    d.innerHTML=i==0?"<span>🏕️</span>":i==N-1?"<span>🐒</span><small>🛕</small>":k?`<span>${ICON[k]}</span><small>${i}</small>`:`<span class="n">${i}</span>`;
+    g.append(d);pts.push(`${(x+.5)*10},${(y+.5)*10}`);
+  }
+  $("#trail").innerHTML=`<polyline points="${pts.join(" ")}" fill="none" stroke="#f4d58d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  $("#decor").innerHTML=DEC.map(([e,x,y])=>`<i style="left:${x*100/W}%;top:${y*100/H}%">${e}</i>`).join("");
+}
+function place(p){const[x,y]=xy(p.pos),dx=p.i%2?.2:-.2,dy=p.i<2?-.2:.2;p.el.style.left=(x+.5+dx)*100/W+"%";p.el.style.top=(y+.5+dy)*100/H+"%"}
+function ui(){$("#pl").innerHTML=P.map((p,i)=>`<div class="pc${i==cur?" on":""}" style="border-color:${p.c}">${p.e} ${p.n} <b>📍${p.pos}</b></div>`).join("")}
+
+/* partida */
+function start(){
+  gid++;$("#menu").hidden=true;$("#win").hidden=true;$("#game").hidden=false;buildBoard();
+  P=HEROES.slice(0,np).map((h,i)=>({e:h[0],c:h[1],n:h[2],pos:0,i}));
+  $("#tk").innerHTML="";
+  P.forEach(p=>{const d=document.createElement("div");d.className="tok";d.style.borderColor=p.c;d.textContent=p.e;$("#tk").append(d);p.el=d;place(p)});
+  cur=0;turn();
+}
+function mkQ(){
+  const T=[...tb],t=T[rnd(T.length)],m=1+rnd(10),c=t*m,s=new Set([c]);
+  const cand=[c+t,c-t,t*(m+1),t*(m-1),(t+1)*m,(t-1)*m,c+1,c-1,c+2,c+10,c-10];
+  while(s.size<3){const v=cand[rnd(cand.length)];if(v>0)s.add(v)}
+  return{c,t:rnd(2)?`${t} × ${m}`:`${m} × ${t}`,o:[...s].sort(()=>Math.random()-.5)};
+}
+function turn(){
+  const p=P[cur];busy=false;P.forEach((q,i)=>q.el.classList.toggle("on",i==cur));ui();Q=mkQ();
+  say(`Turno de ${p.e} ${p.n}: ¡resuelve y tira el dado!`);$("#dz").innerHTML="";
+  $("#q").innerHTML=`<div class="qt">¿Cuánto es <b>${Q.t}</b>?</div><div class="ans">${Q.o.map(v=>`<button class="btn a">${v}</button>`).join("")}</div>`;
+  $("#q").querySelectorAll(".a").forEach(b=>b.onclick=()=>answer(+b.textContent,b));
+}
+async function answer(v,b){
+  if(busy)return;busy=true;
+  const all=[...document.querySelectorAll(".a")];all.forEach(x=>x.disabled=true);
+  if(v==Q.c){b.classList.add("ok");sfx.ok();say("¡Muy bien! 🎉 Ahora tira el dado.");showDice()}
+  else{b.classList.add("no");all.find(x=>+x.textContent==Q.c).classList.add("ok");sfx.bad();say(`Ups… ${Q.t} = ${Q.c}. ¡Pierdes el turno!`);await wait(2400);next()}
+}
+const face=v=>Array.from({length:9},(_,i)=>`<i${DOTS[v-1].includes(i)?' class="d"':""}></i>`).join("");
+function showDice(){
+  busy=false;$("#dz").innerHTML=`<button id="dice" class="dice" aria-label="Tirar el dado">${face(1+rnd(6))}</button><div>¡Toca el dado!</div>`;
+  $("#dice").onclick=roll;
+}
+async function roll(){
+  if(busy)return;busy=true;const d=$("#dice"),p=P[cur];d.classList.add("roll");let v=1;
+  for(let i=0;i<9;i++){v=1+rnd(6);d.innerHTML=face(v);beep(300+i*40,.05,"square",.05);await wait(80)}
+  d.classList.remove("roll");d.style.animation="none";say(`¡Has sacado un ${v}!`);await wait(500);
+  await move(p,v);if(p.pos>=N-1)return win(p);
+  const k=SP[p.pos];
+  if(k=="b"){say("¡Plátano! 🍌 Avanzas 2 casillas.");sfx.ok();await wait(700);await move(p,2);if(p.pos>=N-1)return win(p)}
+  else if(k=="r"){say("¡Río Salvaje! 🌊 La corriente te empuja 2 casillas atrás.");sfx.bad();await wait(700);await move(p,-2)}
+  else if(k=="k")await rumble();
+  await wait(500);next();
+}
+async function move(p,n){
+  for(let i=0;i<Math.abs(n);i++){p.pos=Math.max(0,Math.min(N-1,p.pos+Math.sign(n)));place(p);ui();sfx.step();await wait(260);if(p.pos==N-1)break}
+}
+async function rumble(){
+  say("¡¡RETUMBA LA JUNGLA!! 🪨");const b=$("#board"),r=$("#rum");
+  r.innerHTML="<b>¡RETUMBA<br>LA JUNGLA!</b>"+Array.from({length:9},()=>`<em style="left:${rnd(88)}%;animation-delay:${(Math.random()*.9).toFixed(2)}s">🪨</em>`).join("");
+  b.classList.add("shake");r.classList.add("on");sfx.boom();try{navigator.vibrate&&navigator.vibrate([200,80,200,80,300])}catch(e){}
+  await wait(1900);b.classList.remove("shake");r.classList.remove("on");
+  for(const q of P){
+    if(!q.pos)continue;const x=Math.random();
+    if(x<.2){say(`${q.e} ¡Esquiva las rocas!`);sfx.ok()}
+    else if(x<.88){const n=2+rnd(3);say(`${q.e} ¡Una roca te empuja ${n} casillas atrás!`);await move(q,-n)}
+    else{say(`${q.e} ¡Una roca gigante te manda a la salida!`);sfx.bad();q.pos=0;place(q);ui()}
+    await wait(900);
+  }
+}
+function next(){cur=(cur+1)%P.length;turn()}
+function win(p){
+  busy=true;sfx.tada();$("#wt").textContent=`${p.e} ¡${p.n} ha atrapado el mono de oro!`;
+  $("#cf").innerHTML=Array.from({length:26},()=>`<span style="left:${rnd(96)}%;animation-delay:${(Math.random()*2).toFixed(2)}s">${["🎉","🎊","⭐","🍌","🐒"][rnd(5)]}</span>`).join("");
+  $("#win").hidden=false;
+}
+</script>
+</body>
+</html>

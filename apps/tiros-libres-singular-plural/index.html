@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tiros Libres · Singular y Plural</title>
+  <style>
+    /* =====================================================================
+       ESTILOS BASE, DISEÑO INFANTIL Y RESPONSIVE (100dvh, SIN SCROLL)
+       ===================================================================== */
+    :root {
+      --bg-top: #7dd3fc;
+      --bg-bottom: #e0f2fe;
+      --panel-bg: rgba(255, 255, 255, 0.92);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --sing-main: #2563eb;
+      --sing-dark: #1d4ed8;
+      --sing-light: #dbeafe;
+      --plur-main: #ea580c;
+      --plur-dark: #c2410c;
+      --plur-light: #ffedd5;
+      --ok-main: #16a34a;
+      --warn-main: #d97706;
+      --shadow-soft: 0 10px 25px -5px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --font-kids: "Nunito", "Comic Sans MS", "Chalkboard SE", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-kids);
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 68%, #f8fafc 100%);
+      touch-action: manipulation;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Lienzo isométrico de pantalla completa */
+    #court-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Barra superior minimalista */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: max(10px, env(safe-area-inset-top)) 14px 8px;
+      pointer-events: none;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Selector de idioma EN · ES · GL · CA · EU */
+    .lang-switcher {
+      display: inline-flex;
+      background: var(--panel-bg);
+      backdrop-filter: blur(8px);
+      padding: 4px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .lang-btn {
+      min-width: 38px;
+      min-height: 40px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text-main);
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Botones de utilidad compactos (>= 48px táctil) */
+    .icon-btn {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 12px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(8px);
+      color: var(--text-main);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.14s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn[aria-pressed="true"] {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Marcador de partida */
+    .hud-score {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(8px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      font-weight: 900;
+      font-size: 1.05rem;
+      min-height: 48px;
+    }
+
+    .hud-counter {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 800;
+      background: #f1f5f9;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #fbbf24;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      min-height: 40px;
+    }
+
+    .timer-pill.urgent {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #f87171;
+      animation: pulse-warn 0.5s infinite alternate;
+    }
+
+    @keyframes pulse-warn {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+    /* Zona superior para la palabra y el mensaje amable (debajo de la barra de controles) */
+    .word-stage {
+      position: relative;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      margin-top: 2px;
+      margin-bottom: auto;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    .word-card {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid #0f172a;
+      border-radius: 24px;
+      padding: 6px 16px 6px 20px;
+      box-shadow: 0 8px 0 #0f172a, 0 14px 24px rgba(15, 23, 42, 0.2);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .word-card.pop {
+      transform: scale(1.06);
+    }
+
+    #active-word {
+      font-size: clamp(1.7rem, 5.4vw, 2.85rem);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+      color: #0f172a;
+    }
+
+    .speak-btn {
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 1.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .speak-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .speak-btn:active {
+      transform: scale(0.92);
+    }
+
+    .feedback-banner {
+      margin-top: 8px;
+      min-height: 36px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: clamp(0.9rem, 3vw, 1.15rem);
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .feedback-banner.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feedback-banner.ok {
+      background: #dcfce7;
+      color: #14532d;
+      border: 2px solid #22c55e;
+    }
+
+    .feedback-banner.retry {
+      background: #fef3c7;
+      color: #78350f;
+      border: 2px solid #f59e0b;
+    }
+
+    /* Controles inferiores: Singular (izquierda) y Plural (derecha) */
+    .bottom-controls {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 10px 14px max(14px, env(safe-area-inset-bottom));
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .choice-btn {
+      min-height: 76px;
+      padding: 10px 14px;
+      border-radius: var(--radius-xl);
+      border: 3px solid #0f172a;
+      font-family: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.12s ease;
+    }
+
+    .choice-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .choice-btn.singular {
+      background: linear-gradient(180deg, #3b82f6 0%, var(--sing-main) 100%);
+      color: #ffffff;
+      box-shadow: 0 7px 0 #1e3a8a, 0 14px 20px rgba(37, 99, 235, 0.3);
+    }
+
+    .choice-btn.singular:not(:disabled):active,
+    .choice-btn.singular.pressed {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #1e3a8a, 0 6px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .choice-btn.plural {
+      background: linear-gradient(180deg, #fb923c 0%, var(--plur-main) 100%);
+      color: #ffffff;
+      box-shadow: 0 7px 0 #7c2d12, 0 14px 20px rgba(234, 88, 12, 0.3);
+    }
+
+    .choice-btn.plural:not(:disabled):active,
+    .choice-btn.plural.pressed {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #7c2d12, 0 6px 10px rgba(234, 88, 12, 0.25);
+    }
+
+    .badge-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      height: 38px;
+      padding: 0 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.24);
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    .choice-label {
+      font-size: clamp(1.05rem, 3.8vw, 1.45rem);
+      line-height: 1.05;
+      text-shadow: 0 2px 0 rgba(15, 23, 42, 0.25);
+    }
+
+    .choice-sub {
+      display: block;
+      font-size: 0.72rem;
+      opacity: 0.9;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Pantallas superpuestas (Inicio y Final) */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.32);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 28px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 12px 0 #0f172a, 0 24px 48px rgba(15, 23, 42, 0.35);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 6vw, 2.2rem);
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+
+    .modal-subtitle {
+      margin: 0 0 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px;
+      border-radius: 18px;
+      margin-bottom: 20px;
+    }
+
+    .mode-btn {
+      min-height: 48px;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      background: transparent;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #0f172a;
+      box-shadow: 0 3px 0 #0f172a;
+    }
+
+    .primary-cta {
+      width: 100%;
+      min-height: 60px;
+      border: 3px solid #0f172a;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #14532d, 0 14px 24px rgba(22, 163, 74, 0.35);
+      text-shadow: 0 2px 0 rgba(20, 83, 45, 0.5);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .primary-cta:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #14532d;
+    }
+
+    .stars-display {
+      font-size: 2.1rem;
+      margin: 10px 0 6px;
+      letter-spacing: 4px;
+    }
+
+    .score-big {
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 4px 0 18px;
+    }
+
+    @media (min-width: 768px) {
+      .choice-btn {
+        min-height: 88px;
+      }
+      .bottom-controls {
+        gap: 20px;
+        padding-bottom: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.08ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Lienzo isométrico principal -->
+    <canvas id="court-canvas" aria-hidden="true"></canvas>
+
+    <!-- Barra superior -->
+    <header class="top-bar">
+      <div class="top-group">
+        <div class="lang-switcher" role="group" aria-label="Idioma">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+          <button type="button" class="lang-btn" data-lang="gl" aria-pressed="false">GL</button>
+          <button type="button" class="lang-btn" data-lang="ca" aria-pressed="false">CA</button>
+          <button type="button" class="lang-btn" data-lang="eu" aria-pressed="false">EU</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="mode-toggle-btn" aria-label="Modo de tiempo" aria-pressed="false">
+          <span id="mode-toggle-icon">∞</span>
+          <span id="mode-toggle-label">Libre</span>
+        </button>
+      </div>
+
+      <div class="top-group">
+        <div class="hud-score" id="hud-score" aria-live="polite">
+          <span>🏀</span>
+          <span id="score-val">0</span>
+          <span class="hud-counter" id="round-val">1/10</span>
+        </div>
+
+        <div class="timer-pill hidden" id="timer-pill" aria-live="polite">
+          <span>⏱</span>
+          <span id="timer-val">8</span>s
+        </div>
+
+        <button type="button" class="icon-btn" id="sound-btn" aria-label="Silenciar sonidos" aria-pressed="false">
+          <span id="sound-icon">🔊</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="fullscreen-btn" aria-label="Pantalla completa" aria-pressed="false">
+          <span id="fs-icon">⛶</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Palabra sobre el balón y mensaje amable -->
+    <section class="word-stage" aria-live="polite">
+      <div class="word-card hidden" id="word-card">
+        <span id="active-word">gato</span>
+        <button type="button" class="speak-btn" id="speak-btn" aria-label="Leer palabra">🔊</button>
+      </div>
+      <div class="feedback-banner" id="feedback-banner" role="status"></div>
+    </section>
+
+    <!-- Dos zonas de lanzamiento: Singular (izquierda, azul, 1) y Plural (derecha, naranja, 2+) -->
+    <nav class="bottom-controls" aria-label="Opciones de lanzamiento">
+      <button type="button" class="choice-btn singular" id="btn-singular" data-choice="s" aria-label="Singular, 1">
+        <span class="badge-num">1</span>
+        <!-- Icono SVG de un balón -->
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="13" fill="#f97316" stroke="#0f172a" stroke-width="2.5"/>
+          <path d="M16 3v26M3 16h26M6 7c6 4 6 14 0 18M26 7c-6 4-6 14 0 18" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+        </svg>
+        <div>
+          <span class="choice-label" id="lbl-singular">Singular</span>
+          <span class="choice-sub">←</span>
+        </div>
+      </button>
+
+      <button type="button" class="choice-btn plural" id="btn-plural" data-choice="p" aria-label="Plural, 2 o más">
+        <span class="badge-num">2+</span>
+        <!-- Icono SVG de varios balones -->
+        <svg width="36" height="30" viewBox="0 0 38 32" aria-hidden="true">
+          <circle cx="12" cy="18" r="10" fill="#fb923c" stroke="#0f172a" stroke-width="2.3"/>
+          <path d="M12 8v20M4 18h16" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+          <circle cx="25" cy="13" r="10" fill="#f97316" stroke="#0f172a" stroke-width="2.3"/>
+          <path d="M25 3v20M17 13h16" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+        </svg>
+        <div>
+          <span class="choice-label" id="lbl-plural">Plural</span>
+          <span class="choice-sub">→</span>
+        </div>
+      </button>
+    </nav>
+
+    <!-- Pantalla inicial -->
+    <div class="overlay-screen" id="start-screen" role="dialog" aria-modal="true" aria-labelledby="start-title">
+      <div class="modal-card">
+        <div style="font-size: 2.6rem; margin-bottom: 6px;">🏀✨</div>
+        <h1 class="modal-title" id="start-title">Tiros Libres</h1>
+        <p class="modal-subtitle" id="start-subtitle">Singular o plural · 10 palabras</p>
+
+        <div class="mode-selector" role="group" aria-label="Dificultad">
+          <button type="button" class="mode-btn" id="start-mode-free" data-mode="free" aria-pressed="true">∞ Tiempo libre</button>
+          <button type="button" class="mode-btn" id="start-mode-timed" data-mode="timed" aria-pressed="false">⏱ 8s por tiro</button>
+        </div>
+
+        <button type="button" class="primary-cta" id="play-btn">Jugar</button>
+      </div>
+    </div>
+
+    <!-- Pantalla final de ronda -->
+    <div class="overlay-screen hidden" id="end-screen" role="dialog" aria-modal="true" aria-labelledby="end-title">
+      <div class="modal-card">
+        <h2 class="modal-title" id="end-title">¡Ronda completada!</h2>
+        <div class="stars-display" id="end-stars" aria-hidden="true">⭐⭐⭐</div>
+        <div class="score-big" id="end-score">8 / 10</div>
+        <button type="button" class="primary-cta" id="replay-btn">Jugar otra vez</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       CONFIG/PALABRAS
+       Listas verificadas de 30 palabras por idioma (15 singular 's', 15 plural 'p').
+       Evitando palabras ambiguas invariables o pluralia tantum.
+       En euskera se emplean formas del caso absolutivo (-a singular / -ak plural).
+       ===================================================================== */
+    const WORDS = {
+      es: [
+        { w: "gato", n: "s" }, { w: "perro", n: "s" }, { w: "libro", n: "s" },
+        { w: "árbol", n: "s" }, { w: "flor", n: "s" }, { w: "casa", n: "s" },
+        { w: "estrella", n: "s" }, { w: "pelota", n: "s" }, { w: "pájaro", n: "s" },
+        { w: "tren", n: "s" }, { w: "sol", n: "s" }, { w: "manzana", n: "s" },
+        { w: "silla", n: "s" }, { w: "pez", n: "s" }, { w: "camión", n: "s" },
+        { w: "gatos", n: "p" }, { w: "perros", n: "p" }, { w: "libros", n: "p" },
+        { w: "árboles", n: "p" }, { w: "flores", n: "p" }, { w: "casas", n: "p" },
+        { w: "estrellas", n: "p" }, { w: "pelotas", n: "p" }, { w: "pájaros", n: "p" },
+        { w: "trenes", n: "p" }, { w: "soles", n: "p" }, { w: "manzanas", n: "p" },
+        { w: "sillas", n: "p" }, { w: "peces", n: "p" }, { w: "camiones", n: "p" }
+      ],
+      gl: [
+        { w: "gato", n: "s" }, { w: "can", n: "s" }, { w: "libro", n: "s" },
+        { w: "árbore", n: "s" }, { w: "flor", n: "s" }, { w: "casa", n: "s" },
+        { w: "estrela", n: "s" }, { w: "bola", n: "s" }, { w: "paxaro", n: "s" },
+        { w: "tren", n: "s" }, { w: "mazá", n: "s" }, { w: "cadeira", n: "s" },
+        { w: "peixe", n: "s" }, { w: "animal", n: "s" }, { w: "barco", n: "s" },
+        { w: "gatos", n: "p" }, { w: "cans", n: "p" }, { w: "libros", n: "p" },
+        { w: "árbores", n: "p" }, { w: "flores", n: "p" }, { w: "casas", n: "p" },
+        { w: "estrelas", n: "p" }, { w: "bólas", n: "p" }, { w: "paxaros", n: "p" },
+        { w: "trens", n: "p" }, { w: "mazás", n: "p" }, { w: "cadeiras", n: "p" },
+        { w: "peixes", n: "p" }, { w: "animais", n: "p" }, { w: "barcos", n: "p" }
+      ],
+      ca: [
+        { w: "gat", n: "s" }, { w: "gos", n: "s" }, { w: "llibre", n: "s" },
+        { w: "arbre", n: "s" }, { w: "flor", n: "s" }, { w: "casa", n: "s" },
+        { w: "estrella", n: "s" }, { w: "pilota", n: "s" }, { w: "ocell", n: "s" },
+        { w: "tren", n: "s" }, { w: "poma", n: "s" }, { w: "cadira", n: "s" },
+        { w: "peix", n: "s" }, { w: "mà", n: "s" }, { w: "camí", n: "s" },
+        { w: "gats", n: "p" }, { w: "gossos", n: "p" }, { w: "llibres", n: "p" },
+        { w: "arbres", n: "p" }, { w: "flors", n: "p" }, { w: "cases", n: "p" },
+        { w: "estrelles", n: "p" }, { w: "pilotes", n: "p" }, { w: "ocells", n: "p" },
+        { w: "trens", n: "p" }, { w: "pomes", n: "p" }, { w: "cadires", n: "p" },
+        { w: "peixos", n: "p" }, { w: "mans", n: "p" }, { w: "camins", n: "p" }
+      ],
+      en: [
+        { w: "cat", n: "s" }, { w: "dog", n: "s" }, { w: "book", n: "s" },
+        { w: "tree", n: "s" }, { w: "flower", n: "s" }, { w: "house", n: "s" },
+        { w: "star", n: "s" }, { w: "ball", n: "s" }, { w: "bird", n: "s" },
+        { w: "train", n: "s" }, { w: "apple", n: "s" }, { w: "child", n: "s" },
+        { w: "mouse", n: "s" }, { w: "box", n: "s" }, { w: "leaf", n: "s" },
+        { w: "cats", n: "p" }, { w: "dogs", n: "p" }, { w: "books", n: "p" },
+        { w: "trees", n: "p" }, { w: "flowers", n: "p" }, { w: "houses", n: "p" },
+        { w: "stars", n: "p" }, { w: "balls", n: "p" }, { w: "birds", n: "p" },
+        { w: "trains", n: "p" }, { w: "apples", n: "p" }, { w: "children", n: "p" },
+        { w: "mice", n: "p" }, { w: "boxes", n: "p" }, { w: "leaves", n: "p" }
+      ],
+      eu: [
+        { w: "katua", n: "s" }, { w: "txakurra", n: "s" }, { w: "liburua", n: "s" },
+        { w: "arbola", n: "s" }, { w: "lorea", n: "s" }, { w: "etxea", n: "s" },
+        { w: "izarra", n: "s" }, { w: "pilota", n: "s" }, { w: "txoria", n: "s" },
+        { w: "trena", n: "s" }, { w: "sagarra", n: "s" }, { w: "aulkia", n: "s" },
+        { w: "arraina", n: "s" }, { w: "mutila", n: "s" }, { w: "neska", n: "s" },
+        { w: "katuak", n: "p" }, { w: "txakurrak", n: "p" }, { w: "liburuak", n: "p" },
+        { w: "arbolak", n: "p" }, { w: "loreak", n: "p" }, { w: "etxeak", n: "p" },
+        { w: "izarrak", n: "p" }, { w: "pilotak", n: "p" }, { w: "txoriak", n: "p" },
+        { w: "trenak", n: "p" }, { w: "sagarrak", n: "p" }, { w: "aulkiak", n: "p" },
+        { w: "arrainak", n: "p" }, { w: "mutilak", n: "p" }, { w: "neskak", n: "p" }
+      ]
+    };
+
+    const QUESTIONS_PER_ROUND = 10;
+    const SHOT_TIME_SECONDS = 8;
+
+    /* =====================================================================
+       i18n
+       Textos de interfaz y locución (Web Speech API) por idioma.
+       ===================================================================== */
+    const I18N = {
+      es: {
+        speechLang: "es-ES",
+        title: "Tiros Libres",
+        subtitle: "Singular o plural · 10 palabras",
+        play: "Jugar",
+        replay: "Jugar otra vez",
+        singular: "Singular",
+        plural: "Plural",
+        freeMode: "Libre",
+        timedMode: "8s",
+        modeFreeFull: "∞ Tiempo libre",
+        modeTimedFull: "⏱ 8s por tiro",
+        hit: "¡Canasta! Acierto",
+        miss: "¡Casi! Era {form}",
+        timeout: "¡Tiempo! Era {form}",
+        endTitle: "¡Buen partido!",
+        fullscreenEnter: "Pantalla completa",
+        fullscreenExit: "Salir de pantalla completa",
+        speakLabel: "Leer palabra"
+      },
+      gl: {
+        speechLang: "gl-ES",
+        title: "Tiros Libres",
+        subtitle: "Singular ou plural · 10 palabras",
+        play: "Xogar",
+        replay: "Xogar outra vez",
+        singular: "Singular",
+        plural: "Plural",
+        freeMode: "Libre",
+        timedMode: "8s",
+        modeFreeFull: "∞ Tempo libre",
+        modeTimedFull: "⏱ 8s por tiro",
+        hit: "¡Tripla limpa! Acerto",
+        miss: "¡Case! Era {form}",
+        timeout: "¡Tempo! Era {form}",
+        endTitle: "¡Moi ben xogado!",
+        fullscreenEnter: "Pantalla completa",
+        fullscreenExit: "Saír de pantalla completa",
+        speakLabel: "Ler palabra"
+      },
+      ca: {
+        speechLang: "ca-ES",
+        title: "Tirs Lliures",
+        subtitle: "Singular o plural · 10 paraules",
+        play: "Jugar",
+        replay: "Tornar a jugar",
+        singular: "Singular",
+        plural: "Plural",
+        freeMode: "Lliure",
+        timedMode: "8s",
+        modeFreeFull: "∞ Temps lliure",
+        modeTimedFull: "⏱ 8s per tir",
+        hit: "¡Cistella! Encert",
+        miss: "¡Gairebé! Era {form}",
+        timeout: "¡Temps! Era {form}",
+        endTitle: "¡Bona partida!",
+        fullscreenEnter: "Pantalla completa",
+        fullscreenExit: "Sortir de pantalla completa",
+        speakLabel: "Llegir paraula"
+      },
+      en: {
+        speechLang: "en-US",
+        title: "Free Throws",
+        subtitle: "Singular or plural · 10 words",
+        play: "Play",
+        replay: "Play again",
+        singular: "Singular",
+        plural: "Plural",
+        freeMode: "Free",
+        timedMode: "8s",
+        modeFreeFull: "∞ Free time",
+        modeTimedFull: "⏱ 8s per shot",
+        hit: "Swish! Great shot",
+        miss: "Close! It was {form}",
+        timeout: "Time's up! It was {form}",
+        endTitle: "Great game!",
+        fullscreenEnter: "Full screen",
+        fullscreenExit: "Exit full screen",
+        speakLabel: "Read word"
+      },
+      eu: {
+        speechLang: "eu-ES",
+        title: "Jaurtiketa Libreak",
+        subtitle: "Singularra edo plurala · 10 hitz",
+        play: "Jokatu",
+        replay: "Berriro jokatu",
+        singular: "Singularra",
+        plural: "Plurala",
+        freeMode: "Librea",
+        timedMode: "8s",
+        modeFreeFull: "∞ Denbora librea",
+        modeTimedFull: "⏱ 8s tiroko",
+        hit: "Saskiratzea! Ondo",
+        miss: "¡Ia! {form} zen",
+        timeout: "Denbora amaitu da! {form} zen",
+        endTitle: "Partida bikaina!",
+        fullscreenEnter: "Pantaila osoa",
+        fullscreenExit: "Pantaila osotik irten",
+        speakLabel: "Hitza irakurri"
+      }
+    };
+
+    /* =====================================================================
+       ESTADO
+       ===================================================================== */
+    function detectInitialLang() {
+      try {
+        const saved = localStorage.getItem("hoops_sp_lang");
+        if (saved && WORDS[saved]) return saved;
+      } catch (_) {}
+      const nav = (navigator.language || "es").slice(0, 2).toLowerCase();
+      return WORDS[nav] ? nav : "es";
+    }
+
+    const state = {
+      lang: detectInitialLang(),
+      timeMode: "free", // "free" | "timed"
+      muted: false,
+      screen: "start", // "start" | "playing" | "end"
+      roundWords: [],
+      questionIndex: 0,
+      score: 0,
+      inputLocked: true,
+      timeLeft: SHOT_TIME_SECONDS,
+      timerAccumulator: 0,
+      reducedMotion: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+
+      // Estado de animación del tiro y la escena
+      anim: {
+        phase: "idle", // "idle" | "dribble" | "crouch" | "release" | "flight" | "outcome" | "react"
+        phaseTime: 0,
+        chosenSide: null, // "s" | "p"
+        isHit: false,
+        ballPos: { x: 0, y: 0, z: 1.2 },
+        ballStart: { x: 0, y: 0, z: 1.2 },
+        ballTarget: { x: 0, y: 0, z: 2.9 },
+        ballVel: { x: 0, y: 0, z: 0 },
+        flightDuration: 0.78,
+        gravity: 16.5,
+        spinAngle: 0,
+        bouncedOnFloor: false,
+        floorBounceVelZ: 0,
+        playerCrouch: 0,
+        playerArmRaise: 0,
+        playerJump: 0,
+        playerHappy: 0,
+        playerShrug: 0,
+        rimShake: { s: 0, p: 0 },
+        netWave: { s: 0, p: 0 },
+        cameraZoom: 1,
+        slowMoFactor: 1,
+        confetti: []
+      }
+    };
+
+    /* =====================================================================
+       MOTOR DE SONIDO (WEB AUDIO API)
+       ===================================================================== */
+    const SoundFX = {
+      ctx: null,
+      ensureCtx() {
+        if (state.muted) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+      dribble() {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(165, now);
+        osc.frequency.exponentialRampToValueAtTime(68, now + 0.09);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      },
+      swish() {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // Ruido filtrado suave tipo swish + acorde alegre ascendente
+        const bufferSize = Math.floor(ctx.sampleRate * 0.18);
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(520, now + 0.18);
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.12, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(now);
+
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+          g.gain.setValueAtTime(0.12, now + idx * 0.07);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.24);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now + idx * 0.07);
+          osc.stop(now + idx * 0.07 + 0.25);
+        });
+      },
+      rimHit() {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(135, now + 0.16);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+    };
+
+    function speakCurrentWord() {
+      const item = state.roundWords[state.questionIndex];
+      if (!item || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(item.w);
+        utter.lang = I18N[state.lang].speechLang;
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    /* =====================================================================
+       MOTOR ISOMÉTRICO
+       Convierte coordenadas 3D (x: izquierda/derecha, y: profundidad hacia canasta, z: altura)
+       a coordenadas 2D en pantalla con proyección isométrica y zoom de cámara.
+       ===================================================================== */
+    const canvas = document.getElementById("court-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const viewMetrics = {
+      width: 360,
+      height: 640,
+      dpr: 1,
+      originX: 180,
+      originY: 420,
+      scale: 34
+    };
+
+    // Coordenadas 3D clave de la cancha y canastas
+    const HOOPS = {
+      // Canasta Singular (izquierda-fondo)
+      s: { x: -3.2, y: 5.4, z: 2.95, boardX: -3.2, boardY: 6.05, boardZ: 3.35 },
+      // Canasta Plural (derecha-fondo)
+      p: { x: 3.2, y: 5.4, z: 2.95, boardX: 3.2, boardY: 6.05, boardZ: 3.35 }
+    };
+
+    const PLAYER_ORIGIN = { x: 0, y: -1.6, z: 0 };
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewMetrics.width = Math.max(300, rect.width);
+      viewMetrics.height = Math.max(400, rect.height);
+      viewMetrics.dpr = dpr;
+      canvas.width = Math.round(viewMetrics.width * dpr);
+      canvas.height = Math.round(viewMetrics.height * dpr);
+
+      // Escala adaptativa para que quepa toda la cancha y ambos aros en vertical y horizontal
+      const baseScale = Math.min(viewMetrics.width / 13.5, viewMetrics.height / 14.5);
+      viewMetrics.scale = Math.max(22, Math.min(48, baseScale));
+      viewMetrics.originX = viewMetrics.width * 0.5;
+      viewMetrics.originY = viewMetrics.height * 0.64;
+    }
+
+    /**
+     * Proyección isométrica 3D -> 2D con soporte de zoom suave.
+     * x: + derecha, - izquierda
+     * y: + alejándose hacia el fondo de la cancha, - acercándose al frente
+     * z: + arriba
+     */
+    function project(x, y, z = 0) {
+      const zoom = state.anim.cameraZoom || 1;
+      const focusY = 1.6;
+      const dx = x;
+      const dy = y - focusY;
+
+      const isoX = (dx - dy) * 0.866;
+      const isoY = (dx + dy) * 0.5 - z * 0.92;
+
+      return {
+        x: viewMetrics.originX + isoX * viewMetrics.scale * zoom,
+        y: viewMetrics.originY + isoY * viewMetrics.scale * zoom,
+        s: viewMetrics.scale * zoom
+      };
+    }
+
+    function drawIsoPolygon(points3D, fillStyle, strokeStyle = null, lineWidth = 2) {
+      if (!points3D.length) return;
+      ctx.beginPath();
+      points3D.forEach(([x, y, z], idx) => {
+        const p = project(x, y, z || 0);
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.closePath();
+      if (fillStyle) {
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+      if (strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+    }
+
+    function drawCourt() {
+      // Suelo exterior suave
+      drawIsoPolygon(
+        [[-7.8, -5.2, 0], [7.8, -5.2, 0], [7.8, 8.6, 0], [-7.8, 8.6, 0]],
+        "#e2e8f0",
+        "#cbd5e1",
+        2
+      );
+
+      // Parqué principal en rombo isométrico
+      drawIsoPolygon(
+        [[-6.2, -3.6, 0], [6.2, -3.6, 0], [6.2, 6.8, 0], [-6.2, 6.8, 0]],
+        "#f6c889",
+        "#92400e",
+        3
+      );
+
+      // Franjas sutiles de parqué para sensación de madera
+      ctx.save();
+      ctx.strokeStyle = "rgba(180, 83, 9, 0.16)";
+      ctx.lineWidth = 1.5;
+      for (let i = -5; i <= 5; i++) {
+        const a = project(i, -3.6, 0);
+        const b = project(i, 6.8, 0);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Zona pintada izquierda (Singular - azul suave)
+      drawIsoPolygon(
+        [[-4.6, 2.2, 0.01], [-1.8, 2.2, 0.01], [-1.8, 6.4, 0.01], [-4.6, 6.4, 0.01]],
+        "rgba(59, 130, 246, 0.28)",
+        "#2563eb",
+        2.5
+      );
+
+      // Zona pintada derecha (Plural - naranja suave)
+      drawIsoPolygon(
+        [[1.8, 2.2, 0.01], [4.6, 2.2, 0.01], [4.6, 6.4, 0.01], [1.8, 6.4, 0.01]],
+        "rgba(249, 115, 22, 0.28)",
+        "#ea580c",
+        2.5
+      );
+
+      // Líneas de tiro libre
+      const ftLeftA = project(-4.6, 2.2, 0.01);
+      const ftLeftB = project(-1.8, 2.2, 0.01);
+      const ftRightA = project(1.8, 2.2, 0.01);
+      const ftRightB = project(4.6, 2.2, 0.01);
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(ftLeftA.x, ftLeftA.y);
+      ctx.lineTo(ftLeftB.x, ftLeftB.y);
+      ctx.moveTo(ftRightA.x, ftRightA.y);
+      ctx.lineTo(ftRightB.x, ftRightB.y);
+      ctx.stroke();
+
+      // Círculo central / línea de tiro libre general
+      const centerLineA = project(-5.8, 0.4, 0.01);
+      const centerLineB = project(5.8, 0.4, 0.01);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(centerLineA.x, centerLineA.y);
+      ctx.lineTo(centerLineB.x, centerLineB.y);
+      ctx.stroke();
+    }
+
+    function drawHoop(key) {
+      const h = HOOPS[key];
+      const isSingular = key === "s";
+      const accent = isSingular ? "#2563eb" : "#ea580c";
+      const shake = (state.anim.rimShake[key] || 0) * 0.12;
+      const wave = state.anim.netWave[key] || 0;
+
+      // Sombra del poste en el suelo
+      const postBase = project(h.boardX, h.boardY + 0.25, 0);
+      const postTop = project(h.boardX, h.boardY + 0.25, h.boardZ + 0.75);
+
+      ctx.save();
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = Math.max(4, postBase.s * 0.16);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(postBase.x, postBase.y);
+      ctx.lineTo(postTop.x, postTop.y);
+      ctx.stroke();
+
+      // Tablero isométrico
+      const bw = 0.95;
+      const bh = 0.68;
+      drawIsoPolygon(
+        [
+          [h.boardX - bw, h.boardY, h.boardZ - bh * 0.4],
+          [h.boardX + bw, h.boardY, h.boardZ - bh * 0.4],
+          [h.boardX + bw, h.boardY, h.boardZ + bh * 0.6],
+          [h.boardX - bw, h.boardY, h.boardZ + bh * 0.6]
+        ],
+        "rgba(255, 255, 255, 0.92)",
+        "#0f172a",
+        2.5
+      );
+
+      // Cuadro interior del tablero con color distintivo
+      drawIsoPolygon(
+        [
+          [h.boardX - 0.36, h.boardY - 0.01, h.boardZ - 0.12],
+          [h.boardX + 0.36, h.boardY - 0.01, h.boardZ - 0.12],
+          [h.boardX + 0.36, h.boardY - 0.01, h.boardZ + 0.34],
+          [h.boardX - 0.36, h.boardY - 0.01, h.boardZ + 0.34]
+        ],
+        null,
+        accent,
+        2.2
+      );
+
+      // Red de baloncesto con deformación al paso del balón
+      const rimRadius = 0.52;
+      const rimZ = h.z + shake;
+      const netBottomZ = rimZ - 0.62;
+      const segments = 8;
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.8;
+      for (let i = 0; i <= segments; i++) {
+        const angle = (i / segments) * Math.PI * 2;
+        const topX = h.x + Math.cos(angle) * rimRadius;
+        const topY = h.y + Math.sin(angle) * rimRadius * 0.72;
+        const swell = 1 + wave * 0.28 * Math.sin(angle * 2 + wave * 8);
+        const botX = h.x + Math.cos(angle) * (rimRadius * 0.62) * swell;
+        const botY = h.y + Math.sin(angle) * (rimRadius * 0.52) * swell;
+
+        const pTop = project(topX, topY, rimZ);
+        const pBot = project(botX, botY, netBottomZ - wave * 0.12);
+        ctx.beginPath();
+        ctx.moveTo(pTop.x, pTop.y);
+        ctx.lineTo(pBot.x, pBot.y);
+        ctx.stroke();
+      }
+
+      // Aros horizontales de la red
+      [0.35, 0.7].forEach((t) => {
+        ctx.beginPath();
+        for (let i = 0; i <= segments; i++) {
+          const angle = (i / segments) * Math.PI * 2;
+          const r = rimRadius * (1 - t * 0.38) * (1 + wave * 0.22 * t);
+          const px = h.x + Math.cos(angle) * r;
+          const py = h.y + Math.sin(angle) * r * 0.72;
+          const pz = rimZ - t * 0.62 - wave * 0.08 * t;
+          const pt = project(px, py, pz);
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      });
+
+      // Aro metálico (elipse isométrica)
+      ctx.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        const pt = project(
+          h.x + Math.cos(a) * rimRadius,
+          h.y + Math.sin(a) * rimRadius * 0.72,
+          rimZ
+        );
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = Math.max(3, postBase.s * 0.12);
+      ctx.stroke();
+
+      // Etiqueta sutil en el suelo delante de cada canasta ("1" o "2+")
+      const badgePt = project(h.x, h.y - 1.25, 0.02);
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(badgePt.x, badgePt.y, Math.max(14, badgePt.s * 0.42), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `900 ${Math.max(12, Math.round(badgePt.s * 0.42))}px ${getComputedStyle(document.body).fontFamily}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(isSingular ? "1" : "2+", badgePt.x, badgePt.y + 1);
+
+      ctx.restore();
+    }
+
+    function drawPlayer() {
+      const a = state.anim;
+      const crouch = a.playerCrouch || 0;
+      const jump = a.playerJump || 0;
+      const armRaise = a.playerArmRaise || 0;
+      const shrug = a.playerShrug || 0;
+
+      // Orientación horizontal del jugador según la opción elegida
+      let dirX = 0;
+      if (a.chosenSide === "s") dirX = -0.35;
+      if (a.chosenSide === "p") dirX = 0.35;
+
+      const baseX = PLAYER_ORIGIN.x + dirX * 0.45;
+      const baseY = PLAYER_ORIGIN.y + crouch * 0.15;
+      const zOffset = jump * 0.42 - crouch * 0.22;
+
+      // Sombra proyectada en la cancha
+      const shadowPt = project(baseX, baseY, 0.01);
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
+      ctx.beginPath();
+      ctx.ellipse(shadowPt.x, shadowPt.y, shadowPt.s * 0.72, shadowPt.s * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Piernas
+      const hip = project(baseX, baseY, 0.72 + zOffset);
+      const footL = project(baseX - 0.24, baseY, Math.max(0, jump * 0.35));
+      const footR = project(baseX + 0.24, baseY, Math.max(0, jump * 0.35));
+
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = Math.max(5, hip.s * 0.22);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(hip.x - hip.s * 0.12, hip.y);
+      ctx.lineTo(footL.x, footL.y);
+      ctx.moveTo(hip.x + hip.s * 0.12, hip.y);
+      ctx.lineTo(footR.x, footR.y);
+      ctx.stroke();
+
+      // Camiseta y torso redondeado
+      const shoulder = project(baseX + dirX * 0.18, baseY, 1.38 + zOffset - shrug * 0.08);
+      ctx.fillStyle = "#ef4444";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(
+        shoulder.x - shoulder.s * 0.42,
+        shoulder.y,
+        shoulder.s * 0.84,
+        hip.y - shoulder.y + 4,
+        12
+      );
+      ctx.fill();
+      ctx.stroke();
+
+      // Brazos (se elevan al lanzar o celebrar)
+      const handY = shoulder.y + shoulder.s * (0.35 - armRaise * 0.95);
+      const handOffsetX = shoulder.s * (0.48 + shrug * 0.18);
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = Math.max(4.5, shoulder.s * 0.19);
+      ctx.beginPath();
+      ctx.moveTo(shoulder.x - shoulder.s * 0.36, shoulder.y + shoulder.s * 0.18);
+      ctx.lineTo(shoulder.x - handOffsetX, handY);
+      ctx.moveTo(shoulder.x + shoulder.s * 0.36, shoulder.y + shoulder.s * 0.18);
+      ctx.lineTo(shoulder.x + handOffsetX, handY);
+      ctx.stroke();
+
+      // Cabeza amigable
+      const head = project(baseX + dirX * 0.22, baseY, 1.72 + zOffset);
+      const headR = Math.max(12, head.s * 0.38);
+      ctx.fillStyle = "#fde68a";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(head.x, head.y, headR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Gorra / pelo deportivo
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(head.x, head.y - headR * 0.15, headR * 0.98, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.fill();
+
+      // Ojos expresivos
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(head.x - headR * 0.32 + dirX * 4, head.y + headR * 0.05, 2.4, 0, Math.PI * 2);
+      ctx.arc(head.x + headR * 0.32 + dirX * 4, head.y + headR * 0.05, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sonrisa
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (a.playerHappy > 0.2) {
+        ctx.arc(head.x + dirX * 4, head.y + headR * 0.22, headR * 0.35, 0.15 * Math.PI, 0.85 * Math.PI);
+      } else {
+        ctx.arc(head.x + dirX * 4, head.y + headR * 0.25, headR * 0.24, 0.1 * Math.PI, 0.9 * Math.PI);
+      }
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawBallAndShadow() {
+      const { x, y, z } = state.anim.ballPos;
+      const floorPt = project(x, y, 0.01);
+      const ballPt = project(x, y, z);
+
+      // Sombra en el suelo que se hace más pequeña y difusa conforme sube z
+      const heightFactor = Math.max(0.28, 1 - z * 0.13);
+      const radius = Math.max(10, ballPt.s * 0.36);
+
+      ctx.save();
+      ctx.fillStyle = `rgba(15, 23, 42, ${0.28 * heightFactor})`;
+      ctx.beginPath();
+      ctx.ellipse(
+        floorPt.x,
+        floorPt.y,
+        radius * 0.95 * heightFactor,
+        radius * 0.45 * heightFactor,
+        0,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+
+      // Balón de baloncesto con backspin visible
+      ctx.translate(ballPt.x, ballPt.y);
+      ctx.rotate(state.anim.spinAngle);
+
+      ctx.fillStyle = "#f97316";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Líneas características del balón que giran con spinAngle
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = Math.max(1.5, radius * 0.11);
+      ctx.beginPath();
+      ctx.moveTo(0, -radius);
+      ctx.lineTo(0, radius);
+      ctx.moveTo(-radius, 0);
+      ctx.lineTo(radius, 0);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(-radius * 0.55, 0, radius * 0.72, -Math.PI * 0.35, Math.PI * 0.35);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(radius * 0.55, 0, radius * 0.72, Math.PI * 0.65, Math.PI * 1.35);
+      ctx.stroke();
+
+      // Brillo superior suave
+      ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+      ctx.beginPath();
+      ctx.arc(-radius * 0.32, -radius * 0.35, radius * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawConfetti() {
+      const list = state.anim.confetti;
+      if (!list || !list.length) return;
+      ctx.save();
+      for (const p of list) {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.roundRect(p.x, p.y, p.size, p.size * 0.65, 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderScene() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.scale(viewMetrics.dpr, viewMetrics.dpr);
+
+      drawCourt();
+
+      // Ordenar por profundidad Y para que el jugador y el balón se superpongan con naturalidad
+      const playerY = PLAYER_ORIGIN.y;
+      const ballY = state.anim.ballPos.y;
+      const hoopY = HOOPS.s.y;
+
+      const drawables = [
+        { y: hoopY, fn: () => { drawHoop("s"); drawHoop("p"); } },
+        { y: playerY, fn: drawPlayer },
+        { y: ballY, fn: drawBallAndShadow }
+      ].sort((a, b) => a.y - b.y);
+
+      for (const item of drawables) {
+        item.fn();
+      }
+
+      drawConfetti();
+      ctx.restore();
+    }
+
+    /* =====================================================================
+       ANIMACIÓN
+       Línea de tiempo:
+       1. Bote del balón (2 veces)
+       2. Flexión de piernas y brazos
+       3. Lanzamiento
+       4. Vuelo del balón (parábola 3D + backspin + zoom + slow-motion al llegar al aro)
+       5. Entrada por la red o rebote en el aro
+       6. Reacción del jugador
+       ===================================================================== */
+    function easeOutQuad(t) { return 1 - (1 - t) * (1 - t); }
+    function easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+    function spawnConfetti() {
+      if (state.reducedMotion) return;
+      const colors = ["#2563eb", "#f97316", "#22c55e", "#eab308", "#ec4899"];
+      const arr = [];
+      for (let i = 0; i < 36; i++) {
+        arr.push({
+          x: viewMetrics.width * (0.25 + Math.random() * 0.5),
+          y: viewMetrics.height * 0.25 + Math.random() * 60,
+          vx: (Math.random() - 0.5) * 240,
+          vy: -120 - Math.random() * 140,
+          g: 420,
+          size: 7 + Math.random() * 6,
+          color: colors[i % colors.length]
+        });
+      }
+      state.anim.confetti = arr;
+    }
+
+    function resetBallToPlayerHand() {
+      const a = state.anim;
+      a.phase = "idle";
+      a.phaseTime = 0;
+      a.chosenSide = null;
+      a.bouncedOnFloor = false;
+      a.cameraZoom = 1;
+      a.slowMoFactor = 1;
+      a.playerCrouch = 0;
+      a.playerArmRaise = 0;
+      a.playerJump = 0;
+      a.playerHappy = 0;
+      a.playerShrug = 0;
+      a.ballPos = { x: PLAYER_ORIGIN.x, y: PLAYER_ORIGIN.y + 0.35, z: 1.15 };
+    }
+
+    function startShotSequence(chosenSide) {
+      if (state.inputLocked || state.screen !== "playing") return;
+      state.inputLocked = true;
+      stopTimer();
+
+      const currentWord = state.roundWords[state.questionIndex];
+      const isHit = chosenSide !== null && currentWord.n === chosenSide;
+      const targetKey = chosenSide || currentWord.n;
+      const hoop = HOOPS[targetKey];
+
+      const a = state.anim;
+      a.chosenSide = targetKey;
+      a.isHit = isHit;
+      a.phase = state.reducedMotion ? "release" : "dribble";
+      a.phaseTime = 0;
+      a.bouncedOnFloor = false;
+
+      // Parábola 3D calculada con gravedad g y tiempo de vuelo T
+      const startX = PLAYER_ORIGIN.x + (targetKey === "s" ? -0.18 : 0.18);
+      const startY = PLAYER_ORIGIN.y + 0.45;
+      const startZ = 1.48;
+
+      const endX = isHit ? hoop.x : hoop.x + (targetKey === "s" ? -0.62 : 0.62);
+      const endY = isHit ? hoop.y : hoop.y - 0.15;
+      const endZ = isHit ? hoop.z + 0.05 : hoop.z + 0.12;
+
+      const flightT = state.reducedMotion ? 0.35 : 0.78;
+      const g = a.gravity;
+
+      a.ballStart = { x: startX, y: startY, z: startZ };
+      a.ballTarget = { x: endX, y: endY, z: endZ };
+      a.flightDuration = flightT;
+      a.ballVel = {
+        x: (endX - startX) / flightT,
+        y: (endY - startY) / flightT,
+        z: (endZ - startZ + 0.5 * g * flightT * flightT) / flightT
+      };
+
+      if (!state.reducedMotion) {
+        SoundFX.dribble();
+      }
+    }
+
+    function updateAnimation(rawDt) {
+      const a = state.anim;
+      // Decaimiento suave de vibración de aro, red y zoom
+      a.rimShake.s = Math.max(0, a.rimShake.s - rawDt * 3.5);
+      a.rimShake.p = Math.max(0, a.rimShake.p - rawDt * 3.5);
+      a.netWave.s = Math.max(0, a.netWave.s - rawDt * 2.2);
+      a.netWave.p = Math.max(0, a.netWave.p - rawDt * 2.2);
+
+      // Actualizar confeti
+      if (a.confetti.length) {
+        for (const p of a.confetti) {
+          p.vy += p.g * rawDt;
+          p.x += p.vx * rawDt;
+          p.y += p.vy * rawDt;
+        }
+        a.confetti = a.confetti.filter((p) => p.y < viewMetrics.height + 30);
+      }
+
+      if (a.phase === "idle") {
+        // Respiración suave del balón en manos del jugador
+        const t = performance.now() * 0.003;
+        a.ballPos.x = PLAYER_ORIGIN.x;
+        a.ballPos.y = PLAYER_ORIGIN.y + 0.42;
+        a.ballPos.z = 1.15 + Math.sin(t) * 0.04;
+        return;
+      }
+
+      const dt = rawDt * (a.slowMoFactor || 1);
+      a.phaseTime += dt;
+
+      // 1. Bote del balón (2 botes rápidos)
+      if (a.phase === "dribble") {
+        const dur = 0.56;
+        const p = Math.min(1, a.phaseTime / dur);
+        const bounce = Math.abs(Math.sin(p * Math.PI * 2));
+        a.ballPos.x = PLAYER_ORIGIN.x;
+        a.ballPos.y = PLAYER_ORIGIN.y + 0.45;
+        a.ballPos.z = 0.25 + bounce * 0.95;
+        a.spinAngle += dt * 7;
+
+        if (p > 0.48 && p < 0.54 && !a.midDribblePlayed) {
+          a.midDribblePlayed = true;
+          SoundFX.dribble();
+        }
+        if (p >= 1) {
+          a.midDribblePlayed = false;
+          a.phase = "crouch";
+          a.phaseTime = 0;
+        }
+        return;
+      }
+
+      // 2. Flexión de piernas y brazos
+      if (a.phase === "crouch") {
+        const dur = 0.24;
+        const p = Math.min(1, a.phaseTime / dur);
+        const e = easeInOutQuad(p);
+        a.playerCrouch = e;
+        a.playerArmRaise = -0.25 * e;
+        a.ballPos.x = PLAYER_ORIGIN.x;
+        a.ballPos.y = PLAYER_ORIGIN.y + 0.45;
+        a.ballPos.z = 1.15 - e * 0.22;
+
+        if (p >= 1) {
+          a.phase = "release";
+          a.phaseTime = 0;
+        }
+        return;
+      }
+
+      // 3. Lanzamiento
+      if (a.phase === "release") {
+        const dur = 0.14;
+        const p = Math.min(1, a.phaseTime / dur);
+        const e = easeOutQuad(p);
+        a.playerCrouch = 1 - e;
+        a.playerArmRaise = e * 0.9;
+        a.cameraZoom = state.reducedMotion ? 1 : 1 + e * 0.06;
+        a.ballPos.x = a.ballStart.x;
+        a.ballPos.y = a.ballStart.y;
+        a.ballPos.z = 1.0 + e * 0.48;
+
+        if (p >= 1) {
+          a.phase = "flight";
+          a.phaseTime = 0;
+        }
+        return;
+      }
+
+      // 4. Vuelo del balón en parábola 3D
+      if (a.phase === "flight") {
+        const t = a.phaseTime;
+        const T = a.flightDuration;
+        const g = a.gravity;
+
+        // Slow-motion breve cuando el balón está cerca de llegar al aro
+        if (!state.reducedMotion && t > T * 0.72 && t < T * 0.98) {
+          a.slowMoFactor = 0.52;
+        } else {
+          a.slowMoFactor = 1;
+        }
+
+        const clampedT = Math.min(t, T);
+        a.ballPos.x = a.ballStart.x + a.ballVel.x * clampedT;
+        a.ballPos.y = a.ballStart.y + a.ballVel.y * clampedT;
+        a.ballPos.z = a.ballStart.z + a.ballVel.z * clampedT - 0.5 * g * clampedT * clampedT;
+
+        // Backspin visible (rotación inversa al avance)
+        a.spinAngle -= dt * 15;
+        a.playerArmRaise = Math.max(0.2, 0.9 - (t / T) * 0.6);
+
+        if (t >= T) {
+          a.slowMoFactor = 1;
+          a.cameraZoom = 1;
+          a.phase = "outcome";
+          a.phaseTime = 0;
+
+          if (a.isHit) {
+            SoundFX.swish();
+            a.netWave[a.chosenSide] = 1;
+            spawnConfetti();
+            handleShotResult(true);
+          } else {
+            SoundFX.rimHit();
+            a.rimShake[a.chosenSide] = 1;
+            // Rebote hacia fuera desde el aro
+            const outDir = a.chosenSide === "s" ? -1 : 1;
+            a.ballVel = {
+              x: outDir * 2.2,
+              y: -2.4,
+              z: 1.8
+            };
+            handleShotResult(false);
+          }
+        }
+        return;
+      }
+
+      // 5 y 6. Entrada por la red / rebote en suelo y reacción del jugador
+      if (a.phase === "outcome") {
+        if (a.isHit) {
+          // Cae por la red y rebota suavemente en el parqué
+          a.ballPos.z -= dt * 2.6;
+          if (a.ballPos.z <= 0.28 && !a.bouncedOnFloor) {
+            a.bouncedOnFloor = true;
+            a.floorBounceVelZ = 3.2;
+          }
+          if (a.bouncedOnFloor) {
+            a.floorBounceVelZ -= a.gravity * 0.65 * dt;
+            a.ballPos.z += a.floorBounceVelZ * dt;
+            a.ballPos.y -= dt * 0.6;
+            if (a.ballPos.z <= 0.25) {
+              a.ballPos.z = 0.25;
+              a.floorBounceVelZ = 0;
+            }
+          }
+          a.playerHappy = 1;
+          a.playerJump = state.reducedMotion ? 0 : Math.abs(Math.sin(a.phaseTime * Math.PI * 3)) * Math.max(0, 1 - a.phaseTime);
+        } else {
+          // Rebote creíble hacia fuera y caída al suelo
+          a.ballVel.z -= a.gravity * 0.85 * dt;
+          a.ballPos.x += a.ballVel.x * dt;
+          a.ballPos.y += a.ballVel.y * dt;
+          a.ballPos.z += a.ballVel.z * dt;
+          a.spinAngle += dt * 10;
+
+          if (a.ballPos.z <= 0.25) {
+            a.ballPos.z = 0.25;
+            a.ballVel.x *= 0.55;
+            a.ballVel.y *= 0.55;
+            if (Math.abs(a.ballVel.z) > 1.2) {
+              a.ballVel.z = Math.abs(a.ballVel.z) * 0.42;
+            } else {
+              a.ballVel.z = 0;
+            }
+          }
+          a.playerShrug = Math.sin(Math.min(1, a.phaseTime * 2.5) * Math.PI);
+        }
+
+        if (a.phaseTime >= 1.25) {
+          advanceQuestion();
+        }
+      }
+    }
+
+    /* =====================================================================
+       LÓGICA DEL JUEGO Y TEMPORIZADOR
+       ===================================================================== */
+    const ui = {
+      startScreen: document.getElementById("start-screen"),
+      endScreen: document.getElementById("end-screen"),
+      startTitle: document.getElementById("start-title"),
+      startSubtitle: document.getElementById("start-subtitle"),
+      playBtn: document.getElementById("play-btn"),
+      replayBtn: document.getElementById("replay-btn"),
+      endTitle: document.getElementById("end-title"),
+      endStars: document.getElementById("end-stars"),
+      endScore: document.getElementById("end-score"),
+      wordCard: document.getElementById("word-card"),
+      activeWord: document.getElementById("active-word"),
+      speakBtn: document.getElementById("speak-btn"),
+      feedbackBanner: document.getElementById("feedback-banner"),
+      scoreVal: document.getElementById("score-val"),
+      roundVal: document.getElementById("round-val"),
+      timerPill: document.getElementById("timer-pill"),
+      timerVal: document.getElementById("timer-val"),
+      btnSingular: document.getElementById("btn-singular"),
+      btnPlural: document.getElementById("btn-plural"),
+      lblSingular: document.getElementById("lbl-singular"),
+      lblPlural: document.getElementById("lbl-plural"),
+      modeToggleBtn: document.getElementById("mode-toggle-btn"),
+      modeToggleIcon: document.getElementById("mode-toggle-icon"),
+      modeToggleLabel: document.getElementById("mode-toggle-label"),
+      startModeFree: document.getElementById("start-mode-free"),
+      startModeTimed: document.getElementById("start-mode-timed"),
+      soundBtn: document.getElementById("sound-btn"),
+      soundIcon: document.getElementById("sound-icon"),
+      fsBtn: document.getElementById("fullscreen-btn"),
+      fsIcon: document.getElementById("fs-icon")
+    };
+
+    let timerIntervalId = null;
+
+    function stopTimer() {
+      if (timerIntervalId) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+    }
+
+    function startTimerIfNeeded() {
+      stopTimer();
+      if (state.screen !== "playing" || state.timeMode !== "timed") {
+        ui.timerPill.classList.add("hidden");
+        return;
+      }
+      state.timeLeft = SHOT_TIME_SECONDS;
+      ui.timerVal.textContent = String(state.timeLeft);
+      ui.timerPill.classList.remove("hidden", "urgent");
+
+      timerIntervalId = setInterval(() => {
+        if (state.inputLocked || state.screen !== "playing") {
+          stopTimer();
+          return;
+        }
+        state.timeLeft -= 1;
+        ui.timerVal.textContent = String(Math.max(0, state.timeLeft));
+        if (state.timeLeft <= 3) {
+          ui.timerPill.classList.add("urgent");
+        }
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          startShotSequence(null);
+        }
+      }, 1000);
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Selecciona 10 palabras aleatorias y no repetidas con reparto equilibrado
+     * (5 singulares y 5 plurales).
+     */
+    function buildBalancedRound(lang) {
+      const pool = WORDS[lang] || WORDS.es;
+      const singles = shuffleArray(pool.filter((item) => item.n === "s")).slice(0, QUESTIONS_PER_ROUND / 2);
+      const plurals = shuffleArray(pool.filter((item) => item.n === "p")).slice(0, QUESTIONS_PER_ROUND / 2);
+      return shuffleArray([...singles, ...plurals]);
+    }
+
+    function applyTranslations() {
+      const t = I18N[state.lang] || I18N.es;
+      document.documentElement.lang = state.lang;
+      ui.startTitle.textContent = t.title;
+      ui.startSubtitle.textContent = t.subtitle;
+      ui.playBtn.textContent = t.play;
+      ui.replayBtn.textContent = t.replay;
+      ui.endTitle.textContent = t.endTitle;
+      ui.lblSingular.textContent = t.singular;
+      ui.lblPlural.textContent = t.plural;
+      ui.speakBtn.setAttribute("aria-label", t.speakLabel);
+
+      const isTimed = state.timeMode === "timed";
+      ui.modeToggleIcon.textContent = isTimed ? "⏱" : "∞";
+      ui.modeToggleLabel.textContent = isTimed ? t.timedMode : t.freeMode;
+      ui.modeToggleBtn.setAttribute("aria-pressed", String(isTimed));
+      ui.startModeFree.textContent = t.modeFreeFull;
+      ui.startModeTimed.textContent = t.modeTimedFull;
+      ui.startModeFree.setAttribute("aria-pressed", String(!isTimed));
+      ui.startModeTimed.setAttribute("aria-pressed", String(isTimed));
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.lang === state.lang));
+      });
+    }
+
+    function showFeedback(text, type) {
+      ui.feedbackBanner.textContent = text;
+      ui.feedbackBanner.className = `feedback-banner visible ${type}`;
+    }
+
+    function hideFeedback() {
+      ui.feedbackBanner.className = "feedback-banner";
+      ui.feedbackBanner.textContent = "";
+    }
+
+    function loadQuestion(index) {
+      state.questionIndex = index;
+      const item = state.roundWords[index];
+      ui.activeWord.textContent = item.w;
+      ui.roundVal.textContent = `${index + 1}/${QUESTIONS_PER_ROUND}`;
+      ui.wordCard.classList.remove("hidden", "pop");
+      void ui.wordCard.offsetWidth;
+      ui.wordCard.classList.add("pop");
+      hideFeedback();
+      resetBallToPlayerHand();
+      setChoicesDisabled(false);
+      state.inputLocked = false;
+      startTimerIfNeeded();
+    }
+
+    function setChoicesDisabled(disabled) {
+      ui.btnSingular.disabled = disabled;
+      ui.btnPlural.disabled = disabled;
+    }
+
+    function handleShotResult(isHit) {
+      const t = I18N[state.lang] || I18N.es;
+      const item = state.roundWords[state.questionIndex];
+      const correctLabel = item.n === "s" ? t.singular : t.plural;
+
+      if (isHit) {
+        state.score += 1;
+        ui.scoreVal.textContent = String(state.score);
+        showFeedback(t.hit, "ok");
+      } else {
+        const msgTemplate = state.timeMode === "timed" && state.timeLeft <= 0 ? t.timeout : t.miss;
+        showFeedback(msgTemplate.replace("{form}", correctLabel), "retry");
+      }
+    }
+
+    function advanceQuestion() {
+      if (state.questionIndex + 1 < QUESTIONS_PER_ROUND) {
+        loadQuestion(state.questionIndex + 1);
+      } else {
+        finishRound();
+      }
+    }
+
+    function startRound() {
+      stopTimer();
+      state.screen = "playing";
+      state.roundWords = buildBalancedRound(state.lang);
+      state.questionIndex = 0;
+      state.score = 0;
+      ui.scoreVal.textContent = "0";
+      ui.startScreen.classList.add("hidden");
+      ui.endScreen.classList.add("hidden");
+      loadQuestion(0);
+    }
+
+    function finishRound() {
+      stopTimer();
+      state.screen = "end";
+      state.inputLocked = true;
+      setChoicesDisabled(true);
+      ui.timerPill.classList.add("hidden");
+
+      const starsCount = state.score >= 9 ? 3 : state.score >= 6 ? 2 : state.score >= 3 ? 1 : 0;
+      ui.endStars.textContent = "⭐".repeat(starsCount) || "🏀";
+      ui.endScore.textContent = `${state.score} / ${QUESTIONS_PER_ROUND}`;
+      ui.endScreen.classList.remove("hidden");
+    }
+
+    function setTimeMode(mode) {
+      state.timeMode = mode === "timed" ? "timed" : "free";
+      applyTranslations();
+      if (state.screen === "playing" && !state.inputLocked) {
+        startTimerIfNeeded();
+      }
+    }
+
+    /* =====================================================================
+       EVENTOS
+       ===================================================================== */
+    function initEvents() {
+      // Selector de idioma
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextLang = btn.dataset.lang;
+          if (!WORDS[nextLang]) return;
+          state.lang = nextLang;
+          try {
+            localStorage.setItem("hoops_sp_lang", nextLang);
+          } catch (_) {}
+          applyTranslations();
+          if (state.screen === "playing") {
+            startRound();
+          }
+        });
+      });
+
+      // Selector de modo libre / temporizado
+      ui.modeToggleBtn.addEventListener("click", () => {
+        setTimeMode(state.timeMode === "free" ? "timed" : "free");
+      });
+      ui.startModeFree.addEventListener("click", () => setTimeMode("free"));
+      ui.startModeTimed.addEventListener("click", () => setTimeMode("timed"));
+
+      // Botones principales de inicio y reintento
+      ui.playBtn.addEventListener("click", () => {
+        SoundFX.ensureCtx();
+        startRound();
+      });
+      ui.replayBtn.addEventListener("click", () => {
+        SoundFX.ensureCtx();
+        startRound();
+      });
+
+      // Opciones Singular y Plural
+      ui.btnSingular.addEventListener("click", () => startShotSequence("s"));
+      ui.btnPlural.addEventListener("click", () => startShotSequence("p"));
+
+      // Lectura de palabra con speechSynthesis
+      ui.speakBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        speakCurrentWord();
+      });
+
+      // Silenciar / activar sonidos
+      ui.soundBtn.addEventListener("click", () => {
+        state.muted = !state.muted;
+        ui.soundBtn.setAttribute("aria-pressed", String(state.muted));
+        ui.soundIcon.textContent = state.muted ? "🔇" : "🔊";
+      });
+
+      // Pantalla completa (con soporte webkit y ocultación si no está disponible como en iPhone Safari)
+      const fsEl = document.documentElement;
+      const canFullscreen = Boolean(
+        fsEl.requestFullscreen || fsEl.webkitRequestFullscreen
+      );
+      if (!canFullscreen) {
+        ui.fsBtn.classList.add("hidden");
+      } else {
+        ui.fsBtn.addEventListener("click", async () => {
+          try {
+            const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            if (!isFs) {
+              if (fsEl.requestFullscreen) await fsEl.requestFullscreen();
+              else if (fsEl.webkitRequestFullscreen) fsEl.webkitRequestFullscreen();
+            } else {
+              if (document.exitFullscreen) await document.exitFullscreen();
+              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+          } catch (_) {}
+        });
+
+        const onFsChange = () => {
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          ui.fsBtn.setAttribute("aria-pressed", String(isFs));
+          ui.fsIcon.textContent = isFs ? "🗗" : "⛶";
+          setTimeout(resizeCanvas, 80);
+        };
+        document.addEventListener("fullscreenchange", onFsChange);
+        document.addEventListener("webkitfullscreenchange", onFsChange);
+      }
+
+      // Teclado: flechas ← → para elegir y Enter / Espacio para lanzar
+      let pendingChoice = null;
+      window.addEventListener("keydown", (e) => {
+        if (state.screen !== "playing" || state.inputLocked) return;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          pendingChoice = "s";
+          ui.btnSingular.classList.add("pressed");
+          ui.btnPlural.classList.remove("pressed");
+          startShotSequence("s");
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          pendingChoice = "p";
+          ui.btnPlural.classList.add("pressed");
+          ui.btnSingular.classList.remove("pressed");
+          startShotSequence("p");
+        } else if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          startShotSequence(pendingChoice || "s");
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "ArrowLeft") ui.btnSingular.classList.remove("pressed");
+        if (e.key === "ArrowRight") ui.btnPlural.classList.remove("pressed");
+      });
+
+      // Redimensionado y cambio de preferencia de movimiento reducido
+      window.addEventListener("resize", resizeCanvas);
+      if (window.matchMedia) {
+        const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        mq.addEventListener("change", (ev) => {
+          state.reducedMotion = ev.matches;
+        });
+      }
+    }
+
+    /* =====================================================================
+       ARRANQUE DEL BUCLE PRINCIPAL
+       ===================================================================== */
+    let lastTimestamp = performance.now();
+    function loop(now) {
+      const rawDt = Math.min(0.05, Math.max(0.001, (now - lastTimestamp) / 1000));
+      lastTimestamp = now;
+      updateAnimation(rawDt);
+      renderScene();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      resizeCanvas();
+      applyTranslations();
+      initEvents();
+      setChoicesDisabled(true);
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

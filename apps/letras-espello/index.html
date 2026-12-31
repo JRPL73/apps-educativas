@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador y Juego Interactivo - Letras en Espejo</title>
+    
+    <!-- Cargamos Google Fonts con Playwrite y Arial Rounded alternativas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playwrite+CU:wght@100..400&family=Varela+Round&display=swap" rel="stylesheet">
+
+    <!-- Dependencias para exportar a JPG y PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --interactive-color: #8b5cf6;
+            --interactive-hover: #7c3aed;
+            --bg-color: #f3f4f6;
+            --sidebar-bg: #ffffff;
+            --text-color: #1f2937;
+            --border-color: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Varela Round', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* === PANEL DE CONFIGURACIÓN === */
+        #sidebar {
+            width: 320px;
+            min-width: 320px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #374151;
+        }
+
+        .control-group input[type="text"],
+        .control-group input[type="number"],
+        .control-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        
+        .control-group input[type="color"] {
+            width: 100%;
+            height: 40px;
+            padding: 2px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-group input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+
+        .btn-interactive {
+            background-color: var(--interactive-color);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.3);
+        }
+        .btn-interactive:hover { background-color: var(--interactive-hover); }
+
+        .btn-secondary {
+            background-color: #10b981;
+            color: white;
+        }
+        .btn-secondary:hover { background-color: #059669; }
+
+        .btn-outline {
+            background-color: white;
+            color: #4b5563;
+            border: 1px solid #d1d5db;
+        }
+        .btn-outline:hover { background-color: #f9fafb; }
+
+        #warning-msg {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* === ÁREA DE PREVISUALIZACIÓN Y FOLIO A4 === */
+        #preview-container {
+            flex: 1;
+            padding: 20px;
+            overflow: auto;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            position: relative;
+        }
+
+        #a4-sheet {
+            width: 210mm;
+            height: 297mm;
+            min-width: 210mm;
+            min-height: 297mm;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 20mm 15mm;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .sheet-header {
+            margin-bottom: 25mm;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .editable-title {
+            font-size: 22px;
+            font-weight: bold;
+            text-align: left;
+            margin: 0;
+            padding: 5px;
+            border-radius: 4px;
+            outline: none;
+            transition: background 0.2s;
+            font-family: inherit;
+            flex: 1;
+        }
+
+        .model-letter-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 2px dashed #4f46e5;
+            padding: 4px 14px;
+            border-radius: 8px;
+            background-color: #f9fafb;
+            white-space: nowrap;
+        }
+
+        .model-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .model-letter-badge {
+            font-size: 34px;
+            font-weight: bold;
+            line-height: 1;
+            display: inline-block;
+        }
+
+        .student-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+        }
+
+        .student-line {
+            border-bottom: 1px solid #000;
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        #grid-container {
+            flex: 1;
+            display: grid;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .letter-cell {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            line-height: 1;
+            user-select: none;
+        }
+
+        .letter-char {
+            display: inline-block;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.1s, color 0.2s;
+        }
+
+        .mirrored {
+            transform: scaleX(-1);
+        }
+
+        /* Pauta Montessori */
+        .guide-lines {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 0.6em;
+            border-top: 1px solid #9ca3af;
+            border-bottom: 2px solid #4b5563;
+            z-index: 1;
+            pointer-events: none;
+            display: none;
+        }
+
+        .guide-lines::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            border-top: 1px dashed #9ca3af;
+        }
+
+        .show-guides .guide-lines {
+            display: block;
+        }
+
+        /* === MODO INTERACTIVO (JUEGO) === */
+        #interactive-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #f8fafc;
+            z-index: 100;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #interactive-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .interactive-score-board {
+            display: flex;
+            gap: 30px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #interactive-board {
+            flex: 1;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+            display: grid;
+            gap: 15px;
+            align-items: center;
+            justify-items: center;
+            overflow-y: auto;
+        }
+
+        .interactive-cell {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            cursor: pointer;
+            background-color: #f1f5f9;
+            transition: all 0.2s;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .interactive-cell:hover {
+            background-color: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        .interactive-cell.correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #15803d !important;
+        }
+
+        .interactive-cell.wrong {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c !important;
+            animation: shake 0.3s ease-in-out;
+        }
+
+        .interactive-cell.disabled {
+            cursor: default;
+            pointer-events: none;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        /* Modal Win */
+        #win-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            max-width: 400px;
+        }
+
+        /* === ESTILOS DE IMPRESIÓN === */
+        @media print {
+            body, html {
+                margin: 0;
+                padding: 0;
+                height: auto;
+                background: white;
+            }
+            #sidebar, #interactive-overlay { display: none !important; }
+            #preview-container { 
+                padding: 0; 
+                margin: 0;
+                display: block;
+            }
+            #a4-sheet {
+                box-shadow: none;
+                margin: 0;
+                padding: 15mm;
+                width: 210mm;
+                height: 297mm;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            #sidebar { width: 100%; height: auto; max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border-color); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar">
+        <h2 style="margin-top: 0; font-size: 18px; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px;">Configuración</h2>
+        
+        <div class="control-group">
+            <label for="charInput">Letra a repetir</label>
+            <input type="text" id="charInput" value="b" maxlength="1">
+        </div>
+
+        <div class="control-group">
+            <label for="fontSelect">Fuente / Tipografía</label>
+            <select id="fontSelect">
+                <!-- Arial Rounded configurada de forma predefinida -->
+                <option value="'Varela Round', 'Arial Rounded MT Bold', sans-serif" selected>Arial Rounded (Palo seco redondeado)</option>
+                <!-- Nueva fuente introducida: Playwrite -->
+                <option value="'Playwrite CU', cursive">Playwrite (Google Font Escolar)</option>
+                <option value="'Comic Sans MS', 'Comic Sans', cursive">Comic Sans (Escolar clásica)</option>
+                <option value="'Courier New', monospace">Courier (Máquina)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <!-- Valor predefinido: 32 -->
+            <label for="totalInput">Número total de letras</label>
+            <input type="number" id="totalInput" value="32" min="10" max="200">
+        </div>
+
+        <div class="control-group">
+            <!-- Valor predefinido: 60 -->
+            <label for="sizeInput">Tamaño de letra (pt)</label>
+            <input type="number" id="sizeInput" value="60" min="20" max="120">
+        </div>
+
+        <div class="control-group">
+            <label for="mirrorInput">Nº de letras en espejo (mal)</label>
+            <input type="number" id="mirrorInput" value="8" min="0">
+            <div id="warning-msg">El número de espejos supera el total. Se ha ajustado al máximo.</div>
+        </div>
+
+        <div class="control-group">
+            <label for="colsInput">Nº de columnas</label>
+            <input type="number" id="colsInput" value="4" min="1" max="10">
+        </div>
+
+        <div class="control-group checkbox-group">
+            <input type="checkbox" id="guidesCheck" checked>
+            <label for="guidesCheck" style="margin:0;">Mostrar líneas guía (Pauta)</label>
+        </div>
+
+        <div class="control-group">
+            <label for="colorInput">Color de la letra</label>
+            <input type="color" id="colorInput" value="#000000">
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 20px 0;">
+
+        <!-- Botón para pantalla e interacción interactiva -->
+        <button class="btn btn-interactive" id="btnInteractive">🎮 Jugar Actividad Interactiva</button>
+        <button class="btn btn-primary" id="btnGenerate">Generar nueva ficha</button>
+        <button class="btn btn-secondary" id="btnExportPDF">Exportar a PDF</button>
+        <button class="btn btn-outline" id="btnExportJPG">Exportar a JPG</button>
+        <button class="btn btn-outline" id="btnPrint">Imprimir</button>
+    </div>
+
+    <div id="preview-container">
+        <div id="a4-sheet" class="show-guides">
+            
+            <div class="sheet-header">
+                <div class="header-top">
+                    <h1 class="editable-title" contenteditable="true" spellcheck="false" title="Haz clic para editar el título">
+                        Tacha las letras que están mal escritas.
+                    </h1>
+                    <div class="model-letter-container">
+                        <span class="model-label">Modelo correcto:</span>
+                        <span id="modelLetterDisplay" class="model-letter-badge">b</span>
+                    </div>
+                </div>
+                
+                <div class="student-info">
+                    <div style="display: flex; flex: 2; margin-right: 20px;">
+                        <span>Nombre:</span> <div class="student-line"></div>
+                    </div>
+                    <div style="display: flex; flex: 1;">
+                        <span>Fecha:</span> <div class="student-line"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="grid-container">
+                <!-- Las letras se inyectarán dinámicamente -->
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- Pantalla/Overlay del Juego Interactivo -->
+    <div id="interactive-overlay">
+        <div id="interactive-header">
+            <div>
+                <h2 style="margin:0; font-size: 20px;">Actividad Interactiva: Encuentra la letra MODELO</h2>
+                <span style="font-size: 14px; color: #64748b;">Haz clic en todas las letras que estén <b>bien escritas</b> (iguales al modelo).</span>
+            </div>
+            
+            <div class="interactive-score-board">
+                <div class="score-item" style="color: #4f46e5;">
+                    <span>Modelo:</span>
+                    <span id="gameModelLetter" style="font-size: 28px;">b</span>
+                </div>
+                <div class="score-item" style="color: #16a34a;">
+                    <span>Aciertos:</span>
+                    <span id="scoreCorrect">0 / 0</span>
+                </div>
+                <div class="score-item" style="color: #dc2626;">
+                    <span>Errores:</span>
+                    <span id="scoreErrors">0</span>
+                </div>
+            </div>
+
+            <button class="btn btn-outline" id="btnCloseInteractive" style="width: auto; margin:0; padding: 8px 16px;">✕ Volver a Ficha</button>
+        </div>
+
+        <div id="interactive-board">
+            <!-- Celdas interactivas -->
+        </div>
+    </div>
+
+    <!-- Modal de Victoria -->
+    <div id="win-modal">
+        <div class="modal-content">
+            <h2 style="color: #16a34a; margin-top: 0;">¡Excelente trabajo! 🎉</h2>
+            <p>Has encontrado todas las letras modelo correctamente.</p>
+            <p id="winSummaryText" style="font-weight: bold;"></p>
+            <button class="btn btn-primary" id="btnRestartGame" style="margin-top: 15px;">Jugar otra vez</button>
+        </div>
+    </div>
+
+    <script>
+        /* === ELEMENTOS DEL DOM === */
+        const UI = {
+            char: document.getElementById('charInput'),
+            font: document.getElementById('fontSelect'),
+            total: document.getElementById('totalInput'),
+            size: document.getElementById('sizeInput'),
+            mirror: document.getElementById('mirrorInput'),
+            cols: document.getElementById('colsInput'),
+            guides: document.getElementById('guidesCheck'),
+            color: document.getElementById('colorInput'),
+            grid: document.getElementById('grid-container'),
+            sheet: document.getElementById('a4-sheet'),
+            modelLetter: document.getElementById('modelLetterDisplay'),
+            btnGenerate: document.getElementById('btnGenerate'),
+            btnPDF: document.getElementById('btnExportPDF'),
+            btnJPG: document.getElementById('btnExportJPG'),
+            btnPrint: document.getElementById('btnPrint'),
+            warning: document.getElementById('warning-msg'),
+            // Interactivo
+            btnInteractive: document.getElementById('btnInteractive'),
+            overlay: document.getElementById('interactive-overlay'),
+            btnCloseInteractive: document.getElementById('btnCloseInteractive'),
+            gameBoard: document.getElementById('interactive-board'),
+            gameModelLetter: document.getElementById('gameModelLetter'),
+            scoreCorrect: document.getElementById('scoreCorrect'),
+            scoreErrors: document.getElementById('scoreErrors'),
+            winModal: document.getElementById('win-modal'),
+            winSummary: document.getElementById('winSummaryText'),
+            btnRestartGame: document.getElementById('btnRestartGame')
+        };
+
+        let gameState = {
+            totalTargets: 0,
+            foundTargets: 0,
+            errors: 0
+        };
+
+        /* === GENERACIÓN Y LÓGICA DE LA FICHA === */
+        function validateInputs() {
+            let total = parseInt(UI.total.value) || 32;
+            let mirror = parseInt(UI.mirror.value) || 0;
+            
+            if (total < 10) total = 10;
+            if (total > 200) total = 200;
+            
+            if (mirror > total) {
+                mirror = total;
+                UI.mirror.value = mirror;
+                UI.warning.style.display = 'block';
+                setTimeout(() => UI.warning.style.display = 'none', 3000);
+            }
+            
+            return {
+                char: UI.char.value || 'b',
+                font: UI.font.value,
+                total: total,
+                size: parseInt(UI.size.value) || 60,
+                mirror: mirror,
+                cols: parseInt(UI.cols.value) || 4,
+                color: UI.color.value
+            };
+        }
+
+        // Algoritmo Fisher-Yates
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function generateGrid() {
+            const config = validateInputs();
+
+            // Actualizar la letra modelo
+            if (UI.modelLetter) {
+                UI.modelLetter.textContent = config.char;
+                UI.modelLetter.style.color = config.color;
+            }
+
+            // Configurar cuadrícula CSS
+            UI.grid.style.gridTemplateColumns = `repeat(${config.cols}, 1fr)`;
+            
+            // Configurar estilos globales de la hoja
+            UI.sheet.style.fontFamily = config.font;
+            UI.sheet.style.color = config.color;
+            if (UI.guides.checked) {
+                UI.sheet.classList.add('show-guides');
+            } else {
+                UI.sheet.classList.remove('show-guides');
+            }
+
+            // Mezcla de letras normales y en espejo
+            let letterTypes = Array(config.total).fill('normal');
+            for (let i = 0; i < config.mirror; i++) {
+                letterTypes[i] = 'mirrored';
+            }
+            
+            letterTypes = shuffleArray(letterTypes);
+
+            UI.grid.innerHTML = '';
+
+            // Renderizado en la ficha
+            letterTypes.forEach(type => {
+                const cell = document.createElement('div');
+                cell.className = 'letter-cell';
+                cell.style.fontSize = `${config.size}pt`;
+
+                const guides = document.createElement('div');
+                guides.className = 'guide-lines';
+
+                const charSpan = document.createElement('span');
+                charSpan.className = `letter-char ${type === 'mirrored' ? 'mirrored' : ''}`;
+                charSpan.textContent = config.char;
+
+                cell.appendChild(guides);
+                cell.appendChild(charSpan);
+                UI.grid.appendChild(cell);
+            });
+        }
+
+        /* === LÓGICA DEL JUEGO INTERACTIVO === */
+        function startInteractiveGame() {
+            const config = validateInputs();
+            
+            // Preparar estado del juego
+            gameState.totalTargets = config.total - config.mirror;
+            gameState.foundTargets = 0;
+            gameState.errors = 0;
+            
+            UI.gameModelLetter.textContent = config.char;
+            UI.scoreCorrect.textContent = `0 / ${gameState.totalTargets}`;
+            UI.scoreErrors.textContent = '0';
+
+            // Configurar tablero
+            UI.gameBoard.style.gridTemplateColumns = `repeat(${config.cols}, 1fr)`;
+            UI.gameBoard.style.fontFamily = config.font;
+            UI.gameBoard.innerHTML = '';
+
+            let letterTypes = Array(config.total).fill('normal');
+            for (let i = 0; i < config.mirror; i++) {
+                letterTypes[i] = 'mirrored';
+            }
+            letterTypes = shuffleArray(letterTypes);
+
+            letterTypes.forEach(type => {
+                const cell = document.createElement('div');
+                cell.className = 'interactive-cell';
+                cell.style.fontSize = `${Math.min(config.size, 50)}pt`;
+                cell.style.color = config.color;
+
+                const charSpan = document.createElement('span');
+                charSpan.className = `letter-char ${type === 'mirrored' ? 'mirrored' : ''}`;
+                charSpan.textContent = config.char;
+
+                cell.appendChild(charSpan);
+
+                // Evento de clic en letra
+                cell.addEventListener('click', () => {
+                    if (cell.classList.contains('disabled')) return;
+
+                    if (type === 'normal') {
+                        // ¡Correcto! Es la letra modelo
+                        cell.classList.add('correct', 'disabled');
+                        gameState.foundTargets++;
+                        UI.scoreCorrect.textContent = `${gameState.foundTargets} / ${gameState.totalTargets}`;
+
+                        if (gameState.foundTargets === gameState.totalTargets) {
+                            setTimeout(showWinModal, 300);
+                        }
+                    } else {
+                        // Error: Era en espejo
+                        cell.classList.add('wrong');
+                        gameState.errors++;
+                        UI.scoreErrors.textContent = gameState.errors;
+                        setTimeout(() => cell.classList.remove('wrong'), 800);
+                    }
+                });
+
+                UI.gameBoard.appendChild(cell);
+            });
+
+            UI.overlay.style.display = 'flex';
+        }
+
+        function showWinModal() {
+            UI.winSummary.textContent = `Puntuación: ${gameState.foundTargets} aciertos con solo ${gameState.errors} error(es).`;
+            UI.winModal.style.display = 'flex';
+        }
+
+        /* === EVENTOS Y SUSCRIPCIONES === */
+        const inputs = [UI.char, UI.font, UI.total, UI.size, UI.mirror, UI.cols, UI.guides, UI.color];
+        inputs.forEach(input => {
+            input.addEventListener('change', generateGrid);
+            if(input.type === 'number' || input.type === 'text') {
+                input.addEventListener('input', generateGrid);
+            }
+        });
+
+        UI.btnGenerate.addEventListener('click', generateGrid);
+
+        // Pantalla Interactiva
+        UI.btnInteractive.addEventListener('click', startInteractiveGame);
+        UI.btnCloseInteractive.addEventListener('click', () => {
+            UI.overlay.style.display = 'none';
+        });
+        UI.btnRestartGame.addEventListener('click', () => {
+            UI.winModal.style.display = 'none';
+            startInteractiveGame();
+        });
+
+        /* === EXPORTACIÓN E IMPRESIÓN === */
+        UI.btnPrint.addEventListener('click', () => {
+            window.print();
+        });
+
+        UI.btnJPG.addEventListener('click', () => {
+            if (typeof html2canvas === 'undefined') {
+                alert("La librería de exportación está cargando. Inténtalo de nuevo en unos segundos.");
+                return;
+            }
+            const originalBoxShadow = UI.sheet.style.boxShadow;
+            UI.sheet.style.boxShadow = 'none';
+            
+            html2canvas(UI.sheet, { scale: 3, useCORS: true }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `ficha-letra-${UI.char.value}-${new Date().getTime()}.jpg`;
+                link.href = canvas.toDataURL('image/jpeg', 0.98);
+                link.click();
+                UI.sheet.style.boxShadow = originalBoxShadow;
+            });
+        });
+
+        UI.btnPDF.addEventListener('click', () => {
+            if (typeof html2pdf === 'undefined') {
+                alert("La librería de PDF está cargando. Inténtalo de nuevo en unos segundos.");
+                return;
+            }
+
+            const opt = {
+                margin:       0,
+                filename:     `ficha-letra-${UI.char.value}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            const originalBoxShadow = UI.sheet.style.boxShadow;
+            UI.sheet.style.boxShadow = 'none';
+
+            html2pdf().set(opt).from(UI.sheet).save().then(() => {
+                UI.sheet.style.boxShadow = originalBoxShadow;
+            });
+        });
+
+        // Carga inicial
+        window.addEventListener('DOMContentLoaded', generateGrid);
+
+    </script>
+</body>
+</html>

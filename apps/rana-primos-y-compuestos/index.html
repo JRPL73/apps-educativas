@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Salto de la Rana: Primos y Compuestos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos personalizados para el estética infantil, pastel y animaciones */
+        :root {
+            --water-light: #bae6fd;
+            --water-mid: #7dd3fc;
+            --water-deep: #38bdf8;
+            --leaf-main: #65a30d;
+            --leaf-dark: #4d7c0f;
+            --leaf-vein: #84cc16;
+            --pastel-yellow: #fef08a;
+            --pastel-orange: #fed7aa;
+            --pastel-pink: #fbcfe8;
+            --pastel-green: #d9f99d;
+            --ui-header: #84cc16;
+            --ui-header-dark: #65a30d;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #fef3c7; /* Fondo cálido pastel exterior */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Contenedor principal adaptable tipo móvil/tablet pero fluido en escritorio */
+        #app-wrapper {
+            width: 100%;
+            height: 100%;
+            max-width: 650px;
+            max-height: 100vh;
+            position: relative;
+            background: linear-gradient(180deg, #a5f3fc 0%, #7dd3fc 50%, #bae6fd 100%);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        @media (min-width: 651px) {
+            #app-wrapper {
+                height: 96vh;
+                border-radius: 28px;
+                border: 6px solid #fffbeb;
+            }
+        }
+
+        /* Cáusticas animadas del agua en el fondo */
+        .water-caustics {
+            position: absolute;
+            inset: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.35) 0%, transparent 18%),
+                radial-gradient(circle at 75% 25%, rgba(255, 255, 255, 0.3) 0%, transparent 22%),
+                radial-gradient(circle at 45% 65%, rgba(255, 255, 255, 0.35) 0%, transparent 20%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.25) 0%, transparent 25%),
+                radial-gradient(circle at 15% 85%, rgba(255, 255, 255, 0.3) 0%, transparent 18%);
+            background-size: 320px 320px;
+            animation: waterFlow 18s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes waterFlow {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-40px, 30px) rotate(3deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        /* Barra Superior (Header) */
+        .game-header {
+            background: linear-gradient(180deg, #9ad936 0%, #7cb322 100%);
+            border-bottom: 4px solid #5c8a14;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 20;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+            color: #fffbeb;
+        }
+
+        .stat-pill {
+            background: rgba(63, 98, 18, 0.45);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-radius: 14px;
+            padding: 4px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 72px;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #fef9c3;
+            line-height: 1;
+        }
+
+        .stat-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 2px;
+        }
+
+        /* Tarjeta de Consigna (Pregunta) */
+        .prompt-container {
+            padding: 10px 14px 4px 14px;
+            z-index: 20;
+        }
+
+        .prompt-card {
+            background: #fffbeb; /* Crema cálido pastel */
+            border: 4px solid #84cc16;
+            border-radius: 22px;
+            padding: 12px 16px 14px 16px;
+            position: relative;
+            box-shadow: 0 8px 0 rgba(101, 163, 13, 0.35), 0 12px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .question-badge {
+            position: absolute;
+            top: -12px;
+            left: 16px;
+            background: #3f3f46;
+            color: #fef08a;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 2px 12px;
+            border-radius: 999px;
+            border: 2px solid #fffbeb;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .level-badge {
+            position: absolute;
+            top: -12px;
+            right: 16px;
+            background: #f97316;
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 2px 12px;
+            border-radius: 999px;
+            border: 2px solid #fffbeb;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .prompt-title {
+            color: #3f3f46;
+            font-size: clamp(1.25rem, 4.5vw, 1.65rem);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-top: 4px;
+        }
+
+        .prompt-hint {
+            display: inline-block;
+            margin-top: 6px;
+            background: #fef08a;
+            color: #854d0e;
+            padding: 3px 14px;
+            border-radius: 999px;
+            font-size: clamp(0.88rem, 3.2vw, 1.05rem);
+            font-weight: 600;
+            border: 2px solid #fde047;
+        }
+
+        /* Área interactiva del estanque (Canvas / SVG + Capas) */
+        #pond-area {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        /* Capa SVG para trayectorias punteadas y ondas */
+        #trajectory-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .trajectory-path {
+            fill: none;
+            stroke: rgba(255, 251, 235, 0.85);
+            stroke-width: 4;
+            stroke-dasharray: 8 8;
+            stroke-linecap: round;
+            animation: dashMove 1.2s linear infinite;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.15));
+        }
+
+        .trajectory-path.highlight {
+            stroke: #fde047;
+            stroke-width: 5.5;
+        }
+
+        @keyframes dashMove {
+            to { stroke-dashoffset: -16; }
+        }
+
+        /* Nenúfares */
+        .lilypad {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+            z-index: 10;
+        }
+
+        .lilypad.decorative {
+            pointer-events: none;
+            opacity: 0.92;
+        }
+
+        .lilypad.choice {
+            cursor: pointer;
+            z-index: 15;
+            animation: floatPad 3.2s ease-in-out infinite;
+        }
+
+        .lilypad.choice:nth-child(odd) {
+            animation-delay: -1.4s;
+        }
+
+        .lilypad.choice:hover {
+            transform: translate(-50%, -50%) scale(1.07);
+            filter: brightness(1.08);
+        }
+
+        .lilypad.choice:active {
+            transform: translate(-50%, -50%) scale(0.96);
+        }
+
+        @keyframes floatPad {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+            50% { transform: translate(-50%, -50%) translateY(-4px); }
+        }
+
+        /* Etiqueta A, B, C sobre cada nenúfar jugable */
+        .choice-badge {
+            position: absolute;
+            top: -12px;
+            background: #84cc16;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #fffbeb;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+            z-index: 20;
+        }
+
+        /* Contenido numérico dentro del nenúfar */
+        .lily-content {
+            position: relative;
+            z-index: 12;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            width: 92%;
+        }
+
+        .lily-number {
+            font-size: clamp(1.45rem, 5vw, 2.05rem);
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+            line-height: 1;
+        }
+
+        .lily-divisors {
+            margin-top: 3px;
+            background: rgba(255, 251, 235, 0.92);
+            color: #365314;
+            font-size: clamp(0.62rem, 2.2vw, 0.78rem);
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 10px;
+            line-height: 1.15;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            max-width: 100%;
+            word-break: break-word;
+        }
+
+        /* Efectos de acierto y error en nenúfares */
+        .lilypad.correct-anim {
+            animation: bounceSuccess 0.6s ease forwards !important;
+        }
+
+        .lilypad.wrong-anim {
+            animation: sinkError 0.65s ease forwards !important;
+        }
+
+        @keyframes bounceSuccess {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            40% { transform: translate(-50%, -50%) scale(1.18); filter: brightness(1.2); }
+            100% { transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        @keyframes sinkError {
+            0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+            25% { transform: translate(-50%, -50%) rotate(-8deg) scale(0.95); }
+            50% { transform: translate(-50%, -50%) rotate(8deg) scale(0.85); }
+            100% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.2; }
+        }
+
+        /* La Rana Jugadora */
+        #frog-actor {
+            position: absolute;
+            width: 82px;
+            height: 82px;
+            transform: translate(-50%, -50%);
+            z-index: 30;
+            pointer-events: none;
+            transition: filter 0.2s ease;
+            will-change: left, top, transform;
+        }
+
+        .frog-idle {
+            animation: frogBreathe 2s ease-in-out infinite;
+        }
+
+        @keyframes frogBreathe {
+            0%, 100% { transform: translate(-50%, -50%) scale(1, 1); }
+            50% { transform: translate(-50%, -50%) scale(1.05, 0.95); }
+        }
+
+        /* Ondas en el agua (Ripples) */
+        .water-ripple {
+            position: absolute;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 8;
+            animation: rippleExpand 0.9s ease-out forwards;
+        }
+
+        @keyframes rippleExpand {
+            0% { width: 20px; height: 20px; opacity: 0.9; }
+            100% { width: 150px; height: 150px; opacity: 0; }
+        }
+
+        /* Barra Inferior (Footer) */
+        .game-footer {
+            padding: 10px 14px 14px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 25;
+            pointer-events: none;
+        }
+
+        .footer-interactive {
+            pointer-events: auto;
+        }
+
+        .timer-group {
+            display: flex;
+            align-items: center;
+            background: #fffbeb;
+            border: 3px solid #84cc16;
+            border-radius: 999px;
+            padding: 3px 14px 3px 4px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+        }
+
+        .timer-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #fef08a;
+            border: 3px solid #65a30d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #365314;
+            margin-right: 8px;
+        }
+
+        .timer-total {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #52525b;
+        }
+
+        .control-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: #fffbeb;
+            border: 3px solid #84cc16;
+            color: #4d7c0f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 0 #65a30d, 0 6px 12px rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .control-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #65a30d;
+        }
+
+        /* Pantallas Superpuestas (Modales pastel) */
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(14, 116, 144, 0.55);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 50;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-card {
+            background: #fffbeb;
+            border: 5px solid #84cc16;
+            border-radius: 28px;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            box-shadow: 0 12px 0 rgba(77, 124, 15, 0.4), 0 20px 40px rgba(0, 0, 0, 0.25);
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .level-btn {
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            border-radius: 18px;
+            border: 3px solid;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .level-btn:hover {
+            transform: scale(1.02);
+            filter: brightness(1.03);
+        }
+
+        .level-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Mensaje flotante de feedback */
+        .feedback-toast {
+            position: absolute;
+            top: 46%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: #fffbeb;
+            border: 4px solid #84cc16;
+            border-radius: 20px;
+            padding: 10px 22px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            z-index: 45;
+            pointer-events: none;
+            opacity: 0;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-align: center;
+            max-width: 85%;
+        }
+
+        .feedback-toast.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-wrapper">
+    <!-- Fondo de agua con brillo animado -->
+    <div class="water-caustics"></div>
+
+    <!-- Barra Superior -->
+    <header class="game-header">
+        <div class="stat-pill">
+            <span class="stat-label">VIDAS</span>
+            <div class="stat-value">
+                <svg class="w-5 h-5 text-rose-400 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span id="lives-display">3</span>
+            </div>
+        </div>
+
+        <div class="text-center px-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-wide drop-shadow">Números primos y compuestos</h1>
+        </div>
+
+        <div class="stat-pill">
+            <span class="stat-label">PUNTOS</span>
+            <div class="stat-value">
+                <span class="w-5 h-5 rounded-full bg-amber-300 text-amber-900 text-xs flex items-center justify-center font-extrabold border border-white">★</span>
+                <span id="score-display">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tarjeta de Consigna -->
+    <section class="prompt-container">
+        <div class="prompt-card" id="prompt-card">
+            <div class="question-badge" id="question-counter">Pregunta: 1 / 7</div>
+            <div class="level-badge" id="level-badge">Nivel 1</div>
+            <h2 class="prompt-title" id="prompt-title">Selecciona un número primo</h2>
+            <div class="prompt-hint" id="prompt-hint">N° primo (sólo 2 divisores)</div>
+        </div>
+    </section>
+
+    <!-- Estanque Interactivo -->
+    <main id="pond-area">
+        <!-- SVG dinámico para trayectorias de salto -->
+        <svg id="trajectory-svg"></svg>
+
+        <!-- Contenedor dinámico de nenúfares -->
+        <div id="lilypads-container" class="w-full h-full relative"></div>
+
+        <!-- Rana Jugadora -->
+        <div id="frog-actor" class="frog-idle">
+            <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-lg">
+                <!-- Patas traseras -->
+                <path d="M25 78 C10 72, 8 92, 22 98 C28 100, 35 92, 38 85 Z" fill="#65a30d" stroke="#365314" stroke-width="3"/>
+                <path d="M95 78 C110 72, 112 92, 98 98 C92 100, 85 92, 82 85 Z" fill="#65a30d" stroke="#365314" stroke-width="3"/>
+                <!-- Patas delanteras -->
+                <path d="M30 48 C15 42, 12 55, 24 60" fill="none" stroke="#65a30d" stroke-width="7" stroke-linecap="round"/>
+                <path d="M90 48 C105 42, 108 55, 96 60" fill="none" stroke="#65a30d" stroke-width="7" stroke-linecap="round"/>
+                <!-- Cuerpo principal -->
+                <ellipse cx="60" cy="68" rx="34" ry="32" fill="#84cc16" stroke="#365314" stroke-width="3.5"/>
+                <!-- Mochila escolar infantil color pastel lavanda -->
+                <rect x="40" y="56" width="40" height="34" rx="12" fill="#c084fc" stroke="#581c87" stroke-width="3"/>
+                <path d="M40 66 Q60 74 80 66" fill="none" stroke="#581c87" stroke-width="2.5"/>
+                <circle cx="60" cy="76" r="7" fill="#fef08a" stroke="#581c87" stroke-width="2"/>
+                <!-- Cabeza -->
+                <ellipse cx="60" cy="36" rx="28" ry="20" fill="#a3e635" stroke="#365314" stroke-width="3.5"/>
+                <!-- Mejillas rosadas pastel -->
+                <ellipse cx="41" cy="40" rx="5" ry="3" fill="#fda4af" opacity="0.8"/>
+                <ellipse cx="79" cy="40" rx="5" ry="3" fill="#fda4af" opacity="0.8"/>
+                <!-- Ojos saltones -->
+                <circle cx="46" cy="22" r="10" fill="#ffffff" stroke="#365314" stroke-width="3"/>
+                <circle cx="74" cy="22" r="10" fill="#ffffff" stroke="#365314" stroke-width="3"/>
+                <circle cx="47" cy="20" r="4.5" fill="#1e293b"/>
+                <circle cx="73" cy="20" r="4.5" fill="#1e293b"/>
+                <circle cx="48.5" cy="18.5" r="1.5" fill="#ffffff"/>
+                <circle cx="74.5" cy="18.5" r="1.5" fill="#ffffff"/>
+            </svg>
+        </div>
+
+        <!-- Notificación flotante de feedback -->
+        <div id="feedback-toast" class="feedback-toast"></div>
+    </main>
+
+    <!-- Barra Inferior -->
+    <footer class="game-footer">
+        <div class="timer-group footer-interactive">
+            <div class="timer-circle" id="question-timer">20</div>
+            <span class="timer-total" id="total-timer">00:00</span>
+        </div>
+
+        <div class="flex gap-2 footer-interactive">
+            <!-- Botón de Sonido -->
+            <button id="sound-btn" class="control-btn" title="Activar/Desactivar sonido" aria-label="Sonido">
+                <svg id="sound-icon-on" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                </svg>
+                <svg id="sound-icon-off" class="w-6 h-6 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                </svg>
+            </button>
+
+            <!-- Botón Selector de Nivel / Pausa -->
+            <button id="menu-btn" class="control-btn" title="Cambiar nivel" aria-label="Niveles">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                </svg>
+            </button>
+
+            <!-- Botón Pantalla Completa -->
+            <button id="fullscreen-btn" class="control-btn" title="Pantalla completa" aria-label="Pantalla completa">
+                <svg id="fs-expand" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                </svg>
+                <svg id="fs-compress" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5"/>
+                </svg>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal de Inicio y Selección de Nivel -->
+    <div id="start-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="inline-block bg-lime-100 text-lime-800 px-4 py-1 rounded-full text-sm font-bold border-2 border-lime-400 mb-2">
+                🐸 Aventura Matemática
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-stone-800 mb-2">Salto de la Rana</h2>
+            <p class="text-stone-600 text-sm sm:text-base mb-5">
+                Ayuda a la rana a cruzar el estanque saltando sobre los nenúfares con <b>números primos</b> o <b>compuestos</b>.
+            </p>
+
+            <div class="space-y-2.5 text-left">
+                <button onclick="startGame(1)" class="level-btn bg-amber-100 border-amber-400 text-amber-950">
+                    <div>
+                        <div class="font-bold text-base sm:text-lg">Nivel 1: Aprendiz</div>
+                        <div class="text-xs sm:text-sm text-amber-800">Muestra definición y divisores en cada nenúfar</div>
+                    </div>
+                    <span class="text-2xl">🌱</span>
+                </button>
+
+                <button onclick="startGame(2)" class="level-btn bg-sky-100 border-sky-400 text-sky-950">
+                    <div>
+                        <div class="font-bold text-base sm:text-lg">Nivel 2: Explorador</div>
+                        <div class="text-xs sm:text-sm text-sky-800">Sin pistas en la pregunta, mantiene divisores</div>
+                    </div>
+                    <span class="text-2xl">🌿</span>
+                </button>
+
+                <button onclick="startGame(3)" class="level-btn bg-rose-100 border-rose-400 text-rose-950">
+                    <div>
+                        <div class="font-bold text-base sm:text-lg">Nivel 3: Maestro</div>
+                        <div class="text-xs sm:text-sm text-rose-800">Solo los números, ¡usa tu cálculo mental!</div>
+                    </div>
+                    <span class="text-2xl">👑</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Fin de Nivel / Juego -->
+    <div id="end-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div id="end-emoji" class="text-5xl mb-2">🎉</div>
+            <h2 id="end-title" class="text-2xl sm:text-3xl font-bold text-stone-800 mb-1">¡Nivel Completado!</h2>
+            <p id="end-subtitle" class="text-stone-600 text-sm sm:text-base mb-4">¡Excelente trabajo cruzando el estanque!</p>
+            
+            <div class="bg-amber-100 border-2 border-amber-300 rounded-2xl p-3 mb-5 flex justify-around">
+                <div>
+                    <div class="text-xs uppercase font-bold text-amber-700">Puntos</div>
+                    <div id="end-score" class="text-2xl font-bold text-amber-900">0</div>
+                </div>
+                <div>
+                    <div class="text-xs uppercase font-bold text-amber-700">Tiempo</div>
+                    <div id="end-time" class="text-2xl font-bold text-amber-900">00:00</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <button id="next-level-btn" class="w-full py-3 px-6 rounded-2xl bg-lime-500 hover:bg-lime-600 text-white font-bold text-lg shadow-md border-b-4 border-lime-700 active:translate-y-0.5 transition">
+                    Siguiente Nivel ➡️
+                </button>
+                <button onclick="restartCurrentLevel()" class="w-full py-2.5 px-6 rounded-2xl bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold text-base border-b-4 border-amber-400 active:translate-y-0.5 transition">
+                    Volver a Jugar 🔄
+                </button>
+                <button onclick="openLevelMenu()" class="w-full py-2 px-6 rounded-2xl text-stone-500 hover:text-stone-700 font-bold text-sm">
+                    Elegir otro nivel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * CONFIGURACIÓN Y ESTADO DEL JUEGO
+ * ============================================================================
+ */
+const GAME_CONFIG = {
+    totalQuestions: 7,
+    initialLives: 3,
+    questionTimeSeconds: 25
+};
+
+let state = {
+    level: 1,
+    lives: 3,
+    score: 0,
+    currentQuestionIndex: 0,
+    targetType: 'prime', // 'prime' o 'composite'
+    isAnimating: false,
+    isPlaying: false,
+    soundEnabled: true,
+    questionTimeLeft: 25,
+    totalElapsedSeconds: 0,
+    frogPos: { x: 50, y: 86 }, // Porcentajes dentro de #pond-area
+    currentChoices: [], // [{ id, label, number, isPrime, divisorsText, x, y }]
+    hoveredChoiceId: null
+};
+
+let timers = {
+    questionInterval: null,
+    totalInterval: null
+};
+
+// Listas de números primos y compuestos adecuados para primaria
+const PRIMES_POOL = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31];
+const COMPOSITES_POOL = [4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 24, 25];
+
+/**
+ * ============================================================================
+ * SINTETIZADOR DE EFECTOS DE SONIDO (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
+ * ============================================================================
+ */
+const AudioEngine = (() => {
+    let ctx = null;
+
+    function init() {
+        if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+            ctx.resume();
+        }
+    }
+
+    function playJump() {
+        if (!state.soundEnabled) return;
+        init();
+        if (!ctx) return;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const now = ctx.currentTime;
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(580, now + 0.22);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+    }
+
+    function playSuccess() {
+        if (!state.soundEnabled) return;
+        init();
+        if (!ctx) return;
+
+        const notes = [523.25, 659.25, 783.99]; // Do - Mi - Sol
+        notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            const now = ctx.currentTime + i * 0.08;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.26);
+        });
+    }
+
+    function playSplashError() {
+        if (!state.soundEnabled) return;
+        init();
+        if (!ctx) return;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        const now = ctx.currentTime;
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.35);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.36);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.37);
+    }
+
+    return { playJump, playSuccess, playSplashError };
+})();
+
+/**
+ * ============================================================================
+ * LÓGICA MATEMÁTICA: PRIMOS, COMPUESTOS Y DIVISORES
+ * ============================================================================
+ */
+function getDivisors(n) {
+    const divs = [];
+    for (let i = 1; i <= n; i++) {
+        if (n % i === 0) divs.push(i);
+    }
+    return divs;
+}
+
+function formatDivisorsFormula(n) {
+    const divs = getDivisors(n);
+    const expressions = divs.map(d => `${n}÷${d}`);
+    return `(${expressions.join(', ')})`;
+}
+
+function isPrimeNumber(n) {
+    return getDivisors(n).length === 2;
+}
+
+function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
+/**
+ * ============================================================================
+ * GENERACIÓN GRÁFICA DE NENÚFARES Y TRAYECTORIAS
+ * ============================================================================
+ */
+function createLilypadSVG(isChoice = false) {
+    // SVG con tonos verdes pastel/cálidos, muesca y nervaduras radiales
+    const fillMain = isChoice ? '#65a30d' : '#4d7c0f';
+    const fillInner = isChoice ? '#84cc16' : '#65a30d';
+    const strokeCol = '#365314';
+
+    return `
+        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md pointer-events-none">
+            <!-- Sombra en el agua -->
+            <ellipse cx="62" cy="65" rx="53" ry="50" fill="rgba(14, 116, 144, 0.28)"/>
+            <!-- Hoja principal con muesca -->
+            <path d="M 60 60 L 18 35 A 52 52 0 1 0 32 20 Z" fill="${fillMain}" stroke="${strokeCol}" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Brillo interior suave -->
+            <path d="M 60 60 L 25 39 A 44 44 0 1 0 37 26 Z" fill="${fillInner}" opacity="0.45"/>
+            <!-- Nervaduras decorativas -->
+            <g stroke="#bef264" stroke-width="1.5" opacity="0.45" stroke-linecap="round">
+                <line x1="60" y1="60" x2="95" y2="35"/>
+                <line x1="60" y1="60" x2="104" y2="68"/>
+                <line x1="60" y1="60" x2="82" y2="102"/>
+                <line x1="60" y1="60" x2="45" y2="104"/>
+                <line x1="60" y1="60" x2="20" y2="75"/>
+                <line x1="60" y1="60" x2="65" y2="16"/>
+            </g>
+        </svg>
+    `;
+}
+
+function renderPond() {
+    const container = document.getElementById('lilypads-container');
+    container.innerHTML = '';
+
+    // Tamaño dinámico según ancho del contenedor para adaptarse a móviles pequeños
+    const pondRect = document.getElementById('pond-area').getBoundingClientRect();
+    const minDim = Math.min(pondRect.width, pondRect.height);
+    const choiceSize = Math.max(96, Math.min(134, minDim * 0.27));
+    const decoSize = choiceSize * 0.84;
+
+    // 1. Nenúfares decorativos superiores (forman el camino visual del estanque como en la referencia)
+    const decorativeCoords = [
+        { x: 20, y: 12 }, { x: 50, y: 6 },  { x: 80, y: 12 },
+        { x: 50, y: 24 },
+        { x: 18, y: 36 }, { x: 82, y: 36 },
+        { x: 50, y: 44 }
+    ];
+
+    decorativeCoords.forEach(coord => {
+        const pad = document.createElement('div');
+        pad.className = 'lilypad decorative';
+        pad.style.left = `${coord.x}%`;
+        pad.style.top = `${coord.y}%`;
+        pad.style.width = `${decoSize}px`;
+        pad.style.height = `${decoSize}px`;
+        pad.innerHTML = createLilypadSVG(false);
+        container.appendChild(pad);
+    });
+
+    // 2. Nenúfar base donde descansa inicialmente la rana
+    const startPad = document.createElement('div');
+    startPad.className = 'lilypad decorative';
+    startPad.style.left = `${state.frogPos.x}%`;
+    startPad.style.top = `${state.frogPos.y}%`;
+    startPad.style.width = `${choiceSize * 0.92}px`;
+    startPad.style.height = `${choiceSize * 0.92}px`;
+    startPad.innerHTML = createLilypadSVG(false);
+    container.appendChild(startPad);
+
+    // 3. Tres nenúfares de opción (A, B, C) en arco frente a la rana
+    state.currentChoices.forEach(choice => {
+        const pad = document.createElement('div');
+        pad.className = 'lilypad choice';
+        pad.id = `choice-pad-${choice.id}`;
+        pad.style.left = `${choice.x}%`;
+        pad.style.top = `${choice.y}%`;
+        pad.style.width = `${choiceSize}px`;
+        pad.style.height = `${choiceSize}px`;
+
+        // Mostrar divisores solo en Nivel 1 y Nivel 2 (Nivel 3 solo muestra el número)
+        const divisorsHtml = (state.level === 1 || state.level === 2)
+            ? `<div class="lily-divisors">${choice.divisorsText}</div>`
+            : '';
+
+        pad.innerHTML = `
+            <div class="choice-badge">${choice.label}</div>
+            <div class="absolute inset-0">${createLilypadSVG(true)}</div>
+            <div class="lily-content">
+                <span class="lily-number">${choice.number}</span>
+                ${divisorsHtml}
+            </div>
+        `;
+
+        // Eventos táctiles y de ratón
+        pad.addEventListener('mouseenter', () => {
+            state.hoveredChoiceId = choice.id;
+            drawTrajectories();
+        });
+        pad.addEventListener('mouseleave', () => {
+            state.hoveredChoiceId = null;
+            drawTrajectories();
+        });
+        pad.addEventListener('click', () => handleChoiceSelection(choice));
+
+        container.appendChild(pad);
+    });
+
+    updateFrogPositionVisual(state.frogPos.x, state.frogPos.y, 1, 0);
+    drawTrajectories();
+}
+
+/**
+ * Dibuja las trayectorias parabólicas punteadas desde la rana hacia cada nenúfar A, B, C
+ */
+function drawTrajectories() {
+    const svg = document.getElementById('trajectory-svg');
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    svg.innerHTML = '';
+
+    const startX = (state.frogPos.x / 100) * rect.width;
+    const startY = (state.frogPos.y / 100) * rect.height - 15;
+
+    state.currentChoices.forEach(choice => {
+        const endX = (choice.x / 100) * rect.width;
+        const endY = (choice.y / 100) * rect.height;
+
+        // Punto de control elevado para formar un arco suave de salto
+        const midX = (startX + endX) / 2;
+        const midY = Math.min(startY, endY) - 42;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${startX} ${startY} Q ${midX} ${midY} ${endX} ${endY}`);
+        path.setAttribute('class', `trajectory-path ${state.hoveredChoiceId === choice.id ? 'highlight' : ''}`);
+        svg.appendChild(path);
+
+        // Pequeño círculo de destino en el centro del nenúfar
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('cx', endX);
+        dot.setAttribute('cy', endY);
+        dot.setAttribute('r', '4');
+        dot.setAttribute('fill', 'rgba(255, 251, 235, 0.75)');
+        svg.appendChild(dot);
+    });
+}
+
+function spawnRipple(xPercent, yPercent) {
+    const pond = document.getElementById('pond-area');
+    const ripple = document.createElement('div');
+    ripple.className = 'water-ripple';
+    ripple.style.left = `${xPercent}%`;
+    ripple.style.top = `${yPercent}%`;
+    pond.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 950);
+}
+
+function updateFrogPositionVisual(xPercent, yPercent, scale = 1, rotateDeg = 0) {
+    const frog = document.getElementById('frog-actor');
+    frog.style.left = `${xPercent}%`;
+    frog.style.top = `${yPercent}%`;
+    frog.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(${rotateDeg}deg)`;
+}
+
+/**
+ * ============================================================================
+ * FLUJO DE PREGUNTAS Y ANIMACIÓN DE SALTO PARABÓLICO
+ * ============================================================================
+ */
+function generateQuestion() {
+    state.isAnimating = false;
+    state.hoveredChoiceId = null;
+    state.frogPos = { x: 50, y: 86 };
+
+    const frog = document.getElementById('frog-actor');
+    frog.classList.add('frog-idle');
+
+    // Alternar aleatoriamente entre pedir número primo o número compuesto
+    state.targetType = Math.random() < 0.5 ? 'prime' : 'composite';
+
+    // Actualizar cabecera de la tarjeta de pregunta según el nivel
+    document.getElementById('question-counter').textContent = `Pregunta: ${state.currentQuestionIndex + 1} / ${GAME_CONFIG.totalQuestions}`;
+    document.getElementById('level-badge').textContent = `Nivel ${state.level}`;
+
+    const titleEl = document.getElementById('prompt-title');
+    const hintEl = document.getElementById('prompt-hint');
+
+    if (state.targetType === 'prime') {
+        titleEl.textContent = 'Selecciona un número primo';
+        if (state.level === 1) {
+            hintEl.textContent = 'N° primo (sólo 2 divisores)';
+            hintEl.classList.remove('hidden');
+        } else {
+            // Nivel 2 y Nivel 3 ocultan "(sólo 2 divisores)"
+            hintEl.classList.add('hidden');
+        }
+    } else {
+        titleEl.textContent = 'Selecciona un número compuesto';
+        if (state.level === 1) {
+            hintEl.textContent = 'N° compuesto (más de 2 divisores)';
+            hintEl.classList.remove('hidden');
+        } else {
+            // Nivel 2 y Nivel 3 ocultan "(más de 2 divisores)"
+            hintEl.classList.add('hidden');
+        }
+    }
+
+    // Animación sutil en la tarjeta
+    const card = document.getElementById('prompt-card');
+    card.style.transform = 'scale(0.97)';
+    setTimeout(() => card.style.transform = 'scale(1)', 120);
+
+    // Elegir 1 número correcto y 2 distractores únicos
+    const correctPool = state.targetType === 'prime' ? PRIMES_POOL : COMPOSITES_POOL;
+    const wrongPool = state.targetType === 'prime' ? COMPOSITES_POOL : PRIMES_POOL;
+
+    const correctNum = pickRandom(correctPool);
+    const wrongNums = [];
+    while (wrongNums.length < 2) {
+        const candidate = pickRandom(wrongPool);
+        if (!wrongNums.includes(candidate)) {
+            wrongNums.push(candidate);
+        }
+    }
+
+    const rawOptions = shuffleArray([
+        { number: correctNum, isCorrect: true },
+        { number: wrongNums[0], isCorrect: false },
+        { number: wrongNums[1], isCorrect: false }
+    ]);
+
+    // Posiciones A (izquierda), B (centro elevado), C (derecha)
+    const positions = [
+        { label: 'A', x: 20, y: 71 },
+        { label: 'B', x: 50, y: 61 },
+        { label: 'C', x: 80, y: 71 }
+    ];
+
+    state.currentChoices = rawOptions.map((opt, idx) => ({
+        id: idx,
+        label: positions[idx].label,
+        number: opt.number,
+        isCorrect: opt.isCorrect,
+        divisorsText: formatDivisorsFormula(opt.number),
+        x: positions[idx].x,
+        y: positions[idx].y
+    }));
+
+    resetQuestionTimer();
+    renderPond();
+}
+
+function handleChoiceSelection(choice) {
+    if (!state.isPlaying || state.isAnimating) return;
+    state.isAnimating = true;
+    clearInterval(timers.questionInterval);
+
+    AudioEngine.playJump();
+    spawnRipple(state.frogPos.x, state.frogPos.y);
+
+    const frog = document.getElementById('frog-actor');
+    frog.classList.remove('frog-idle');
+
+    // Animar salto parabólico suave hacia el nenúfar seleccionado
+    const startX = state.frogPos.x;
+    const startY = state.frogPos.y;
+    const endX = choice.x;
+    const endY = choice.y;
+    const duration = 520; // ms
+    const startTime = performance.now();
+
+    // Calcular ángulo de inclinación hacia el objetivo
+    const angle = Math.atan2(endX - startX, startY - endY) * (180 / Math.PI) * 0.45;
+
+    function animateJump(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        // Curva suave easeInOutQuad
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+        const currX = startX + (endX - startX) * ease;
+        // Parábola vertical extra para simular altura del salto
+        const arcHeight = Math.sin(t * Math.PI) * 14;
+        const currY = startY + (endY - startY) * ease - arcHeight;
+
+        // La rana crece ligeramente en el punto más alto del salto
+        const jumpScale = 1 + Math.sin(t * Math.PI) * 0.38;
+
+        updateFrogPositionVisual(currX, currY, jumpScale, angle * Math.sin(t * Math.PI));
+
+        if (t < 1) {
+            requestAnimationFrame(animateJump);
+        } else {
+            onFrogLanded(choice);
+        }
+    }
+
+    requestAnimationFrame(animateJump);
+}
+
+function onFrogLanded(choice) {
+    spawnRipple(choice.x, choice.y);
+    const padEl = document.getElementById(`choice-pad-${choice.id}`);
+
+    if (choice.isCorrect) {
+        // ¡Acierto!
+        AudioEngine.playSuccess();
+        if (padEl) padEl.classList.add('correct-anim');
+
+        const timeBonus = state.questionTimeLeft * 25;
+        const levelMultiplier = state.level;
+        const earned = (500 + timeBonus) * levelMultiplier;
+        state.score += earned;
+        updateHUD();
+
+        showToast(`¡Muy bien! +${earned} pts 🌟`, 'success');
+
+        setTimeout(() => {
+            state.currentQuestionIndex++;
+            if (state.currentQuestionIndex >= GAME_CONFIG.totalQuestions) {
+                finishLevel(true);
+            } else {
+                generateQuestion();
+            }
+        }, 1050);
+
+    } else {
+        // Error: el nenúfar se hunde y la rana vuelve al inicio
+        AudioEngine.playSplashError();
+        if (padEl) padEl.classList.add('wrong-anim');
+
+        state.lives--;
+        updateHUD();
+
+        const explanation = choice.number === 1
+            ? 'El 1 solo tiene 1 divisor'
+            : `${choice.number} tiene ${getDivisors(choice.number).length} divisores`;
+        showToast(`¡Ups! ${explanation} 💦`, 'error');
+
+        setTimeout(() => {
+            if (state.lives <= 0) {
+                finishLevel(false);
+            } else {
+                // Regresar rana suavemente al nenúfar base
+                state.frogPos = { x: 50, y: 86 };
+                updateFrogPositionVisual(50, 86, 1, 0);
+                document.getElementById('frog-actor').classList.add('frog-idle');
+                state.isAnimating = false;
+                startQuestionTimer();
+            }
+        }, 1150);
+    }
+}
+
+/**
+ * ============================================================================
+ * TEMPORIZADORES, HUD Y MODALES
+ * ============================================================================
+ */
+function updateHUD() {
+    document.getElementById('lives-display').textContent = state.lives;
+    document.getElementById('score-display').textContent = state.score.toLocaleString('es-ES');
+}
+
+function formatSeconds(sec) {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+}
+
+function resetQuestionTimer() {
+    clearInterval(timers.questionInterval);
+    state.questionTimeLeft = GAME_CONFIG.questionTimeSeconds;
+    document.getElementById('question-timer').textContent = state.questionTimeLeft;
+    startQuestionTimer();
+}
+
+function startQuestionTimer() {
+    clearInterval(timers.questionInterval);
+    timers.questionInterval = setInterval(() => {
+        if (!state.isPlaying || state.isAnimating) return;
+
+        state.questionTimeLeft--;
+        document.getElementById('question-timer').textContent = Math.max(0, state.questionTimeLeft);
+
+        if (state.questionTimeLeft <= 0) {
+            clearInterval(timers.questionInterval);
+            AudioEngine.playSplashError();
+            state.lives--;
+            updateHUD();
+            showToast('¡Se acabó el tiempo! ⏰', 'error');
+
+            if (state.lives <= 0) {
+                setTimeout(() => finishLevel(false), 900);
+            } else {
+                setTimeout(() => generateQuestion(), 1000);
+            }
+        }
+    }, 1000);
+}
+
+function startTotalTimer() {
+    clearInterval(timers.totalInterval);
+    state.totalElapsedSeconds = 0;
+    document.getElementById('total-timer').textContent = '00:00';
+    timers.totalInterval = setInterval(() => {
+        if (!state.isPlaying) return;
+        state.totalElapsedSeconds++;
+        document.getElementById('total-timer').textContent = formatSeconds(state.totalElapsedSeconds);
+    }, 1000);
+}
+
+function showToast(message, type) {
+    const toast = document.getElementById('feedback-toast');
+    toast.textContent = message;
+    if (type === 'success') {
+        toast.style.borderColor = '#84cc16';
+        toast.style.color = '#365314';
+        toast.style.backgroundColor = '#f7fee7';
+    } else {
+        toast.style.borderColor = '#fb7185';
+        toast.style.color = '#881337';
+        toast.style.backgroundColor = '#fff1f2';
+    }
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1100);
+}
+
+function startGame(level) {
+    state.level = level;
+    state.lives = GAME_CONFIG.initialLives;
+    state.score = 0;
+    state.currentQuestionIndex = 0;
+    state.isPlaying = true;
+
+    document.getElementById('start-modal').classList.add('hidden');
+    document.getElementById('end-modal').classList.add('hidden');
+
+    updateHUD();
+    startTotalTimer();
+    generateQuestion();
+}
+
+function restartCurrentLevel() {
+    startGame(state.level);
+}
+
+function openLevelMenu() {
+    state.isPlaying = false;
+    clearInterval(timers.questionInterval);
+    clearInterval(timers.totalInterval);
+    document.getElementById('end-modal').classList.add('hidden');
+    document.getElementById('start-modal').classList.remove('hidden');
+}
+
+function finishLevel(won) {
+    state.isPlaying = false;
+    clearInterval(timers.questionInterval);
+    clearInterval(timers.totalInterval);
+
+    const endModal = document.getElementById('end-modal');
+    const nextBtn = document.getElementById('next-level-btn');
+
+    if (won) {
+        document.getElementById('end-emoji').textContent = '🏆';
+        document.getElementById('end-title').textContent = `¡Nivel ${state.level} Superado!`;
+        document.getElementById('end-subtitle').textContent = state.level < 3
+            ? '¿Listo para el siguiente desafío?'
+            : '¡Has dominado todos los niveles de números primos y compuestos!';
+
+        if (state.level < 3) {
+            nextBtn.classList.remove('hidden');
+            nextBtn.onclick = () => startGame(state.level + 1);
+        } else {
+            nextBtn.classList.add('hidden');
+        }
+    } else {
+        document.getElementById('end-emoji').textContent = '🐸💦';
+        document.getElementById('end-title').textContent = '¡Te quedaste sin vidas!';
+        document.getElementById('end-subtitle').textContent = '¡No te rindas, inténtalo de nuevo!';
+        nextBtn.classList.add('hidden');
+    }
+
+    document.getElementById('end-score').textContent = state.score.toLocaleString('es-ES');
+    document.getElementById('end-time').textContent = formatSeconds(state.totalElapsedSeconds);
+    endModal.classList.remove('hidden');
+}
+
+/**
+ * ============================================================================
+ * CONTROLES DE PANTALLA COMPLETA, SONIDO Y REDIMENSIONAMIENTO
+ * ============================================================================
+ */
+document.getElementById('sound-btn').addEventListener('click', () => {
+    state.soundEnabled = !state.soundEnabled;
+    document.getElementById('sound-icon-on').classList.toggle('hidden', !state.soundEnabled);
+    document.getElementById('sound-icon-off').classList.toggle('hidden', state.soundEnabled);
+});
+
+document.getElementById('menu-btn').addEventListener('click', () => {
+    openLevelMenu();
+});
+
+document.getElementById('fullscreen-btn').addEventListener('click', () => {
+    const elem = document.documentElement;
+    if (!document.fullscreenElement) {
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen().catch(() => {});
+        } else if (elem.webkitRequestFullscreen) {
+            elem.webkitRequestFullscreen();
+        }
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        }
+    }
+});
+
+document.addEventListener('fullscreenchange', () => {
+    const isFs = !!document.fullscreenElement;
+    document.getElementById('fs-expand').classList.toggle('hidden', isFs);
+    document.getElementById('fs-compress').classList.toggle('hidden', !isFs);
+    setTimeout(renderPond, 100);
+});
+
+window.addEventListener('resize', () => {
+    if (state.currentChoices.length > 0) {
+        renderPond();
+    }
+});
+
+// Inicializar vista previa del estanque al cargar la página
+window.onload = function() {
+    generateQuestion();
+    state.isPlaying = false;
+    clearInterval(timers.questionInterval);
+};
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Aprende a Dividir! - Juego Interactivo</title>
+    <!-- Tailwind CSS para utilidades de diseño responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente infantil amigable y clara -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js para efectos de sonido interactivos sin archivos externos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- jsPDF para generar fichas de trabajo en A4 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #fdfbf7;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* Borde superior e inferior estilo ficha infantil */
+        .pastel-stripes {
+            height: 12px;
+            width: 100%;
+            flex-shrink: 0;
+            background-image: repeating-linear-gradient(
+                90deg,
+                #f3b8c2 0px, #f3b8c2 6px, transparent 6px, transparent 22px,
+                #fce196 22px, #fce196 28px, transparent 28px, transparent 44px,
+                #b8e0d2 44px, #b8e0d2 50px, transparent 50px, transparent 66px,
+                #b5b5b5 66px, #b5b5b5 72px, transparent 72px, transparent 88px
+            );
+        }
+
+        /* Estilos de las casillas fluidas y adaptables a cualquier pantalla */
+        .box-cell {
+            width: clamp(32px, 8.5vw, 56px);
+            height: clamp(32px, 8.5vw, 56px);
+            border-radius: clamp(8px, 2vw, 14px);
+            border-width: clamp(2.5px, 0.5vw, 3.5px);
+            border-style: solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.05rem, 3.2vw, 1.75rem);
+            font-weight: 700;
+            background-color: #ffffff;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        /* Colores exactos de la ficha */
+        .box-dividendo { border-color: #eea9b8; color: #b85d71; }
+        .box-divisor   { border-color: #f6d57e; color: #b5891b; }
+        .box-cociente  { border-color: #a8d8d0; color: #3c8277; }
+        .box-resta     { border-color: #a8d59d; color: #4a823c; }
+        .box-resto     { border-color: #b0b0b0; color: #555555; }
+
+        /* Estado activo de la casilla seleccionada para rellenar */
+        .box-active {
+            transform: scale(1.08);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.35), 0 8px 15px rgba(0,0,0,0.08);
+            z-index: 10;
+        }
+
+        .box-active::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 40%;
+            height: 4px;
+            background-color: #6366f1;
+            border-radius: 2px;
+            animation: blink 1s infinite;
+        }
+
+        /* Estados de autocorrección */
+        .box-correct {
+            background-color: #ecfdf5 !important;
+            border-color: #10b981 !important;
+            color: #047857 !important;
+            animation: popSuccess 0.4s ease;
+        }
+
+        .box-wrong {
+            background-color: #fef2f2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c !important;
+            animation: shakeError 0.4s ease;
+        }
+
+        /* Líneas negras de la cajita de división y resta */
+        .division-bracket {
+            border-left: 4px solid #1f2937;
+            border-bottom: 4px solid #1f2937;
+            border-bottom-left-radius: 4px;
+            padding: 0 clamp(8px, 2.5vw, 16px) clamp(6px, 1.5vw, 10px) clamp(6px, 1.8vw, 10px);
+        }
+
+        .subtraction-line {
+            height: 4px;
+            background-color: #1f2937;
+            border-radius: 3px;
+            width: clamp(32px, 8.5vw, 56px);
+            flex-shrink: 0;
+        }
+
+        .subtraction-spacer {
+            height: 4px;
+            width: clamp(32px, 8.5vw, 56px);
+            flex-shrink: 0;
+        }
+
+        /* Animaciones */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+
+        @keyframes popSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        /* Estilo botones 3D infantiles */
+        .btn-kid {
+            transition: transform 0.1s, box-shadow 0.1s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+        }
+        .btn-kid:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Estilos para arrastre táctil y visual */
+        .numpad-key {
+            touch-action: none;
+            cursor: grab;
+        }
+        .numpad-key:active {
+            cursor: grabbing;
+        }
+        .drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%) scale(1.25);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+            opacity: 0.95;
+        }
+        .box-drag-over {
+            transform: scale(1.12);
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.5);
+            background-color: #fffbeb !important;
+        }
+
+        /* Partículas de confeti */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 16px;
+            top: -20px;
+            z-index: 60;
+            border-radius: 3px;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-dvh flex flex-col justify-between text-gray-700">
+
+    <!-- Cenefa superior decorativa -->
+    <div class="pastel-stripes"></div>
+
+    <!-- Contenedor Principal Minimalista y Adaptable -->
+    <main class="flex-grow w-full max-w-4xl mx-auto px-2 sm:px-4 py-2 sm:py-4 flex flex-col items-center justify-center gap-2 sm:gap-4">
+
+        <!-- Barra Superior Compacta: Divisor, Modo, Chuleta, Puntos, Sonido, PDF y Niveles -->
+        <header class="w-full bg-white p-2 sm:p-3 rounded-2xl shadow-sm border-2 border-amber-100 flex flex-wrap items-center justify-between gap-2">
+            
+            <!-- Selector de Divisor (2 al 9 + Aleatorio) -->
+            <div class="flex items-center gap-1 overflow-x-auto py-0.5" id="divisor-selector">
+                <!-- Generado por JS del 2 al 9 + 🎲 -->
+            </div>
+
+            <!-- Controles Visuales Compactos -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 ml-auto">
+                <!-- Botón Chuleta -->
+                <button onclick="toggleCheatSheet()" id="cheat-btn" class="btn-kid bg-teal-100 hover:bg-teal-200 text-teal-800 border-2 border-teal-300 px-2.5 py-1 rounded-xl text-sm sm:text-base font-bold" title="Tabla de multiplicar">
+                    📖
+                </button>
+
+                <!-- Estrellas -->
+                <div class="bg-amber-50 border-2 border-amber-200 px-2.5 py-1 rounded-xl flex items-center gap-1">
+                    <span class="text-sm sm:text-base">⭐</span>
+                    <span class="font-bold text-amber-700 text-sm sm:text-base" id="score-display">0</span>
+                </div>
+
+                <!-- Sonido -->
+                <button onclick="toggleSound()" id="sound-btn" class="bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 p-1.5 rounded-xl text-sm sm:text-base transition" title="Sonido">
+                    🔊
+                </button>
+
+                <!-- Exportar Fichas PDF -->
+                <button onclick="openPdfModal()" id="pdf-btn" class="bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 p-1.5 rounded-xl text-sm sm:text-base transition" title="Exportar ficha PDF">
+                    📄
+                </button>
+
+                <!-- Botón Único Cíclico de Resto: Exacta (R=0) / Inexacta (R≠0) -->
+                <button onclick="cycleMode()" id="mode-btn" class="btn-kid px-2.5 py-1 rounded-xl text-xs sm:text-sm font-bold transition bg-rose-50 hover:bg-rose-100 text-rose-600 border-2 border-rose-200" title="Cambiar tipo de resto">
+                    R=0
+                </button>
+
+                <!-- Botón Único Cíclico de Niveles N0 a N5 -->
+                <button onclick="cycleLevel()" id="level-btn" class="btn-kid px-2.5 py-1 rounded-xl text-xs sm:text-sm font-bold transition bg-purple-600 hover:bg-purple-700 text-white border-2 border-purple-700" title="Cambiar nivel">
+                    N0
+                </button>
+            </div>
+        </header>
+
+        <!-- Área Central: Pizarra + Teclado / Chuleta -->
+        <div class="w-full flex flex-col md:flex-row items-center md:items-stretch justify-center gap-3 sm:gap-5">
+            
+            <!-- Pizarra Dinámica según el Nivel -->
+            <div class="bg-white rounded-3xl shadow-sm border-2 border-gray-100 p-3 sm:p-5 w-full md:w-auto flex-grow flex flex-col items-center justify-center relative overflow-x-auto">
+                
+                <!-- Estructura Visual de la División generada dinámicamente -->
+                <div id="division-board" class="flex items-start justify-center gap-3 sm:gap-6">
+                    <!-- Generado dinámicamente por JS -->
+                </div>
+
+                <!-- Botón Siguiente Visual al completar -->
+                <div id="victory-banner" class="hidden mt-4 w-full flex justify-center">
+                    <button onclick="generateNewDivision()" class="btn-kid bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-2.5 rounded-2xl text-lg sm:text-xl flex items-center gap-2 shadow-md">
+                        <span>🎉</span>
+                        <span>➔</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Panel Táctil Minimalista: Teclado Numérico y Mini Chuleta -->
+            <div class="w-full md:w-64 flex flex-col justify-center gap-3 shrink-0">
+                
+                <!-- Teclado Numérico Compacto -->
+                <div class="bg-white rounded-3xl shadow-sm border-2 border-sky-100 p-3 sm:p-4">
+                    <div class="grid grid-cols-5 gap-1.5 sm:gap-2" id="numpad">
+                        <!-- Se generan por JS -->
+                    </div>
+
+                    <div class="mt-2.5 flex">
+                        <button onclick="clearActiveCell()" class="btn-kid w-full bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 font-bold py-2 rounded-xl text-base sm:text-lg" title="Borrar">
+                            ⌫
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mini Chuleta Visual (Solo operaciones del divisor actual) -->
+                <div id="cheat-sheet-card" class="hidden bg-amber-50 rounded-3xl shadow-sm border-2 border-amber-200 p-3 transition-all">
+                    <div id="cheat-sheet-content" class="grid grid-cols-3 md:grid-cols-2 gap-1.5 text-xs sm:text-sm font-bold text-amber-900">
+                        <!-- Filas generadas dinámicamente -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Pop-Up de Felicitación al completar la división -->
+    <div id="congrats-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-amber-300 p-6 sm:p-8 max-w-xs w-full flex flex-col items-center text-center shadow-2xl transform transition-all scale-100 animate-[popSuccess_0.4s_ease]">
+            <div class="text-6xl sm:text-7xl mb-2 animate-bounce">🏆</div>
+            <div class="flex gap-2 text-3xl sm:text-4xl mb-4">
+                <span>⭐</span><span>🎉</span><span>⭐</span>
+            </div>
+            <button onclick="closeCongratsAndNext()" class="btn-kid w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-2xl text-2xl shadow-md flex items-center justify-center gap-2">
+                <span>➔</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Pop-Up Selector de Fichas PDF -->
+    <div id="pdf-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-rose-200 p-6 max-w-xs w-full flex flex-col items-center text-center shadow-2xl">
+            <div class="text-4xl mb-3">📄🖨️</div>
+            <div class="flex items-center justify-center gap-3 mb-5">
+                <button onclick="changeSheetCount(-1)" class="btn-kid w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 font-bold text-xl">−</button>
+                <div class="w-16 h-12 rounded-2xl border-2 border-amber-300 bg-amber-50 flex items-center justify-center font-bold text-2xl text-amber-800" id="pdf-count-display">1</div>
+                <button onclick="changeSheetCount(1)" class="btn-kid w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 font-bold text-xl">+</button>
+            </div>
+            <div class="flex gap-2 w-full">
+                <button onclick="closePdfModal()" class="btn-kid flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-2xl text-lg">✕</button>
+                <button onclick="exportWorksheetPDF()" class="btn-kid flex-2 bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-5 rounded-2xl text-lg flex items-center justify-center gap-2">
+                    <span>PDF</span>
+                    <span>⬇</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cenefa inferior decorativa -->
+    <div class="pastel-stripes"></div>
+
+    <script>
+        // ==========================================
+        // ESTADO GLOBAL Y CONFIGURACIÓN DE NIVELES
+        // ==========================================
+        const LEVEL_CONFIG = {
+            N0: { divDigits: 2, dvrDigits: 1, singleQuotient: true },
+            N1: { divDigits: 2, dvrDigits: 1 },
+            N2: { divDigits: 3, dvrDigits: 1 },
+            N3: { divDigits: 4, dvrDigits: 1 },
+            N4: { divDigits: 3, dvrDigits: 2 },
+            N5: { divDigits: 4, dvrDigits: 2 }
+        };
+
+        const state = {
+            level: 'N0',
+            divisorMode: 5, // número 2..9 o 'random'
+            divisor: 5,
+            dividend: 45,
+            quotient: 9,
+            remainder: 0,
+            currentIsExact: true,
+            mode: 'exacta', // 'exacta', 'inexacta', 'mix'
+            score: 0,
+            activeCell: null,
+            expectedMap: {},
+            stepOrder: [],
+            completedCells: {},
+            stepsData: [],
+            soundEnabled: true,
+            cheatSheetVisible: false,
+            pdfSheetsCount: 1,
+            isSolved: false,
+            synth: null
+        };
+
+        // ==========================================
+        // AUDIO CON TONE.JS
+        // ==========================================
+        function initAudio() {
+            try {
+                if (!state.synth && window.Tone) {
+                    state.synth = new Tone.Synth().toDestination();
+                }
+            } catch (e) {
+                console.warn('Audio no disponible:', e);
+            }
+        }
+
+        async function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                if (!state.synth && window.Tone) {
+                    initAudio();
+                }
+                if (!state.synth) return;
+                await Tone.start();
+                const now = Tone.now();
+                if (type === 'correct') {
+                    state.synth.triggerAttackRelease('C5', '8n', now);
+                    state.synth.triggerAttackRelease('G5', '8n', now + 0.1);
+                } else if (type === 'wrong') {
+                    state.synth.triggerAttackRelease('E3', '8n', now);
+                } else if (type === 'win') {
+                    state.synth.triggerAttackRelease('C5', '8n', now);
+                    state.synth.triggerAttackRelease('E5', '8n', now + 0.12);
+                    state.synth.triggerAttackRelease('G5', '8n', now + 0.24);
+                    state.synth.triggerAttackRelease('C6', '4n', now + 0.36);
+                } else if (type === 'click') {
+                    state.synth.triggerAttackRelease('A4', '16n', now);
+                }
+            } catch (e) {
+                // Prevenir bloqueos si el navegador restringe audio sin gesto
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            const btn = document.getElementById('sound-btn');
+            btn.textContent = state.soundEnabled ? '🔊' : '🔇';
+            playSound('click');
+        }
+
+        // ==========================================
+        // CONTROLES SUPERIORES (NIVEL, MODO, CHULETA, DIVISOR)
+        // ==========================================
+        const levelOrder = ['N0', 'N1', 'N2', 'N3', 'N4', 'N5'];
+        function cycleLevel() {
+            playSound('click');
+            const currentIndex = levelOrder.indexOf(state.level);
+            state.level = levelOrder[(currentIndex + 1) % levelOrder.length];
+            document.getElementById('level-btn').textContent = state.level;
+            generateNewDivision();
+        }
+
+        const modeOrder = ['exacta', 'inexacta'];
+        function cycleMode() {
+            playSound('click');
+            const currentIndex = modeOrder.indexOf(state.mode);
+            state.mode = modeOrder[(currentIndex + 1) % modeOrder.length];
+            const btn = document.getElementById('mode-btn');
+            if (state.mode === 'exacta') {
+                btn.textContent = 'R=0';
+                btn.className = 'btn-kid px-2.5 py-1 rounded-xl text-xs sm:text-sm font-bold transition bg-rose-50 hover:bg-rose-100 text-rose-600 border-2 border-rose-200';
+            } else {
+                btn.textContent = 'R≠0';
+                btn.className = 'btn-kid px-2.5 py-1 rounded-xl text-xs sm:text-sm font-bold transition bg-amber-50 hover:bg-amber-100 text-amber-700 border-2 border-amber-200';
+            }
+            generateNewDivision();
+        }
+
+        function setDivisor(val) {
+            playSound('click');
+            state.divisorMode = val;
+            updateDivisorSelectorUI();
+            generateNewDivision();
+        }
+
+        function updateDivisorSelectorUI() {
+            const container = document.getElementById('divisor-selector');
+            container.innerHTML = '';
+
+            for (let i = 2; i <= 9; i++) {
+                const btn = document.createElement('button');
+                btn.className = `btn-kid px-2.5 py-1 rounded-xl font-bold text-xs sm:text-sm transition ${
+                    state.divisorMode === i
+                        ? 'bg-amber-400 text-amber-950 border-2 border-amber-500 shadow-sm'
+                        : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-2 border-amber-200'
+                }`;
+                btn.textContent = i;
+                btn.onclick = () => setDivisor(i);
+                container.appendChild(btn);
+            }
+
+            const rndBtn = document.createElement('button');
+            rndBtn.className = `btn-kid px-2.5 py-1 rounded-xl font-bold text-xs sm:text-sm transition ${
+                state.divisorMode === 'random'
+                    ? 'bg-amber-400 text-amber-950 border-2 border-amber-500 shadow-sm'
+                    : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-2 border-amber-200'
+            }`;
+            rndBtn.textContent = '🎲';
+            rndBtn.title = 'Divisor aleatorio';
+            rndBtn.onclick = () => setDivisor('random');
+            container.appendChild(rndBtn);
+        }
+
+        function toggleCheatSheet() {
+            playSound('click');
+            state.cheatSheetVisible = !state.cheatSheetVisible;
+            const card = document.getElementById('cheat-sheet-card');
+            const btn = document.getElementById('cheat-btn');
+            if (state.cheatSheetVisible) {
+                card.classList.remove('hidden');
+                btn.classList.add('bg-teal-200', 'border-teal-400');
+            } else {
+                card.classList.add('hidden');
+                btn.classList.remove('bg-teal-200', 'border-teal-400');
+            }
+        }
+
+        function updateCheatSheet() {
+            const content = document.getElementById('cheat-sheet-content');
+            content.innerHTML = '';
+            // Si el divisor es de 2 cifras, no mostramos tabla fija simple o mostramos hasta x10
+            const currentDvr = state.divisor;
+            for (let i = 1; i <= 9; i++) {
+                const row = document.createElement('div');
+                row.className = 'bg-amber-100/70 p-1.5 rounded-xl text-center';
+                row.textContent = `${i} × ${currentDvr} = ${i * currentDvr}`;
+                content.appendChild(row);
+            }
+        }
+
+        // ==========================================
+        // INICIALIZACIÓN DE TECLADO Y DRAG & DROP
+        // ==========================================
+        function initControls() {
+            updateDivisorSelectorUI();
+
+            const numpad = document.getElementById('numpad');
+            numpad.innerHTML = '';
+            for (let i = 0; i <= 9; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'numpad-key btn-kid bg-sky-50 hover:bg-sky-100 text-sky-800 border-2 border-sky-200 font-bold py-2.5 rounded-xl text-lg sm:text-xl flex items-center justify-center select-none';
+                btn.textContent = i;
+                btn.onclick = () => handleNumberInput(i);
+
+                // Soporte táctil y de arrastre
+                setupDragAndDropKey(btn, i);
+                numpad.appendChild(btn);
+            }
+        }
+
+        function setupDragAndDropKey(btn, number) {
+            let ghost = null;
+
+            const startDrag = (clientX, clientY) => {
+                playSound('click');
+                ghost = document.createElement('div');
+                ghost.className = 'drag-ghost box-cell box-cociente';
+                ghost.textContent = number;
+                ghost.style.left = `${clientX}px`;
+                ghost.style.top = `${clientY}px`;
+                document.body.appendChild(ghost);
+            };
+
+            const moveDrag = (clientX, clientY) => {
+                if (!ghost) return;
+                ghost.style.left = `${clientX}px`;
+                ghost.style.top = `${clientY}px`;
+
+                // Detectar si está sobre una casilla editable
+                document.querySelectorAll('.box-cell').forEach(cell => cell.classList.remove('box-drag-over'));
+                const elem = document.elementFromPoint(clientX, clientY);
+                const cellTarget = elem?.closest('.box-cell');
+                if (cellTarget && cellTarget.id.startsWith('cell-')) {
+                    cellTarget.classList.add('box-drag-over');
+                }
+            };
+
+            const endDrag = (clientX, clientY) => {
+                if (!ghost) return;
+                const elem = document.elementFromPoint(clientX, clientY);
+                const cellTarget = elem?.closest('.box-cell');
+                if (cellTarget && cellTarget.id.startsWith('cell-')) {
+                    const cellId = cellTarget.id.replace('cell-', '');
+                    selectCell(cellId);
+                    handleNumberInput(number);
+                }
+                ghost.remove();
+                ghost = null;
+                document.querySelectorAll('.box-cell').forEach(cell => cell.classList.remove('box-drag-over'));
+            };
+
+            btn.addEventListener('mousedown', (e) => {
+                startDrag(e.clientX, e.clientY);
+                const onMouseMove = (ev) => moveDrag(ev.clientX, ev.clientY);
+                const onMouseUp = (ev) => {
+                    endDrag(ev.clientX, ev.clientY);
+                    window.removeEventListener('mousemove', onMouseMove);
+                    window.removeEventListener('mouseup', onMouseUp);
+                };
+                window.addEventListener('mousemove', onMouseMove);
+                window.addEventListener('mouseup', onMouseUp);
+            });
+
+            btn.addEventListener('touchstart', (e) => {
+                const touch = e.touches[0];
+                startDrag(touch.clientX, touch.clientY);
+                const onTouchMove = (ev) => {
+                    const t = ev.touches[0];
+                    moveDrag(t.clientX, t.clientY);
+                };
+                const onTouchEnd = (ev) => {
+                    const t = ev.changedTouches[0];
+                    endDrag(t.clientX, t.clientY);
+                    window.removeEventListener('touchmove', onTouchMove);
+                    window.removeEventListener('touchend', onTouchEnd);
+                };
+                window.addEventListener('touchmove', onTouchMove);
+                window.addEventListener('touchend', onTouchEnd);
+            }, { passive: true });
+        }
+// ... existing code ... -->
+        // ==========================================
+        // GENERACIÓN Y ALGORITMO DE DIVISIÓN LARGA POR NIVEL
+        // ==========================================
+        function createRandomDivisionData(level, divisorMode, mode) {
+            const cfg = LEVEL_CONFIG[level] || LEVEL_CONFIG.N0;
+            const isExact = mode === 'exacta';
+
+            let divisor;
+            if (cfg.dvrDigits === 2) {
+                divisor = Math.floor(Math.random() * 88) + 12; // 12 a 99
+            } else {
+                divisor = divisorMode === 'random' ? (Math.floor(Math.random() * 8) + 2) : divisorMode;
+            }
+
+            const minDiv = Math.pow(10, cfg.divDigits - 1);
+            const maxDiv = Math.pow(10, cfg.divDigits) - 1;
+
+            let dividend = 0;
+            let quotient = 0;
+            let remainder = 0;
+            let attempts = 0;
+
+            if (cfg.singleQuotient) {
+                const validCandidates = [];
+                for (let q = 1; q <= 9; q++) {
+                    if (isExact) {
+                        const cand = q * divisor;
+                        if (cand >= minDiv && cand <= maxDiv) {
+                            validCandidates.push({ dividend: cand, quotient: q, remainder: 0 });
+                        }
+                    } else {
+                        for (let r = 1; r < divisor; r++) {
+                            const cand = q * divisor + r;
+                            if (cand >= minDiv && cand <= maxDiv) {
+                                validCandidates.push({ dividend: cand, quotient: q, remainder: r });
+                            }
+                        }
+                    }
+                }
+                if (validCandidates.length > 0) {
+                    const picked = validCandidates[Math.floor(Math.random() * validCandidates.length)];
+                    dividend = picked.dividend;
+                    quotient = picked.quotient;
+                    remainder = picked.remainder;
+                }
+            }
+
+            while (!dividend && attempts < 250) {
+                attempts++;
+                const rawDiv = Math.floor(Math.random() * (maxDiv - minDiv + 1)) + minDiv;
+                const q = Math.floor(rawDiv / divisor);
+                const r = isExact ? 0 : (Math.floor(Math.random() * (divisor - 1)) + 1);
+                const candidate = q * divisor + r;
+                if (candidate >= minDiv && candidate <= maxDiv && q >= 1) {
+                    dividend = candidate;
+                    quotient = q;
+                    remainder = r;
+                    break;
+                }
+            }
+
+            if (!dividend) {
+                quotient = Math.ceil(minDiv / divisor);
+                remainder = isExact ? 0 : 1;
+                dividend = quotient * divisor + remainder;
+            }
+
+            // Calcular paso a paso la división larga
+            const divStr = String(dividend);
+            const steps = [];
+            let currentVal = 0;
+            let started = false;
+
+            for (let i = 0; i < divStr.length; i++) {
+                currentVal = currentVal * 10 + parseInt(divStr[i], 10);
+                if (!started && currentVal < divisor && i < divStr.length - 1) {
+                    continue;
+                }
+                started = true;
+                const qDigit = Math.floor(currentVal / divisor);
+                const subVal = qDigit * divisor;
+                const remVal = currentVal - subVal;
+                const hasNextDigit = i < divStr.length - 1;
+                const nextDigit = hasNextDigit ? parseInt(divStr[i + 1], 10) : null;
+
+                steps.push({
+                    stepIndex: steps.length,
+                    endCol: i,
+                    qDigit,
+                    subVal,
+                    remVal,
+                    hasNextDigit,
+                    nextDigit
+                });
+
+                currentVal = remVal;
+            }
+
+            return {
+                level,
+                divDigits: cfg.divDigits,
+                dvrDigits: cfg.dvrDigits,
+                dividend,
+                divisor,
+                quotient,
+                remainder,
+                isExact,
+                steps
+            };
+        }
+
+        function renderDivisionBoard(data) {
+            const board = document.getElementById('division-board');
+            board.innerHTML = '';
+
+            state.expectedMap = {};
+            state.stepOrder = [];
+            state.completedCells = {};
+
+            const divStr = String(data.dividend);
+            const dvrStr = String(data.divisor);
+            const numCols = divStr.length;
+
+            const createAlignedRow = (cellsByCol, showMinus = false) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-1 sm:gap-1.5 mb-1';
+
+                const minusSlot = document.createElement('span');
+                minusSlot.className = 'text-xl sm:text-2xl font-extrabold text-gray-800 w-3.5 text-center shrink-0';
+                minusSlot.textContent = showMinus ? '−' : '';
+                row.appendChild(minusSlot);
+
+                for (let c = 0; c < numCols; c++) {
+                    if (cellsByCol[c]) {
+                        row.appendChild(cellsByCol[c]);
+                    } else {
+                        const spacer = document.createElement('div');
+                        spacer.className = 'box-cell border-transparent bg-transparent pointer-events-none';
+                        row.appendChild(spacer);
+                    }
+                }
+                return row;
+            };
+
+            const createEditableBox = (id, styleClass, expectedDigit) => {
+                const box = document.createElement('div');
+                box.id = `cell-${id}`;
+                box.className = `box-cell ${styleClass} cursor-pointer`;
+                box.onclick = () => selectCell(id);
+                state.expectedMap[id] = expectedDigit;
+                return box;
+            };
+
+            const leftCol = document.createElement('div');
+            leftCol.className = 'flex flex-col items-center';
+
+            const lblDiv = document.createElement('span');
+            lblDiv.className = 'text-xs sm:text-sm font-semibold text-gray-500 mb-1 pl-4';
+            lblDiv.textContent = 'Dividendo';
+            leftCol.appendChild(lblDiv);
+
+            const divCells = {};
+            for (let c = 0; c < numCols; c++) {
+                const box = document.createElement('div');
+                box.className = 'box-cell box-dividendo';
+                box.textContent = divStr[c];
+                divCells[c] = box;
+            }
+            leftCol.appendChild(createAlignedRow(divCells, false));
+
+            data.steps.forEach((step, idx) => {
+                const qId = `q-${idx}`;
+                state.stepOrder.push(qId);
+
+                const subStr = String(step.subVal);
+                const subCells = {};
+                const subStepIds = [];
+                for (let k = 0; k < subStr.length; k++) {
+                    const col = step.endCol - (subStr.length - 1 - k);
+                    const cellId = `sub-${idx}-${col}`;
+                    subCells[col] = createEditableBox(cellId, 'box-resta', parseInt(subStr[k], 10));
+                    subStepIds.push(cellId);
+                }
+                leftCol.appendChild(createAlignedRow(subCells, true));
+                subStepIds.forEach(id => state.stepOrder.push(id));
+
+                const lineRow = document.createElement('div');
+                lineRow.className = 'flex items-center gap-1 sm:gap-1.5 mb-1';
+                const emptyPrefix = document.createElement('span');
+                emptyPrefix.className = 'w-3.5 shrink-0';
+                lineRow.appendChild(emptyPrefix);
+
+                const startLineCol = Math.max(0, step.endCol - Math.max(subStr.length, String(step.remVal).length) + 1);
+                for (let c = 0; c < numCols; c++) {
+                    const seg = document.createElement('div');
+                    seg.className = c >= startLineCol && c <= step.endCol ? 'subtraction-line' : 'subtraction-spacer';
+                    lineRow.appendChild(seg);
+                }
+                leftCol.appendChild(lineRow);
+
+                const remStr = String(step.remVal);
+                const remCells = {};
+                const remUnitsFirstIds = [];
+
+                for (let k = 0; k < remStr.length; k++) {
+                    const col = step.endCol - (remStr.length - 1 - k);
+                    const cellId = `rem-${idx}-${col}`;
+                    remCells[col] = createEditableBox(cellId, 'box-resto', parseInt(remStr[k], 10));
+                    remUnitsFirstIds.unshift(cellId);
+                }
+                remUnitsFirstIds.forEach(id => state.stepOrder.push(id));
+
+                if (step.hasNextDigit) {
+                    const dropCol = step.endCol + 1;
+                    const dropId = `drop-${idx}-${dropCol}`;
+                    remCells[dropCol] = createEditableBox(dropId, 'box-dividendo', step.nextDigit);
+                    state.stepOrder.push(dropId);
+                }
+
+                const remRow = createAlignedRow(remCells, false);
+                if (idx === data.steps.length - 1) {
+                    const lblResto = document.createElement('span');
+                    lblResto.className = 'text-xs font-semibold text-gray-500 mt-0.5 pl-4';
+                    lblResto.textContent = 'Resto';
+                    leftCol.appendChild(remRow);
+                    leftCol.appendChild(lblResto);
+                } else {
+                    leftCol.appendChild(remRow);
+                }
+            });
+
+            const rightCol = document.createElement('div');
+            rightCol.className = 'flex flex-col items-center';
+
+            const lblDvr = document.createElement('span');
+            lblDvr.className = 'text-xs sm:text-sm font-semibold text-gray-500 mb-1';
+            lblDvr.textContent = 'Divisor';
+            rightCol.appendChild(lblDvr);
+
+            const bracket = document.createElement('div');
+            bracket.className = 'division-bracket mb-2 flex gap-1 sm:gap-1.5';
+            for (let i = 0; i < dvrStr.length; i++) {
+                const dBox = document.createElement('div');
+                dBox.className = 'box-cell box-divisor';
+                dBox.textContent = dvrStr[i];
+                bracket.appendChild(dBox);
+            }
+            rightCol.appendChild(bracket);
+
+            const qRow = document.createElement('div');
+            qRow.className = 'flex gap-1 sm:gap-1.5 mb-1';
+            data.steps.forEach((step, idx) => {
+                qRow.appendChild(createEditableBox(`q-${idx}`, 'box-cociente', step.qDigit));
+            });
+            rightCol.appendChild(qRow);
+
+            const lblCoc = document.createElement('span');
+            lblCoc.className = 'text-xs sm:text-sm font-semibold text-gray-500';
+            lblCoc.textContent = 'Cociente';
+            rightCol.appendChild(lblCoc);
+
+            board.appendChild(leftCol);
+            board.appendChild(rightCol);
+        }
+
+        function generateNewDivision() {
+            state.isSolved = false;
+            document.getElementById('victory-banner').classList.add('hidden');
+            document.getElementById('congrats-modal').classList.add('hidden');
+
+            const data = createRandomDivisionData(state.level, state.divisorMode, state.mode);
+            state.currentIsExact = data.isExact;
+            state.divisor = data.divisor;
+            state.quotient = data.quotient;
+            state.remainder = data.remainder;
+            state.dividend = data.dividend;
+            state.stepsData = data.steps;
+
+            updateCheatSheet();
+            renderDivisionBoard(data);
+
+            if (state.stepOrder.length > 0) {
+                selectCell(state.stepOrder[0]);
+            }
+        }
+
+        function selectCell(cellId) {
+            if (state.isSolved) return;
+            state.activeCell = cellId;
+
+            state.stepOrder.forEach(id => {
+                const el = document.getElementById(`cell-${id}`);
+                if (!el) return;
+                if (id === cellId) {
+                    el.classList.add('box-active');
+                } else {
+                    el.classList.remove('box-active');
+                }
+            });
+        }
+
+        function getExpectedDigit(cellId) {
+            return state.expectedMap[cellId] ?? 0;
+        }
+
+        function handleNumberInput(num) {
+            if (state.isSolved) return;
+
+            const cellId = state.activeCell;
+            const cellEl = document.getElementById(`cell-${cellId}`);
+            if (!cellEl) return;
+            const expected = getExpectedDigit(cellId);
+
+            cellEl.textContent = num;
+            cellEl.classList.remove('box-correct', 'box-wrong');
+            void cellEl.offsetWidth;
+
+            if (num === expected) {
+                playSound('correct');
+                cellEl.classList.add('box-correct');
+                state.completedCells[cellId] = true;
+
+                const nextPending = state.stepOrder.find(id => !state.completedCells[id]);
+                if (nextPending) {
+                    selectCell(nextPending);
+                } else {
+                    handleDivisionComplete();
+                }
+            } else {
+                playSound('wrong');
+                cellEl.classList.add('box-wrong');
+                state.completedCells[cellId] = false;
+            }
+        }
+
+        function clearActiveCell() {
+            if (state.isSolved) return;
+            playSound('click');
+            const cellId = state.activeCell;
+            const cellEl = document.getElementById(`cell-${cellId}`);
+            if (!cellEl) return;
+            cellEl.textContent = '';
+            cellEl.classList.remove('box-correct', 'box-wrong');
+            state.completedCells[cellId] = false;
+        }
+
+        function handleDivisionComplete() {
+            state.isSolved = true;
+            playSound('win');
+
+            state.stepOrder.forEach(id => {
+                document.getElementById(`cell-${id}`)?.classList.remove('box-active');
+            });
+
+            state.score += 10;
+            document.getElementById('score-display').textContent = state.score;
+
+            launchConfetti();
+            setTimeout(() => {
+                document.getElementById('congrats-modal').classList.remove('hidden');
+            }, 350);
+        }
+
+        function closeCongratsAndNext() {
+            playSound('click');
+            document.getElementById('congrats-modal').classList.add('hidden');
+            generateNewDivision();
+        }
+
+        function launchConfetti() {
+            const colors = ['#f3b8c2', '#fce196', '#b8e0d2', '#a8d59d', '#93c5fd', '#c4b5fd'];
+            for (let i = 0; i < 45; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+                piece.style.animationDelay = `${Math.random() * 0.25}s`;
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 3200);
+            }
+        }
+
+        function openPdfModal() {
+            playSound('click');
+            document.getElementById('pdf-modal').classList.remove('hidden');
+        }
+
+        function closePdfModal() {
+            playSound('click');
+            document.getElementById('pdf-modal').classList.add('hidden');
+        }
+
+        function changeSheetCount(delta) {
+            playSound('click');
+            state.pdfSheetsCount = Math.min(10, Math.max(1, state.pdfSheetsCount + delta));
+            document.getElementById('pdf-count-display').textContent = state.pdfSheetsCount;
+        }
+
+        function drawPastelStripesPDF(doc, y) {
+            const colors = [
+                [243, 184, 194],
+                [252, 225, 150],
+                [184, 224, 210],
+                [181, 181, 181]
+            ];
+            let x = 10;
+            let idx = 0;
+            while (x < 200) {
+                const c = colors[idx % colors.length];
+                doc.setFillColor(c[0], c[1], c[2]);
+                doc.roundedRect(x, y, 2.2, 4.5, 0.8, 0.8, 'F');
+                x += 6.2;
+                idx++;
+            }
+        }
+
+        function drawSingleDivisionPDF(doc, offsetX, offsetY, divData) {
+            const divStr = String(divData.dividend);
+            const dvrStr = String(divData.divisor);
+            const numCols = divStr.length;
+            const boxSize = numCols >= 5 ? 9.5 : (numCols === 4 ? 11 : 12.5);
+            const gap = 1.8;
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.setTextColor(90, 90, 90);
+
+            const divWidth = numCols * boxSize + (numCols - 1) * gap;
+            doc.text('Dividendo', offsetX + 7 + divWidth / 2, offsetY + 4, { align: 'center' });
+
+            doc.setDrawColor(238, 169, 184);
+            doc.setLineWidth(0.8);
+            for (let c = 0; c < numCols; c++) {
+                const bx = offsetX + 7 + c * (boxSize + gap);
+                doc.roundedRect(bx, offsetY + 6, boxSize, boxSize, 2.2, 2.2, 'S');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(numCols >= 5 ? 12 : 14);
+                doc.setTextColor(184, 93, 113);
+                doc.text(divStr[c], bx + boxSize / 2, offsetY + 6 + boxSize / 2 + 1.8, { align: 'center' });
+            }
+
+            let curY = offsetY + 6 + boxSize + gap;
+            divData.steps.forEach((step) => {
+                const subStr = String(step.subVal);
+                doc.setTextColor(31, 41, 55);
+                doc.setFontSize(14);
+                doc.text('-', offsetX + 3.5, curY + boxSize / 2 + 1.5, { align: 'center' });
+
+                doc.setDrawColor(168, 213, 157);
+                doc.setLineWidth(0.8);
+                for (let k = 0; k < subStr.length; k++) {
+                    const col = step.endCol - (subStr.length - 1 - k);
+                    const bx = offsetX + 7 + col * (boxSize + gap);
+                    doc.roundedRect(bx, curY, boxSize, boxSize, 2.2, 2.2, 'S');
+                }
+
+                const lineY = curY + boxSize + 1.6;
+                doc.setDrawColor(31, 41, 55);
+                doc.setLineWidth(0.85);
+                const startLineCol = Math.max(0, step.endCol - Math.max(subStr.length, String(step.remVal).length) + 1);
+                const lineX1 = offsetX + 7 + startLineCol * (boxSize + gap);
+                const lineX2 = offsetX + 7 + step.endCol * (boxSize + gap) + boxSize;
+                doc.line(lineX1, lineY, lineX2, lineY);
+
+                curY = lineY + 1.8;
+                const remStr = String(step.remVal);
+                for (let k = 0; k < remStr.length; k++) {
+                    const col = step.endCol - (remStr.length - 1 - k);
+                    const bx = offsetX + 7 + col * (boxSize + gap);
+                    doc.setDrawColor(176, 176, 176);
+                    doc.roundedRect(bx, curY, boxSize, boxSize, 2.2, 2.2, 'S');
+                }
+
+                if (step.hasNextDigit) {
+                    const dropCol = step.endCol + 1;
+                    const bx = offsetX + 7 + dropCol * (boxSize + gap);
+                    doc.setDrawColor(238, 169, 184);
+                    doc.roundedRect(bx, curY, boxSize, boxSize, 2.2, 2.2, 'S');
+                } else {
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    doc.setTextColor(90, 90, 90);
+                    doc.text('Resto', offsetX + 3.2, curY + boxSize / 2 + 1.2, { align: 'center' });
+                }
+
+                curY += boxSize + gap;
+            });
+
+            const rightX = offsetX + 7 + divWidth + 4.5;
+            const dvrWidth = dvrStr.length * boxSize + (dvrStr.length - 1) * gap;
+            const qWidth = divData.steps.length * boxSize + (divData.steps.length - 1) * gap;
+            const bracketWidth = Math.max(dvrWidth, qWidth) + 5;
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.setTextColor(90, 90, 90);
+            doc.text('Divisor', rightX + 2.5 + dvrWidth / 2, offsetY + 4, { align: 'center' });
+
+            doc.setDrawColor(31, 41, 55);
+            doc.setLineWidth(0.95);
+            doc.line(rightX, offsetY + 5.5, rightX, offsetY + 6 + boxSize + 2.2);
+            doc.line(rightX, offsetY + 6 + boxSize + 2.2, rightX + bracketWidth, offsetY + 6 + boxSize + 2.2);
+
+            doc.setDrawColor(246, 213, 126);
+            doc.setLineWidth(0.8);
+            for (let i = 0; i < dvrStr.length; i++) {
+                const bx = rightX + 2.5 + i * (boxSize + gap);
+                doc.roundedRect(bx, offsetY + 6, boxSize, boxSize, 2.2, 2.2, 'S');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(numCols >= 5 ? 12 : 14);
+                doc.setTextColor(181, 137, 27);
+                doc.text(dvrStr[i], bx + boxSize / 2, offsetY + 6 + boxSize / 2 + 1.8, { align: 'center' });
+            }
+
+            const quotientY = offsetY + 6 + boxSize + 5.2;
+            doc.setDrawColor(168, 216, 208);
+            for (let i = 0; i < divData.steps.length; i++) {
+                const bx = rightX + 2.5 + i * (boxSize + gap);
+                doc.roundedRect(bx, quotientY, boxSize, boxSize, 2.2, 2.2, 'S');
+            }
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.setTextColor(90, 90, 90);
+            doc.text('Cociente', rightX + 2.5 + qWidth / 2, quotientY + boxSize + 4.2, { align: 'center' });
+        }
+
+        function exportWorksheetPDF() {
+            playSound('win');
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const totalSheets = state.pdfSheetsCount;
+            const cfg = LEVEL_CONFIG[state.level];
+
+            for (let sheet = 0; sheet < totalSheets; sheet++) {
+                if (sheet > 0) doc.addPage();
+
+                drawPastelStripesPDF(doc, 7);
+                drawPastelStripesPDF(doc, 285);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(14);
+                doc.setTextColor(40, 40, 40);
+                const modeTitle = state.mode === 'exacta'
+                    ? `DIVISIÓN EXACTA (${state.level} - ${cfg.dvrDigits} CIFRA${cfg.dvrDigits > 1 ? 'S' : ''})`
+                    : `DIVISIÓN INEXACTA (${state.level} - ${cfg.dvrDigits} CIFRA${cfg.dvrDigits > 1 ? 'S' : ''})`;
+                doc.text(modeTitle, 105, 21, { align: 'center' });
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                doc.setTextColor(110, 110, 110);
+                doc.text('Nombre: _____________________________________', 16, 30);
+                doc.text(`Ficha ${sheet + 1}/${totalSheets}`, 194, 30, { align: 'right' });
+
+                const usedDividends = new Set();
+                const positions = [
+                    { x: 9, y: 38 },
+                    { x: 106, y: 38 },
+                    { x: 9, y: 160 },
+                    { x: 106, y: 160 }
+                ];
+
+                positions.forEach(pos => {
+                    let divData;
+                    let guard = 0;
+                    do {
+                        divData = createRandomDivisionData(state.level, state.divisorMode, state.mode);
+                        guard++;
+                    } while (usedDividends.has(divData.dividend) && guard < 30);
+                    usedDividends.add(divData.dividend);
+
+                    drawSingleDivisionPDF(doc, pos.x, pos.y, divData);
+                });
+            }
+
+            doc.save(`fichas_division_${state.level}.pdf`);
+            closePdfModal();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const pdfModalOpen = !document.getElementById('pdf-modal').classList.contains('hidden');
+            const congratsModalOpen = !document.getElementById('congrats-modal').classList.contains('hidden');
+
+            if (pdfModalOpen) {
+                if (e.key === 'Escape') closePdfModal();
+                return;
+            }
+            if (congratsModalOpen) {
+                if (e.key === 'Enter' || e.key === ' ') closeCongratsAndNext();
+                return;
+            }
+
+            if (e.key >= '0' && e.key <= '9') {
+                handleNumberInput(parseInt(e.key, 10));
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                clearActiveCell();
+            }
+        });
+
+        window.onload = function () {
+            initControls();
+            generateNewDivision();
+        };
+    </script>
+</body>
+</html>

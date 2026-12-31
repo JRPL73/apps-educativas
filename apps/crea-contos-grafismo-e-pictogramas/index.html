@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuento con grafismos fonéticos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Playwrite+ES:wght@100..400&family=Teachers:wght@400;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f4f1f8;--ink:#2a1f3d;--card:#fff;--line:#ddd5ea;--pl:#4b2f7a;--on:#fff;--ac:#f0b429;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1526;--ink:#efe9f7;--card:#2a2038;--line:#3d3152;--pl:#c3a8f5;--on:#1b1526}}
+:root[data-theme="dark"]{--bg:#1b1526;--ink:#efe9f7;--card:#2a2038;--line:#3d3152;--pl:#c3a8f5;--on:#1b1526}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Andika,system-ui,sans-serif}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px}
+h1{margin:0;font-size:1.35rem}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn,select{font:inherit;font-weight:700;padding:9px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover,select:hover{border-color:var(--pl)}.pri{background:var(--pl);color:var(--on);border-color:var(--pl)}
+#th{display:flex;gap:8px;overflow-x:auto;padding:4px 20px 12px}
+.t{flex:none;position:relative;width:76px;height:56px;border:3px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);padding:0;cursor:pointer;color:var(--ink);font:700 .9rem Andika}
+.t.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--pl)}.t img{width:100%;height:100%;object-fit:cover;display:block}
+.t span{position:absolute;left:4px;bottom:3px;background:var(--card);border-radius:6px;padding:0 6px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;padding:0 20px 24px;align-items:start}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+#stage{display:flex;flex-direction:column;align-items:center;gap:8px}
+#fit{box-shadow:0 6px 28px rgba(40,20,70,.28);touch-action:none;background:#fff;overflow:hidden}
+.hint{margin:0;font-size:.85rem;opacity:.75;text-align:center}
+aside{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+aside label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.9rem}
+textarea{font:1rem Andika;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:96px;resize:vertical}
+input[type=range]{accent-color:var(--pl);width:100%}.row{display:flex;gap:8px;flex-wrap:wrap}
+.pg{position:relative;overflow:hidden;background:#fff;transform-origin:0 0}
+.bgi{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.ov{position:absolute;padding:18px 22px;border-radius:22px;cursor:move;color:#111}
+.ln{display:flex;flex-wrap:wrap;justify-content:center;margin:4px 0}
+.gm .ln{gap:calc(var(--g)*.15) calc(var(--g)*.75)}.pm .ln{gap:calc(var(--pg)*.2) calc(var(--pg)*.25)}.bm .ln{gap:calc(var(--pg)*.15) calc(var(--g)*.5)}
+.wd{display:flex;flex-direction:row;align-items:flex-end;gap:calc(var(--g)*.19);white-space:nowrap}
+.sy{display:inline-flex;flex-direction:column;align-items:center;min-width:var(--g)}
+.tx{display:flex;justify-content:center;align-items:baseline;gap:calc(var(--f)*.09);width:100%;font-size:var(--f);line-height:1.1;margin-bottom:calc(var(--f)*.27);white-space:nowrap}
+.tx span{display:inline-block}
+.gr{width:100%;height:var(--g);display:flex;justify-content:center;align-items:center;gap:calc(var(--g)*.06)}
+.gi{flex:1;height:100%;max-width:calc(var(--g)*.75);display:flex;align-items:center;justify-content:center}
+.gi svg{width:100%;height:100%}
+.pw{display:flex;flex-direction:column;align-items:center;gap:calc(var(--f)*.15)}.pw>.tx{margin:0;width:auto}
+.pi{width:var(--pg);height:var(--pg);display:flex;align-items:center;justify-content:center}
+.pi img{max-width:100%;max-height:100%;object-fit:contain}
+.ed .pm .pw,.ed .bm .pi{cursor:pointer}.ed .pm .pi.no,.ed .bm .pi.no{outline:2px dashed #b9a8d6;border-radius:10px}
+.seg{display:flex}.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:10px 0 0 10px}.seg .btn:last-child{border-radius:0 10px 10px 0}.seg .on{background:var(--pl);color:var(--on);border-color:var(--pl)}
+#pm{position:fixed;inset:0;background:rgba(20,10,40,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:8}
+#pm>div{background:var(--card);border-radius:16px;padding:18px;width:min(680px,100%);max-height:90vh;display:flex;flex-direction:column;gap:12px}
+#pm h2{margin:0;font-size:1.1rem}#pm input{font:inherit;padding:9px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);flex:1}
+#pr{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;overflow:auto;min-height:100px}
+.pk{background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px;cursor:pointer}.pk:hover{border-color:var(--pl)}.pk img{width:100%;display:block}
+#off{position:fixed;left:-99999px;top:0}
+#busy{position:fixed;inset:0;background:rgba(20,10,40,.8);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.3rem;z-index:9}
+#msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--pl);color:var(--on);padding:10px 18px;border-radius:12px;font-weight:700;z-index:9}
+</style></head><body>
+<header class="top"><h1>Cuento con grafismos fonéticos</h1><div class="acts">
+<label class="btn">Subir imágenes<input id="up" type="file" accept="image/*" multiple hidden></label>
+<select id="or" aria-label="Orientación"><option value="l">A4 horizontal</option><option value="p">A4 vertical</option></select>
+<select id="ft" aria-label="Tipografía"><option value="teachers">Teachers</option><option value="playwrite">Playwrite España</option><option value="andika">Andika</option></select>
+<div class="seg"><button class="btn on" data-m="g">Grafismos</button><button class="btn" data-m="p">Pictogramas</button><button class="btn" data-m="b">Ambos</button></div>
+<select id="lg" aria-label="Idioma de búsqueda" hidden><option value="gl">Galego</option><option value="es">Español</option><option value="en">English</option></select>
+<button class="btn pri" id="ex">Exportar PDF</button></div></header>
+<nav id="th"></nav>
+<main><div id="stage"><div id="fit"></div><p class="hint">Arrastra la imagen para moverla y el texto para colocarlo. Rueda del ratón: zoom de la imagen. Con pictogramas, pulsa el pictograma de una palabra para cambiarlo.</p></div>
+<aside>
+<label>Texto de la página<textarea id="tx" placeholder="Escribe aquí el texto de esta página"></textarea></label>
+<label>Zoom de la imagen<input type="range" id="s_z" min="1" max="4" step="0.01"></label>
+<label>Tamaño de letra<input type="range" id="s_f" min="8" max="160"></label>
+<label id="lbg">Tamaño de grafismos<input type="range" id="s_g" min="14" max="160"></label>
+<label id="lbp">Tamaño de pictogramas<input type="range" id="s_pg" min="14" max="220"></label>
+<label>Ancho del texto<input type="range" id="s_tw" min="200" max="1100"></label>
+<label>Fondo blanco del texto<input type="range" id="s_bg" min="0" max="100"></label>
+<div class="row"><label class="btn">Cambiar imagen<input id="rep" type="file" accept="image/*" hidden></label>
+<button class="btn" id="ctr">Centrar imagen</button><button class="btn" id="rm">Quitar imagen</button></div>
+</aside></main>
+<div id="pm" hidden><div><h2 id="pt"></h2><div class="row"><input id="pq" aria-label="Buscar pictograma"><button class="btn pri" id="pb">Buscar</button></div><div id="pr"></div><div class="row"><button class="btn" id="pn">Sin pictograma</button><button class="btn" id="pa">Automático</button><button class="btn" id="pc">Cancelar</button></div></div></div>
+<div id="off"></div><div id="busy" hidden>Generando PDF…</div><div id="msg" hidden></div>
+<script>
+const GRAFISMOS_BASE = [
+            { id: 'A', content: `<path d="M15,20 C25,20 40,19 70,12 L70,28 C40,21 25,20 15,20 Z" fill="currentColor" />`, type: 'svg' },
+            { id: 'E', content: `<g transform="translate(10, 5)"><path d="M5,5 Q30,15 60,35" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" /></g>`, type: 'svg' },
+            { id: 'I', content: `<path d="M40,35 L40,5" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" />`, type: 'svg' },
+            { id: 'O', content: `<g transform="translate(40, 20)"><path d="M0,0 C1,-2 3,-2 4,0 C6,4 2,8 -4,8 C-12,8 -16,-2 -8,-12 C4,-26 24,-18 24,0 C24,24 -2,32 -20,20 C-40,5 -35,-25 -15,-35" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>`, type: 'svg' },
+            { id: 'U', content: `<g transform="translate(40, 20) rotate(-7)"><line x1="0" y1="-18" x2="0" y2="18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="6" cy="-10" r="6" fill="none" stroke="currentColor" stroke-width="5"/></g>`, type: 'svg' },
+            { id: 'B', content: `<rect x="10" y="10" width="60" height="20" rx="10" ry="10" fill="currentColor" />`, type: 'svg' },
+            { id: 'CH', content: '<path d="M15,10 Q40,5 65,10 M15,20 Q40,15 65,20 M15,30 Q40,25 65,30" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>', type: 'svg' },
+            { id: 'D', content: '<path d="M15,5 L65,20 L15,35 Z" fill="currentColor" />', type: 'svg' },
+            { id: 'F', content: '<rect x="10" y="5" width="60" height="4" fill="currentColor"/><rect x="10" y="15" width="60" height="4" fill="currentColor"/><rect x="10" y="25" width="60" height="4" fill="currentColor"/>', type: 'svg' },
+            // G invertida horizontalmente (v35) -> Ahora Rotada -90º, centrada, escalada (para caber en la altura del viewbox) y con trazo fino (v36)
+            { id: 'G', content: `<g transform="translate(40, 20) scale(0.65) rotate(-90) translate(-35, -20)"><path d="M60,35 L60,5 Q60,5 55,5 L20,5 Q15,5 15,10 L15,25 Q15,25 20,25 L40,25 Q45,25 45,20 L45,15 Q45,15 40,15 L10,15" fill="none" stroke="black" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`, type: 'svg' },
+            { id: 'H', content: `<g transform="translate(0, -5)"><path d="M15,15 C20,10 30,10 40,15 Q50,18 65,15 C60,20 50,23 40,20 Q30,17 15,20 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><line x1="15" y1="17.5" x2="65" y2="17.5" stroke="currentColor" stroke-width="1.5"/><g transform="translate(0, 5)"><rect x="36" y="12.5" width="8" height="35" rx="4" ry="4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M25,55 C25,65 35,75 55,75 C70,75 75,65 75,55" fill="none" stroke="currentColor" stroke-width="4"/></g></g>`, type: 'svg' },
+            { id: 'J', content: '<path d="M35,15 L15,28 L65,28" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>', type: 'svg' },
+            { id: 'K', content: `<path d="M20,5 L50,20 L20,35" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`, type: 'svg' },
+            { id: 'L', content: '<path d="M10,12 Q40,-5 70,12 M40,8 Q55,20 40,35 Q25,20 40,8" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>', type: 'svg' },
+            { id: 'LL', content: `<path d="M10,32 C10,32 15,5 30,15 C35,20 25,45 25,30 C25,20 40,5 45,20 C50,35 40,45 40,30 C40,20 55,5 65,15 C75,25 70,32 70,32" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />`, type: 'svg' },
+            { id: 'M', content: '<path d="M10,35 A30,30 0 0,1 70,35" stroke="currentColor" stroke-width="12" fill="none" stroke-linecap="round"/>', type: 'svg' },
+            { id: 'N', content: `<g transform="translate(10, 10)"><path d="M0,10 C5,0 15,0 20,10 S35,20 40,10" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g>`, type: 'svg' },
+            { id: 'Ñ', content: '<path d="M10,30 C10,30 15,15 25,15 C35,15 35,30 45,30 C55,30 55,15 65,15 L65,5" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>', type: 'svg' },
+            { id: 'P', content: '<circle cx="40" cy="20" r="16" fill="currentColor"/>', type: 'svg' },
+            { id: 'QU', content: `<path d="M20,5 L50,20 L20,35" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`, type: 'svg' },
+            { id: 'R', content: `<g transform="translate(10, 10)"><path d="M0,10 L10,0 L20,10 L30,0 L40,10" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`, type: 'svg' },
+            { id: 'S', content: `<g transform="translate(40, 20) rotate(-90)"><path d="M0,8 L10,-8 L20,8 L30,-8 L40,8 L50,-8 L60,0" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g>`, type: 'svg' },
+            { id: 'T', content: `<path d="M40,5 L70,35 L10,35 Z" fill="currentColor" />`, type: 'svg' },
+            { id: 'X', content: `<g transform="scale(0.8) translate(5,0)"><g transform="translate(25,20) rotate(-90)"><path d="M0,8 L10,-8 L20,8 L30,-8 L40,8 L50,-8 L60,0" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></g><g transform="translate(60,20) rotate(-90)"><path d="M0,8 L10,-8 L20,8 L30,-8 L40,8 L50,-8 L60,0" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></g></g>`, type: 'svg' },
+            { id: 'W', content: `<g transform="translate(40, 20) rotate(-7)"><line x1="0" y1="-18" x2="0" y2="18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="6" cy="-10" r="6" fill="none" stroke="currentColor" stroke-width="5"/></g>`, type: 'svg' },
+            { id: 'C_SOFT', content: `<g transform="translate(25, 5) scale(1.2)"><path d="M5,10 C5,0 30,0 30,12 C30,22 15,22 15,30" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" /></g>`, type: 'svg' }
+        ];
+function getSyllables(word) {
+            const vocalRegex = /[AEIOUÁÉÍÓÚ]/i;
+            const phonemes = [];
+
+            // Usamos una versión en mayúsculas para las validaciones lógicas,
+            // pero extraemos la letra a pintar del string original "origW"
+            let upperW = word.toUpperCase();
+            let origW = word;
+
+            const getBaseId = (char) => {
+                const map = { 'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U' };
+                return map[char] || char;
+            };
+
+            let i = 0;
+            while (i < upperW.length) {
+                let m = false;
+                if (upperW.startsWith('CH', i)) { phonemes.push({id:'CH', orig: origW.substring(i, i+2)}); i+=2; m=true; }
+                else if (upperW.startsWith('LL', i)) { phonemes.push({id:'LL', orig: origW.substring(i, i+2)}); i+=2; m=true; }
+                else if (upperW.startsWith('RR', i)) { phonemes.push({id:'R', orig: origW.substring(i, i+2)}); i+=2; m=true; }
+                else if (upperW.startsWith('QU', i)) { phonemes.push({id:'QU', orig: origW.substring(i, i+2)}); i+=2; m=true; }
+                else if (upperW[i] === 'X') { phonemes.push({id:'X', orig: origW[i]}); i++; m=true; }
+                else if (upperW[i] === 'W') { phonemes.push({id:'W', orig: origW[i]}); i++; m=true; }
+                else if (upperW[i] === 'Y') {
+                    const nextClean = getBaseId(upperW[i+1] || '');
+                    if (vocalRegex.test(nextClean)) phonemes.push({id:'LL', orig: origW[i]});
+                    else phonemes.push({id:'I', orig: origW[i]});
+                    i++; m=true;
+                }
+                else if (upperW[i] === 'C') {
+                    const next = upperW[i+1] || '';
+                    const nextClean = getBaseId(next);
+                    if (/[EI]/.test(nextClean)) {
+                        phonemes.push({id:'C_SOFT', orig: origW[i]}); // Símbolo CE/CI suave
+                    } else {
+                        phonemes.push({id:'K', orig: origW[i]}); // Símbolo K
+                    }
+                    i++; m=true;
+                }
+                else if (upperW[i] === 'Q') { phonemes.push({id:'K', orig: origW[i]}); i++; m=true; }
+                else if (upperW[i] === 'Z') { phonemes.push({id:'C_SOFT', orig: origW[i]}); i++; m=true; }
+                else if (upperW[i] === 'V') { phonemes.push({id:'B', orig: origW[i]}); i++; m=true; }
+
+                if (!m) {
+                    const charUpper = upperW[i];
+                    const charOrig = origW[i];
+                    const baseId = getBaseId(charUpper);
+                    // Guardamos la letra original (con tilde y su case original) en 'orig'
+                    // y el ID de símbolo unificado en 'id'
+                    phonemes.push({id: baseId, orig: charOrig});
+                    i++;
+                }
+            }
+
+            const syllables = [];
+            let start = 0;
+            for (let j = 0; j < phonemes.length; j++) {
+                if (j > 0 && j < phonemes.length - 1) {
+                    const prev = phonemes[j-1];
+                    const curr = phonemes[j];
+                    const next = phonemes[j+1];
+
+                    const isPrevVocal = vocalRegex.test(prev.id);
+                    const isCurrVocal = vocalRegex.test(curr.id);
+                    const isNextVocal = vocalRegex.test(next.id);
+
+                    if (isPrevVocal && !isCurrVocal && isNextVocal) {
+                        syllables.push(phonemes.slice(start, j));
+                        start = j;
+                    }
+                    else if (isPrevVocal && !isCurrVocal && !isNextVocal && phonemes[j+2] && vocalRegex.test(phonemes[j+2].id)) {
+                        const incompatible = /^[PTCBDFG][RL]$|^CH$|^LL$|^RR$/.test(curr.id + next.id);
+                        if (incompatible) {
+                            syllables.push(phonemes.slice(start, j));
+                            start = j;
+                        } else {
+                            syllables.push(phonemes.slice(start, j + 1));
+                            start = j + 1;
+                        }
+                    }
+                }
+            }
+            syllables.push(phonemes.slice(start));
+            return syllables;
+        }
+const GM={};GRAFISMOS_BASE.forEach(s=>GM[s.id]=s.content);
+const VC={A:'red',E:'#00CC00',I:'#EAB308',O:'#3B82F6',U:'#94A3B8'},BASE={Á:'A',É:'E',Í:'I',Ó:'O',Ú:'U'},V=/[AEIOUÁÉÍÓÚ]/i;
+const FONTS={teachers:["'Teachers',sans-serif",700],playwrite:["'Playwrite ES',cursive",400],andika:["'Andika',sans-serif",700]};
+const $=id=>document.getElementById(id);
+let L=true,font='teachers',cur=0,drag=null,mode=null,MODE='g';
+const mk=()=>({img:null,iw:0,ih:0,ix:0,iy:0,z:1,text:'',tx:60,ty:60,tw:520,f:34,g:60,pg:110,bg:70});
+const P=Array.from({length:10},mk);P[0].text='Os profes, os nenos e as nenas podemos ir con disfraces de medo.';
+const dims=()=>L?[1123,794]:[794,1123];
+const scale=()=>{const[W,H]=dims();return Math.max(.1,Math.min($('stage').clientWidth/W,innerHeight*.78/H))};
+function toast(t){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,2600)}
+function blk(ph){
+ const vp=ph.find(p=>V.test(p.id)),col=vp?VC[BASE[vp.id]||vp.id]:'#000',fv=V.test(ph[0].id);
+ const cs=ph.map(p=>p.orig).join('').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const svg=(id,c)=>GM[id]?`<div class="gi"><svg viewBox="0 0 80 40" style="color:${c}">${GM[id]}</svg></div>`:'';
+ let g='';
+ if(['za','ze','zi','zo','zu','ce','ci'].includes(cs))g=svg('C_SOFT',VC[cs[1].toUpperCase()]);
+ else ph.forEach(p=>{if(!fv&&V.test(p.id))return;const id=BASE[p.id]||p.id;g+=svg(id,id==='G'?'#000':col)});
+ return `<div class="sy"><div class="tx">${ph.map(p=>`<span>${p.orig}</span>`).join('')}</div><div class="gr">${g}</div></div>`;
+}
+function build(p,ex){
+ const[W,H]=dims(),d=document.createElement('div');d.className='pg';d.style.cssText=`width:${W}px;height:${H}px`;
+ if(p.img){const c=Math.max(W/p.iw,H/p.ih)*p.z,w=p.iw*c,h=p.ih*c;
+  d.insertAdjacentHTML('beforeend',`<img class="bgi" src="${p.img}" style="width:${w}px;height:${h}px;left:${(W-w)/2+p.ix}px;top:${(H-h)/2+p.iy}px">`)}
+ if(p.text.trim()){const[ff,fw]=FONTS[font],pm=MODE!='g',o=document.createElement('div');o.className='ov '+(MODE=='g'?'gm':MODE=='p'?'pm':'bm');
+  o.style.cssText=`left:${p.tx}px;top:${p.ty}px;width:${p.tw}px;--f:${p.f}px;--g:${p.g}px;--pg:${p.pg}px;font-family:${ff};font-weight:${fw};background:rgba(255,255,255,${p.bg/100})`;
+  const pw=w=>{const k=wk(w),id=picId(k);return `<div class="pw" data-k="${k}"><div class="pi${id?'':' no'}">${id?`<img src="${ex&&DU[id]||picUrl(id)}" alt="">`:''}</div>${MODE=='b'?`<div class="wd">${getSyllables(w).map(blk).join('')}</div>`:`<div class="tx">${w}</div>`}</div>`};
+  o.innerHTML=p.text.split('\n').filter(x=>x.trim()).map(l=>`<div class="ln">${l.trim().split(/\s+/).map(w=>pm?pw(w):`<div class="wd">${getSyllables(w).map(blk).join('')}</div>`).join('')}</div>`).join('');
+  d.appendChild(o)}
+ return d}
+const AUTO={},PIC={},DU={},Q=new Set();let LANG='gl',warned=0,ck='';
+const wk=w=>w.toLowerCase().replace(/[.,;:!?¡¿«»"“”()…]/g,'').trim();
+const picId=k=>PIC[k]!==undefined?PIC[k]:AUTO[k];
+const picUrl=id=>`https://static.arasaac.org/pictograms/${id}/${id}_300.png`;
+async function srch(q,lg){const r=await fetch(`https://api.arasaac.org/v1/pictograms/${lg}/search/${encodeURIComponent(q)}`);if(!r.ok)return[];const j=await r.json();return Array.isArray(j)?j:[]}
+async function find(k){const qs=[...new Set([k,k.replace(/s$/,''),k.replace(/es$/,'')])].filter(q=>q.length>1);
+ for(const q of qs)for(const lg of LANG=='es'?['es']:[LANG,'es']){const j=await srch(q,lg);if(j.length)return j[0]._id}return 0}
+async function auto(){const ks=[...new Set(P.flatMap(p=>p.text.split(/\s+/).map(wk)).filter(k=>k&&AUTO[k]===undefined&&!Q.has(k)))];ks.forEach(k=>Q.add(k));let i=0;
+ const run=async()=>{while(i<ks.length){const k=ks[i++];try{AUTO[k]=await find(k)}catch(e){Q.delete(k);if(!warned++)toast('No se pudo conectar con ARASAAC. Abre el archivo con conexión a internet.');return}Q.delete(k);if(MODE!='g')render()}};
+ await Promise.all([run(),run(),run(),run()])}
+async function prefetch(used){const ids=new Set(used.flatMap(p=>p.text.split(/\s+/).map(wk).map(picId)).filter(Boolean));
+ await Promise.all([...ids].map(async id=>{if(DU[id])return;try{const b=await(await fetch(picUrl(id))).blob();DU[id]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}catch(e){}}))}
+function openPic(k){ck=k;$('pq').value=k;$('pt').textContent=`Pictograma para «${k}»`;$('pm').hidden=false;doS()}
+async function doS(){const q=$('pq').value.trim(),g=$('pr');if(!q)return;g.textContent='Buscando…';
+ try{let j=await srch(q,LANG);if(!j.length&&LANG!='es')j=await srch(q,'es');g.innerHTML=j.length?j.slice(0,48).map(x=>`<button class="pk" data-id="${x._id}"><img src="${picUrl(x._id)}" alt=""></button>`).join(''):'Sin resultados. Prueba con otra palabra.'}
+ catch(e){g.textContent='No se pudo conectar con ARASAAC.'}}
+const setPic=id=>{if(id===null)delete PIC[ck];else PIC[ck]=id;$('pm').hidden=true;render()};
+$('pb').onclick=doS;$('pq').onkeydown=e=>{if(e.key=='Enter')doS()};$('pc').onclick=()=>$('pm').hidden=true;
+$('pr').onclick=e=>{const b=e.target.closest('.pk');if(b)setPic(+b.dataset.id)};$('pn').onclick=()=>setPic(0);$('pa').onclick=()=>setPic(null);
+$('lg').onchange=e=>{LANG=e.target.value;for(const k in AUTO)delete AUTO[k];auto()};
+document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;MODE=b.dataset.m;
+ document.querySelectorAll('.seg .btn').forEach(x=>x.classList.toggle('on',x==b));$('lg').hidden=MODE=='g';sync();render();if(MODE!='g')auto()};
+function render(){const[W,H]=dims(),k=scale(),f=$('fit');f.style.width=W*k+'px';f.style.height=H*k+'px';f.classList.add('ed');
+ const d=build(P[cur]);d.style.transform=`scale(${k})`;f.replaceChildren(d)}
+function thumbs(){$('th').innerHTML=P.map((p,i)=>`<button class="t${i==cur?' on':''}" data-i="${i}" aria-label="Página ${i+1}">${p.img?`<img src="${p.img}" alt="">`:''}<span>${i+1}</span></button>`).join('')}
+function sync(){const p=P[cur],[W]=dims();$('lbg').hidden=MODE=='p';$('lbp').hidden=MODE=='g';$('tx').value=p.text;$('s_tw').max=W;
+ ['z','f','g','pg','tw','bg'].forEach(k=>$('s_'+k).value=p[k]);$('s_z').disabled=!p.img}
+function go(i){cur=i;thumbs();sync();render()}
+$('th').onclick=e=>{const b=e.target.closest('.t');if(b)go(+b.dataset.i)};
+$('tx').oninput=e=>{P[cur].text=e.target.value;render();if(MODE!='g'){clearTimeout(auto.t);auto.t=setTimeout(auto,600)}};
+['z','f','g','pg','tw','bg'].forEach(k=>$('s_'+k).oninput=e=>{P[cur][k]=+e.target.value;render()});
+$('ft').onchange=e=>{font=e.target.value;render()};
+$('or').onchange=e=>{L=e.target.value=='l';const[W,H]=dims();P.forEach(p=>{p.tw=Math.min(p.tw,W-40);p.tx=Math.max(0,Math.min(p.tx,W-p.tw));p.ty=Math.max(0,Math.min(p.ty,H-120))});go(cur)};
+$('ctr').onclick=()=>{Object.assign(P[cur],{ix:0,iy:0,z:1});sync();render()};
+$('rm').onclick=()=>{Object.assign(P[cur],{img:null,ix:0,iy:0,z:1});go(cur)};
+const load=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r({img:c.toDataURL('image/jpeg',.9),iw:c.width,ih:c.height})};i.src=URL.createObjectURL(f)});
+const setImg=async(i,f)=>Object.assign(P[i],await load(f),{ix:0,iy:0,z:1});
+$('up').onchange=async e=>{const fs=[...e.target.files];let n=0;
+ for(const f of fs){const i=P.findIndex(p=>!p.img);if(i<0)break;await setImg(i,f);n++}
+ if(n<fs.length)toast('Solo caben 10 imágenes');e.target.value='';go(cur)};
+$('rep').onchange=async e=>{if(e.target.files[0])await setImg(cur,e.target.files[0]);e.target.value='';go(cur)};
+const fit=$('fit');
+fit.addEventListener('pointerdown',e=>{const p=P[cur];mode=e.target.closest('.ov')?'t':p.img?'i':null;if(!mode)return;
+ drag={x:e.clientX,y:e.clientY,a:mode=='t'?p.tx:p.ix,b:mode=='t'?p.ty:p.iy};fit.setPointerCapture(e.pointerId)});
+fit.addEventListener('pointermove',e=>{if(!drag)return;if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>5)drag.m=1;const k=scale(),p=P[cur],dx=(e.clientX-drag.x)/k,dy=(e.clientY-drag.y)/k,[W,H]=dims();
+ if(mode=='t'){const o=fit.querySelector('.ov');p.tx=drag.a+dx;p.ty=drag.b+dy;o.style.left=p.tx+'px';o.style.top=p.ty+'px'}
+ else{const b=fit.querySelector('.bgi');p.ix=drag.a+dx;p.iy=drag.b+dy;b.style.left=(W-parseFloat(b.style.width))/2+p.ix+'px';b.style.top=(H-parseFloat(b.style.height))/2+p.iy+'px'}});
+fit.addEventListener('pointerup',e=>{if(drag&&!drag.m&&mode=='t'&&MODE!='g'){const w=document.elementFromPoint(e.clientX,e.clientY)?.closest(MODE=='b'?'.pi':'.pw')?.closest('.pw');if(w)openPic(w.dataset.k)}drag=null});
+fit.addEventListener('pointercancel',()=>{drag=null});
+fit.addEventListener('wheel',e=>{const p=P[cur];if(!p.img)return;e.preventDefault();p.z=Math.max(1,Math.min(4,p.z*(e.deltaY<0?1.06:.94)));$('s_z').value=p.z;render()},{passive:false});
+addEventListener('resize',render);
+$('ex').onclick=async()=>{
+ const used=P.filter(p=>p.img||p.text.trim());if(!used.length)return toast('Añade imágenes o texto');
+ $('busy').hidden=false;
+ try{await document.fonts.ready;if(MODE!='g')await prefetch(used);
+  const doc=new jspdf.jsPDF({orientation:L?'l':'p',unit:'mm',format:'a4'}),root=$('off');
+  for(let n=0;n<used.length;n++){root.replaceChildren(build(used[n],true));
+   const c=await html2canvas(root.firstChild,{scale:2,useCORS:true});
+   if(n)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,L?297:210,L?210:297)}
+  doc.save('cuento-grafismos.pdf');toast('PDF guardado')}
+ catch(err){toast('No se pudo generar el PDF')}
+ $('busy').hidden=true};
+go(0);
+</script></body></html>

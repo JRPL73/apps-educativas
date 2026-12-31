@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Sílaba Tónica - Juego Educativo</title>
+    <!-- Tailwind CSS para estilos rápidos y responsivos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka y Nunito para un estilo infantil, redondo y legible -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js para efectos de sonido suaves generados por código -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            bg: '#FDFBF7',
+                            card: '#FFFFFF',
+                            pink: '#FFD6E0',
+                            pinkDark: '#FF9EAA',
+                            blue: '#C1E1FF',
+                            blueDark: '#7CC0FF',
+                            green: '#C8F7DC',
+                            greenDark: '#6EE7B7',
+                            yellow: '#FFF3B0',
+                            yellowDark: '#FDE047',
+                            purple: '#E2D4FF',
+                            purpleDark: '#B794F4',
+                            text: '#4A5568',
+                            tonic: '#FF6B6B',
+                            atonic: '#63B3ED'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FDFBF7;
+            background-image: radial-gradient(#E2E8F0 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            color: #4A5568;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Animaciones suaves y divertidas */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        @keyframes pulse-tonic {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.65); }
+            50% { transform: scale(1.28); box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .animate-pop {
+            animation: pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .animate-pulse-tonic {
+            animation: pulse-tonic 1.2s ease-in-out infinite;
+        }
+
+        /* Efecto de botón táctil 3D suave */
+        .btn-pastel {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.08);
+        }
+        .btn-pastel:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08);
+        }
+
+        /* Círculos indicadores estilo documento de referencia */
+        .dot-tonic {
+            width: 24px;
+            height: 24px;
+            background-color: #FF6B6B;
+            border: 3px solid #FA5252;
+            border-radius: 9999px;
+            display: inline-block;
+            box-shadow: 0 2px 4px rgba(255, 107, 107, 0.3);
+        }
+        .dot-atonic {
+            width: 14px;
+            height: 14px;
+            background-color: #63B3ED;
+            border: 2px solid #4299E1;
+            border-radius: 9999px;
+            display: inline-block;
+        }
+
+        /* Estilos exclusivos para impresión / exportación a PDF en A4 */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            body {
+                background: #FFFFFF !important;
+                background-image: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            header, main, footer, #pdf-modal {
+                display: none !important;
+            }
+            #print-sheet {
+                display: block !important;
+                width: 100% !important;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 md:p-6">
+
+    <!-- ENCABEZADO -->
+    <header class="max-w-4xl w-full mx-auto flex items-center justify-between bg-white/80 backdrop-blur-sm px-5 py-3 rounded-3xl shadow-sm border-2 border-pastel-purple/50">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-pastel-yellow flex items-center justify-center text-2xl shadow-inner">
+                🎵
+            </div>
+            <div>
+                <h1 class="font-display font-bold text-xl md:text-2xl text-gray-700 leading-tight">Sílaba Tónica</h1>
+                <p id="header-subtitle" class="text-xs font-bold text-gray-400 uppercase tracking-wider">Aprende jugando</p>
+            </div>
+        </div>
+
+        <!-- Controles superiores (Botón volver al menú, PDF y sonido) -->
+        <div class="flex items-center gap-2">
+            <button onclick="openPdfModal()" class="px-3 py-2 rounded-2xl bg-pastel-purple/60 hover:bg-pastel-purple text-purple-900 font-bold text-sm transition flex items-center gap-1.5" title="Crear ficha imprimible en A4">
+                <span>📄</span> <span class="hidden sm:inline">Ficha PDF</span>
+            </button>
+            <button id="btn-home" onclick="showMenu()" class="hidden px-3 py-2 rounded-2xl bg-pastel-blue/50 hover:bg-pastel-blue text-gray-700 font-bold text-sm transition flex items-center gap-1">
+                <span>🏠</span> <span class="hidden sm:inline">Niveles</span>
+            </button>
+            <button id="btn-mute" onclick="toggleMute()" class="w-10 h-10 rounded-2xl bg-pastel-pink/50 hover:bg-pastel-pink flex items-center justify-center text-lg transition" title="Silenciar/Activar efectos">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="max-w-4xl w-full mx-auto my-auto py-4">
+
+        <!-- PANTALLA 1: MENÚ DE SELECCIÓN DE NIVEL -->
+        <section id="screen-menu" class="animate-pop">
+            <div class="bg-white rounded-[2rem] p-6 md:p-8 shadow-sm border-4 border-pastel-blue/40 text-center">
+                <div class="inline-block px-4 py-1.5 rounded-full bg-pastel-yellow text-yellow-800 font-bold text-sm mb-3">
+                    ✨ Elige tu desafío ✨
+                </div>
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-gray-700 mb-3">
+                    ¿Dónde suena más fuerte?
+                </h2>
+                <p class="text-gray-500 max-w-lg mx-auto mb-8 text-base md:text-lg">
+                    Descubre si cada palabra es <b>Esdrújula</b>, <b>Llana</b> o <b>Aguda</b>. ¡Escucha con atención y fíjate en las pistas!
+                </p>
+
+                <!-- Tarjetas de Niveles (Nivel 0, 1, 2 y 3) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left">
+                    
+                    <!-- Nivel 0 -->
+                    <button onclick="startGame(0)" class="btn-pastel group bg-pastel-blue/40 hover:bg-pastel-blue/70 border-2 border-pastel-blueDark rounded-3xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="px-3 py-1 rounded-full bg-white text-blue-700 font-display font-bold text-sm">Nivel 0</span>
+                                <span class="text-2xl group-hover:scale-110 transition">🔴🔵</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-gray-700 mb-1">Iniciación</h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                Círculo <b>rojo palpitante</b> en la sílaba tónica, círculos azules en las demás y voz.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-blue-200/60 flex items-center justify-between text-blue-800 font-bold text-sm">
+                            <span>¡Empezar!</span>
+                            <span>➔</span>
+                        </div>
+                    </button>
+
+                    <!-- Nivel 1 -->
+                    <button onclick="startGame(1)" class="btn-pastel group bg-pastel-green/40 hover:bg-pastel-green/70 border-2 border-pastel-greenDark rounded-3xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="px-3 py-1 rounded-full bg-white text-emerald-700 font-display font-bold text-sm">Nivel 1</span>
+                                <span class="text-2xl group-hover:scale-110 transition">👀🔊</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-gray-700 mb-1">Explorador</h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                Con <b>apoyo visual</b> (sílaba grande y puntos) y <b>apoyo auditivo</b> (voz).
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-emerald-200/60 flex items-center justify-between text-emerald-800 font-bold text-sm">
+                            <span>¡Empezar!</span>
+                            <span>➔</span>
+                        </div>
+                    </button>
+
+                    <!-- Nivel 2 -->
+                    <button onclick="startGame(2)" class="btn-pastel group bg-pastel-yellow/50 hover:bg-pastel-yellow/80 border-2 border-pastel-yellowDark rounded-3xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="px-3 py-1 rounded-full bg-white text-amber-700 font-display font-bold text-sm">Nivel 2</span>
+                                <span class="text-2xl group-hover:scale-110 transition">👀✨</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-gray-700 mb-1">Detective</h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                Solo con <b>apoyo visual</b> (tamaño de sílabas y círculos de color).
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-amber-200/60 flex items-center justify-between text-amber-800 font-bold text-sm">
+                            <span>¡Empezar!</span>
+                            <span>➔</span>
+                        </div>
+                    </button>
+
+                    <!-- Nivel 3 -->
+                    <button onclick="startGame(3)" class="btn-pastel group bg-pastel-pink/40 hover:bg-pastel-pink/70 border-2 border-pastel-pinkDark rounded-3xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="px-3 py-1 rounded-full bg-white text-rose-700 font-display font-bold text-sm">Nivel 3</span>
+                                <span class="text-2xl group-hover:scale-110 transition">🧠🏆</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-gray-700 mb-1">Maestro</h3>
+                            <p class="text-sm text-gray-600 leading-relaxed">
+                                <b>Sin apoyo visual</b>. La palabra escrita normal. ¡Tú puedes!
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-rose-200/60 flex items-center justify-between text-rose-800 font-bold text-sm">
+                            <span>¡Empezar!</span>
+                            <span>➔</span>
+                        </div>
+                    </button>
+
+                </div>
+
+                <!-- Leyenda educativa rápida -->
+                <div class="mt-8 bg-gray-50 rounded-2xl p-4 border border-gray-100 flex flex-wrap justify-center gap-4 md:gap-8 text-sm">
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1">
+                            <span class="dot-tonic"></span><span class="dot-atonic"></span><span class="dot-atonic"></span>
+                        </div>
+                        <span class="font-bold text-gray-600">Esdrújula (Antepenúltima)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1">
+                            <span class="dot-atonic"></span><span class="dot-tonic"></span><span class="dot-atonic"></span>
+                        </div>
+                        <span class="font-bold text-gray-600">Llana (Penúltima)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1">
+                            <span class="dot-atonic"></span><span class="dot-atonic"></span><span class="dot-tonic"></span>
+                        </div>
+                        <span class="font-bold text-gray-600">Aguda (Última)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANTALLA 2: ÁREA DE JUEGO -->
+        <section id="screen-game" class="hidden">
+            
+            <!-- Barra de progreso y puntuación -->
+            <div class="flex items-center justify-between mb-4 px-2">
+                <div class="flex items-center gap-2">
+                    <span id="badge-level" class="px-3 py-1 rounded-full bg-pastel-purple text-purple-900 font-display font-bold text-sm">
+                        Nivel 1
+                    </span>
+                    <span id="progress-text" class="text-sm font-bold text-gray-500">
+                        Palabra 1 de 10
+                    </span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-white px-4 py-1.5 rounded-full shadow-sm border border-pastel-yellowDark">
+                    <span>⭐</span>
+                    <span id="score-text" class="font-display font-bold text-gray-700">0</span>
+                </div>
+            </div>
+
+            <!-- Barra visual de progreso -->
+            <div class="w-full h-3 bg-white rounded-full overflow-hidden mb-6 p-0.5 border border-gray-100 shadow-inner">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-pastel-blueDark to-pastel-purpleDark rounded-full transition-all duration-500" style="width: 10%"></div>
+            </div>
+
+            <!-- Tarjeta de la Palabra -->
+            <div id="word-card" class="bg-white rounded-[2rem] p-6 md:p-10 shadow-sm border-4 border-pastel-blue/40 text-center relative overflow-hidden">
+                
+                <!-- Icono ilustrativo de la palabra -->
+                <div id="word-emoji" class="text-6xl md:text-7xl mb-4 animate-float inline-block">
+                    👼
+                </div>
+
+                <!-- Contenedor de la palabra (Se renderiza dinámicamente según nivel) -->
+                <div id="word-display" class="min-h-[90px] flex items-center justify-center flex-wrap gap-1 my-2">
+                    <!-- Aquí aparecen las sílabas -->
+                </div>
+
+                <!-- Botón de Voz (Visible en Nivel 1, opcional o tras responder en otros) -->
+                <div id="audio-control-container" class="mt-4 flex justify-center gap-3">
+                    <button id="btn-speak" onclick="speakCurrentWord()" class="btn-pastel px-5 py-2.5 rounded-full bg-pastel-blue hover:bg-pastel-blueDark/40 text-blue-900 font-display font-semibold text-base flex items-center gap-2 border-2 border-pastel-blueDark/50">
+                        <span class="text-xl">🔊</span>
+                        <span>Escuchar palabra</span>
+                    </button>
+                    <button id="btn-speak-slow" onclick="speakCurrentWordSlow()" class="btn-pastel px-4 py-2.5 rounded-full bg-pastel-purple/50 hover:bg-pastel-purple text-purple-900 font-display font-semibold text-sm flex items-center gap-1.5 border-2 border-pastel-purpleDark/40" title="Escuchar por sílabas">
+                        <span>🐢</span>
+                        <span class="hidden sm:inline">Por sílabas</span>
+                    </button>
+                </div>
+
+                <!-- Mensaje de retroalimentación (Feedback) -->
+                <div id="feedback-banner" class="hidden mt-5 py-3 px-5 rounded-2xl font-display font-bold text-lg animate-pop">
+                </div>
+            </div>
+
+            <!-- Botones de Opciones (ESDRÚJULA / LLANA / AGUDA) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+                
+                <!-- Opción ESDRÚJULA -->
+                <button onclick="checkAnswer('ESDRÚJULA')" data-type="ESDRÚJULA" class="option-btn btn-pastel bg-white hover:bg-pastel-purple/30 border-4 border-pastel-purple rounded-3xl p-4 md:p-5 flex flex-col items-center justify-center gap-2">
+                    <span class="font-display font-bold text-xl md:text-2xl text-gray-700 tracking-wide">ESDRÚJULA</span>
+                    <!-- Apoyo visual de círculos (se oculta en Nivel 3) -->
+                    <div class="visual-dots flex items-center justify-center gap-2 h-7">
+                        <span class="dot-tonic"></span>
+                        <span class="dot-atonic"></span>
+                        <span class="dot-atonic"></span>
+                    </div>
+                </button>
+
+                <!-- Opción LLANA -->
+                <button onclick="checkAnswer('LLANA')" data-type="LLANA" class="option-btn btn-pastel bg-white hover:bg-pastel-yellow/40 border-4 border-pastel-yellowDark rounded-3xl p-4 md:p-5 flex flex-col items-center justify-center gap-2">
+                    <span class="font-display font-bold text-xl md:text-2xl text-gray-700 tracking-wide">LLANA</span>
+                    <!-- Apoyo visual de círculos (se oculta en Nivel 3) -->
+                    <div class="visual-dots flex items-center justify-center gap-2 h-7">
+                        <span class="dot-atonic"></span>
+                        <span class="dot-tonic"></span>
+                        <span class="dot-atonic"></span>
+                    </div>
+                </button>
+
+                <!-- Opción AGUDA -->
+                <button onclick="checkAnswer('AGUDA')" data-type="AGUDA" class="option-btn btn-pastel bg-white hover:bg-pastel-green/40 border-4 border-pastel-greenDark rounded-3xl p-4 md:p-5 flex flex-col items-center justify-center gap-2">
+                    <span class="font-display font-bold text-xl md:text-2xl text-gray-700 tracking-wide">AGUDA</span>
+                    <!-- Apoyo visual de círculos (se oculta en Nivel 3) -->
+                    <div class="visual-dots flex items-center justify-center gap-2 h-7">
+                        <span class="dot-atonic"></span>
+                        <span class="dot-atonic"></span>
+                        <span class="dot-tonic"></span>
+                    </div>
+                </button>
+
+            </div>
+
+            <!-- Botón Siguiente Palabra -->
+            <div id="next-container" class="hidden mt-6 text-center animate-pop">
+                <button onclick="nextWord()" class="btn-pastel px-8 py-4 rounded-full bg-pastel-tonic text-white font-display font-bold text-xl shadow-md hover:brightness-105 inline-flex items-center gap-2">
+                    <span>Siguiente palabra</span>
+                    <span>➔</span>
+                </button>
+            </div>
+
+        </section>
+
+        <!-- PANTALLA 3: RESULTADOS FINALES -->
+        <section id="screen-results" class="hidden animate-pop">
+            <div class="bg-white rounded-[2rem] p-8 md:p-12 shadow-sm border-4 border-pastel-yellowDark text-center">
+                <div id="result-trophy" class="text-7xl mb-4 animate-float inline-block">
+                    🏆
+                </div>
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-gray-700 mb-2">
+                    ¡Ronda Completada!
+                </h2>
+                <p id="result-message" class="text-gray-500 text-lg mb-6">
+                    ¡Has hecho un trabajo fantástico!
+                </p>
+
+                <div class="inline-flex items-center gap-4 bg-pastel-yellow/50 border-2 border-pastel-yellowDark px-8 py-4 rounded-3xl mb-8">
+                    <div class="text-left">
+                        <p class="text-xs font-bold uppercase text-amber-800">Tu puntuación</p>
+                        <p class="font-display text-3xl font-bold text-gray-800">
+                            <span id="final-score">8</span> / <span id="final-total">10</span> ⭐
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button onclick="restartLevel()" class="btn-pastel px-6 py-3.5 rounded-2xl bg-pastel-green border-2 border-pastel-greenDark text-emerald-900 font-display font-bold text-lg">
+                        🔄 Jugar de nuevo
+                    </button>
+                    <button onclick="showMenu()" class="btn-pastel px-6 py-3.5 rounded-2xl bg-pastel-blue border-2 border-pastel-blueDark text-blue-900 font-display font-bold text-lg">
+                        🏠 Elegir otro nivel
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL PARA CONFIGURAR Y EXPORTAR FICHA A PDF (A4) -->
+    <div id="pdf-modal" class="hidden fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] max-w-md w-full p-6 md:p-8 shadow-xl border-4 border-pastel-purple animate-pop">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-display font-bold text-2xl text-gray-700 flex items-center gap-2">
+                    <span>📄</span> Crear Ficha PDF (A4)
+                </h3>
+                <button onclick="closePdfModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold">✕</button>
+            </div>
+            
+            <p class="text-sm text-gray-500 mb-5">
+                Genera una hoja de ejercicios lista para imprimir o guardar como PDF en formato A4.
+            </p>
+
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1.5">Nivel de apoyo visual en la ficha:</label>
+                    <select id="pdf-level-select" class="w-full p-3 rounded-2xl border-2 border-pastel-blue bg-pastel-bg font-semibold text-gray-700 focus:outline-none focus:border-pastel-blueDark">
+                        <option value="0">Nivel 0: Círculos rojo/azul bajo las sílabas + guía</option>
+                        <option value="1" selected>Nivel 1 y 2: Sílaba tónica grande + guía de círculos</option>
+                        <option value="3">Nivel 3: Sin apoyo visual (palabra uniforme)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1.5">Cantidad de ejercicios:</label>
+                    <select id="pdf-count-select" class="w-full p-3 rounded-2xl border-2 border-pastel-blue bg-pastel-bg font-semibold text-gray-700 focus:outline-none focus:border-pastel-blueDark">
+                        <option value="8">8 ejercicios (1 página amplia)</option>
+                        <option value="10" selected>10 ejercicios (1 página estándar)</option>
+                        <option value="12">12 ejercicios (1 página compacta)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closePdfModal()" class="flex-1 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-display font-bold">
+                    Cancelar
+                </button>
+                <button onclick="generateAndPrintPDF()" class="flex-1 btn-pastel py-3 rounded-2xl bg-pastel-purple border-2 border-pastel-purpleDark text-purple-950 font-display font-bold flex items-center justify-center gap-2">
+                    <span>🖨️</span> Generar PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR OCULTO EXCLUSIVO PARA LA IMPRESIÓN EN A4 -->
+    <div id="print-sheet" class="hidden"></div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="max-w-4xl w-full mx-auto text-center text-xs text-gray-400 py-2">
+        Actividad interactiva de conciencia fonológica y acentuación • Pulsa 🔊 para escuchar
+    </footer>
+
+    <!-- LÓGICA DE LA APLICACIÓN -->
+    <script>
+        /**
+         * BASE DE DATOS DE PALABRAS
+         * Extraídas directamente del documento PDF de referencia ("Sílaba Tónica 2")
+         * (CAMIÓN sustituido por CORAZÓN)
+         */
+        const WORDS_DATABASE = [
+            { word: "ÁNGEL", syllables: ["ÁN", "GEL"], tonicIndex: 0, type: "LLANA", emoji: "👼" },
+            { word: "CÁRCEL", syllables: ["CÁR", "CEL"], tonicIndex: 0, type: "LLANA", emoji: "🏰" },
+            { word: "PELO", syllables: ["PE", "LO"], tonicIndex: 0, type: "LLANA", emoji: "💇" },
+            { word: "SILLA", syllables: ["SI", "LLA"], tonicIndex: 0, type: "LLANA", emoji: "🪑" },
+            { word: "PLÁTANO", syllables: ["PLÁ", "TA", "NO"], tonicIndex: 0, type: "ESDRÚJULA", emoji: "🍌" },
+            { word: "MÁGICO", syllables: ["MÁ", "GI", "CO"], tonicIndex: 0, type: "ESDRÚJULA", emoji: "🪄" },
+            { word: "SOFÁ", syllables: ["SO", "FÁ"], tonicIndex: 1, type: "AGUDA", emoji: "🛋️" },
+            { word: "BOTÓN", syllables: ["BO", "TÓN"], tonicIndex: 1, type: "AGUDA", emoji: "🔘" },
+            { word: "PAPEL", syllables: ["PA", "PEL"], tonicIndex: 1, type: "AGUDA", emoji: "📄" },
+            { word: "CÉSPED", syllables: ["CÉS", "PED"], tonicIndex: 0, type: "LLANA", emoji: "🌱" },
+            { word: "MAMÁ", syllables: ["MA", "MÁ"], tonicIndex: 1, type: "AGUDA", emoji: "👩" },
+            { word: "CÍRCULO", syllables: ["CÍR", "CU", "LO"], tonicIndex: 0, type: "ESDRÚJULA", emoji: "🔴" },
+            { word: "BOCA", syllables: ["BO", "CA"], tonicIndex: 0, type: "LLANA", emoji: "👄" },
+            { word: "NÚMERO", syllables: ["NÚ", "ME", "RO"], tonicIndex: 0, type: "ESDRÚJULA", emoji: "🔢" },
+            { word: "MÉDICO", syllables: ["MÉ", "DI", "CO"], tonicIndex: 0, type: "ESDRÚJULA", emoji: "🩺" },
+            { word: "MONO", syllables: ["MO", "NO"], tonicIndex: 0, type: "LLANA", emoji: "🐒" },
+            { word: "FÚTBOL", syllables: ["FÚT", "BOL"], tonicIndex: 0, type: "LLANA", emoji: "⚽" },
+            { word: "LÁMPARA", syllables: ["LÁM", "PA", "RA"], tonicIndex: 0, type: "ESDRÚJULA", emoji: "💡" },
+            { word: "BEBÉ", syllables: ["BE", "BÉ"], tonicIndex: 1, type: "AGUDA", emoji: "👶" },
+            { word: "ÁRBOL", syllables: ["ÁR", "BOL"], tonicIndex: 0, type: "LLANA", emoji: "🌳" },
+            { word: "LÁPIZ", syllables: ["LÁ", "PIZ"], tonicIndex: 0, type: "LLANA", emoji: "✏️" },
+            { word: "CORAZÓN", syllables: ["CO", "RA", "ZÓN"], tonicIndex: 2, type: "AGUDA", emoji: "❤️" },
+            { word: "MÚSICA", syllables: ["MÚ", "SI", "CA"], tonicIndex: 0, type: "ESDRÚJULA", emoji: "🎶" },
+            { word: "PÁJARO", syllables: ["PÁ", "JA", "RO"], tonicIndex: 0, type: "ESDRÚJULA", emoji: "🐦" },
+            { word: "TELÉFONO", syllables: ["TE", "LÉ", "FO", "NO"], tonicIndex: 1, type: "ESDRÚJULA", emoji: "☎️" },
+            { word: "SÁBADO", syllables: ["SÁ", "BA", "DO"], tonicIndex: 0, type: "ESDRÚJULA", emoji: "📅" },
+            { word: "PAPÁ", syllables: ["PA", "PÁ"], tonicIndex: 1, type: "AGUDA", emoji: "👨" },
+            { word: "RATÓN", syllables: ["RA", "TÓN"], tonicIndex: 1, type: "AGUDA", emoji: "🐭" }
+        ];
+
+        // Estado global del juego
+        const QUESTIONS_PER_ROUND = 10;
+        let currentLevel = 1;
+        let roundWords = [];
+        let currentIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+        let isMuted = false;
+        let spanishVoice = null;
+        let autoNextTimer = null;
+
+        // Inicialización de Síntesis de Voz (Web Speech API)
+        function loadVoices() {
+            const voices = window.speechSynthesis.getVoices();
+            // Priorizar voces en español de España o Latinoamérica de buena calidad
+            spanishVoice = voices.find(v => v.lang.includes('es-ES') && (v.name.includes('Google') || v.name.includes('Monica') || v.name.includes('Helena')))
+                        || voices.find(v => v.lang.startsWith('es'))
+                        || null;
+        }
+
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        /**
+         * Inicia una partida en el nivel seleccionado (0, 1, 2 o 3)
+         */
+        function startGame(level) {
+            if (autoNextTimer) clearTimeout(autoNextTimer);
+            currentLevel = level;
+            currentIndex = 0;
+            score = 0;
+            
+            // Barajar palabras y seleccionar 10 para la ronda
+            const shuffled = [...WORDS_DATABASE].sort(() => Math.random() - 0.5);
+            roundWords = shuffled.slice(0, QUESTIONS_PER_ROUND);
+
+            // Actualizar UI de cabecera
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-results').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+
+            const levelNames = {
+                0: "Nivel 0: Círculos palpitantes y voz",
+                1: "Nivel 1: Con apoyo visual y voz",
+                2: "Nivel 2: Solo apoyo visual",
+                3: "Nivel 3: Sin apoyo visual"
+            };
+            document.getElementById('header-subtitle').textContent = levelNames[level];
+            document.getElementById('badge-level').textContent = `Nivel ${level}`;
+
+            // Configurar visibilidad de apoyos según el nivel
+            configureLevelSupports(level);
+
+            loadCurrentWord();
+        }
+
+        function restartLevel() {
+            startGame(currentLevel);
+        }
+
+        /**
+         * Configura qué apoyos están visibles antes de responder según el nivel:
+         * - Nivel 0: Círculos bajo sílabas (rojo palpitante en tónica, azules en átonas) + puntos en botones + voz
+         * - Nivel 1: Apoyo visual (sílabas grandes + puntos en botones) + Apoyo auditivo (voz)
+         * - Nivel 2: Apoyo visual (sílabas grandes + puntos en botones), SIN botón de voz inicial
+         * - Nivel 3: SIN apoyo visual (palabra normal + sin puntos en botones), SIN botón de voz inicial
+         */
+        function configureLevelSupports(level) {
+            const audioContainer = document.getElementById('audio-control-container');
+            const visualDots = document.querySelectorAll('.visual-dots');
+
+            if (level === 0 || level === 1) {
+                audioContainer.classList.remove('hidden');
+                visualDots.forEach(el => el.classList.remove('hidden'));
+            } else if (level === 2) {
+                audioContainer.classList.add('hidden');
+                visualDots.forEach(el => el.classList.remove('hidden'));
+            } else {
+                audioContainer.classList.add('hidden');
+                visualDots.forEach(el => el.classList.add('hidden'));
+            }
+        }
+
+        /**
+         * Renderiza la palabra actual en pantalla
+         */
+        function loadCurrentWord() {
+            if (autoNextTimer) clearTimeout(autoNextTimer);
+            isAnswered = false;
+            const currentObj = roundWords[currentIndex];
+
+            // Actualizar contadores y barra
+            document.getElementById('progress-text').textContent = `Palabra ${currentIndex + 1} de ${QUESTIONS_PER_ROUND}`;
+            document.getElementById('score-text').textContent = score;
+            const progressPercent = ((currentIndex) / QUESTIONS_PER_ROUND) * 100;
+            document.getElementById('progress-bar').style.width = `${Math.max(10, progressPercent)}%`;
+
+            // Emoji ilustrativo
+            const emojiEl = document.getElementById('word-emoji');
+            emojiEl.textContent = currentObj.emoji;
+            emojiEl.classList.remove('animate-pop');
+            void emojiEl.offsetWidth; // Reiniciar animación
+            emojiEl.classList.add('animate-pop');
+
+            // Renderizar texto de la palabra según el nivel
+            renderWordText(currentObj, currentLevel);
+
+            // Resetear botones y banners
+            document.getElementById('feedback-banner').classList.add('hidden');
+            document.getElementById('next-container').classList.add('hidden');
+            
+            // Ocultar audio en niveles 2 y 3 hasta que responda
+            if (currentLevel !== 0 && currentLevel !== 1) {
+                document.getElementById('audio-control-container').classList.add('hidden');
+            }
+
+            const optionBtns = document.querySelectorAll('.option-btn');
+            optionBtns.forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'ring-4', 'ring-emerald-400', 'ring-rose-400', 'bg-pastel-green', 'bg-pastel-pink', 'animate-shake');
+            });
+
+            // En Niveles 0 y 1, leer la palabra automáticamente tras una breve pausa
+            if (currentLevel === 0 || currentLevel === 1) {
+                setTimeout(() => {
+                    speakCurrentWord();
+                }, 350);
+            }
+        }
+
+        /**
+         * Dibuja la palabra según el modo de apoyo visual:
+         * - Nivel 0: Cada sílaba con su círculo debajo (rojo palpitante en tónica, azul fijo en átonas)
+         * - Nivel 1 y 2: Sílaba tónica grande y destacada vs átonas pequeñas
+         * - Nivel 3: Palabra normal uniforme sin pistas visuales
+         */
+        function renderWordText(wordObj, visualMode) {
+            const container = document.getElementById('word-display');
+            container.innerHTML = '';
+
+            if (visualMode === 0) {
+                // Nivel 0: Sílabas separadas con círculo rojo palpitante en la tónica y círculos azules en las átonas
+                const wrapper = document.createElement('div');
+                wrapper.className = "flex items-end justify-center gap-3 md:gap-4 flex-wrap";
+
+                wordObj.syllables.forEach((syl, idx) => {
+                    const isTonic = idx === wordObj.tonicIndex;
+                    const sylBox = document.createElement('div');
+                    sylBox.className = "flex flex-col items-center gap-2.5";
+
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = syl;
+                    textSpan.className = isTonic
+                        ? "font-display font-extrabold text-4xl md:text-5xl text-pastel-tonic px-2.5 py-1 rounded-2xl bg-pastel-pink/30 border-b-4 border-pastel-tonic"
+                        : "font-display font-bold text-3xl md:text-4xl text-gray-600 px-2 py-1";
+
+                    const dotSpan = document.createElement('span');
+                    dotSpan.className = isTonic
+                        ? "dot-tonic animate-pulse-tonic"
+                        : "dot-atonic";
+
+                    sylBox.appendChild(textSpan);
+                    sylBox.appendChild(dotSpan);
+                    wrapper.appendChild(sylBox);
+                });
+
+                container.appendChild(wrapper);
+            } else if (visualMode === 1 || visualMode === 2) {
+                // Estilo PDF: Sílaba tónica gigante y destacada, sílabas átonas más pequeñas
+                wordObj.syllables.forEach((syl, idx) => {
+                    const span = document.createElement('span');
+                    span.textContent = syl;
+                    if (idx === wordObj.tonicIndex) {
+                        span.className = "font-display font-extrabold text-5xl md:text-6xl text-pastel-tonic px-1.5 py-0.5 rounded-2xl bg-pastel-pink/30 border-b-4 border-pastel-tonic transform -translate-y-1 transition-all";
+                    } else {
+                        span.className = "font-display font-semibold text-2xl md:text-3xl text-gray-400 px-1 transition-all";
+                    }
+                    container.appendChild(span);
+                });
+            } else {
+                // Nivel 3: Palabra normal uniforme sin pistas visuales
+                const span = document.createElement('span');
+                span.textContent = wordObj.word;
+                span.className = "font-display font-bold text-4xl md:text-5xl text-gray-700 tracking-wider";
+                container.appendChild(span);
+            }
+        }
+
+        function speakCurrentWord() {
+            const currentObj = roundWords[currentIndex];
+            speakText(currentObj.word, 0.85, 1.05);
+        }
+
+        function speakCurrentWordSlow() {
+            const currentObj = roundWords[currentIndex];
+            // Separar sílabas con pausas para ayudar a discriminar la fuerza de voz
+            const syllabified = currentObj.syllables.join(" ... ");
+            speakText(syllabified, 0.75, 1.05);
+        }
+
+        /**
+         * Evalúa la respuesta seleccionada por el niño/a
+         */
+        function checkAnswer(selectedType) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const currentObj = roundWords[currentIndex];
+            const isCorrect = selectedType === currentObj.type;
+            const feedbackEl = document.getElementById('feedback-banner');
+            const optionBtns = document.querySelectorAll('.option-btn');
+
+            // Mostrar siempre el apoyo visual y de audio al responder como refuerzo educativo
+            renderWordText(currentObj, currentLevel === 0 ? 0 : 1);
+            document.getElementById('audio-control-container').classList.remove('hidden');
+
+            optionBtns.forEach(btn => {
+                btn.disabled = true;
+                const btnType = btn.getAttribute('data-type');
+
+                if (btnType === currentObj.type) {
+                    // Resaltar la respuesta correcta en verde
+                    btn.classList.add('bg-pastel-green', 'ring-4', 'ring-emerald-400');
+                } else if (btnType === selectedType && !isCorrect) {
+                    // Marcar la incorrecta elegida
+                    btn.classList.add('bg-pastel-pink', 'ring-4', 'ring-rose-400', 'animate-shake');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                document.getElementById('score-text').textContent = score;
+                playSoundEffect('correct');
+                
+                const praises = ["¡Muy bien!", "¡Genial!", "¡Excelente!", "¡Fantástico!", "¡Acertaste!"];
+                const randomPraise = praises[Math.floor(Math.random() * praises.length)];
+                
+                feedbackEl.innerHTML = `🎉 ${randomPraise} <b>${currentObj.word}</b> es <u>${currentObj.type}</u>.`;
+                feedbackEl.className = "mt-5 py-3 px-5 rounded-2xl font-display text-base md:text-lg bg-pastel-green/70 text-emerald-900 border-2 border-emerald-300 animate-pop";
+                
+                speakText(`${randomPraise}. ${currentObj.word} es ${currentObj.type.toLowerCase()}`);
+
+                // Avance automático tras acertar
+                autoNextTimer = setTimeout(() => {
+                    nextWord();
+                }, 1800);
+            } else {
+                playSoundEffect('wrong');
+                feedbackEl.innerHTML = `💡 ¡Casi! La sílaba fuerte es <b>${currentObj.syllables[currentObj.tonicIndex]}</b>, por eso es <u>${currentObj.type}</u>.`;
+                feedbackEl.className = "mt-5 py-3 px-5 rounded-2xl font-display text-base md:text-lg bg-pastel-yellow/80 text-amber-900 border-2 border-amber-300 animate-pop";
+                
+                speakText(`Fíjate bien. ${currentObj.word} es ${currentObj.type.toLowerCase()}`);
+            }
+
+            // Actualizar barra de progreso
+            const progressPercent = ((currentIndex + 1) / QUESTIONS_PER_ROUND) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // Mostrar botón para continuar
+            const nextBtnContainer = document.getElementById('next-container');
+            const nextBtn = nextBtnContainer.querySelector('button');
+            nextBtn.innerHTML = currentIndex < QUESTIONS_PER_ROUND - 1 
+                ? `<span>Siguiente palabra</span> <span>➔</span>`
+                : `<span>Ver resultados</span> <span>🏆</span>`;
+            nextBtnContainer.classList.remove('hidden');
+        }
+
+        /**
+         * Avanza a la siguiente palabra o muestra la pantalla final
+         */
+        function nextWord() {
+            if (autoNextTimer) clearTimeout(autoNextTimer);
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            currentIndex++;
+            if (currentIndex < QUESTIONS_PER_ROUND) {
+                loadCurrentWord();
+            } else {
+                showResults();
+            }
+        }
+
+        /**
+         * Muestra el resumen final de la partida
+         */
+        function showResults() {
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-results').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-total').textContent = QUESTIONS_PER_ROUND;
+
+            const trophyEl = document.getElementById('result-trophy');
+            const msgEl = document.getElementById('result-message');
+
+            if (score === QUESTIONS_PER_ROUND) {
+                trophyEl.textContent = "👑";
+                msgEl.textContent = "¡Puntuación perfecta! Eres un auténtico experto en sílabas tónicas.";
+            } else if (score >= 7) {
+                trophyEl.textContent = "🏆";
+                msgEl.textContent = "¡Estupendo! Has identificado casi todas las palabras.";
+            } else if (score >= 4) {
+                trophyEl.textContent = "🌟";
+                msgEl.textContent = "¡Buen esfuerzo! Sigue practicando y lo dominarás.";
+            } else {
+                trophyEl.textContent = "🎈";
+                msgEl.textContent = "¡Buen comienzo! Prueba el Nivel 1 para escuchar y ver las pistas.";
+            }
+
+            playSoundEffect('win');
+            speakText(`¡Ronda completada! Has conseguido ${score} de ${QUESTIONS_PER_ROUND} estrellas.`);
+        }
+
+        /**
+         * FUNCIONES DE EXPORTACIÓN A PDF (FICHA IMPRIMIBLE EN A4)
+         */
+        function openPdfModal() {
+            document.getElementById('pdf-modal').classList.remove('hidden');
+        }
+
+        function closePdfModal() {
+            document.getElementById('pdf-modal').classList.add('hidden');
+        }
+
+        function generateAndPrintPDF() {
+            const supportLevel = parseInt(document.getElementById('pdf-level-select').value, 10);
+            const count = parseInt(document.getElementById('pdf-count-select').value, 10);
+            
+            // Seleccionar palabras aleatorias para la ficha
+            const selectedWords = [...WORDS_DATABASE]
+                .sort(() => Math.random() - 0.5)
+                .slice(0, count);
+
+            const levelDescriptions = {
+                0: "Nivel 0 (Con círculos indicadores en cada sílaba)",
+                1: "Nivel 1 y 2 (Con apoyo visual de tamaño y círculos guía)",
+                3: "Nivel 3 (Sin apoyo visual)"
+            };
+
+            const showGuideDots = (supportLevel === 0 || supportLevel === 1);
+
+            let itemsHtml = selectedWords.map((item, index) => {
+                // Renderizar la palabra según el nivel elegido para la ficha
+                let wordHtml = '';
+                if (supportLevel === 0) {
+                    wordHtml = `<div style="display:flex; align-items:flex-end; gap:6px;">` +
+                        item.syllables.map((syl, idx) => {
+                            const isTonic = idx === item.tonicIndex;
+                            return `
+                                <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
+                                    <span style="font-weight:${isTonic ? '800' : '600'}; font-size:${isTonic ? '20px' : '16px'}; color:${isTonic ? '#E53E3E' : '#2D3748'};">${syl}</span>
+                                    <span style="width:${isTonic ? '13px' : '9px'}; height:${isTonic ? '13px' : '9px'}; border-radius:999px; background:${isTonic ? '#FF6B6B' : '#63B3ED'}; border:1.5px solid ${isTonic ? '#C53030' : '#3182CE'}; display:inline-block;"></span>
+                                </div>
+                            `;
+                        }).join('') +
+                    `</div>`;
+                } else if (supportLevel === 1) {
+                    wordHtml = `<div style="display:flex; align-items:baseline; gap:1px;">` +
+                        item.syllables.map((syl, idx) => {
+                            const isTonic = idx === item.tonicIndex;
+                            return `<span style="font-weight:${isTonic ? '800' : '500'}; font-size:${isTonic ? '22px' : '14px'}; color:#1A202C;">${syl}</span>`;
+                        }).join('') +
+                    `</div>`;
+                } else {
+                    wordHtml = `<div style="font-weight:700; font-size:20px; color:#1A202C; letter-spacing:0.5px;">${item.word}</div>`;
+                }
+
+                // Opciones con casillas de verificación (estilo documento de referencia)
+                const options = [
+                    { label: "ESDRÚJULA", dots: [true, false, false] },
+                    { label: "LLANA", dots: [false, true, false] },
+                    { label: "AGUDA", dots: [false, false, true] }
+                ];
+
+                const optionsHtml = options.map(opt => {
+                    const dotsHtml = showGuideDots
+                        ? `<div style="display:flex; align-items:center; gap:4px; margin-left:auto;">
+                            ${opt.dots.map(isT => `<span style="width:${isT ? '11px' : '7px'}; height:${isT ? '11px' : '7px'}; border-radius:999px; background:${isT ? '#FF6B6B' : '#63B3ED'}; display:inline-block;"></span>`).join('')}
+                           </div>`
+                        : '';
+
+                    return `
+                        <div style="display:flex; align-items:center; gap:8px; padding:3px 0;">
+                            <span style="width:16px; height:16px; border:2px solid #718096; border-radius:4px; display:inline-block; flex-shrink:0;"></span>
+                            <span style="font-size:12px; font-weight:700; color:#2D3748;">${opt.label}</span>
+                            ${dotsHtml}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div style="border:2px solid #CBD5E0; border-radius:14px; padding:10px 14px; background:#FFFFFF; break-inside:avoid;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px dashed #E2E8F0; padding-bottom:6px; margin-bottom:6px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="font-weight:800; font-size:14px; color:#718096;">${index + 1}.</span>
+                                ${wordHtml}
+                            </div>
+                            <span style="font-size:22px;">${item.emoji}</span>
+                        </div>
+                        <div>
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const printSheet = document.getElementById('print-sheet');
+            printSheet.innerHTML = `
+                <div style="font-family: 'Nunito', sans-serif; color: #2D3748;">
+                    <!-- Cabecera de la ficha escolar -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #A3BFFA; padding-bottom:10px; margin-bottom:14px;">
+                        <div>
+                            <h1 style="font-family:'Fredoka', sans-serif; font-size:22px; font-weight:700; margin:0; color:#2B6CB0;">🎵 La Sílaba Tónica</h1>
+                            <p style="font-size:12px; color:#4A5568; margin:2px 0 0 0;">${levelDescriptions[supportLevel]} • Marca con una X la opción correcta</p>
+                        </div>
+                        <div style="text-align:right; font-size:12px; color:#4A5568;">
+                            <div style="margin-bottom:6px;">Nombre: ___________________________</div>
+                            <div>Fecha: ____ / ____ / 202__</div>
+                        </div>
+                    </div>
+
+                    <!-- Cuadrícula de 2 columnas para A4 -->
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                        ${itemsHtml}
+                    </div>
+                </div>
+            `;
+
+            closePdfModal();
+            setTimeout(() => {
+                window.print();
+            }, 200);
+        }
+
+        /**
+         * Regresa a la pantalla principal de selección de niveles
+         */
+        function showMenu() {
+            if (autoNextTimer) clearTimeout(autoNextTimer);
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-results').classList.add('hidden');
+            document.getElementById('screen-menu').classList.remove('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            document.getElementById('header-subtitle').textContent = "Aprende jugando";
+        }
+
+        /**
+         * Activa o silencia la voz y los efectos de sonido
+         */
+        function toggleMute() {
+            isMuted = !isMuted;
+            const btnMute = document.getElementById('btn-mute');
+            btnMute.textContent = isMuted ? '🔇' : '🔊';
+            if (isMuted && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        /**
+         * Reproduce texto mediante síntesis de voz en español
+         */
+        function speakText(text, rate = 0.9, pitch = 1.05) {
+            if (isMuted || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'es-ES';
+                if (spanishVoice) {
+                    utterance.voice = spanishVoice;
+                }
+                utterance.rate = rate;
+                utterance.pitch = pitch;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.warn("Error al reproducir voz:", e);
+            }
+        }
+
+        /**
+         * Reproduce efectos de sonido suaves usando Tone.js
+         */
+        async function playSoundEffect(type) {
+            if (isMuted || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.02, decay: 0.2, sustain: 0.1, release: 0.5 }
+                }).toDestination();
+                synth.volume.value = -8;
+
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.2);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("E4", "16n", now);
+                    synth.triggerAttackRelease("C4", "8n", now + 0.12);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.3);
+                }
+            } catch (e) {
+                console.warn("Error al reproducir sonido:", e);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Aprende a Multiplicar! - Juego Interactivo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font Fredoka -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js para sonido -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- jsPDF para exportar fichas A4 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #fdfbf7;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* Cenefa lateral/superior estilo infantil */
+        .pastel-stripes {
+            height: 12px;
+            width: 100%;
+            flex-shrink: 0;
+            background-image: repeating-linear-gradient(
+                90deg,
+                #f3b8c2 0px, #f3b8c2 6px, transparent 6px, transparent 22px,
+                #fce196 22px, #fce196 28px, transparent 28px, transparent 44px,
+                #b8e0d2 44px, #b8e0d2 50px, transparent 50px, transparent 66px,
+                #b5b5b5 66px, #b5b5b5 72px, transparent 72px, transparent 88px
+            );
+        }
+
+        /* Variables de tamaño de casilla para alinear filas y líneas */
+        :root {
+            --cell-size: clamp(28px, 7.5vw, 48px);
+            --cell-gap: clamp(4px, 1vw, 6px);
+        }
+
+        /* Casillas de la multiplicación */
+        .box-cell {
+            width: var(--cell-size);
+            height: var(--cell-size);
+            border-radius: clamp(8px, 1.8vw, 12px);
+            border-width: clamp(2px, 0.4vw, 3px);
+            border-style: solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(0.95rem, 2.8vw, 1.5rem);
+            font-weight: 700;
+            background-color: #ffffff;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        /* Espaciador invisible: ocupa el lugar de una casilla para alinear columnas
+           sin dibujar una casilla real (el nº de casillas coincide con el nº de cifras) */
+        .box-spacer {
+            width: var(--cell-size);
+            height: var(--cell-size);
+            flex-shrink: 0;
+        }
+
+        /* Signo × y + a la izquierda de la fila */
+        .mult-sign {
+            width: clamp(20px, 5vw, 32px);
+            text-align: center;
+            font-size: clamp(1.1rem, 3vw, 1.6rem);
+            font-weight: 800;
+            color: #1f2937;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        /* Colores temáticos pastel exactos al modelo */
+        .box-factor1 { border-color: #eea9b8; color: #b85d71; }
+        .box-factor2 { border-color: #f6d57e; color: #b5891b; }
+
+        /* Factor inferior seleccionable (N1/N2): borde discontinuo ámbar + pulso */
+        .box-factor2-selectable {
+            cursor: pointer;
+            border-style: dashed !important;
+            border-color: #f59e0b !important;
+            animation: factorPulse 1.8s ease-in-out infinite;
+        }
+        .box-factor2-selectable:hover {
+            background-color: #fffbeb !important;
+        }
+        @keyframes factorPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+            50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+        }
+
+        /* Popover para elegir el factor inferior (1-9) al hacer clic en el factor */
+        .multiplier-popover {
+            position: fixed;
+            z-index: 70;
+            background: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.22);
+            padding: 0.6rem;
+            border: 2px solid #fcd34d;
+        }
+        .box-part1   { border-color: #fde68a; color: #b45309; }
+        .box-part2   { border-color: #c4b5fd; color: #6d28d9; }
+        .box-sum     { border-color: #b0b0b0; color: #4b5563; }
+
+        .box-active {
+            transform: scale(1.08);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.35), 0 6px 12px rgba(0,0,0,0.08);
+            z-index: 10;
+        }
+
+        .box-active::after {
+            content: '';
+            position: absolute;
+            bottom: 3px;
+            width: 35%;
+            height: 3px;
+            background-color: #6366f1;
+            border-radius: 2px;
+            animation: blink 1s infinite;
+        }
+
+        .box-correct {
+            background-color: #ecfdf5 !important;
+            border-color: #10b981 !important;
+            color: #047857 !important;
+            animation: popSuccess 0.4s ease;
+        }
+
+        .box-wrong {
+            background-color: #fef2f2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c !important;
+            animation: shakeError 0.4s ease;
+        }
+
+        .mult-line {
+            height: 3px;
+            background-color: #1f2937;
+            border-radius: 2px;
+            width: 100%;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+
+        @keyframes popSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-3px); }
+        }
+
+        .btn-kid {
+            transition: transform 0.1s, box-shadow 0.1s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+        }
+        .btn-kid:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+
+        .numpad-key {
+            touch-action: none;
+            cursor: grab;
+        }
+        .numpad-key:active {
+            cursor: grabbing;
+        }
+        .drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%) scale(1.25);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+            opacity: 0.95;
+        }
+        .box-drag-over {
+            transform: scale(1.12);
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.5);
+            background-color: #fffbeb !important;
+        }
+
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 16px;
+            top: -20px;
+            z-index: 60;
+            border-radius: 3px;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-dvh flex flex-col justify-between text-gray-700">
+
+    <!-- Cenefa superior -->
+    <div class="pastel-stripes"></div>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-grow w-full max-w-4xl mx-auto px-2 sm:px-4 py-2 sm:py-4 flex flex-col items-center justify-center gap-2 sm:gap-4">
+
+        <!-- Barra Superior de Control -->
+        <header class="w-full bg-white p-2 sm:p-3 rounded-2xl shadow-sm border-2 border-amber-100 flex flex-wrap items-center justify-between gap-2">
+            
+            <div class="flex items-center gap-2 px-2">
+                <span class="text-xl">✖️</span>
+                <span class="font-bold text-amber-800 text-sm sm:text-base">Multiplicaciones</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 ml-auto">
+                <button onclick="toggleCheatSheet()" id="cheat-btn" class="btn-kid bg-teal-100 hover:bg-teal-200 text-teal-800 border-2 border-teal-300 px-2.5 py-1 rounded-xl text-sm sm:text-base font-bold" title="Tablas de multiplicar">
+                    📖
+                </button>
+
+                <div class="bg-amber-50 border-2 border-amber-200 px-2.5 py-1 rounded-xl flex items-center gap-1">
+                    <span class="text-sm sm:text-base">⭐</span>
+                    <span class="font-bold text-amber-700 text-sm sm:text-base" id="score-display">0</span>
+                </div>
+
+                <button onclick="toggleSound()" id="sound-btn" class="bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 p-1.5 rounded-xl text-sm sm:text-base transition" title="Sonido">
+                    🔊
+                </button>
+
+                <button onclick="shuffleFactors()" id="shuffle-btn" class="bg-violet-50 hover:bg-violet-100 border-2 border-violet-200 p-1.5 rounded-xl text-sm sm:text-base transition" title="Cambiar el factor superior (aleatorio)">
+                    🎲
+                </button>
+
+                <button onclick="openPdfModal()" id="pdf-btn" class="bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 p-1.5 rounded-xl text-sm sm:text-base transition" title="Exportar ficha PDF">
+                    📄
+                </button>
+
+                <button onclick="cycleLevel()" id="level-btn" class="btn-kid px-3 py-1 rounded-xl text-xs sm:text-sm font-bold transition bg-purple-600 hover:bg-purple-700 text-white border-2 border-purple-700" title="Cambiar nivel de dificultad">
+                    N1
+                </button>
+            </div>
+        </header>
+
+        <!-- Área Central: Pizarra + Teclado / Chuleta -->
+        <div class="w-full flex flex-col md:flex-row items-center md:items-stretch justify-center gap-3 sm:gap-5">
+            
+            <!-- Pizarra Dinámica de Multiplicación -->
+            <div class="bg-white rounded-3xl shadow-sm border-2 border-gray-100 p-4 sm:p-6 w-full md:w-auto flex-grow flex flex-col items-center justify-center relative overflow-x-auto">
+                
+                <div id="multiplication-board" class="inline-flex flex-col items-end gap-1.5">
+                    <!-- Generado dinámicamente -->
+                </div>
+
+                <!-- Botón Siguiente al completar -->
+                <div id="victory-banner" class="hidden mt-4 w-full flex justify-center">
+                    <button onclick="generateNewMultiplication()" class="btn-kid bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-2.5 rounded-2xl text-lg sm:text-xl flex items-center gap-2 shadow-md">
+                        <span>🎉 ¡Muy bien! Siguiente</span>
+                        <span>➔</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Panel Táctil y Chuleta -->
+            <div class="w-full md:w-64 flex flex-col justify-center gap-3 shrink-0">
+
+                <div class="bg-white rounded-3xl shadow-sm border-2 border-sky-100 p-3 sm:p-4">
+                    <div class="grid grid-cols-5 gap-1.5 sm:gap-2" id="numpad">
+                        <!-- Generado por JS -->
+                    </div>
+
+                    <div class="mt-2.5 flex">
+                        <button onclick="clearActiveCell()" class="btn-kid w-full bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 font-bold py-2 rounded-xl text-base sm:text-lg" title="Borrar">
+                            ⌫
+                        </button>
+                    </div>
+                </div>
+
+                <div id="cheat-sheet-card" class="hidden bg-amber-50 rounded-3xl shadow-sm border-2 border-amber-200 p-3 transition-all max-h-56 overflow-y-auto">
+                    <div id="cheat-sheet-content" class="grid grid-cols-2 gap-1.5 text-xs sm:text-sm font-bold text-amber-900 text-center">
+                        <!-- Tablas -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Popover para elegir el factor inferior (1-9) al hacer clic en el factor -->
+        <div id="multiplier-popover" class="multiplier-popover hidden">
+            <div class="text-center text-xs font-bold text-amber-800 mb-1.5">Factor inferior</div>
+            <div id="multiplier-popover-grid" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+
+    </main>
+
+    <!-- Pop-Up de Felicitación -->
+    <div id="congrats-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-amber-300 p-6 sm:p-8 max-w-xs w-full flex flex-col items-center text-center shadow-2xl transform transition-all scale-100">
+            <div class="text-6xl sm:text-7xl mb-2 animate-bounce">🏆</div>
+            <div class="flex gap-2 text-3xl sm:text-4xl mb-4">
+                <span>⭐</span><span>🎉</span><span>⭐</span>
+            </div>
+            <button onclick="closeCongratsAndNext()" class="btn-kid w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-2xl text-2xl shadow-md flex items-center justify-center gap-2">
+                <span>➔ Continuar</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Pop-Up PDF -->
+    <div id="pdf-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-rose-200 p-6 max-w-xs w-full flex flex-col items-center text-center shadow-2xl">
+            <div class="text-4xl mb-3">📄🖨️</div>
+            <div class="text-sm font-bold text-gray-600 mb-2">Número de fichas A4:</div>
+            <div class="flex items-center justify-center gap-3 mb-5">
+                <button onclick="changeSheetCount(-1)" class="btn-kid w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 font-bold text-xl">−</button>
+                <div class="w-16 h-12 rounded-2xl border-2 border-amber-300 bg-amber-50 flex items-center justify-center font-bold text-2xl text-amber-800" id="pdf-count-display">1</div>
+                <button onclick="changeSheetCount(1)" class="btn-kid w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 font-bold text-xl">+</button>
+            </div>
+            <div class="flex gap-2 w-full">
+                <button onclick="closePdfModal()" class="btn-kid flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-2xl text-lg">✕</button>
+                <button onclick="exportWorksheetPDF()" class="btn-kid flex-2 bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-5 rounded-2xl text-lg flex items-center justify-center gap-2">
+                    <span>PDF</span>
+                    <span>⬇</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cenefa inferior -->
+    <div class="pastel-stripes"></div>
+
+    <script>
+        const LEVEL_CONFIG = {
+            N1: { topDigits: 2, botDigits: 1 },
+            N2: { topDigits: 3, botDigits: 1 },
+            N3: { topDigits: 2, botDigits: 2 },
+            N4: { topDigits: 3, botDigits: 2 }
+        };
+
+        const state = {
+            level: 'N1',
+            topNum: 34,
+            botNum: 5,
+            score: 0,
+            activeCell: null,
+            expectedMap: {},
+            stepOrder: [],
+            completedCells: {},
+            soundEnabled: true,
+            cheatSheetVisible: false,
+            pdfSheetsCount: 1,
+            isSolved: false,
+            synth: null
+        };
+
+        function initAudio() {
+            try {
+                if (!state.synth && window.Tone) {
+                    state.synth = new Tone.Synth().toDestination();
+                }
+            } catch (e) {}
+        }
+
+        async function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                if (!state.synth && window.Tone) initAudio();
+                if (!state.synth) return;
+                await Tone.start();
+                const now = Tone.now();
+                if (type === 'correct') {
+                    state.synth.triggerAttackRelease('C5', '8n', now);
+                    state.synth.triggerAttackRelease('G5', '8n', now + 0.1);
+                } else if (type === 'wrong') {
+                    state.synth.triggerAttackRelease('E3', '8n', now);
+                } else if (type === 'win') {
+                    state.synth.triggerAttackRelease('C5', '8n', now);
+                    state.synth.triggerAttackRelease('E5', '8n', now + 0.12);
+                    state.synth.triggerAttackRelease('G5', '8n', now + 0.24);
+                    state.synth.triggerAttackRelease('C6', '4n', now + 0.36);
+                } else if (type === 'click') {
+                    state.synth.triggerAttackRelease('A4', '16n', now);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('sound-btn').textContent = state.soundEnabled ? '🔊' : '🔇';
+            playSound('click');
+        }
+
+        const levelOrder = ['N1', 'N2', 'N3', 'N4'];
+        function cycleLevel() {
+            playSound('click');
+            const idx = levelOrder.indexOf(state.level);
+            state.level = levelOrder[(idx + 1) % levelOrder.length];
+            document.getElementById('level-btn').textContent = state.level;
+            generateNewMultiplication();
+        }
+
+        function toggleCheatSheet() {
+            playSound('click');
+            state.cheatSheetVisible = !state.cheatSheetVisible;
+            const card = document.getElementById('cheat-sheet-card');
+            const btn = document.getElementById('cheat-btn');
+            if (state.cheatSheetVisible) {
+                card.classList.remove('hidden');
+                btn.classList.add('bg-teal-200', 'border-teal-400');
+            } else {
+                card.classList.add('hidden');
+                btn.classList.remove('bg-teal-200', 'border-teal-400');
+            }
+        }
+
+        function updateCheatSheet() {
+            const content = document.getElementById('cheat-sheet-content');
+            content.innerHTML = '';
+            const baseNum = state.botNum % 10 || 4;
+            for (let i = 1; i <= 9; i++) {
+                const row = document.createElement('div');
+                row.className = 'bg-amber-100/70 p-1.5 rounded-xl';
+                row.textContent = `${i} × ${baseNum} = ${i * baseNum}`;
+                content.appendChild(row);
+            }
+        }
+
+        function initControls() {
+            const numpad = document.getElementById('numpad');
+            numpad.innerHTML = '';
+            for (let i = 0; i <= 9; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'numpad-key btn-kid bg-sky-50 hover:bg-sky-100 text-sky-800 border-2 border-sky-200 font-bold py-2.5 rounded-xl text-lg sm:text-xl flex items-center justify-center select-none';
+                btn.textContent = i;
+                btn.onclick = () => handleNumberInput(i);
+                setupDragAndDropKey(btn, i);
+                numpad.appendChild(btn);
+            }
+        }
+
+        function setupDragAndDropKey(btn, number) {
+            let ghost = null;
+            const startDrag = (clientX, clientY) => {
+                playSound('click');
+                ghost = document.createElement('div');
+                ghost.className = 'drag-ghost box-cell box-part1';
+                ghost.textContent = number;
+                ghost.style.left = `${clientX}px`;
+                ghost.style.top = `${clientY}px`;
+                document.body.appendChild(ghost);
+            };
+
+            const moveDrag = (clientX, clientY) => {
+                if (!ghost) return;
+                ghost.style.left = `${clientX}px`;
+                ghost.style.top = `${clientY}px`;
+                document.querySelectorAll('.box-cell').forEach(c => c.classList.remove('box-drag-over'));
+                const elem = document.elementFromPoint(clientX, clientY);
+                const target = elem?.closest('.box-cell');
+                if (target && target.id.startsWith('cell-')) {
+                    target.classList.add('box-drag-over');
+                }
+            };
+
+            const endDrag = (clientX, clientY) => {
+                if (!ghost) return;
+                const elem = document.elementFromPoint(clientX, clientY);
+                const target = elem?.closest('.box-cell');
+                if (target && target.id.startsWith('cell-')) {
+                    const cellId = target.id.replace('cell-', '');
+                    selectCell(cellId);
+                    handleNumberInput(number);
+                }
+                ghost.remove();
+                ghost = null;
+                document.querySelectorAll('.box-cell').forEach(c => c.classList.remove('box-drag-over'));
+            };
+
+            btn.addEventListener('mousedown', (e) => {
+                startDrag(e.clientX, e.clientY);
+                const onMM = (ev) => moveDrag(ev.clientX, ev.clientY);
+                const onMU = (ev) => {
+                    endDrag(ev.clientX, ev.clientY);
+                    window.removeEventListener('mousemove', onMM);
+                    window.removeEventListener('mouseup', onMU);
+                };
+                window.addEventListener('mousemove', onMM);
+                window.addEventListener('mouseup', onMU);
+            });
+
+            btn.addEventListener('touchstart', (e) => {
+                const t = e.touches[0];
+                startDrag(t.clientX, t.clientY);
+                const onTM = (ev) => {
+                    const tch = ev.touches[0];
+                    moveDrag(tch.clientX, tch.clientY);
+                };
+                const onTE = (ev) => {
+                    const tch = ev.changedTouches[0];
+                    endDrag(tch.clientX, tch.clientY);
+                    window.removeEventListener('touchmove', onTM);
+                    window.removeEventListener('touchend', onTE);
+                };
+                window.addEventListener('touchmove', onTM);
+                window.addEventListener('touchend', onTE);
+            }, { passive: true });
+        }
+
+        // Niveles cuyo factor inferior es de una sola cifra (1-9): el usuario lo elige.
+        function isSingleDigitLevel(level) {
+            return level === 'N1' || level === 'N2';
+        }
+
+        function generateRandomTopNum(level) {
+            const cfg = LEVEL_CONFIG[level] || LEVEL_CONFIG.N1;
+            const minTop = Math.pow(10, cfg.topDigits - 1);
+            const maxTop = Math.pow(10, cfg.topDigits) - 1;
+            return Math.floor(Math.random() * (maxTop - minTop + 1)) + minTop;
+        }
+
+        function generateRandomBotNum(level) {
+            const cfg = LEVEL_CONFIG[level] || LEVEL_CONFIG.N1;
+            const minBot = Math.pow(10, cfg.botDigits - 1);
+            const maxBot = Math.pow(10, cfg.botDigits) - 1;
+            return Math.floor(Math.random() * (maxBot - minBot + 1)) + minBot;
+        }
+
+        // Usado por la exportación PDF: ambos factores aleatorios según el nivel.
+        function generateRandomMultiplicationData(level) {
+            return { topNum: generateRandomTopNum(level), botNum: generateRandomBotNum(level) };
+        }
+
+        function renderMultiplicationBoard(topNum, botNum) {
+            const board = document.getElementById('multiplication-board');
+            board.innerHTML = '';
+
+            state.expectedMap = {};
+            state.stepOrder = [];
+            state.completedCells = {};
+
+            const topStr = String(topNum);
+            const botStr = String(botNum);
+
+            // Se opera desde las unidades: se invierte el multiplicador para tener
+            // primero la cifra de las unidades, luego decenas, etc.
+            const botDigitsArr = botStr.split('').map(Number);
+            const botMultiplierDigits = [...botDigitsArr].reverse();
+
+            // Productos parciales. El escalón se logra desplazando (shift) la fila
+            // pIdx posiciones a la izquierda: unidades (0) sin desplazar, decenas (1) un
+            // escalón a la izquierda, etc. NO se añaden ceros: las posiciones desplazadas
+            // quedan como espaciadores vacíos, como en el algoritmo tradicional.
+            const partialProductsData = botMultiplierDigits.map((digit, pIdx) => {
+                const val = topNum * digit;
+                const valStr = String(val);
+                return { pIdx, digit, val, valStr, shift: pIdx };
+            });
+
+            const finalProduct = topNum * botNum;
+            const finalStr = String(finalProduct);
+
+            // El nº de casillas se ajusta al ancho real máximo entre:
+            // factores, productos parciales (incluido su escalón) y resultado final.
+            const maxPartialWidth = Math.max(...partialProductsData.map(p => p.valStr.length + p.shift));
+            const totalCols = Math.max(topStr.length, botStr.length, maxPartialWidth, finalStr.length);
+
+            // Coloca un número como arreglo de totalCols posiciones alineado a la derecha,
+            // con un desplazamiento (escalón) opcional. Devuelve null donde NO hay cifra.
+            const placeDigits = (str, shift) => {
+                const arr = new Array(totalCols).fill(null);
+                const startCol = totalCols - str.length - shift;
+                for (let i = 0; i < str.length; i++) {
+                    arr[startCol + i] = str[i];
+                }
+                return { arr, startCol };
+            };
+
+            partialProductsData.forEach(p => {
+                const { arr, startCol } = placeDigits(p.valStr, p.shift);
+                p.digitsArr = arr.map(ch => ch === null ? null : parseInt(ch, 10));
+                // Orden de resolución: de derecha a izquierda (unidades, decenas, centenas...)
+                p.rowSteps = [];
+                for (let c = totalCols - 1 - p.shift; c >= startCol; c--) {
+                    p.rowSteps.push({ col: c, expected: p.digitsArr[c] });
+                }
+            });
+
+            const topPlaced = placeDigits(topStr, 0).arr;
+            const botPlaced = placeDigits(botStr, 0).arr;
+            const finalPlaced = placeDigits(finalStr, 0).arr;
+
+            // Ancho exacto de la rejilla de casillas (para las líneas divisorias)
+            const gridWidth = `calc(var(--cell-size) * ${totalCols} + var(--cell-gap) * ${totalCols - 1})`;
+
+            const createEditableBox = (id, styleClass, expectedDigit) => {
+                const box = document.createElement('div');
+                box.id = `cell-${id}`;
+                box.className = `box-cell ${styleClass} cursor-pointer`;
+                box.onclick = () => selectCell(id);
+                state.expectedMap[id] = expectedDigit;
+                return box;
+            };
+
+            const createSpacer = () => {
+                const s = document.createElement('div');
+                s.className = 'box-spacer';
+                return s;
+            };
+
+            // Fila de casillas: una casilla visible por cada cifra y un espaciador
+            // invisible por cada hueco, de modo que el nº de casillas coincide con el
+            // nº de cifras y todas las filas quedan alineadas por la columna de unidades.
+            const createDigitRow = (cells) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center';
+                row.style.gap = 'var(--cell-gap)';
+                cells.forEach(c => row.appendChild(c));
+                return row;
+            };
+
+            const buildCells = (placedArr, editable, idPrefix, styleClass) => {
+                const cells = [];
+                for (let c = 0; c < totalCols; c++) {
+                    const ch = placedArr[c];
+                    if (ch !== null && ch !== undefined) {
+                        if (editable) {
+                            cells.push(createEditableBox(`${idPrefix}-${c}`, styleClass, parseInt(ch, 10)));
+                        } else {
+                            const box = document.createElement('div');
+                            box.className = `box-cell ${styleClass}`;
+                            box.textContent = ch;
+                            cells.push(box);
+                        }
+                    } else {
+                        cells.push(createSpacer());
+                    }
+                }
+                return cells;
+            };
+
+            // 1. Factor superior (solo casillas por sus cifras, alineado a la derecha)
+            board.appendChild(createDigitRow(buildCells(topPlaced, false, null, 'box-factor1')));
+
+            // 2. Factor inferior con signo ×
+            const botRow = document.createElement('div');
+            botRow.className = 'flex items-center';
+            botRow.style.gap = 'var(--cell-gap)';
+            const signSpan = document.createElement('div');
+            signSpan.className = 'mult-sign';
+            signSpan.textContent = '×';
+            botRow.appendChild(signSpan);
+            const botDigitRow = createDigitRow(buildCells(botPlaced, false, null, 'box-factor2'));
+
+            // En N1/N2 el factor inferior se selecciona haciendo clic sobre la propia
+            // casilla del factor (abre un popover con los números del 1 al 9).
+            if (isSingleDigitLevel(state.level)) {
+                botDigitRow.querySelectorAll('.box-factor2').forEach(box => {
+                    box.classList.add('box-factor2-selectable');
+                    box.title = 'Haz clic para cambiar el factor inferior';
+                    box.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openMultiplierPicker(box);
+                    });
+                });
+            }
+
+            botRow.appendChild(botDigitRow);
+            board.appendChild(botRow);
+
+            // Línea divisoria 1 (ancho exacto de la rejilla de casillas)
+            const line1 = document.createElement('div');
+            line1.className = 'mult-line';
+            line1.style.width = gridWidth;
+            board.appendChild(line1);
+
+            // 3. Filas de productos parciales con escalón automático.
+            // El escalón aparece porque las posiciones desplazadas son espaciadores
+            // vacíos (nulo), no casillas con un 0.
+            const partStyles = ['box-part1', 'box-part2'];
+            partialProductsData.forEach((part) => {
+                const row = createDigitRow(
+                    buildCells(part.digitsArr, true, `part-${part.pIdx}`, partStyles[part.pIdx % partStyles.length])
+                );
+                // Orden de resolución empezando por las unidades (derecha a izquierda)
+                part.rowSteps.forEach(step => {
+                    state.stepOrder.push(`part-${part.pIdx}-${step.col}`);
+                });
+                board.appendChild(row);
+            });
+
+            // 4. Si el multiplicador tiene 2+ cifras, añadir la suma final
+            if (botStr.length > 1) {
+                const line2 = document.createElement('div');
+                line2.className = 'mult-line';
+                line2.style.width = gridWidth;
+                board.appendChild(line2);
+
+                const sumRow = document.createElement('div');
+                sumRow.className = 'flex items-center';
+                sumRow.style.gap = 'var(--cell-gap)';
+                const plusSpan = document.createElement('div');
+                plusSpan.className = 'mult-sign';
+                plusSpan.textContent = '+';
+                sumRow.appendChild(plusSpan);
+
+                const finalCells = [];
+                const finalRowSteps = [];
+                for (let c = 0; c < totalCols; c++) {
+                    const val = finalPlaced[c];
+                    if (val !== null && val !== undefined) {
+                        const cellId = `final-${c}`;
+                        finalCells.push(createEditableBox(cellId, 'box-sum', parseInt(val, 10)));
+                        finalRowSteps.push(cellId);
+                    } else {
+                        finalCells.push(createSpacer());
+                    }
+                }
+                // Orden de la suma final de derecha a izquierda (unidades a centenas)
+                finalRowSteps.reverse();
+                finalRowSteps.forEach(id => state.stepOrder.push(id));
+                sumRow.appendChild(createDigitRow(finalCells));
+                board.appendChild(sumRow);
+            }
+        }
+
+        function generateNewMultiplication() {
+            state.isSolved = false;
+            document.getElementById('victory-banner').classList.add('hidden');
+            document.getElementById('congrats-modal').classList.add('hidden');
+
+            if (isSingleDigitLevel(state.level)) {
+                // N1 y N2: el factor superior es aleatorio; el factor inferior lo elige
+                // el usuario entre 1 y 9. Se conserva el inferior si ya es válido (1-9).
+                state.topNum = generateRandomTopNum(state.level);
+                if (!(state.botNum >= 1 && state.botNum <= 9)) {
+                    state.botNum = Math.floor(Math.random() * 9) + 1;
+                }
+            } else {
+                // N3 y N4: ambos factores aleatorios.
+                state.topNum = generateRandomTopNum(state.level);
+                state.botNum = generateRandomBotNum(state.level);
+            }
+
+            updateCheatSheet();
+            updateShuffleButton();
+            closeMultiplierPicker();
+            renderMultiplicationBoard(state.topNum, state.botNum);
+
+            if (state.stepOrder.length > 0) {
+                selectCell(state.stepOrder[0]);
+            }
+        }
+
+        // El usuario elige el factor inferior (1-9) en N1/N2.
+        function selectBottomFactor(n) {
+            if (!isSingleDigitLevel(state.level)) return;
+            if (n < 1 || n > 9) return;
+            playSound('click');
+            state.botNum = n;
+            state.isSolved = false;
+            document.getElementById('victory-banner').classList.add('hidden');
+            updateCheatSheet();
+            updateShuffleButton();
+            closeMultiplierPicker();
+            renderMultiplicationBoard(state.topNum, state.botNum);
+            if (state.stepOrder.length > 0) {
+                selectCell(state.stepOrder[0]);
+            }
+        }
+
+        // Botón 🎲: en N1/N2 cambia solo el factor superior; en N3/N4 cambia ambos.
+        function shuffleFactors() {
+            playSound('click');
+            state.isSolved = false;
+            document.getElementById('victory-banner').classList.add('hidden');
+            document.getElementById('congrats-modal').classList.add('hidden');
+
+            if (isSingleDigitLevel(state.level)) {
+                state.topNum = generateRandomTopNum(state.level);
+            } else {
+                state.topNum = generateRandomTopNum(state.level);
+                state.botNum = generateRandomBotNum(state.level);
+            }
+
+            updateCheatSheet();
+            updateShuffleButton();
+            closeMultiplierPicker();
+            renderMultiplicationBoard(state.topNum, state.botNum);
+            if (state.stepOrder.length > 0) {
+                selectCell(state.stepOrder[0]);
+            }
+        }
+
+        // Abre el popover de 1-9 anclado a la casilla del factor inferior.
+        function openMultiplierPicker(anchorEl) {
+            if (!isSingleDigitLevel(state.level)) return;
+            const pop = document.getElementById('multiplier-popover');
+            const grid = document.getElementById('multiplier-popover-grid');
+            grid.innerHTML = '';
+            for (let i = 1; i <= 9; i++) {
+                const btn = document.createElement('button');
+                const selected = (i === state.botNum);
+                btn.className = 'btn-kid rounded-lg w-9 h-9 sm:w-10 sm:h-10 font-bold text-base flex items-center justify-center transition ' +
+                    (selected
+                        ? 'bg-amber-500 text-white border-2 border-amber-600'
+                        : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-2 border-amber-200');
+                btn.textContent = i;
+                btn.onclick = () => { selectBottomFactor(i); closeMultiplierPicker(); };
+                grid.appendChild(btn);
+            }
+            pop.classList.remove('hidden');
+            // Posición: centrado bajo la casilla, sin salirse de la pantalla.
+            const rect = anchorEl.getBoundingClientRect();
+            const popRect = pop.getBoundingClientRect();
+            let left = rect.left + rect.width / 2 - popRect.width / 2;
+            let top = rect.bottom + 8;
+            left = Math.max(8, Math.min(left, window.innerWidth - popRect.width - 8));
+            if (top + popRect.height > window.innerHeight - 8) {
+                top = Math.max(8, rect.top - popRect.height - 8); // voltea hacia arriba si no cabe
+            }
+            pop.style.left = left + 'px';
+            pop.style.top = top + 'px';
+        }
+
+        function closeMultiplierPicker() {
+            document.getElementById('multiplier-popover').classList.add('hidden');
+        }
+
+        // Ajusta el texto de ayuda del botón 🎲 según el nivel.
+        function updateShuffleButton() {
+            const btn = document.getElementById('shuffle-btn');
+            if (!btn) return;
+            btn.title = isSingleDigitLevel(state.level)
+                ? 'Cambiar el factor superior (aleatorio)'
+                : 'Cambiar ambos factores (aleatorio)';
+        }
+
+        function selectCell(cellId) {
+            if (state.isSolved) return;
+            state.activeCell = cellId;
+
+            state.stepOrder.forEach(id => {
+                const el = document.getElementById(`cell-${id}`);
+                if (!el) return;
+                if (id === cellId) {
+                    el.classList.add('box-active');
+                } else {
+                    el.classList.remove('box-active');
+                }
+            });
+        }
+
+        function handleNumberInput(num) {
+            if (state.isSolved) return;
+            const cellId = state.activeCell;
+            const cellEl = document.getElementById(`cell-${cellId}`);
+            if (!cellEl) return;
+            const expected = state.expectedMap[cellId] ?? 0;
+
+            cellEl.textContent = num;
+            cellEl.classList.remove('box-correct', 'box-wrong');
+            void cellEl.offsetWidth;
+
+            if (num === expected) {
+                playSound('correct');
+                cellEl.classList.add('box-correct');
+                state.completedCells[cellId] = true;
+
+                const nextPending = state.stepOrder.find(id => !state.completedCells[id]);
+                if (nextPending) {
+                    selectCell(nextPending);
+                } else {
+                    handleMultiplicationComplete();
+                }
+            } else {
+                playSound('wrong');
+                cellEl.classList.add('box-wrong');
+                state.completedCells[cellId] = false;
+            }
+        }
+
+        function clearActiveCell() {
+            if (state.isSolved) return;
+            playSound('click');
+            const cellId = state.activeCell;
+            const cellEl = document.getElementById(`cell-${cellId}`);
+            if (!cellEl) return;
+            cellEl.textContent = '';
+            cellEl.classList.remove('box-correct', 'box-wrong');
+            state.completedCells[cellId] = false;
+        }
+
+        function handleMultiplicationComplete() {
+            state.isSolved = true;
+            playSound('win');
+
+            state.stepOrder.forEach(id => {
+                document.getElementById(`cell-${id}`)?.classList.remove('box-active');
+            });
+
+            state.score += 10;
+            document.getElementById('score-display').textContent = state.score;
+
+            launchConfetti();
+            setTimeout(() => {
+                document.getElementById('congrats-modal').classList.remove('hidden');
+            }, 350);
+        }
+
+        function closeCongratsAndNext() {
+            playSound('click');
+            document.getElementById('congrats-modal').classList.add('hidden');
+            generateNewMultiplication();
+        }
+
+        function launchConfetti() {
+            const colors = ['#f3b8c2', '#fce196', '#b8e0d2', '#a8d59d', '#93c5fd', '#c4b5fd'];
+            for (let i = 0; i < 45; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+                piece.style.animationDelay = `${Math.random() * 0.25}s`;
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 3200);
+            }
+        }
+
+        function openPdfModal() {
+            playSound('click');
+            document.getElementById('pdf-modal').classList.remove('hidden');
+        }
+
+        function closePdfModal() {
+            playSound('click');
+            document.getElementById('pdf-modal').classList.add('hidden');
+        }
+
+        function changeSheetCount(delta) {
+            playSound('click');
+            state.pdfSheetsCount = Math.min(10, Math.max(1, state.pdfSheetsCount + delta));
+            document.getElementById('pdf-count-display').textContent = state.pdfSheetsCount;
+        }
+
+        function drawPastelStripesPDF(doc, y) {
+            const colors = [[243, 184, 194], [252, 225, 150], [184, 224, 210], [181, 181, 181]];
+            let x = 10;
+            let idx = 0;
+            while (x < 200) {
+                const c = colors[idx % colors.length];
+                doc.setFillColor(c[0], c[1], c[2]);
+                doc.roundedRect(x, y, 2.2, 4.5, 0.8, 0.8, 'F');
+                x += 6.2;
+                idx++;
+            }
+        }
+
+        function drawSingleMultiplicationPDF(doc, offsetX, offsetY, topNum, botNum) {
+            const topStr = String(topNum);
+            const botStr = String(botNum);
+            const botDigitsArr = botStr.split('').map(Number);
+            const botMultiplierDigits = [...botDigitsArr].reverse();
+
+            // Productos parciales con escalón (shift = pIdx), SIN añadir ceros:
+            // las posiciones desplazadas quedan vacías como en el algoritmo tradicional.
+            const partialData = botMultiplierDigits.map((digit, pIdx) => {
+                const val = topNum * digit;
+                const valStr = String(val);
+                return { pIdx, valStr, shift: pIdx };
+            });
+
+            const finalStr = String(topNum * botNum);
+            const maxPartialWidth = Math.max(...partialData.map(p => p.valStr.length + p.shift));
+            const totalCols = Math.max(topStr.length, botStr.length, maxPartialWidth, finalStr.length);
+
+            const placeDigits = (str, shift) => {
+                const arr = new Array(totalCols).fill(null);
+                const startCol = totalCols - str.length - shift;
+                for (let i = 0; i < str.length; i++) {
+                    arr[startCol + i] = str[i];
+                }
+                return arr;
+            };
+
+            const topArr = placeDigits(topStr, 0);
+            const botArr = placeDigits(botStr, 0);
+            const finalArr = placeDigits(finalStr, 0);
+            const partialArrs = partialData.map(p => placeDigits(p.valStr, p.shift));
+
+            const boxSize = totalCols >= 6 ? 8.5 : 10.5;
+            const gap = 1.6;
+
+            let curY = offsetY;
+
+            // Factor superior
+            for (let c = 0; c < totalCols; c++) {
+                const bx = offsetX + c * (boxSize + gap);
+                const ch = topArr[c];
+                if (ch !== null) {
+                    doc.setDrawColor(238, 169, 184);
+                    doc.roundedRect(bx, curY, boxSize, boxSize, 2, 2, 'S');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(12);
+                    doc.setTextColor(184, 93, 113);
+                    doc.text(ch, bx + boxSize / 2, curY + boxSize / 2 + 1.5, { align: 'center' });
+                }
+            }
+
+            curY += boxSize + 2;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(14);
+            doc.setTextColor(31, 41, 55);
+            doc.text('×', offsetX - 4, curY + boxSize / 2 + 1.5, { align: 'center' });
+
+            for (let c = 0; c < totalCols; c++) {
+                const bx = offsetX + c * (boxSize + gap);
+                const ch = botArr[c];
+                if (ch !== null) {
+                    doc.setDrawColor(246, 213, 126);
+                    doc.roundedRect(bx, curY, boxSize, boxSize, 2, 2, 'S');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(12);
+                    doc.setTextColor(181, 137, 27);
+                    doc.text(ch, bx + boxSize / 2, curY + boxSize / 2 + 1.5, { align: 'center' });
+                }
+            }
+
+            curY += boxSize + 1.5;
+            doc.setDrawColor(31, 41, 55);
+            doc.setLineWidth(0.8);
+            doc.line(offsetX, curY, offsetX + totalCols * (boxSize + gap) - gap, curY);
+
+            curY += 2;
+            partialArrs.forEach((partDigits) => {
+                for (let c = 0; c < totalCols; c++) {
+                    const bx = offsetX + c * (boxSize + gap);
+                    const val = partDigits[c];
+                    if (val !== null && val !== undefined) {
+                        doc.setDrawColor(180, 150, 50);
+                        doc.roundedRect(bx, curY, boxSize, boxSize, 2, 2, 'S');
+                    }
+                }
+                curY += boxSize + 2;
+            });
+
+            if (botStr.length > 1) {
+                curY -= 1;
+                doc.text('+', offsetX - 4, curY, { align: 'center' });
+                doc.line(offsetX, curY + 1, offsetX + totalCols * (boxSize + gap) - gap, curY + 1);
+                curY += 3;
+                for (let c = 0; c < totalCols; c++) {
+                    const bx = offsetX + c * (boxSize + gap);
+                    const val = finalArr[c];
+                    if (val !== null) {
+                        doc.setDrawColor(170, 170, 170);
+                        doc.roundedRect(bx, curY, boxSize, boxSize, 2, 2, 'S');
+                    }
+                }
+            }
+        }
+
+        function exportWorksheetPDF() {
+            playSound('win');
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const totalSheets = state.pdfSheetsCount;
+
+            for (let sheet = 0; sheet < totalSheets; sheet++) {
+                if (sheet > 0) doc.addPage();
+
+                drawPastelStripesPDF(doc, 7);
+                drawPastelStripesPDF(doc, 285);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(14);
+                doc.setTextColor(40, 40, 40);
+                doc.text(`MULTIPLICACIONES (${state.level})`, 105, 21, { align: 'center' });
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                doc.setTextColor(110, 110, 110);
+                doc.text('Nombre: _____________________________________', 16, 30);
+                doc.text(`Ficha ${sheet + 1}/${totalSheets}`, 194, 30, { align: 'right' });
+
+                const positions = [
+                    { x: 35, y: 48 },
+                    { x: 130, y: 48 },
+                    { x: 35, y: 135 },
+                    { x: 130, y: 135 }
+                ];
+
+                positions.forEach(pos => {
+                    const data = generateRandomMultiplicationData(state.level);
+                    drawSingleMultiplicationPDF(doc, pos.x, pos.y, data.topNum, data.botNum);
+                });
+            }
+
+            doc.save(`fichas_multiplicacion_${state.level}.pdf`);
+            closePdfModal();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const pdfModalOpen = !document.getElementById('pdf-modal').classList.contains('hidden');
+            const congratsModalOpen = !document.getElementById('congrats-modal').classList.contains('hidden');
+
+            if (pdfModalOpen) {
+                if (e.key === 'Escape') closePdfModal();
+                return;
+            }
+            if (congratsModalOpen) {
+                if (e.key === 'Enter' || e.key === ' ') closeCongratsAndNext();
+                return;
+            }
+
+            if (e.key >= '0' && e.key <= '9') {
+                handleNumberInput(parseInt(e.key, 10));
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                clearActiveCell();
+            }
+        });
+
+        window.onload = function () {
+            initControls();
+            generateNewMultiplication();
+
+            // Cierra el popover del factor inferior al hacer clic fuera de él.
+            document.addEventListener('click', (e) => {
+                const pop = document.getElementById('multiplier-popover');
+                if (!pop || pop.classList.contains('hidden')) return;
+                if (pop.contains(e.target)) return;
+                // No cerrar si se hace clic en otra casilla del factor (reabre el popover).
+                if (e.target.closest('.box-factor2-selectable')) return;
+                closeMultiplierPicker();
+            });
+
+            // Cierra el popover al pulsar Escape.
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeMultiplierPicker();
+            });
+        };
+    </script>
+</body>
+</html>

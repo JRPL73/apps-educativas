@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Sumas con Puntos TouchMath</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        .font-math {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Contenedor del dígito relativo */
+        .touch-digit-container {
+            position: relative;
+            display: inline-block;
+            line-height: 1;
+            user-select: none;
+        }
+
+        /* Puntos TouchMath */
+        .touch-dot {
+            position: absolute;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Anillo exterior para puntos dobles (6 a 9) */
+        .touch-ring {
+            position: absolute;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            background: transparent;
+            z-index: 9;
+        }
+
+        /* Tarjeta estilo la imagen adjunta */
+        .math-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        /* Ajustes exactos para impresión A4 */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+
+            html, body {
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            body > .min-h-screen {
+                display: block !important;
+                min-height: 0 !important;
+                height: auto !important;
+            }
+
+            .no-print { display: none !important; }
+
+            main {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                background: #fff !important;
+            }
+
+            #sheetsContainer {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .a4-sheet {
+                box-sizing: border-box !important;
+                display: flex !important;
+                flex-direction: column !important;
+                width: 194mm !important;
+                height: 281mm !important;
+                min-height: 0 !important;
+                max-height: 281mm !important;
+                margin: 0 !important;
+                padding: 6mm !important;
+                overflow: hidden !important;
+                box-shadow: none !important;
+                border: 0 !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                break-after: page !important;
+                page-break-after: always !important;
+            }
+
+            .a4-sheet:last-child {
+                break-after: auto !important;
+                page-break-after: auto !important;
+            }
+
+            .a4-sheet .flex-1 { min-height: 0 !important; }
+
+            .a4-sheet .grid {
+                min-height: 0 !important;
+                grid-auto-rows: minmax(0, 1fr) !important;
+                gap: 2mm !important;
+            }
+
+            .a4-sheet .math-card {
+                box-sizing: border-box !important;
+                min-height: 0 !important;
+                padding: 2mm !important;
+                overflow: hidden !important;
+                box-shadow: none !important;
+                break-inside: avoid !important;
+            }
+        }
+
+        .a4-sheet {
+            width: 210mm;
+            height: 297mm;
+            padding: 14mm;
+            box-sizing: border-box;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            margin: 0 auto 20px auto;
+        }
+        /* Mismas medidas de celda en pantalla y en impresión, para que el ajuste sea exacto */
+        #sheetsContainer { --fs: 60px; }
+        .a4-sheet .flex-1 { min-height: 0; }
+        .a4-sheet .grid { min-height: 0; gap: 2mm; grid-auto-rows: minmax(0, 1fr); }
+        .a4-sheet .math-card { box-sizing: border-box; min-height: 0; padding: 2mm; overflow: hidden; }
+        .math-card * { flex-shrink: 0; }
+
+        /* ===== JUEGO DE PUNTOS (pantalla inicial) ===== */
+        #gameScreen{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;
+            background:linear-gradient(160deg,#fff6ec,#eef7ff 55%,#f6efff);font-family:'Fredoka',sans-serif;color:#7f89b5;
+            user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+        #gameScreen.hide{display:none!important}
+        #gameScreen .hide{display:none!important}
+        .g-top{display:flex;align-items:center;gap:clamp(6px,1.5vw,16px);padding:clamp(8px,2vw,18px)}
+        .g-btn{width:clamp(36px,7vw,58px);height:clamp(36px,7vw,58px);border-radius:50%;border:0;background:#fff;color:#8f98c8;
+            box-shadow:0 3px 10px #0000001a;font-size:clamp(17px,3vw,23px);cursor:pointer;flex:none}
+        .g-chips{flex:1;display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(2px,.8vw,10px)}
+        .g-chip{width:clamp(22px,5.4vw,48px);height:clamp(22px,5.4vw,48px);border-radius:50%;border:0;padding:0;color:#fff;font-weight:600;
+            font-family:inherit;font-size:clamp(12px,2.8vw,22px);cursor:pointer;opacity:.5;transition:transform .2s}
+        .g-chip.ok,.g-chip.cur{opacity:1}
+        .g-chip.cur{transform:scale(1.18);box-shadow:0 0 0 3px #fff,0 0 0 6px #b9c1e6}
+        .g-chip.ok:not(.cur){box-shadow:0 0 0 3px #ffe58a}
+        #gStage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 2vw 2.5vw}
+        #gStage svg{width:100%;height:100%;touch-action:manipulation}
+        #gStage svg.zero{touch-action:none}
+        .g-start{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:4vmin}
+        .g-play{width:clamp(140px,30vmin,240px);height:clamp(140px,30vmin,240px);border-radius:50%;border:0;cursor:pointer;color:#fff;
+            background:linear-gradient(145deg,#ffc9a6,#f7a8c4);box-shadow:0 10px 30px #f7a8c488;display:flex;flex-direction:column;
+            align-items:center;justify-content:center;gap:1vmin;font-family:inherit;font-weight:700;font-size:clamp(20px,5vmin,34px);animation:gpulse 1.8s ease-in-out infinite}
+        .g-play i{font-size:clamp(36px,10vmin,76px)}
+        .g-play small{font-size:.5em;font-weight:600;opacity:.92}
+        .g-play.alt{background:linear-gradient(145deg,#a6dcc6,#9cbff2);box-shadow:0 10px 30px #9cbff288;animation-delay:.4s}
+        .g-btn.txt{font-family:inherit;font-weight:700;font-size:clamp(13px,2.4vw,19px)}
+        .g-final{display:flex;flex-direction:column;align-items:center;gap:2vh;font-weight:700;font-size:clamp(28px,7vmin,56px);color:#f2a65a}
+        .g-final .g-star{font-size:clamp(90px,26vmin,200px);line-height:1;color:#ffd966;animation:gpulse 1.2s ease-in-out infinite}
+        .g-cheer{position:absolute;left:50%;top:15%;transform:translateX(-50%);z-index:5;pointer-events:none;white-space:nowrap;
+            font-weight:700;font-size:clamp(34px,9vmin,80px);color:#f2a65a;text-shadow:0 4px 0 #fff,0 8px 20px #f2a65a55;animation:gpop .5s ease-out}
+        #gConf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+        #gConf i{position:absolute;top:-24px;width:12px;height:16px;border-radius:3px;animation:gfall linear forwards}
+        @keyframes gfall{to{transform:translateY(112vh) rotate(720deg)}}
+        @keyframes gpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+        @keyframes gpop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+        @keyframes gripple{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
+        .gdot.pend .gvis,.gstart{animation:gpulse 1.6s ease-in-out infinite}
+        .gvis,.gstart,.glbl,.gripple{transform-box:fill-box;transform-origin:center}
+        .gripple{fill:none;stroke:#ffd966;stroke-width:4;pointer-events:none;animation:gripple .55s ease-out forwards}
+        .glbl{animation:gpop .35s ease-out;pointer-events:none}
+        .gspark{transition:r .25s}
+
+        /* ===== JUEGO DE SUMAS ===== */
+        .s-wrap{--vd:4.7;--wd:2.7;--H:clamp(48px,min(calc((100vh - 100px) / var(--vd)),calc((100vw - 32px) / var(--wd))),230px);--T:min(calc(var(--H) * .62),calc((100vw - 48px) / 4.7));
+            flex:1;align-self:stretch;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--H) * .14)}
+        .s-wrap.two{--vd:5.5;--wd:3.9}
+        @supports (height:100dvh){.s-wrap{--H:clamp(48px,min(calc((100dvh - 100px) / var(--vd)),calc((100vw - 32px) / var(--wd))),230px)}}
+        .s-sum{position:relative;display:flex;flex-direction:column;align-items:flex-end}
+        .s-row{display:flex;align-items:center;justify-content:flex-end}
+        .s-cell{flex:none;width:calc(var(--H) * 1.2);display:flex;align-items:center;justify-content:center}
+        .s-plus{flex:none;width:calc(var(--H) * .5);text-align:center;font-weight:700;font-size:calc(var(--H) * .62);line-height:1;color:#8f98c8}
+        .s-plus.ghost{visibility:hidden}
+        .s-line{align-self:stretch;height:max(4px,calc(var(--H) * .05));background:#b9c1e6;border-radius:99px;margin:calc(var(--H) * .02) calc(var(--H) * .1) calc(var(--H) * .1)}
+        .s-res{display:flex}
+        .s-num{transition:opacity .25s}
+        .s-num.off{opacity:.28}
+        .s-num.hid{visibility:hidden}
+        .s-num.base.pend{animation:gpulse 1.4s ease-in-out infinite;cursor:pointer}
+        .s-slot{box-sizing:border-box;width:calc(var(--H) * .72);height:calc(var(--H) * .95);border:max(3px,calc(var(--H) * .03)) dashed #b9c1e6;border-radius:calc(var(--H) * .16);
+            background:#ffffffb0;display:flex;align-items:center;justify-content:center;transition:transform .15s,background .15s,border-color .15s}
+        .s-slot.target{border-color:#f2a65a;background:#fff8ea;animation:gpulse 1.4s ease-in-out infinite}
+        .s-slot.over{border-color:#f2a65a;background:#ffeec2;transform:scale(1.1);animation:none}
+        .s-slot.ok{border-style:solid;background:#fff;animation:none}
+        .s-slot.bad{animation:sshake .4s}
+        .s-slot svg{animation:gpop .35s ease-out}
+        @keyframes sshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+        .s-balloon{position:absolute;z-index:6;pointer-events:none;width:calc(var(--H) * .5);height:calc(var(--H) * .6);border-radius:50% 50% 48% 48%;background:#f9b8c8;
+            display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:calc(var(--H) * .34);box-shadow:inset -6px -8px 0 #0000001a}
+        .s-balloon::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:calc(var(--H) * .3);background:#b9c1e6}
+        .s-tray{min-height:calc(var(--T) * 1.1);display:flex;align-items:center;justify-content:center;gap:calc(var(--T) * .14);padding:0 12px}
+        .s-hint{display:flex;align-items:center;gap:10px;color:#a6aed6;font-weight:600;font-size:clamp(14px,2.8vmin,24px)}
+        .s-tile{box-sizing:border-box;width:calc(var(--T) * .82);height:var(--T);border-radius:calc(var(--T) * .22);background:#fff;border:3px solid #d8def5;
+            box-shadow:0 4px 12px #0000001f;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;animation:gpop .4s ease-out backwards}
+        .s-tile.lift{opacity:.3}
+        .s-tile.s-ghost{position:fixed;z-index:80;pointer-events:none;animation:none;opacity:1;cursor:grabbing;transform:scale(1.12) rotate(-4deg);box-shadow:0 12px 28px #0003}
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div class="min-h-screen flex flex-col md:flex-row">
+
+        <!-- PANEL DE CONFIGURACIÓN (IZQUIERDA) -->
+        <aside class="w-full md:w-96 bg-white border-r border-slate-200 p-5 no-print flex-shrink-0 flex flex-col justify-between overflow-y-auto max-h-screen sticky top-0 shadow-sm">
+            <div class="space-y-5">
+                <!-- Header Panel -->
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-md">
+                        <i class="fa-solid fa-shapes"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg text-slate-800 font-math leading-tight">Sumas con Puntos</h1>
+                        <p class="text-xs text-slate-500">Puntos TouchMath configurables</p>
+                    </div>
+                </div>
+
+                <!-- Opciones de Configuración -->
+                <div class="space-y-4">
+                    
+                    <!-- Encabezado de la Ficha -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Encabezado de la Ficha</label>
+                        <input type="text" id="sheetTitle" value="Ficha de Sumas con Puntos" placeholder="Título de la hoja" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <div class="flex gap-4">
+                            <label class="flex items-center text-xs text-slate-600 gap-1.5 cursor-pointer">
+                                <input type="checkbox" id="showName" checked class="rounded text-indigo-600 focus:ring-indigo-500"> Nombre Alumno
+                            </label>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-100">
+
+                    <!-- Páginas A4 y Cantidad de sumas -->
+                    <div class="grid grid-cols-2 gap-3 bg-indigo-50/50 p-3 rounded-xl border border-indigo-100">
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-[11px] font-bold uppercase tracking-wider text-indigo-900">Páginas A4</label>
+                                <span id="pagesDisplay" class="text-xs font-bold text-indigo-600 font-mono">1</span>
+                            </div>
+                            <input type="range" id="pageCount" min="1" max="10" step="1" value="1" class="w-full accent-indigo-600 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-[11px] font-bold uppercase tracking-wider text-indigo-900">Sumas / Hoja</label>
+                                <span id="countDisplay" class="text-xs font-bold text-indigo-600 font-mono">6</span>
+                            </div>
+                            <input type="range" id="problemCount" min="2" max="20" step="2" value="6" class="w-full accent-indigo-600 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Rango máximo -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Rango Máximo</label>
+                        <div class="grid grid-cols-5 gap-1.5">
+                            <button text="10" onclick="setLimit(10)" class="limit-btn bg-indigo-600 text-white font-bold py-1.5 rounded-lg text-xs shadow-xs">10</button>
+                            <button text="20" onclick="setLimit(20)" class="limit-btn bg-slate-100 text-slate-600 py-1.5 rounded-lg text-xs border border-slate-200 hover:bg-slate-200">20</button>
+                            <button text="30" onclick="setLimit(30)" class="limit-btn bg-slate-100 text-slate-600 py-1.5 rounded-lg text-xs border border-slate-200 hover:bg-slate-200">30</button>
+                            <button text="50" onclick="setLimit(50)" class="limit-btn bg-slate-100 text-slate-600 py-1.5 rounded-lg text-xs border border-slate-200 hover:bg-slate-200">50</button>
+                            <button text="100" onclick="setLimit(100)" class="limit-btn bg-slate-100 text-slate-600 py-1.5 rounded-lg text-xs border border-slate-200 hover:bg-slate-200">100</button>
+                        </div>
+                    </div>
+
+                    <!-- Orientación -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Orientación de Sumas</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btnVertical" onclick="setOrientation('vertical')" class="orient-btn border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold py-1.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-arrows-up-down"></i> Vertical
+                            </button>
+                            <button id="btnHorizontal" onclick="setOrientation('horizontal')" class="orient-btn border-2 border-slate-200 bg-white text-slate-600 font-medium py-1.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 hover:bg-slate-50">
+                                <i class="fa-solid fa-arrows-left-right"></i> Horizontal
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAMAÑO DE TIPOGRAFÍA -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                                <i class="fa-solid fa-text-height mr-1"></i> Tamaño en la celda
+                            </label>
+                            <span id="fillVal" class="text-xs font-bold text-indigo-600 font-mono">90 %</span>
+                        </div>
+                        <input type="range" id="fillSlider" min="50" max="100" step="5" value="90" class="w-full accent-indigo-600 cursor-pointer">
+                    </div>
+
+                    <!-- ESTILOS Y COLORES -->
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600"><i class="fa-solid fa-palette mr-1"></i> Personalización Visual</label>
+                        
+                        <!-- Números -->
+                        <div class="grid grid-cols-2 gap-3 items-end">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Color Números</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="color" id="numColor" value="#000000" class="w-8 h-8 rounded border cursor-pointer">
+                                    <span class="text-xs text-slate-500 font-mono" id="numColorVal">#000000</span>
+                                </div>
+                            </div>
+                            <label class="flex items-center text-xs text-slate-700 gap-1.5 cursor-pointer bg-white p-2 rounded-lg border border-slate-200">
+                                <input type="checkbox" id="hollowNumbers" class="rounded text-indigo-600 focus:ring-indigo-500"> Números Huecos
+                            </label>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-0.5">
+                                <span>Grosor Trazo Números</span>
+                                <span id="numThicknessVal" class="font-mono">Normal</span>
+                            </div>
+                            <input type="range" id="numThickness" min="1" max="5" value="3" class="w-full accent-indigo-600 cursor-pointer">
+                        </div>
+
+                        <!-- Diseño de los puntos -->
+                        <div class="rounded-lg border border-indigo-200 bg-white p-3 space-y-2.5">
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-900"><i class="fa-solid fa-circle-dot mr-1"></i> Diseño de los puntos</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Color del borde</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="color" id="dotBorder" value="#e11d48" class="w-8 h-8 rounded border cursor-pointer">
+                                        <span class="text-xs text-slate-500 font-mono" id="dotBorderVal">#e11d48</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Color del interior</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="color" id="dotFill" value="#ffffff" class="w-8 h-8 rounded border cursor-pointer">
+                                        <span class="text-xs text-slate-500 font-mono" id="dotFillVal">#ffffff</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-0.5">
+                                    <span>Grosor del borde</span><span id="dotBorderWVal" class="font-mono">2.5</span>
+                                </div>
+                                <input type="range" id="dotBorderW" min="0.5" max="6" step="0.5" value="2.5" class="w-full accent-indigo-600 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-0.5">
+                                    <span>Tamaño del punto</span><span id="dotSizeVal" class="font-mono">18</span>
+                                </div>
+                                <input type="range" id="dotSize" min="10" max="28" step="1" value="18" class="w-full accent-indigo-600 cursor-pointer">
+                            </div>
+                            <div class="border-t border-slate-100 pt-2.5 space-y-2.5">
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-900">Números junto a los puntos <span class="normal-case font-medium text-slate-500">(fichas 0-9)</span></label>
+                                <div class="flex items-center gap-2">
+                                    <input type="color" id="labelColor" value="#6b7280" class="w-8 h-8 rounded border cursor-pointer">
+                                    <span class="text-xs text-slate-500 font-mono" id="labelColorVal">#6b7280</span>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-0.5">
+                                        <span>Tamaño de los números</span><span id="labelSizeVal" class="font-mono">19</span>
+                                    </div>
+                                    <input type="range" id="labelSize" min="12" max="32" step="1" value="19" class="w-full accent-indigo-600 cursor-pointer">
+                                </div>
+                            </div>
+                        </div>
+
+                        <label class="flex items-center text-xs text-slate-700 gap-2 cursor-pointer">
+                            <input type="checkbox" id="cardBorders" checked class="rounded text-indigo-600 focus:ring-indigo-500"> Marcas/Bordes de tarjetas coloridas
+                        </label>
+                    </div>
+
+                    <!-- Columnas -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Columnas Tarjetas</label>
+                            <span id="colsDisplay" class="text-xs font-bold text-indigo-600">2</span>
+                        </div>
+                        <input type="range" id="colsRange" min="1" max="4" step="1" value="2" class="w-full accent-indigo-600 cursor-pointer">
+                    </div>
+
+                    <!-- Opciones Adicionales -->
+                    <div class="space-y-1.5">
+                        <label class="flex items-center text-xs text-slate-700 gap-2 cursor-pointer">
+                            <input type="checkbox" id="dotsOnFirstOnly" class="rounded text-indigo-600 focus:ring-indigo-500"> Puntos solo en el primer sumando
+                        </label>
+                        <label class="flex items-center text-xs text-slate-700 gap-2 cursor-pointer">
+                            <input type="checkbox" id="dotsOnSmallerOnly" class="rounded text-indigo-600 focus:ring-indigo-500"> Puntos solo en el sumando menor
+                        </label>
+                        <label class="flex items-center text-xs text-slate-700 gap-2 cursor-pointer">
+                            <input type="checkbox" id="showBoxResult" checked class="rounded text-indigo-600 focus:ring-indigo-500"> Cuadro/Línea para escribir respuesta
+                        </label>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="mt-4 space-y-2">
+                <button onclick="openGame('dots')" class="w-full bg-pink-400 hover:bg-pink-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-xs flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> Juego de puntos
+                </button>
+                <button onclick="openGame('sums')" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-xs flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Juego de sumas
+                </button>
+                <button onclick="generateProblems()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-xs flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate"></i> Generar Nuevas Sumas
+                </button>
+                <button onclick="showDigitCards()" class="w-full bg-white hover:bg-indigo-50 text-indigo-700 border-2 border-indigo-600 font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-clone"></i> Fichas números 0-9 (5 A4)
+                </button>
+                <button onclick="window.print()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl text-xs transition shadow-md flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-print"></i> Exportar / Imprimir PDF (A4)
+                </button>
+            </div>
+        </aside>
+
+        <!-- PREVISUALIZACIÓN DE HOJAS A4 (DERECHA) -->
+        <main class="flex-1 p-4 md:p-8 flex flex-col items-center overflow-y-auto bg-slate-200">
+            <div id="sheetsContainer" class="w-full flex flex-col items-center">
+                <!-- Las páginas A4 se generarán dinámicamente aquí -->
+            </div>
+        </main>
+    </div>
+
+    <!-- JUEGO DE PUNTOS: pantalla inicial -->
+    <div id="gameScreen" class="no-print">
+        <div class="g-top">
+            <button class="g-btn" id="gExit" title="Volver a las fichas (PDF)" aria-label="Volver a las fichas (PDF)"><i class="fa-solid fa-arrow-left"></i></button>
+            <button class="g-btn" id="gMode" title="Juego de sumas" aria-label="Cambiar de juego"><i class="fa-solid fa-plus"></i></button>
+            <div class="g-chips" id="gChips"></div>
+            <button class="g-btn txt hide" id="gLvl" title="Nivel (pulsa para cambiar)">N1</button>
+            <button class="g-btn" id="gSnd" title="Sonido"><i class="fa-solid fa-volume-high"></i></button>
+        </div>
+        <div id="gStage"></div>
+        <div id="gCheer" class="g-cheer hide">¡MUY BIEN!</div>
+        <div id="gConf"></div>
+    </div>
+
+    <script>
+        // --- NÚMEROS EN SVG (alto 150). d = trazos centrales; dots = posición de cada punto sobre el trazo; ring = punto doble (6-9) ---
+        // Posiciones calculadas sobre el modelo de la imagen (cada punto en el extremo / cruce del trazo, dentro del número).
+        const GLYPHS = {
+            '0': { w: 90, d: ['M11.5 77 A33.5 71 0 1 0 78.5 77 A33.5 71 0 1 0 11.5 77'], dots: [] },
+            '1': { w: 50, d: ['M25 17 L25 150'], dots: [{x:25,y:17}] },
+            '2': { w: 100, d: ['M15 37 C15 22 30 12 50 12 C70 12 85 24 85 42 C85 60 62 85 15 133 L85 133'],
+                   dots: [{x:15,y:37},{x:85,y:133}] },
+            '3': { w: 100, d: ['M19 37 C19 22 32 12 50 12 C70 12 80 24 80 38 C80 55 62 68 45 71',
+                               'M45 71 C68 74 85 90 85 105 C85 125 68 136 48 136 C28 136 14 126 15 112'],
+                   dots: [{x:19,y:37},{x:45,y:71},{x:15,y:112}] },
+            '4': { w: 100, d: ['M17 16 L17 90 L94 90', 'M69 16 L69 150'],
+                   dots: [{x:17,y:16},{x:69,y:16},{x:17,y:90},{x:69,y:90}] },
+            '5': { w: 104, d: ['M76 18 L18.5 18 L18.5 76',
+                               'M18.5 76 C32 66 50 62 66 68 C82 74 88 90 86 104 C84 124 68 138 48 138 C30 138 17 128 15 114'],
+                   dots: [{x:76,y:18},{x:18.5,y:18},{x:18.5,y:76},{x:86,y:104},{x:15,y:114}] },
+            '6': { w: 100, d: ['M53 19 C39 42 25 76 17.5 106 A32.7 32.7 0 1 0 82.9 106 A32.7 32.7 0 1 0 17.5 106'],
+                   dots: [{x:53,y:19,ring:true},{x:27.5,y:72.7,ring:true},{x:20,y:119,ring:true}] },
+            '7': { w: 112, d: ['M24 19 L92 19 L42 131'],
+                   dots: [{x:24,y:19},{x:92,y:19,ring:true},{x:67,y:75,ring:true},{x:42,y:131,ring:true}] },
+            '8': { w: 104, d: ['M22.5 43 A29.5 29 0 1 0 81.5 43 A29.5 29 0 1 0 22.5 43',
+                               'M18.6 104.5 A33.2 33.5 0 1 0 85 104.5 A33.2 33.5 0 1 0 18.6 104.5'],
+                   dots: [{x:22.5,y:43,ring:true},{x:81.5,y:43,ring:true},{x:18.6,y:104.5,ring:true},{x:85,y:104.5,ring:true}] },
+            '9': { w: 104, d: ['M19 51.5 A32.5 32.5 0 1 0 84 51.5 A32.5 32.5 0 1 0 19 51.5',
+                               'M84 51.5 C84 68 66 100 47 131'],
+                   dots: [{x:51.5,y:19,ring:true},{x:84,y:51.5,ring:true},{x:70.5,y:90,ring:true},{x:19,y:51.5},{x:47,y:131,ring:true}] }
+        };
+        // Números de toque junto a cada punto (mismo orden que dots): [texto, lado]. Solo se muestran en las fichas 0-9
+        const LABELS = {
+            '1': [['1','r']],
+            '2': [['1','l'],['2','r']],
+            '3': [['1','l'],['2','l'],['3','l']],
+            '4': [['1','l'],['3','r'],['2','l'],['4','r',102]],
+            '5': [['1','r'],['2','l'],['3','l'],['4','r'],['5','l']],
+            '6': [['1, 2','l'],['3, 4','l'],['5, 6','l']],
+            '7': [['7','l'],['1, 2','r'],['3, 4','r'],['5, 6','r']],
+            '8': [['1, 2','l'],['3, 4','r'],['5, 6','l'],['7, 8','r']],
+            '9': [['1, 2','r'],['3, 4','r'],['5, 6','r'],['9','l'],['7, 8','r']]
+        };
+        const LBL_PAD = 46;
+        const THICK = [13, 17, 21, 25, 29];
+        const THICK_LABELS = ['Muy fino', 'Fino', 'Normal', 'Grueso', 'Muy grueso'];
+
+        const CARD_BORDER_COLORS = [
+            '#ef4444', '#ec4899', '#8b5cf6', '#06b6d4', 
+            '#84cc16', '#f97316', '#eab308', '#3b82f6', '#10b981'
+        ];
+
+        // Estado Global
+        let state = {
+            maxLimit: 10,
+            orientation: 'vertical',
+            pageCount: 1,
+            countPerPage: 6,
+            gridCols: 2,
+            fillPct: 90,
+            mode: 'sums',
+            dotsOnFirstOnly: false,
+            dotsOnSmallerOnly: false,
+            showBoxResult: true,
+            numColor: '#000000',
+            hollowNumbers: false,
+            cardBorders: true,
+            numThickness: 3,
+            dotBorder: '#e11d48',
+            dotFill: '#ffffff',
+            dotBorderW: 2.5,
+            dotSize: 18,
+            labelColor: '#6b7280',
+            labelSize: 19,
+            pagesData: []
+        };
+
+        window.onload = () => {
+            setupEventListeners();
+            generateProblems();
+            if (document.fonts) {
+                document.fonts.ready.then(fitSums);
+                document.fonts.addEventListener('loadingdone', fitSums);
+            }
+        };
+
+        function setupEventListeners() {
+            document.getElementById('sheetTitle').addEventListener('input', () => renderProblems());
+            document.getElementById('showName').addEventListener('change', () => renderProblems());
+
+            document.getElementById('pageCount').addEventListener('input', (e) => {
+                state.pageCount = parseInt(e.target.value);
+                document.getElementById('pagesDisplay').innerText = state.pageCount;
+                generateProblems();
+            });
+
+            document.getElementById('fillSlider').addEventListener('input', (e) => {
+                state.fillPct = parseInt(e.target.value);
+                document.getElementById('fillVal').innerText = `${state.fillPct} %`;
+                renderProblems();
+            });
+
+            document.getElementById('problemCount').addEventListener('input', (e) => {
+                state.countPerPage = parseInt(e.target.value);
+                document.getElementById('countDisplay').innerText = state.countPerPage;
+                generateProblems();
+            });
+
+            document.getElementById('colsRange').addEventListener('input', (e) => {
+                state.gridCols = parseInt(e.target.value);
+                document.getElementById('colsDisplay').innerText = state.gridCols;
+                renderProblems();
+            });
+
+            document.getElementById('numColor').addEventListener('input', (e) => {
+                state.numColor = e.target.value;
+                document.getElementById('numColorVal').innerText = state.numColor;
+                renderProblems();
+            });
+
+            document.getElementById('hollowNumbers').addEventListener('change', (e) => {
+                state.hollowNumbers = e.target.checked;
+                renderProblems();
+            });
+
+            document.getElementById('cardBorders').addEventListener('change', (e) => {
+                state.cardBorders = e.target.checked;
+                renderProblems();
+            });
+
+            document.getElementById('numThickness').addEventListener('input', (e) => {
+                state.numThickness = parseInt(e.target.value);
+                document.getElementById('numThicknessVal').innerText = THICK_LABELS[state.numThickness - 1];
+                renderProblems();
+            });
+            [['dotBorder', 'dotBorder', 'dotBorderVal'], ['dotFill', 'dotFill', 'dotFillVal'], ['labelColor', 'labelColor', 'labelColorVal']].forEach(([id, key, lbl]) => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    state[key] = e.target.value;
+                    document.getElementById(lbl).innerText = e.target.value;
+                    renderProblems();
+                });
+            });
+            [['dotBorderW', 'dotBorderW', 'dotBorderWVal'], ['dotSize', 'dotSize', 'dotSizeVal'], ['labelSize', 'labelSize', 'labelSizeVal']].forEach(([id, key, lbl]) => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    state[key] = parseFloat(e.target.value);
+                    document.getElementById(lbl).innerText = state[key];
+                    renderProblems();
+                });
+            });
+
+            // Las dos opciones son excluyentes entre sí
+            const cbFirst = document.getElementById('dotsOnFirstOnly');
+            const cbSmall = document.getElementById('dotsOnSmallerOnly');
+            cbFirst.addEventListener('change', (e) => {
+                state.dotsOnFirstOnly = e.target.checked;
+                if (state.dotsOnFirstOnly) { state.dotsOnSmallerOnly = false; cbSmall.checked = false; }
+                renderProblems();
+            });
+            cbSmall.addEventListener('change', (e) => {
+                state.dotsOnSmallerOnly = e.target.checked;
+                if (state.dotsOnSmallerOnly) { state.dotsOnFirstOnly = false; cbFirst.checked = false; }
+                renderProblems();
+            });
+
+            document.getElementById('showBoxResult').addEventListener('change', (e) => {
+                state.showBoxResult = e.target.checked;
+                renderProblems();
+            });
+        }
+
+        function setLimit(limit) {
+            state.maxLimit = limit;
+            document.querySelectorAll('.limit-btn').forEach(btn => {
+                if (parseInt(btn.getAttribute('text')) === limit) {
+                    btn.className = "limit-btn bg-indigo-600 text-white font-bold py-1.5 rounded-lg text-xs shadow-xs";
+                } else {
+                    btn.className = "limit-btn bg-slate-100 text-slate-600 py-1.5 rounded-lg text-xs border border-slate-200 hover:bg-slate-200";
+                }
+            });
+            generateProblems();
+        }
+
+        function setOrientation(orient) {
+            state.orientation = orient;
+            const btnV = document.getElementById('btnVertical');
+            const btnH = document.getElementById('btnHorizontal');
+
+            if (orient === 'vertical') {
+                btnV.className = "orient-btn border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold py-1.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2";
+                btnH.className = "orient-btn border-2 border-slate-200 bg-white text-slate-600 font-medium py-1.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 hover:bg-slate-50";
+            } else {
+                btnH.className = "orient-btn border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold py-1.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2";
+                btnV.className = "orient-btn border-2 border-slate-200 bg-white text-slate-600 font-medium py-1.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 hover:bg-slate-50";
+            }
+            renderProblems();
+        }
+
+        function generateProblems() {
+            state.mode = 'sums';
+            state.pagesData = [];
+            for (let page = 0; page < state.pageCount; page++) {
+                const problems = [];
+                for (let i = 0; i < state.countPerPage; i++) {
+                    let num1, num2;
+                    if (state.maxLimit <= 10) {
+                        num1 = Math.floor(Math.random() * 9) + 1;
+                        num2 = Math.floor(Math.random() * (10 - num1)) + 1;
+                    } else if (state.maxLimit <= 20) {
+                        num1 = Math.floor(Math.random() * 15) + 1;
+                        num2 = Math.floor(Math.random() * (state.maxLimit - num1)) + 1;
+                    } else {
+                        num1 = Math.floor(Math.random() * (state.maxLimit - 5)) + 1;
+                        num2 = Math.floor(Math.random() * (state.maxLimit - num1)) + 1;
+                    }
+                    problems.push({ a: num1, b: num2 });
+                }
+                state.pagesData.push(problems);
+            }
+            renderProblems();
+        }
+
+        const K = (k) => `calc(var(--fs) * ${k})`;
+        // Aire vacío (fracción del cuadro) sobre y bajo el dibujo de un dígito con line-height 1: se mide solo lo visible
+        const INK_TOP = 0.01, INK_BOTTOM = 0.0;
+        let fitTimer;
+
+        function showDigitCards() {
+            state.mode = 'digits';
+            renderProblems();
+        }
+
+        function glyphSVG(ch, showDots, labels = false) {
+            const g = GLYPHS[ch];
+            if (!g) return '';
+            const w = THICK[state.numThickness - 1];
+            const bw = state.dotBorderW, r = state.dotSize / 2, R = r * 1.75;
+            const o = state.hollowNumbers ? Math.max(1.6, w * 0.13) : 0;   // grosor del contorno si el número es hueco
+            const dots = showDots ? g.dots : [];
+            // "Nodo": el cuerpo del número se ensancha justo detrás del punto, así el punto queda dentro del trazo
+            const halo = (d) => d.ring ? R + bw / 2 + 1 : Math.max(w / 2, r + bw / 2 + 1.2);
+            const layer = (sw, grow, color) =>
+                g.d.map(p => `<path d="${p}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-miterlimit="6"/>`).join('') +
+                dots.map(d => `<circle cx="${d.x}" cy="${d.y}" r="${halo(d) + grow}" fill="${color}"/>`).join('');
+            const body = state.hollowNumbers
+                ? layer(w + 2 * o, o, state.numColor) + layer(w, 0, '#ffffff')
+                : layer(w, 0, state.numColor);
+            const st = `stroke="${state.dotBorder}" stroke-width="${bw}" fill="${state.dotFill}"`;
+            const dotSvg = dots.map(d =>
+                (d.ring ? `<circle cx="${d.x}" cy="${d.y}" r="${R}" ${st}/>` : '') +
+                `<circle cx="${d.x}" cy="${d.y}" r="${r}" ${st}/>`).join('');
+            let lblSvg = '';
+            if (labels && showDots && LABELS[ch]) {
+                lblSvg = dots.map((d, i) => {
+                    const [t, side, ax] = LABELS[ch][i];
+                    const off = halo(d) + 4;
+                    const x = ax !== undefined ? ax : (side === 'l' ? d.x - off : d.x + off);
+                    return `<text x="${x}" y="${d.y + state.labelSize * 0.34}" text-anchor="${side === 'l' ? 'end' : 'start'}" font-family="Fredoka, sans-serif" font-weight="500" font-size="${state.labelSize}" fill="${state.labelColor}">${t}</text>`;
+                }).join('');
+            }
+            const pad = labels ? Math.round(state.labelSize * 2.4) : 0;
+            return `<svg class="touch-glyph" viewBox="${-pad} 0 ${g.w + 2 * pad} 150" style="display:block;overflow:visible;height:${K(1)};width:calc(var(--fs) * ${((g.w + 2 * pad) / 150).toFixed(4)})">${body}${dotSvg}${lblSvg}</svg>`;
+        }
+
+        function renderTouchNumber(number, showDots = true, labels = false) {
+            const svgs = [...number.toString()].map(ch => glyphSVG(ch, showDots, labels)).join('');
+            return `<div class="inline-flex items-center" style="gap: ${K(0.03)}">${svgs}</div>`;
+        }
+
+        function renderProblems() {
+            const container = document.getElementById('sheetsContainer');
+            container.innerHTML = '';
+
+            const digits = state.mode === 'digits';
+            const pages = digits ? [0, 1, 2, 3, 4].map(p => [p * 2, p * 2 + 1]) : state.pagesData;
+            const cols = digits ? 1 : state.gridCols;
+            const sheetTitle = document.getElementById('sheetTitle').value || 'Ficha de Sumas';
+            const showName = document.getElementById('showName').checked;
+            // Puntos solo en el sumando menor (si son iguales, en el primero)
+            const dotsA = (p) => !state.dotsOnSmallerOnly || p.a <= p.b;
+            const dotsB = (p) => !state.dotsOnFirstOnly && (!state.dotsOnSmallerOnly || p.b < p.a);
+            const sign = (t) => `<span class="sum-sign font-bold font-sans" style="font-size: ${K(0.7)}; color: ${state.numColor}">${t}</span>`;
+
+            pages.forEach((items, pageIdx) => {
+                const sheet = document.createElement('div');
+                sheet.className = "a4-sheet font-math flex flex-col justify-between";
+
+                const topContent = document.createElement('div');
+                topContent.className = "flex-1 flex flex-col";
+
+                // Encabezado (las fichas de dígitos no lo llevan, para aprovechar toda la hoja)
+                if (!digits) {
+                    topContent.innerHTML = `
+                        <div class="flex justify-between items-end border-b-2 border-slate-800 pb-2 mb-3">
+                            <div>
+                                <h2 class="text-xl font-bold text-slate-900 tracking-wide">${sheetTitle}</h2>
+                            </div>
+                            <div class="text-right text-xs text-slate-700 font-sans">
+                                ${showName ? `<div><strong>Alumno:</strong> ___________________________</div>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const grid = document.createElement('div');
+                grid.className = "grid w-full flex-1 items-stretch";
+                grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+                grid.style.gridTemplateRows = `repeat(${Math.ceil(items.length / cols)}, minmax(0, 1fr))`;
+
+                items.forEach((p, idx) => {
+                    const cardColor = CARD_BORDER_COLORS[(digits ? p : pageIdx * state.countPerPage + idx) % CARD_BORDER_COLORS.length];
+                    const item = document.createElement('div');
+                    item.className = "math-card flex flex-col items-center justify-center w-full h-full";
+                    item.style.cssText = state.cardBorders ? `border: 3px solid ${cardColor};` : `border: 1px solid #e2e8f0;`;
+
+                    if (digits) {
+                        item.innerHTML = renderTouchNumber(p, true, true);
+                    } else if (state.orientation === 'vertical') {
+                        item.innerHTML = `
+                            <div class="flex flex-col items-end font-math">
+                                <div>${renderTouchNumber(p.a, dotsA(p))}</div>
+                                <div class="flex items-center gap-2">${sign('+')}${renderTouchNumber(p.b, dotsB(p))}</div>
+                                <div class="sum-line w-full border-b-4 my-1" style="border-color: ${state.numColor}"></div>
+                                ${state.showBoxResult ? `<div class="sum-box w-full border-2 border-dashed border-slate-300 rounded-lg mt-1" style="height: ${K(0.85)};"></div>` : ``}
+                            </div>
+                        `;
+                    } else {
+                        item.innerHTML = `
+                            <div class="flex items-center gap-2 font-math justify-center">
+                                ${renderTouchNumber(p.a, dotsA(p))}${sign('+')}${renderTouchNumber(p.b, dotsB(p))}${sign('=')}
+                                ${state.showBoxResult ? `<div class="sum-box border-2 border-dashed border-slate-300 rounded-lg" style="width: ${K(1.1)}; height: ${K(0.85)};"></div>` : ``}
+                            </div>
+                        `;
+                    }
+                    grid.appendChild(item);
+                });
+
+                topContent.appendChild(grid);
+                sheet.appendChild(topContent);
+                container.appendChild(sheet);
+            });
+
+            fitSums();
+            clearTimeout(fitTimer);
+            fitTimer = setTimeout(fitSums, 150); // repaso por si Tailwind o las fuentes llegan tarde
+        }
+
+        // Extensión visible de lo que hay dentro de una celda (dígitos, puntos, anillos, signos, línea y cuadro)
+        function visibleBounds(card) {
+            let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+            card.querySelectorAll('.touch-glyph, .sum-sign, .sum-line, .sum-box').forEach(el => {
+                const q = el.getBoundingClientRect();
+                const isDigit = el.classList.contains('touch-glyph');
+                l = Math.min(l, q.left);
+                r = Math.max(r, q.right);
+                t = Math.min(t, q.top + (isDigit ? q.height * INK_TOP : 0));
+                b = Math.max(b, q.bottom - (isDigit ? q.height * INK_BOTTOM : 0));
+            });
+            return { w: r - l, h: b - t };
+        }
+
+        // Busca el mayor tamaño con el que todo cabe en el porcentaje elegido de cada celda (90 % por defecto)
+        function fitSums() {
+            const container = document.getElementById('sheetsContainer');
+            const cards = [...container.querySelectorAll('.math-card')];
+            if (!cards.length) return;
+            const pct = state.fillPct / 100;
+            const fits = (fs) => {
+                container.style.setProperty('--fs', `${fs}px`);
+                return cards.every(card => {
+                    const c = card.getBoundingClientRect();
+                    const v = visibleBounds(card);
+                    return v.w <= c.width * pct && v.h <= c.height * pct;
+                });
+            };
+            let lo = 8, hi = 1000;
+            for (let i = 0; i < 14; i++) {
+                const mid = (lo + hi) / 2;
+                if (fits(mid)) lo = mid; else hi = mid;
+            }
+            container.style.setProperty('--fs', `${lo}px`);
+        }
+
+        // ===================== JUEGO DE PUNTOS =====================
+        const G_COLORS = ['#a8d8f0','#f9b8c8','#b6e3c0','#fde39b','#d3c2ee','#fbc8a4','#a6e0db','#f6b7d8','#cbe6a2','#b4c6f3'];
+        const G_NAMES = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve'];
+        const G = { mode: 'dots', idx: 0, count: 0, need: 0, dots: [], locked: false, sound: true, done: new Set(), timer: null, openRing: null, run: 0 };
+        const $g = (id) => document.getElementById(id);
+
+        function gSpeak(t) {
+            if (!G.sound || !window.speechSynthesis) return;
+            try {
+                speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(t);
+                u.lang = 'es-ES'; u.rate = 0.9; u.pitch = 1.15;
+                speechSynthesis.speak(u);
+            } catch (e) {}
+        }
+
+        // Felicita solo cuando la voz del último número ha terminado, para no pisarla
+        function gSpeakWhenFree(t, run) {
+            if (!G.sound || !window.speechSynthesis) return;
+            const t0 = Date.now();
+            const tryNow = () => {
+                if (run !== G.run) return;
+                const busy = speechSynthesis.speaking || speechSynthesis.pending;
+                if (busy && Date.now() - t0 < 4000) { setTimeout(tryNow, 120); return; }
+                gSpeak(t);
+            };
+            setTimeout(tryNow, 250);
+        }
+
+        function gChips() {
+            if (G.mode === 'sums') {
+                $g('gChips').innerHTML = G_COLORS.map((c, i) =>
+                    `<button class="g-chip ${S.done.has(i) ? 'ok' : ''} ${i === S.round && S.need > 0 ? 'cur' : ''}" style="background:${c}" data-i="${i}">${i + 1}</button>`).join('');
+                return;
+            }
+            $g('gChips').innerHTML = G_COLORS.map((c, i) =>
+                `<button class="g-chip ${G.done.has(i) ? 'ok' : ''} ${i === G.idx && G.dots.length + G.need > 0 ? 'cur' : ''}" style="background:${c}" data-i="${i}">${i}</button>`).join('');
+        }
+
+        function gStartScreen() {
+            G.dots = []; G.need = 0; G.openRing = null; S.need = 0; gChips();
+            $g('gStage').innerHTML = `<div class="g-start"><button class="g-play" id="gPlay"><i class="fa-solid fa-play"></i>JUGAR<small>Puntos 0-9</small></button>` +
+                `<button class="g-play alt" id="gPlaySums"><i class="fa-solid fa-plus"></i>SUMAS<small>Cuenta y arrastra</small></button></div>`;
+            $g('gPlay').onclick = () => gSetMode('dots');
+            $g('gPlaySums').onclick = () => gSetMode('sums');
+        }
+
+        function gShow(i) {
+            clearTimeout(G.timer);
+            $g('gCheer').classList.add('hide');
+            G.idx = i; G.count = 0; G.locked = false; G.openRing = null; G.run++;
+            const ch = String(i), g = GLYPHS[ch];
+            G.dots = g.dots.map(d => ({ ...d, need: d.ring ? 2 : 1, taps: [] }));
+            G.need = G.dots.reduce((a, d) => a + d.need, 0);
+            gChips();
+            const W = i === 0 ? 30 : 26, r = 10, R = 17.5, bw = 2.5, col = G_COLORS[i], st = '#8f98c8';
+            const halo = (d) => d.ring ? R + bw / 2 + 1 : Math.max(W / 2, r + bw / 2 + 1.2);
+            let svg = g.d.map(p => `<path d="${p}" fill="none" stroke="${col}" stroke-width="${W}" stroke-miterlimit="6"/>`).join('') +
+                      G.dots.map(d => `<circle cx="${d.x}" cy="${d.y}" r="${halo(d)}" fill="${col}"/>`).join('');
+            if (i === 0) {
+                svg += `<path d="${g.d[0]}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round" opacity=".9"/>`;
+                svg += Array.from({ length: 30 }, (_, j) => { const a = zPt(j); return `<circle class="gspark" id="gs${j}" cx="${a.x}" cy="${a.y}" r="0" fill="#ffd966"/>`; }).join('');
+                svg += `<path id="gTrail" d="" fill="none" stroke="#f58fb0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`;
+                svg += `<polygon class="gstart" points="${starPts(45, 6, 13, 5.4)}" fill="#ffd21f" stroke="#e8a300" stroke-width="1.6" stroke-linejoin="round"/>`;
+            }
+            svg += G.dots.map((d, k) => {
+                const lab = LABELS[ch][k], off = halo(d) + 5;
+                const lx = lab[2] !== undefined ? lab[2] : (lab[1] === 'l' ? d.x - off : d.x + off);
+                return `<g class="gdot pend" data-k="${k}"><g class="gvis">` +
+                    (d.ring ? `<circle id="gr${k}" cx="${d.x}" cy="${d.y}" r="${R}" fill="#fff" stroke="${st}" stroke-width="${bw}"/>` : '') +
+                    `<circle id="gc${k}" cx="${d.x}" cy="${d.y}" r="${r}" fill="#fff" stroke="${st}" stroke-width="${bw}"/></g>` +
+                    `<circle cx="${d.x}" cy="${d.y}" r="${d.ring ? R + 3 : 19}" fill="transparent"/>` +
+                    `<text id="gl${k}" x="${lx}" y="${d.y + 7}" text-anchor="${lab[1] === 'l' ? 'end' : 'start'}" font-family="Fredoka,sans-serif" font-weight="600" font-size="21" fill="#7f89b5"></text></g>`;
+            }).join('');
+            $g('gStage').innerHTML = `<svg viewBox="-46 -14 ${g.w + 92} 178" class="${i === 0 ? 'zero' : ''}" id="gSvg">${svg}</svg>`;
+            const el = $g('gSvg');
+            if (i === 0) gZero(el);
+            else el.addEventListener('pointerdown', (e) => {
+                const d = e.target.closest('.gdot');
+                if (d) { e.preventDefault(); gTap(+d.dataset.k); }
+            });
+            gSpeak(G_NAMES[i]);
+        }
+
+        function gTap(k) {
+            const d = G.dots[k];
+            if (G.locked || d.taps.length >= d.need) return;
+            // Los dos toques de un punto doble son consecutivos: no se puede empezar otro punto entre medias
+            if (G.openRing !== null && G.openRing !== k) return;
+            G.count++; d.taps.push(G.count);
+            gSpeak(G_NAMES[G.count]);
+            const grp = document.querySelector(`.gdot[data-k="${k}"]`);
+            if (!d.ring || d.taps.length === 1) $g('gc' + k).setAttribute('fill', '#ffd966');
+            if (d.ring && d.taps.length === 2) $g('gr' + k).setAttribute('fill', '#fff0a8');
+            const lbl = $g('gl' + k);
+            lbl.textContent = d.taps.join(', ');
+            lbl.classList.remove('glbl'); void lbl.getBoundingClientRect(); lbl.classList.add('glbl');
+            const rp = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            rp.setAttribute('class', 'gripple'); rp.setAttribute('cx', d.x); rp.setAttribute('cy', d.y); rp.setAttribute('r', d.ring ? 17.5 : 10);
+            grp.appendChild(rp); setTimeout(() => rp.remove(), 600);
+            if (d.taps.length >= d.need) grp.classList.remove('pend');
+            G.openRing = (d.ring && d.taps.length < d.need) ? k : null;
+            if (G.count >= G.need) gDone();
+        }
+
+        // Trazo del 0: hay que recorrer el óvalo completo (en cualquier sentido) y volver al punto de partida.
+        // Se marcan los 30 puntos en orden: llegar abajo por un lado ya no remata el cero.
+        const starPts = (cx, cy, R, r) => Array.from({ length: 10 }, (_, j) => { const a = -Math.PI / 2 + j * Math.PI / 5, q = j % 2 ? r : R; return `${(cx + q * Math.cos(a)).toFixed(1)},${(cy + q * Math.sin(a)).toFixed(1)}`; }).join(' ');
+        const zPt = (j) => { const a = -Math.PI / 2 + j * 2 * Math.PI / 30; return { x: 45 + 33.5 * Math.cos(a), y: 77 + 71 * Math.sin(a) }; };
+        function gZero(svg) {
+            const TOL = 28, START_TOL = 40, LOOKAHEAD = 3;
+            let drawing = false, path = '', started = false, dir = 0, prog = 0;
+            const trail = $g('gTrail');
+            const pos = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+            const near = (p, j, tol = TOL) => { const s = zPt(j); return Math.hypot(s.x - p.x, s.y - p.y) < tol; };
+            const stepIndex = (step) => dir === 1 ? step % 30 : (30 - step) % 30;
+            const mark = (step) => $g('gs' + stepIndex(step)).setAttribute('r', 8);
+            const advanceTo = (step) => { for (let q = prog; q <= step; q++) mark(q); prog = step + 1; };
+            const start = (p) => {
+                if (!near(p, 0, START_TOL)) return;
+                started = true; prog = 1;
+                $g('gs0').setAttribute('r', 8);
+            };
+            const check = (p) => {
+                if (G.locked) return;
+                if (!started) { start(p); return; }
+                if (!dir) {
+                    // El primer tramo decide el sentido del recorrido: se elige el punto más cercano
+                    // (los puntos 1 y 29 quedan muy juntos en la parte superior y no basta con la tolerancia)
+                    if (near(p, 0, 18)) return;
+                    let bestF = Infinity, bestB = Infinity, sF = 1, sB = 1;
+                    const distTo = (j) => Math.hypot(zPt(j).x - p.x, zPt(j).y - p.y);
+                    for (let s = 1; s <= LOOKAHEAD + 1 && s < 30; s++) {
+                        const dF = near(p, s % 30) ? distTo(s % 30) : Infinity;
+                        const dB = near(p, (30 - s) % 30) ? distTo((30 - s) % 30) : Infinity;
+                        if (dF < bestF) { bestF = dF; sF = s; }
+                        if (dB < bestB) { bestB = dB; sB = s; }
+                    }
+                    if (Math.min(bestF, bestB) < TOL) {
+                        dir = bestF <= bestB ? 1 : -1;
+                        advanceTo(dir === 1 ? sF : sB);
+                    }
+                } else {
+                    for (let s = prog; s < Math.min(prog + LOOKAHEAD, 30); s++) {
+                        if (near(p, stepIndex(s))) { advanceTo(s); break; }
+                    }
+                }
+                // Solo se remata al completar la vuelta y regresar junto al punto de partida
+                if (prog >= 30 && near(p, 0, START_TOL)) gDone();
+            };
+            svg.addEventListener('pointerdown', (e) => { if (G.locked) return; e.preventDefault(); drawing = true; svg.setPointerCapture(e.pointerId); const p = pos(e); path += `M${p.x.toFixed(1)} ${p.y.toFixed(1)}`; trail.setAttribute('d', path); check(p); });
+            svg.addEventListener('pointermove', (e) => { if (!drawing || G.locked) return; const p = pos(e); path += ` L${p.x.toFixed(1)} ${p.y.toFixed(1)}`; trail.setAttribute('d', path); check(p); });
+            const up = () => { drawing = false; };
+            svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+        }
+
+        function gConfetti() {
+            const c = $g('gConf');
+            for (let n = 0; n < 40; n++) {
+                const e = document.createElement('i');
+                e.style.cssText = `left:${Math.random() * 100}%;background:${G_COLORS[n % 10]};animation-duration:${1.6 + Math.random() * 1.2}s;animation-delay:${Math.random() * 0.4}s`;
+                c.appendChild(e); setTimeout(() => e.remove(), 3400);
+            }
+        }
+
+        function gDone() {
+            G.locked = true; G.done.add(G.idx); G.openRing = null; gChips();
+            $g('gCheer').classList.remove('hide'); gConfetti();
+            gSpeakWhenFree('¡muy bien!', G.run);
+            clearTimeout(G.timer);
+            G.timer = setTimeout(() => { $g('gCheer').classList.add('hide'); G.idx < 9 ? gShow(G.idx + 1) : gFinale(); }, 2600);
+        }
+
+        function gFinale() {
+            G.dots = []; G.need = 0; S.need = 0; gChips(); gConfetti();
+            $g('gStage').innerHTML = `<div class="g-final"><div class="g-star">★</div>¡BIEN HECHO!<button class="g-btn" id="gAgain" style="width:72px;height:72px;font-size:30px"><i class="fa-solid fa-rotate-right"></i></button></div>`;
+            $g('gAgain').onclick = () => { if (G.mode === 'sums') { S.done.clear(); sShow(0); } else { G.done.clear(); gShow(0); } };
+            gSpeak('¡muy bien! ¡lo has conseguido!');
+        }
+
+        // ===================== JUEGO DE SUMAS =====================
+        // Niveles: 1 = resultado 0-20, puntos en los dos sumandos · 2 = 0-20, puntos solo en el menor y se cuenta desde el mayor
+        //          3 = 20-100 con llevada (globo), puntos en los dos · 4 = como el 3 pero solo el menor lleva puntos
+        const S = { level: 1, round: 0, a: 0, b: 0, sum: 0, carry: 0, count: 0, p: 0, ph: [], act: new Set(), past: new Set(), baseDone: true, dots: {}, open: null, slots: [], phase: 'count', done: new Set(), last: null, need: 0 };
+        const S_UN = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+        const S_TN = ['treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+        const sName = (n) => n < 30 ? S_UN[n] : n === 100 ? 'cien' : S_TN[Math.floor(n / 10) - 3] + (n % 10 ? ' y ' + S_UN[n % 10] : '');
+
+        function gTopUI() {
+            const s = G.mode === 'sums';
+            $g('gMode').innerHTML = `<i class="fa-solid ${s ? 'fa-circle-dot' : 'fa-plus'}"></i>`;
+            $g('gMode').title = s ? 'Juego de puntos' : 'Juego de sumas';
+            $g('gLvl').classList.toggle('hide', !s);
+            $g('gLvl').textContent = 'N' + S.level;
+            $g('gLvl').title = 'Nivel ' + S.level + ' (pulsa para cambiar)';
+        }
+
+        function gSetMode(m) {
+            clearTimeout(G.timer); G.run++; G.openRing = null; S.open = null; G.locked = false;
+            if (window.speechSynthesis) speechSynthesis.cancel();
+            $g('gCheer').classList.add('hide');
+            G.mode = m; gTopUI();
+            m === 'sums' ? sShow(0) : gShow(0);
+        }
+
+        function openGame(m) {
+            $g('gameScreen').classList.remove('hide');
+            if (m && m !== G.mode) { gSetMode(m); return; }
+            if (G.mode === 'sums' && S.phase === 'done') S.round < 9 ? sShow(S.round + 1) : gFinale();
+        }
+
+        // Dígito con puntos TouchMath (o dígito "base" sin puntos que se toca entero). key = 'au','at','bu','bt','c'
+        function sNum(key, ch, o = {}) {
+            const g = GLYPHS[ch], col = G_COLORS[+ch], W = ch === '0' ? 30 : 26, r = 10, R = 17.5, bw = 2.5, st = '#8f98c8', PAD = 56, sc = o.sc || 1;
+            const dots = o.dots ? g.dots.map(d => ({ ...d, need: d.ring ? 2 : 1, taps: [] })) : [];
+            if (o.dots) S.dots[key] = dots;
+            const halo = (d) => d.ring ? R + bw / 2 + 1 : Math.max(W / 2, r + bw / 2 + 1.2);
+            let svg = g.d.map(p => `<path d="${p}" fill="none" stroke="${col}" stroke-width="${W}" stroke-miterlimit="6"/>`).join('') +
+                      dots.map(d => `<circle cx="${d.x}" cy="${d.y}" r="${halo(d)}" fill="${col}"/>`).join('');
+            svg += dots.map((d, k) => {
+                const lab = LABELS[ch][k], off = halo(d) + 5;
+                const lx = lab[2] !== undefined ? lab[2] : (lab[1] === 'l' ? d.x - off : d.x + off);
+                return `<g class="gdot pend" data-k="${k}"><g class="gvis">` +
+                    (d.ring ? `<circle id="${key}r${k}" cx="${d.x}" cy="${d.y}" r="${R}" fill="#fff" stroke="${st}" stroke-width="${bw}"/>` : '') +
+                    `<circle id="${key}c${k}" cx="${d.x}" cy="${d.y}" r="${r}" fill="#fff" stroke="${st}" stroke-width="${bw}"/></g>` +
+                    `<circle cx="${d.x}" cy="${d.y}" r="${d.ring ? R + 3 : 19}" fill="transparent"/>` +
+                    `<text id="${key}l${k}" x="${lx}" y="${d.y + 7}" text-anchor="${lab[1] === 'l' ? 'end' : 'start'}" font-family="Fredoka,sans-serif" font-weight="600" font-size="21" fill="#7f89b5"></text></g>`;
+            }).join('');
+            if (o.base) svg += `<rect x="-14" y="-6" width="${g.w + 28}" height="162" fill="transparent"/>` +
+                `<text id="${key}L" x="-8" y="98" text-anchor="end" font-family="Fredoka,sans-serif" font-weight="700" font-size="34" fill="#7f89b5"></text>`;
+            const vw = g.w + 2 * PAD;
+            return `<svg class="s-num${o.base ? ' base' : ''}${o.hid ? ' hid' : ''}" data-n="${key}" viewBox="${-PAD} -14 ${vw} 178" style="display:block;flex:none;overflow:visible;touch-action:manipulation;height:calc(var(--H) * ${sc});width:calc(var(--H) * ${(sc * vw / 178).toFixed(4)})">${svg}</svg>`;
+        }
+
+        // Cifra sencilla (sin puntos) para fichas y casillas de resultado
+        function sPlain(ch, col, h) {
+            const g = GLYPHS[ch], vw = g.w + 40;
+            const paths = g.d.map(p => `<path d="${p}" fill="none" stroke="${col}" stroke-width="${ch === '0' ? 30 : 26}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+            return `<svg viewBox="-20 -16 ${vw} 182" style="display:block;height:${h};width:calc(${h} * ${(vw / 182).toFixed(4)})">${paths}</svg>`;
+        }
+
+        function sGen() {
+            const L = S.level, R = (n) => Math.floor(Math.random() * n);
+            let a = 27, b = 35, t = 0;
+            while (t++ < 300) {
+                if (L <= 2) { a = R(10); b = R(10); if (a + b === 0) continue; }
+                else {
+                    const carry = Math.random() < .6, ta = 1 + R(9), tb = Math.random() < .25 ? 0 : 1 + R(9);
+                    let ua = R(10), ub = R(10), k = 0;
+                    while (((ua + ub) >= 10) !== carry && k++ < 60) { ua = R(10); ub = R(10); }
+                    a = ta * 10 + ua; b = tb * 10 + ub;
+                    if (b === 0 || a + b < 20 || a + b > 100) continue;
+                }
+                if (!(S.last && S.last[0] === a && S.last[1] === b)) break;
+            }
+            S.last = [a, b];
+            return [a, b];
+        }
+
+        function sShow(i) {
+            clearTimeout(G.timer);
+            $g('gCheer').classList.add('hide');
+            G.locked = false; G.run++; G.openRing = null;
+            const L = S.level, two = L >= 3, useBase = L === 2 || L === 4;
+            S.round = i; S.open = null; S.phase = 'count'; S.dots = {}; S.past = new Set(); S.act = new Set(); S.baseDone = true; S.p = 0;
+            const [a, b] = sGen(); S.a = a; S.b = b; S.sum = a + b; S.need = S.sum;
+            S.carry = two && (a % 10 + b % 10) >= 10 ? 1 : 0;
+            S.slots = String(S.sum).split('').map(d => ({ exp: d, filled: false }));
+            const big = a >= b ? 'a' : 'b', nS = S.slots.length;
+            const dg = (n, c) => c === 't' ? Math.floor(S[n] / 10) : S[n] % 10;
+            const cols = two ? ['u', 't'] : ['u'];
+            // Fases de cuenta: una por columna (unidades, y después decenas en los niveles 3 y 4)
+            S.ph = cols.map(c => {
+                const base = useBase ? big + c : null;
+                const dotted = ['a', 'b'].map(n => n + c).filter(k => k !== base && dg(k[0], c) > 0);
+                if (c === 't' && S.carry) dotted.push('c');
+                const baseVal = base ? dg(big, c) : 0;
+                const total = baseVal + dotted.reduce((s, k) => s + (k === 'c' ? 1 : dg(k[0], c)), 0);
+                const idx = S.slots.map((_, k) => k);
+                return { col: c, base, baseVal, dotted, total, slots: !two ? idx : (c === 'u' ? [nS - 1] : idx.slice(0, nS - 1)) };
+            });
+            const cell = (n, c) => {
+                if (c === 't' && dg(n, 't') === 0) return '<div class="s-cell"></div>';
+                const isBase = useBase && n === big;
+                return `<div class="s-cell">${sNum(n + c, String(dg(n, c)), { dots: !isBase, base: isBase })}</div>`;
+            };
+            const row = (n) => cols.slice().reverse().map(c => cell(n, c)).join('');
+            gChips();
+            $g('gStage').innerHTML = `<div class="s-wrap${two ? ' two' : ''}"><div class="s-sum" id="sSum">` +
+                (two ? `<div class="s-row"><span class="s-plus ghost">+</span><div class="s-cell">${sNum('c', '1', { dots: true, sc: .6, hid: true })}</div><div class="s-cell"></div></div>` : '') +
+                `<div class="s-row">${row('a')}</div>` +
+                `<div class="s-row"><span class="s-plus">+</span>${row('b')}</div>` +
+                `<div class="s-line"></div>` +
+                `<div class="s-res">${S.slots.map((s, k) => `<div class="s-cell"><div class="s-slot" data-i="${k}" data-exp="${s.exp}"></div></div>`).join('')}</div></div>` +
+                `<div class="s-tray" id="sTray"></div></div>`;
+            $g('sSum').addEventListener('pointerdown', (e) => {
+                const sv = e.target.closest('.s-num'); if (!sv) return;
+                e.preventDefault();
+                const d = e.target.closest('.gdot');
+                if (d) sTap(sv.dataset.n, +d.dataset.k); else if (sv.classList.contains('base')) sBase(sv.dataset.n);
+            });
+            $g('sTray').addEventListener('pointerdown', sTileDown);
+            sPhase(0);
+            gSpeak(`${sName(a)} más ${sName(b)}`);
+        }
+
+        function sPhase(p) {
+            if (p > 0) { const q = S.ph[p - 1]; q.dotted.concat(q.base ? [q.base] : []).forEach(k => S.past.add(k)); }
+            const ph = S.ph[p];
+            S.p = p; S.count = 0; S.open = null; S.phase = 'count'; S.baseDone = !ph.base;
+            S.act = new Set(ph.dotted.concat(ph.base ? [ph.base] : []));
+            $g('sTray').innerHTML = `<div class="s-hint"><i class="fa-solid fa-hand-pointer"></i>${ph.base ? 'Toca el número mayor y cuenta' : 'Toca los puntos y cuenta'}</div>`;
+            sRefresh();
+        }
+
+        // Atenúa lo que todavía no toca: otras columnas y, con base, los puntos hasta tocar el número mayor
+        function sRefresh() {
+            const ph = S.ph[S.p];
+            document.querySelectorAll('.s-num').forEach(sv => {
+                const k = sv.dataset.n;
+                const live = S.past.has(k) || (S.act.has(k) && (!ph.base || S.baseDone || k === ph.base));
+                sv.classList.toggle('off', !live);
+                sv.classList.toggle('pend', k === ph.base && !S.baseDone);
+            });
+        }
+
+        // Niveles 2 y 4: se toca el número mayor (la voz dice su valor) y se sigue contando con los puntos del menor
+        function sBase(key) {
+            const ph = S.ph[S.p];
+            if (G.locked || S.phase !== 'count' || key !== ph.base || S.baseDone) return;
+            S.baseDone = true; S.count = ph.baseVal;
+            gSpeak(sName(ph.baseVal));
+            const lbl = $g(key + 'L'); lbl.textContent = ph.baseVal;
+            lbl.classList.remove('glbl'); void lbl.getBoundingClientRect(); lbl.classList.add('glbl');
+            sRefresh();
+            if (S.count >= ph.total) sPhaseDone();
+        }
+
+        function sTap(key, k) {
+            const ph = S.ph[S.p], d = (S.dots[key] || [])[k];
+            if (!d || G.locked || S.phase !== 'count' || !S.act.has(key) || (ph.base && !S.baseDone) || d.taps.length >= d.need) return;
+            // Los dos toques de un punto doble son consecutivos
+            if (S.open && (S.open.n !== key || S.open.k !== k)) return;
+            S.count++; d.taps.push(S.count);
+            gSpeak(sName(S.count));
+            const grp = document.querySelector(`.s-num[data-n="${key}"] .gdot[data-k="${k}"]`);
+            if (!d.ring || d.taps.length === 1) $g(key + 'c' + k).setAttribute('fill', '#ffd966');
+            if (d.ring && d.taps.length === 2) $g(key + 'r' + k).setAttribute('fill', '#fff0a8');
+            const lbl = $g(key + 'l' + k);
+            lbl.textContent = d.taps.join(', ');
+            lbl.classList.remove('glbl'); void lbl.getBoundingClientRect(); lbl.classList.add('glbl');
+            const rp = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            rp.setAttribute('class', 'gripple'); rp.setAttribute('cx', d.x); rp.setAttribute('cy', d.y); rp.setAttribute('r', d.ring ? 17.5 : 10);
+            grp.appendChild(rp); setTimeout(() => rp.remove(), 600);
+            if (d.taps.length >= d.need) grp.classList.remove('pend');
+            S.open = (d.ring && d.taps.length < d.need) ? { n: key, k } : null;
+            if (S.count >= ph.total) sPhaseDone();
+        }
+
+        // Terminada la cuenta de la columna: si las unidades pasan de 10, el globo con la decena sube a la zona de decenas; después salen las fichas
+        function sPhaseDone() {
+            S.phase = 'drag';
+            const ph = S.ph[S.p], run = G.run;
+            const show = () => {
+                if (run !== G.run) return;
+                ph.slots.forEach(i => document.querySelector(`.s-slot[data-i="${i}"]`).classList.add('target'));
+                const exps = ph.slots.map(i => +S.slots[i].exp), need = [...new Set(exps)], t = exps[exps.length - 1];
+                const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => !need.includes(x))
+                    .map(x => [Math.abs(x - t) + Math.random() * 2.5, x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+                const digits = need.concat(pool.slice(0, 5 - need.length)).sort(() => Math.random() - .5);
+                $g('sTray').innerHTML = digits.map(d =>
+                    `<div class="s-tile" data-d="${d}" style="border-color:${G_COLORS[d]}">${sPlain(String(d), G_COLORS[d], 'calc(var(--T) * .72)')}</div>`).join('');
+            };
+            if (S.p === 0 && S.carry) { gSpeakWhenFree('me llevo una', run); sBalloon(show); } else show();
+        }
+
+        function sBalloon(done) {
+            const run = G.run, sum = $g('sSum'), box = sum.getBoundingClientRect();
+            const from = document.querySelector(`.s-slot[data-i="${S.slots.length - 1}"]`).getBoundingClientRect();
+            const to = document.querySelector('.s-num[data-n="c"]').getBoundingClientRect();
+            const bl = document.createElement('div'); bl.className = 's-balloon'; bl.textContent = '1';
+            sum.appendChild(bl);
+            bl.style.left = (from.left + from.width / 2 - box.left - bl.offsetWidth / 2) + 'px';
+            bl.style.top = (from.top + from.height / 2 - box.top - bl.offsetHeight / 2) + 'px';
+            const dx = (to.left + to.width / 2) - (from.left + from.width / 2), dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+            const an = bl.animate([
+                { transform: 'translate(0,0) scale(.5)', opacity: 0 },
+                { transform: `translate(${dx * .15 + 10}px,${dy * .2}px) scale(.9)`, opacity: 1, offset: .15 },
+                { transform: `translate(${dx * .6 - 14}px,${dy * .6}px) scale(1)`, offset: .6 },
+                { transform: `translate(${dx}px,${dy}px) scale(.85)`, opacity: 1 }
+            ], { duration: 1800, easing: 'ease-in-out', fill: 'forwards' });
+            an.onfinish = () => {
+                bl.remove();
+                if (run !== G.run) return;
+                const c = document.querySelector('.s-num[data-n="c"]'); c.classList.remove('hid');
+                c.animate([{ transform: 'scale(.2)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 400 });
+                done();
+            };
+        }
+
+        function sSlotAt(x, y) {
+            let best = null, bd = 1e9;
+            document.querySelectorAll('.s-slot.target').forEach(el => {
+                const r = el.getBoundingClientRect(), m = r.height * .25;
+                if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) {
+                    const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+                    if (d < bd) { bd = d; best = el; }
+                }
+            });
+            return best;
+        }
+
+        function sTileDown(e) {
+            const t = e.target.closest('.s-tile');
+            if (!t || G.locked || S.phase !== 'drag') return;
+            e.preventDefault();
+            const r = t.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
+            const gh = t.cloneNode(true); gh.classList.add('s-ghost'); gh.classList.remove('lift');
+            gh.style.left = r.left + 'px'; gh.style.top = r.top + 'px';
+            document.querySelector('.s-wrap').appendChild(gh);
+            t.classList.add('lift'); t.setPointerCapture(e.pointerId);
+            let over = null;
+            const centre = () => { const q = gh.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; };
+            const move = (ev) => {
+                gh.style.left = (ev.clientX - ox) + 'px'; gh.style.top = (ev.clientY - oy) + 'px';
+                const s = sSlotAt(...centre());
+                if (s !== over) { if (over) over.classList.remove('over'); over = s; if (s) s.classList.add('over'); }
+            };
+            const end = (ev) => {
+                t.removeEventListener('pointermove', move); t.removeEventListener('pointerup', end); t.removeEventListener('pointercancel', end);
+                if (over) over.classList.remove('over');
+                const s = ev.type === 'pointerup' ? sSlotAt(...centre()) : null;
+                if (s && s.dataset.exp === t.dataset.d) { gh.remove(); t.classList.remove('lift'); sFill(s, +t.dataset.d); return; }
+                if (s) { s.classList.remove('bad'); void s.offsetWidth; s.classList.add('bad'); gSpeak('otra vez'); }
+                const q = t.getBoundingClientRect();
+                gh.style.transition = 'left .25s, top .25s'; gh.style.left = q.left + 'px'; gh.style.top = q.top + 'px';
+                setTimeout(() => { gh.remove(); t.classList.remove('lift'); }, 270);
+            };
+            t.addEventListener('pointermove', move); t.addEventListener('pointerup', end); t.addEventListener('pointercancel', end);
+        }
+
+        function sFill(el, dgt) {
+            el.classList.remove('target', 'over', 'bad'); el.classList.add('ok');
+            el.style.borderColor = G_COLORS[dgt];
+            el.innerHTML = sPlain(String(dgt), G_COLORS[dgt], 'calc(var(--H) * .85)');
+            S.slots[+el.dataset.i].filled = true;
+            gSpeak(S_UN[dgt]);
+            const ph = S.ph[S.p];
+            if (!ph.slots.every(i => S.slots[i].filled)) return;
+            if (S.p < S.ph.length - 1) {
+                S.phase = 'wait'; const run = G.run;
+                setTimeout(() => { if (run === G.run) sPhase(S.p + 1); }, 800);
+            } else sRoundDone();
+        }
+
+        function sRoundDone() {
+            G.locked = true; S.phase = 'done'; S.done.add(S.round); gChips();
+            $g('gCheer').classList.remove('hide'); gConfetti();
+            gSpeakWhenFree(`¡muy bien! ${sName(S.a)} más ${sName(S.b)} igual a ${sName(S.sum)}`, G.run);
+            clearTimeout(G.timer);
+            G.timer = setTimeout(() => { $g('gCheer').classList.add('hide'); S.round < 9 ? sShow(S.round + 1) : gFinale(); }, 3200);
+        }
+
+        function gInit() {
+            gStartScreen();
+            $g('gChips').addEventListener('click', (e) => { const b = e.target.closest('.g-chip'); if (b) G.mode === 'sums' ? sShow(+b.dataset.i) : gShow(+b.dataset.i); });
+            $g('gSnd').onclick = () => {
+                G.sound = !G.sound; if (!G.sound && window.speechSynthesis) speechSynthesis.cancel();
+                $g('gSnd').innerHTML = `<i class="fa-solid ${G.sound ? 'fa-volume-high' : 'fa-volume-xmark'}"></i>`;
+            };
+            $g('gMode').onclick = () => gSetMode(G.mode === 'sums' ? 'dots' : 'sums');
+            $g('gLvl').onclick = () => { S.level = S.level % 4 + 1; S.done.clear(); gTopUI(); sShow(0); };
+            gTopUI();
+            $g('gExit').onclick = () => {
+                clearTimeout(G.timer); G.run++; G.openRing = null; S.open = null;
+                if (window.speechSynthesis) speechSynthesis.cancel();
+                $g('gameScreen').classList.add('hide'); setTimeout(fitSums, 50);
+            };
+        }
+        window.addEventListener('DOMContentLoaded', gInit);
+    </script>
+</body>
+</html>

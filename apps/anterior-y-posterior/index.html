@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Anterior y Posterior</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&family=Playwrite+ES:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    /* Always a clear pastel background, whatever the system theme is. */
+    --bg1:#fff8ec; --bg2:#eaf5fe; --bg3:#ecf8f0;
+    --ink:#3d4a5c; --ink-soft:#6b7a8d;
+    --card:#ffffff; --card-border:#e6edf5;
+    --before:#ffd9a8; --before-deep:#f2a65a;
+    --center:#b8e0f7; --center-deep:#4a9fd8;
+    --after:#c9ecd2; --after-deep:#57b878;
+    --accent:#f28bb4; --good:#57b878; --bad:#f2a65a;
+    --shadow:0 10px 24px rgba(90,120,160,.16);
+    --overlay:rgba(61,74,92,.45);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Fredoka","Nunito",system-ui,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  body.uppercase, body.uppercase *{text-transform:uppercase !important;}
+  body.playwrite, body.playwrite *{font-family:"Playwrite ES","Fredoka",cursive !important;}
+  button{font-family:inherit; cursor:pointer; color:inherit;}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--center-deep); outline-offset:2px;}
+
+  .wrap{max-width:920px;margin:0 auto;padding:10px 16px 28px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .icon-btn{
+    width:52px;height:52px;min-height:52px;border-radius:50%;border:3px solid var(--card-border);
+    background:var(--card);font-size:26px;line-height:1;display:grid;place-items:center;
+    box-shadow:var(--shadow);transition:transform .15s ease;
+  }
+  .icon-btn:active{transform:scale(.9);}
+  .icon-btn svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+  .progress{display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .progress .stars{font-size:22px;letter-spacing:3px;line-height:1;}
+  .progress .stars .st{color:var(--card-border);transition:color .3s,transform .3s;display:inline-block;}
+  .progress .stars .st.done{color:#f6c453;transform:scale(1.15);}
+  .progress .stars .st.now{color:var(--accent);animation:bob 1.2s ease-in-out infinite;}
+  .progress .round-label{font-size:15px;font-weight:600;color:var(--ink-soft);}
+  @keyframes bob{0%,100%{transform:translateY(0) scale(1.1);}50%{transform:translateY(-3px) scale(1.25);}}
+
+  h1{font-size:clamp(28px,6vw,44px);font-weight:700;text-align:center;margin:8px 0 2px;letter-spacing:.5px;}
+  .prompt-row{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 4px;min-height:56px;}
+  .prompt{font-size:clamp(20px,4.6vw,30px);font-weight:600;text-align:center;margin:0;}
+  .speaker-btn{
+    flex:0 0 auto;width:52px;height:52px;min-height:52px;border-radius:50%;border:none;
+    background:var(--accent);display:grid;place-items:center;box-shadow:var(--shadow);
+    transition:transform .15s ease;
+  }
+  .speaker-btn:active{transform:scale(.88);}
+  .speaker-btn svg{width:27px;height:27px;fill:#fff;}
+  .speaker-btn.ringing{animation:ring .5s ease-in-out infinite;}
+  @keyframes ring{0%,100%{transform:scale(1) rotate(0);}50%{transform:scale(1.12) rotate(-6deg);}}
+
+  /* Train of three slots */
+  .train{display:flex;align-items:stretch;justify-content:center;gap:clamp(8px,2.5vw,20px);margin:14px auto 6px;max-width:760px;}
+  .slot-wrap{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;}
+  .slot-label{font-size:clamp(15px,3.4vw,20px);font-weight:600;color:var(--ink-soft);text-align:center;min-height:1.3em;}
+  .slot{
+    position:relative;width:100%;aspect-ratio:1/1.08;max-height:230px;border-radius:26px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:8px 4px;transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .slot.before{background:var(--before);border:4px dashed var(--before-deep);}
+  .slot.after{background:var(--after);border:4px dashed var(--after-deep);}
+  .slot.center{background:var(--center);border:4px solid var(--center-deep);box-shadow:var(--shadow);}
+  .slot.filled{border-style:solid;}
+  .slot.before.filled{border-color:var(--before-deep);}
+  .slot.after.filled{border-color:var(--after-deep);}
+  .slot.active{animation:pulse-border 1.1s ease-in-out infinite;}
+  .slot.before.active{box-shadow:0 0 0 0 rgba(242,166,90,.55);}
+  .slot.after.active{box-shadow:0 0 0 0 rgba(87,184,120,.55);}
+  @keyframes pulse-border{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.045);}
+  }
+  .slot.drop-hover{transform:scale(1.08);filter:brightness(1.07);}
+  .slot .big-num{font-size:clamp(52px,13vw,92px);font-weight:700;line-height:1;}
+  .slot .qmark{font-size:clamp(48px,12vw,84px);font-weight:700;line-height:1;color:var(--ink-soft);opacity:.65;animation:bob 1.6s ease-in-out infinite;}
+  .slot .num-name{font-size:clamp(15px,3.6vw,21px);font-weight:600;color:var(--ink-soft);line-height:1.1;text-align:center;}
+  .slot .picto{width:clamp(44px,10vw,68px);height:clamp(44px,10vw,68px);object-fit:contain;}
+  .slot.pop{animation:pop .55s ease;}
+  @keyframes pop{0%{transform:scale(.85);}45%{transform:scale(1.13);}70%{transform:scale(.97);}100%{transform:scale(1);}}
+  .slot.shake,.card.shake{animation:shake .45s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(7px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
+  .wheels{display:flex;justify-content:space-around;width:78%;}
+  .wheels span{width:clamp(16px,4vw,24px);height:clamp(16px,4vw,24px);border-radius:50%;background:var(--ink-soft);opacity:.55;border:3px solid var(--card);}
+  .connector{align-self:center;font-size:clamp(20px,5vw,32px);color:var(--ink-soft);font-weight:700;padding-top:34px;}
+
+  .feedback{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:clamp(19px,4.4vw,26px);font-weight:600;margin:8px 0 2px;padding:0 8px;}
+  .feedback.good{color:var(--good);}
+  .feedback.bad{color:var(--bad);}
+
+  /* Option cards */
+  .options{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,2.5vw,18px);max-width:820px;margin:10px auto 0;}
+  @media (max-width:620px){ .options{grid-template-columns:repeat(2,1fr);} }
+  .card{
+    background:var(--card);border:4px solid var(--card-border);border-radius:24px;box-shadow:var(--shadow);
+    min-height:138px;padding:10px 6px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;
+    transition:transform .15s ease,border-color .2s,opacity .25s;
+  }
+  .card:hover{transform:translateY(-3px);}
+  .card:active{cursor:grabbing;}
+  .card .big-num{font-size:clamp(44px,10vw,64px);font-weight:700;line-height:1;}
+  .card .num-name{font-size:clamp(16px,3.8vw,21px);font-weight:600;color:var(--ink-soft);line-height:1.1;}
+  .card .picto{width:62px;height:62px;object-fit:contain;}
+  .card.used{opacity:.38;pointer-events:none;transform:scale(.94);}
+  .card.used::after{content:"✓";position:absolute;top:6px;right:12px;font-size:26px;font-weight:700;color:var(--good);}
+  .card.drag-src{opacity:.35;}
+  .card.pulse-click{animation:pop .45s ease;}
+  .drag-clone{position:fixed;z-index:80;pointer-events:none;margin:0;box-shadow:0 18px 34px rgba(60,90,130,.35);transform:rotate(-3deg) scale(1.05);}
+  .qty{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 3px;max-width:104px;line-height:1;min-height:20px;align-content:center;}
+  .qty .dot{font-size:17px;line-height:1;}
+  .slot .qty{max-width:120px;}
+  .slot .qty .dot{font-size:15px;}
+
+  .burst-star{position:fixed;z-index:70;pointer-events:none;font-size:24px;animation:burst .85s ease-out forwards;}
+  @keyframes burst{
+    0%{transform:translate(0,0) scale(.6) rotate(0);opacity:1;}
+    100%{transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(160deg);opacity:0;}
+  }
+
+  /* Celebration */
+  .celebration{display:none;text-align:center;padding:34px 16px 20px;}
+  .celebration.show{display:block;}
+  .celebration .big-stars{font-size:clamp(44px,11vw,72px);letter-spacing:10px;color:#f6c453;line-height:1.1;}
+  .celebration .big-stars span{display:inline-block;animation:bob 1.1s ease-in-out infinite;}
+  .celebration .big-stars span:nth-child(2){animation-delay:.15s;}
+  .celebration .big-stars span:nth-child(3){animation-delay:.3s;}
+  .celebration h2{font-size:clamp(30px,7vw,46px);margin:14px 0 6px;}
+  .celebration p{font-size:clamp(18px,4.4vw,24px);color:var(--ink-soft);font-weight:600;margin:0 0 24px;}
+  .big-btn{
+    border:none;border-radius:999px;background:var(--good);color:#fff;
+    font-size:clamp(20px,5vw,26px);font-weight:700;padding:16px 38px;min-height:60px;
+    box-shadow:var(--shadow);transition:transform .15s ease;
+  }
+  .big-btn:active{transform:scale(.93);}
+
+  /* Settings */
+  .overlay{position:fixed;inset:0;background:var(--overlay);z-index:90;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:18px 12px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  .overlay.show{display:flex;}
+  .panel{background:var(--card);border-radius:26px;box-shadow:var(--shadow);width:100%;max-width:560px;padding:20px 20px 24px;margin:auto 0;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .panel h2{margin:0;font-size:26px;}
+  .close-btn{width:46px;height:46px;min-height:46px;border-radius:50%;border:3px solid var(--card-border);background:transparent;font-size:20px;font-weight:700;display:grid;place-items:center;}
+  .group{margin-top:16px;}
+  .group-label{font-size:17px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;}
+  .seg{display:flex;flex-wrap:wrap;gap:8px;}
+  .seg button{
+    border:3px solid var(--card-border);background:transparent;border-radius:999px;
+    padding:10px 16px;min-height:48px;font-size:17px;font-weight:600;transition:all .15s ease;
+  }
+  .seg button[aria-pressed="true"]{background:var(--center);border-color:var(--center-deep);transform:scale(1.04);}
+  .seg button:active{transform:scale(.93);}
+  .pdf-btn{
+    width:100%;border:none;border-radius:18px;background:var(--accent);color:#fff;
+    font-size:20px;font-weight:700;padding:16px;min-height:60px;margin-top:22px;
+    box-shadow:var(--shadow);transition:transform .15s ease;
+  }
+  .pdf-btn:active{transform:scale(.96);}
+  .pdf-btn[disabled]{opacity:.6;}
+  .pdf-msg{text-align:center;font-size:15px;font-weight:600;color:var(--ink-soft);min-height:20px;margin-top:8px;}
+
+  /* Playwrite reads much smaller than Fredoka at the same nominal size, so
+     every text grows when it is selected: the handwriting must occupy more. */
+  body.playwrite h1{font-size:clamp(34px,7vw,52px);line-height:1.35;}
+  body.playwrite .prompt{font-size:clamp(23px,5.2vw,34px);line-height:1.45;}
+  body.playwrite .progress .round-label{font-size:17px;line-height:1.4;}
+  body.playwrite .slot-label{font-size:clamp(18px,4vw,24px);line-height:1.4;}
+  body.playwrite .slot{aspect-ratio:auto;height:clamp(128px,34vw,248px);max-height:none;flex:none;padding:6px 2px;gap:1px;}
+  body.playwrite .slot .big-num{font-size:clamp(54px,14vw,102px);line-height:1.05;}
+  body.playwrite .slot .qmark{font-size:clamp(52px,13vw,96px);line-height:1.05;}
+  body.playwrite .slot .num-name{font-size:clamp(17px,4.4vw,25px);line-height:1.3;}
+  body.playwrite .slot .picto{width:clamp(36px,9vw,60px);height:clamp(36px,9vw,60px);}
+  body.playwrite .feedback{font-size:clamp(22px,5vw,30px);line-height:1.4;}
+  body.playwrite .card{min-height:152px;}
+  body.playwrite .card .big-num{font-size:clamp(50px,12vw,74px);line-height:1.05;}
+  body.playwrite .card .num-name{font-size:clamp(19px,4.4vw,25px);line-height:1.3;}
+  body.playwrite .card .picto{width:56px;height:56px;}
+  body.playwrite .celebration h2{font-size:clamp(36px,8vw,54px);line-height:1.35;}
+  body.playwrite .celebration p{font-size:clamp(21px,5vw,28px);line-height:1.45;}
+  body.playwrite .big-btn{font-size:clamp(23px,5.5vw,30px);line-height:1.35;}
+  body.playwrite .panel h2{font-size:30px;line-height:1.4;}
+  body.playwrite .group-label{font-size:19px;line-height:1.4;}
+  body.playwrite .seg button{font-size:19px;line-height:1.35;padding:8px 16px;}
+  body.playwrite .group{margin-top:12px;}
+  body.playwrite .pdf-btn{font-size:22px;line-height:1.35;}
+  body.playwrite .pdf-msg{font-size:16px;line-height:1.4;}
+
+  @media (prefers-reduced-motion: reduce){
+    .slot.active,.progress .stars .st.now,.slot .qmark,.celebration .big-stars span,.speaker-btn.ringing{animation:none;}
+  }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="icon-btn" id="settingsBtn" aria-label="Ajustes">⚙️</button>
+    <div class="progress" aria-live="polite">
+      <div class="stars" id="progressStars"></div>
+      <div class="round-label" id="roundLabel"></div>
+    </div>
+    <button class="icon-btn" id="fullscreenBtn" aria-label="Pantalla completa">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </div>
+
+  <main id="gameArea">
+    <h1 id="appTitle">Anterior y Posterior</h1>
+    <div class="prompt-row">
+      <p class="prompt" id="promptText"></p>
+      <button class="speaker-btn" id="speakerBtn" aria-label="Escuchar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="train" id="train">
+      <div class="slot-wrap">
+        <div class="slot-label" id="labelBefore"></div>
+        <div class="slot before" id="slotBefore"></div>
+        <div class="wheels"><span></span><span></span></div>
+      </div>
+      <div class="connector">–</div>
+      <div class="slot-wrap">
+        <div class="slot-label" id="labelCenter"></div>
+        <div class="slot center" id="slotCenter"></div>
+        <div class="wheels"><span></span><span></span></div>
+      </div>
+      <div class="connector">–</div>
+      <div class="slot-wrap">
+        <div class="slot-label" id="labelAfter"></div>
+        <div class="slot after" id="slotAfter"></div>
+        <div class="wheels"><span></span><span></span></div>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="options" id="options"></div>
+  </main>
+
+  <section class="celebration" id="celebration">
+    <div class="big-stars"><span>★</span><span>★</span><span>★</span></div>
+    <h2 id="celebTitle"></h2>
+    <p id="celebSub"></p>
+    <button class="big-btn" id="playAgainBtn"></button>
+  </section>
+</div>
+
+<!-- Settings -->
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="settingsTitle">⚙️ <span id="settingsTitleText"></span></h2>
+      <button class="close-btn" id="closeSettingsBtn" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="group">
+      <div class="group-label" id="lblLanguage"></div>
+      <div class="seg" id="segLanguage"></div>
+    </div>
+    <div class="group">
+      <div class="group-label" id="lblCase"></div>
+      <div class="seg" id="segCase"></div>
+    </div>
+    <div class="group">
+      <div class="group-label" id="lblFont"></div>
+      <div class="seg" id="segFont"></div>
+    </div>
+    <div class="group">
+      <div class="group-label" id="lblImages"></div>
+      <div class="seg" id="segImages"></div>
+    </div>
+
+    <button class="pdf-btn" id="pdfBtn"></button>
+    <div class="pdf-msg" id="pdfMsg"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ===================== i18n ===================== */
+var LANGS = {
+  es:{ voice:"es-ES", names:["uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez"] },
+  gl:{ voice:"gl-ES", names:["un","dous","tres","catro","cinco","seis","sete","oito","nove","dez"] },
+  en:{ voice:"en-GB", names:["one","two","three","four","five","six","seven","eight","nine","ten"] },
+  ca:{ voice:"ca-ES", names:["un","dos","tres","quatre","cinc","sis","set","vuit","nou","deu"] },
+  eu:{ voice:"eu-ES", names:["bat","bi","hiru","lau","bost","sei","zazpi","zortzi","bederatzi","hamar"] },
+  pt:{ voice:"pt-PT", names:["um","dois","três","quatro","cinco","seis","sete","oito","nove","dez"] },
+  fr:{ voice:"fr-FR", names:["un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix"] }
+};
+var STR = {
+  es:{ title:"Anterior y Posterior", before:"antes", after:"después",
+    qBefore:"¿Qué número va antes del {c}?", qAfter:"¿Qué número va después del {c}?",
+    goodBefore:"¡Muy bien! Antes del {c} va el {n}.", goodAfter:"¡Muy bien! Después del {c} va el {n}.",
+    tryAgain:"Casi… ¡Inténtalo otra vez! Tú puedes.",
+    round:"Ronda {i} de {t}", celeb:"¡Lo has conseguido!", celebSub:"Has completado todos los números.",
+    playAgain:"Jugar otra vez", settings:"Ajustes", language:"Idioma", textCase:"Texto",
+    normal:"Normal", uppercase:"MAYÚSCULAS", font:"Tipografía", fontCurrent:"Actual", fontPlaywrite:"Playwrite",
+    images:"Imágenes", imgDefault:"Estrellitas", imgArasaac:"Pictogramas ARASAAC",
+    pdf:"Descargar ficha PDF", pdfMaking:"Preparando la ficha…", pdfError:"No se pudo crear el PDF. Inténtalo otra vez.",
+    close:"Cerrar", listen:"Escuchar la consigna", fullscreen:"Pantalla completa",
+    sheetInstr:"Escribe o pega el número que va antes y después de cada número.",
+    cutInstr:"Recorta las tarjetas y pégalas en los huecos.",
+    name:"Nombre", date:"Fecha" },
+  gl:{ title:"Anterior e Posterior", before:"antes", after:"despois",
+    qBefore:"Que número vai antes do {c}?", qAfter:"Que número vai despois do {c}?",
+    goodBefore:"Parabéns! Antes do {c} vai o {n}.", goodAfter:"Parabéns! Despois do {c} vai o {n}.",
+    tryAgain:"Case… Inténtao outra vez! Ti podes.",
+    round:"Rolda {i} de {t}", celeb:"Conseguíchelo!", celebSub:"Completaches todos os números.",
+    playAgain:"Xogar outra vez", settings:"Axustes", language:"Idioma", textCase:"Texto",
+    normal:"Normal", uppercase:"MAIÚSCULAS", font:"Tipografía", fontCurrent:"Actual", fontPlaywrite:"Playwrite",
+    images:"Imaxes", imgDefault:"Estreliñas", imgArasaac:"Pictogramas ARASAAC",
+    pdf:"Descargar ficha PDF", pdfMaking:"Preparando a ficha…", pdfError:"Non se puido crear o PDF. Inténtao outra vez.",
+    close:"Pechar", listen:"Escoitar a consigna", fullscreen:"Pantalla completa",
+    sheetInstr:"Escribe ou pega o número que vai antes e despois de cada número.",
+    cutInstr:"Recorta as tarxetas e pégaas nos ocos.",
+    name:"Nome", date:"Data" },
+  en:{ title:"Before and After", before:"before", after:"after",
+    qBefore:"What number comes before {c}?", qAfter:"What number comes after {c}?",
+    goodBefore:"Well done! {n} comes before {c}.", goodAfter:"Well done! {n} comes after {c}.",
+    tryAgain:"Nearly… Try again! You can do it.",
+    round:"Round {i} of {t}", celeb:"You did it!", celebSub:"You completed all the numbers.",
+    playAgain:"Play again", settings:"Settings", language:"Language", textCase:"Text",
+    normal:"Normal", uppercase:"UPPERCASE", font:"Typography", fontCurrent:"Current", fontPlaywrite:"Playwrite",
+    images:"Images", imgDefault:"Little stars", imgArasaac:"ARASAAC pictograms",
+    pdf:"Download PDF worksheet", pdfMaking:"Preparing the worksheet…", pdfError:"The PDF could not be created. Please try again.",
+    close:"Close", listen:"Listen to the instruction", fullscreen:"Full screen",
+    sheetInstr:"Write or stick the number that comes before and after each number.",
+    cutInstr:"Cut out the cards and stick them in the gaps.",
+    name:"Name", date:"Date" },
+  ca:{ title:"Anterior i Posterior", before:"abans", after:"després",
+    qBefore:"Quin número va abans del {c}?", qAfter:"Quin número va després del {c}?",
+    goodBefore:"Molt bé! Abans del {c} va el {n}.", goodAfter:"Molt bé! Després del {c} va el {n}.",
+    tryAgain:"Gairebé… Torna-ho a provar! Tu pots.",
+    round:"Ronda {i} de {t}", celeb:"Ho has aconseguit!", celebSub:"Has completat tots els números.",
+    playAgain:"Jugar una altra vegada", settings:"Ajustos", language:"Idioma", textCase:"Text",
+    normal:"Normal", uppercase:"MAJÚSCULES", font:"Tipografia", fontCurrent:"Actual", fontPlaywrite:"Playwrite",
+    images:"Imatges", imgDefault:"Estrelletes", imgArasaac:"Pictogrames ARASAAC",
+    pdf:"Descarregar fitxa PDF", pdfMaking:"Preparant la fitxa…", pdfError:"No s'ha pogut crear el PDF. Torna-ho a provar.",
+    close:"Tancar", listen:"Escoltar la consigna", fullscreen:"Pantalla completa",
+    sheetInstr:"Escriu o enganxa el número que va abans i després de cada número.",
+    cutInstr:"Retalla les targetes i enganxa-les als buits.",
+    name:"Nom", date:"Data" },
+  eu:{ title:"Aurrekoa eta Ondorengoa", before:"aurrekoa", after:"ondorengoa",
+    qBefore:"Zein zenbaki dator {c} zenbakiaren aurretik?", qAfter:"Zein zenbaki dator {c} zenbakiaren ondoren?",
+    goodBefore:"Oso ondo! {c} zenbakiaren aurretik {n} dator.", goodAfter:"Oso ondo! {c} zenbakiaren ondoren {n} dator.",
+    tryAgain:"Ia… Saiatu berriro! Zuk ahal duzu.",
+    round:"{i}. txanda {t}tik", celeb:"Lortu duzu!", celebSub:"Zenbaki guztiak osatu dituzu.",
+    playAgain:"Jolastu berriro", settings:"Ezarpenak", language:"Hizkuntza", textCase:"Testua",
+    normal:"Normala", uppercase:"MAIUSKULAK", font:"Tipografia", fontCurrent:"Oraingoa", fontPlaywrite:"Playwrite",
+    images:"Irudiak", imgDefault:"Izartxoak", imgArasaac:"ARASAAC piktogramak",
+    pdf:"Deskargatu PDF fitxa", pdfMaking:"Fitxa prestatzen…", pdfError:"Ezin izan da PDFa sortu. Saiatu berriro.",
+    close:"Itxi", listen:"Entzun kontsigna", fullscreen:"Pantaila osoa",
+    sheetInstr:"Idatzi edo itsatsi zenbaki bakoitzaren aurretik eta ondoren datorren zenbakia.",
+    cutInstr:"Moztu txartelak eta itsatsi hutsuneetan.",
+    name:"Izena", date:"Data" },
+  pt:{ title:"Anterior e Posterior", before:"antes", after:"depois",
+    qBefore:"Que número vem antes do {c}?", qAfter:"Que número vem depois do {c}?",
+    goodBefore:"Muito bem! Antes do {c} vem o {n}.", goodAfter:"Muito bem! Depois do {c} vem o {n}.",
+    tryAgain:"Quase… Tenta outra vez! Tu consegues.",
+    round:"Ronda {i} de {t}", celeb:"Conseguiste!", celebSub:"Completaste todos os números.",
+    playAgain:"Jogar outra vez", settings:"Definições", language:"Idioma", textCase:"Texto",
+    normal:"Normal", uppercase:"MAIÚSCULAS", font:"Tipografia", fontCurrent:"Atual", fontPlaywrite:"Playwrite",
+    images:"Imagens", imgDefault:"Estrelinhas", imgArasaac:"Pictogramas ARASAAC",
+    pdf:"Descarregar ficha PDF", pdfMaking:"A preparar a ficha…", pdfError:"Não foi possível criar o PDF. Tenta outra vez.",
+    close:"Fechar", listen:"Ouvir a instrução", fullscreen:"Ecrã inteiro",
+    sheetInstr:"Escreve ou cola o número que vem antes e depois de cada número.",
+    cutInstr:"Recorta os cartões e cola-os nos espaços.",
+    name:"Nome", date:"Data" },
+  fr:{ title:"Avant et Après", before:"avant", after:"après",
+    qBefore:"Quel nombre vient avant le {c} ?", qAfter:"Quel nombre vient après le {c} ?",
+    goodBefore:"Très bien ! Avant le {c}, il y a le {n}.", goodAfter:"Très bien ! Après le {c}, il y a le {n}.",
+    tryAgain:"Presque… Essaie encore ! Tu peux le faire.",
+    round:"Tour {i} sur {t}", celeb:"Tu as réussi !", celebSub:"Tu as complété tous les nombres.",
+    playAgain:"Rejouer", settings:"Réglages", language:"Langue", textCase:"Texte",
+    normal:"Normal", uppercase:"MAJUSCULES", font:"Typographie", fontCurrent:"Actuelle", fontPlaywrite:"Playwrite",
+    images:"Images", imgDefault:"Petites étoiles", imgArasaac:"Pictogrammes ARASAAC",
+    pdf:"Télécharger la fiche PDF", pdfMaking:"Préparation de la fiche…", pdfError:"Le PDF n'a pas pu être créé. Essaie encore.",
+    close:"Fermer", listen:"Écouter la consigne", fullscreen:"Plein écran",
+    sheetInstr:"Écris ou colle le nombre qui vient avant et après chaque nombre.",
+    cutInstr:"Découpe les cartes et colle-les dans les cases vides.",
+    name:"Nom", date:"Date" }
+};
+var LANG_LABELS = { es:"Castellano", gl:"Galego", en:"English", ca:"Català", eu:"Euskara", pt:"Português", fr:"Français" };
+var NUM_COLORS = ["#f28bb4","#f2a65a","#f6c453","#57b878","#4a9fd8","#8b7fd4","#f28bb4","#57b8a2","#f2765c","#6aa8e0"];
+
+/* ===================== State ===================== */
+var settings = { lang:"es", uppercase:false, playwrite:false, images:"default" };
+var TOTAL = 8;
+var rounds = [], roundIdx = 0, center = 5;
+var filled = { before:false, after:false };
+var activeSlot = "before";
+var options = [], usedNums = {};
+var locked = false;           // true while advancing / celebrating
+var advanceToken = 0;
+
+function t(key){ return STR[settings.lang][key]; }
+function fmt(str, c, n){ return str.replace("{c}", c).replace("{n}", n); }
+function numName(n){ return LANGS[settings.lang].names[n-1]; }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=a[i];a[i]=a[j];a[j]=tmp; } return a; }
+function $(id){ return document.getElementById(id); }
+
+/* ===================== Speech (sequential queue, never cut off) ===================== */
+var speechQueue = Promise.resolve();
+var voicesCache = [];
+function refreshVoices(){ try{ voicesCache = window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){ voicesCache=[]; } }
+if ("speechSynthesis" in window){ refreshVoices(); speechSynthesis.onvoiceschanged = refreshVoices; }
+
+function pickVoice(langCode){
+  if(!voicesCache.length) refreshVoices();
+  var exact=null, prefix=null, i, v;
+  for(i=0;i<voicesCache.length;i++){
+    v=voicesCache[i];
+    var vl=(v.lang||"").replace("_","-").toLowerCase();
+    if(vl===langCode.toLowerCase()){ exact=v; break; }
+    if(!prefix && vl.indexOf(langCode.slice(0,2).toLowerCase())===0) prefix=v;
+  }
+  return exact||prefix||null;
+}
+
+function doSpeak(text){
+  return new Promise(function(resolve){
+    if(!("speechSynthesis" in window) || !text){ setTimeout(resolve, 500); return; }
+    var langCode = LANGS[settings.lang].voice;
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = langCode; u.rate = 0.92; u.pitch = 1.05;
+    var v = pickVoice(langCode); if(v) u.voice = v;
+    /* Minimum estimated duration so an early onend never cuts the voice off. */
+    var minMs = Math.max(1000, text.length * 78);
+    var start = Date.now();
+    var ended = false, finished = false;
+    function maybeFinish(){
+      if(finished) return;
+      var elapsed = Date.now() - start;
+      var stillSpeaking = false;
+      try{ stillSpeaking = speechSynthesis.speaking || speechSynthesis.pending; }catch(e){}
+      /* Hard cap well beyond the estimated duration: only reached if the
+         browser's speech engine hangs (no voices, stuck speaking flag),
+         so the game can never block forever waiting for the voice. */
+      if((ended && elapsed >= minMs && !stillSpeaking) || elapsed >= minMs + 3500){
+        finished = true;
+        setTimeout(resolve, 220); /* small breath after the voice ends */
+      } else {
+        setTimeout(maybeFinish, 130);
+      }
+    }
+    u.onend = function(){ ended = true; };
+    u.onerror = function(){ ended = true; };
+    try{ speechSynthesis.speak(u); }catch(e){ ended = true; }
+    setTimeout(maybeFinish, 160);
+  });
+}
+/* Queue utterances one after another; never cancel() an ongoing voice. */
+function speak(text){
+  speechQueue = speechQueue.then(function(){ return doSpeak(text); });
+  return speechQueue;
+}
+
+/* ===================== ARASAAC ===================== */
+var arasaacCache = {};   // number -> url | null
+var arasaacPending = {}; // number -> Promise
+function arasaacUrl(n){
+  if(n in arasaacCache) return Promise.resolve(arasaacCache[n]);
+  if(arasaacPending[n]) return arasaacPending[n];
+  /* Lookup is ALWAYS in Spanish, whatever the interface language is. */
+  var term = LANGS.es.names[n-1];
+  var p = fetch("https://api.arasaac.org/v1/pictograms/es/search/" + encodeURIComponent(term))
+    .then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); })
+    .then(function(data){
+      var url = null;
+      if(Array.isArray(data) && data.length && data[0]._id){
+        url = "https://static.arasaac.org/pictograms/" + data[0]._id + "/" + data[0]._id + "_300.png";
+      }
+      arasaacCache[n] = url;
+      return url;
+    })
+    .catch(function(){ arasaacCache[n] = null; return null; });
+  arasaacPending[n] = p;
+  return p;
+}
+function preloadArasaac(){
+  var jobs = [];
+  for(var n=1;n<=10;n++) jobs.push(arasaacUrl(n));
+  return Promise.all(jobs);
+}
+
+/* ===================== Visuals (quantity stars / pictogram) ===================== */
+function qtyHTML(n){
+  var s = '<div class="qty" aria-hidden="true">';
+  for(var i=0;i<n;i++) s += '<span class="dot" style="color:' + NUM_COLORS[n-1] + '">★</span>';
+  return s + '</div>';
+}
+function visualHTML(n, kind){
+  /* kind: "card" | "slot" | "sheet" | "cut" — pictogram in ARASAAC mode, stars otherwise/fallback */
+  if(settings.images === "arasaac" && arasaacCache[n]){
+    return '<img class="picto" src="' + arasaacCache[n] + '" alt="" crossorigin="anonymous">';
+  }
+  return qtyHTML(n);
+}
+function ensureVisualsThenRender(){
+  if(settings.images === "arasaac"){
+    preloadArasaac().then(function(){ renderRound(false); });
+  }
+}
+
+/* ===================== Rendering ===================== */
+function slotHTML(n, isFilled){
+  if(!isFilled) return '<div class="qmark">?</div>';
+  return visualHTML(n,"slot") +
+         '<div class="big-num" style="color:' + NUM_COLORS[n-1] + '">' + n + '</div>' +
+         '<div class="num-name">' + numName(n) + '</div>';
+}
+function renderProgress(){
+  var stars = "";
+  for(var i=0;i<TOTAL;i++){
+    var cls = i < roundIdx ? "done" : (i === roundIdx ? "now" : "");
+    stars += '<span class="st ' + cls + '">★</span>';
+  }
+  $("progressStars").innerHTML = stars;
+  $("roundLabel").textContent = t("round").replace("{i}", Math.min(roundIdx+1,TOTAL)).replace("{t}", TOTAL);
+}
+function currentQuestion(){
+  if(filled.before && filled.after) return (center-1) + " – " + center + " – " + (center+1);
+  return fmt(activeSlot === "before" ? t("qBefore") : t("qAfter"), center, "");
+}
+function renderPrompt(){ $("promptText").textContent = currentQuestion(); }
+function renderSlots(){
+  var sb=$("slotBefore"), sc=$("slotCenter"), sa=$("slotAfter");
+  sb.innerHTML = slotHTML(center-1, filled.before);
+  sc.innerHTML = slotHTML(center, true);
+  sa.innerHTML = slotHTML(center+1, filled.after);
+  sb.classList.toggle("filled", filled.before);
+  sa.classList.toggle("filled", filled.after);
+  sb.classList.toggle("active", !filled.before && activeSlot==="before" && !locked);
+  sa.classList.toggle("active", !filled.after && activeSlot==="after" && !locked);
+  $("labelBefore").textContent = t("before");
+  $("labelAfter").textContent = t("after");
+  $("labelCenter").textContent = numName(center);
+}
+function renderOptions(){
+  var box = $("options"); box.innerHTML = "";
+  options.forEach(function(n){
+    var card = document.createElement("div");
+    card.className = "card" + (usedNums[n] ? " used" : "");
+    card.setAttribute("role","button");
+    card.setAttribute("tabindex", usedNums[n] ? "-1" : "0");
+    card.setAttribute("aria-label", n + " " + numName(n));
+    card.dataset.num = n;
+    card.innerHTML = visualHTML(n,"card") +
+      '<div class="big-num" style="color:' + NUM_COLORS[n-1] + '">' + n + '</div>' +
+      '<div class="num-name">' + numName(n) + '</div>';
+    attachCardHandlers(card, n);
+    box.appendChild(card);
+  });
+}
+function renderRound(clearFeedback){
+  renderProgress(); renderSlots(); renderOptions(); renderPrompt();
+  if(clearFeedback !== false) setFeedback("", "");
+}
+function setFeedback(text, cls){
+  var f = $("feedback"); f.textContent = text; f.className = "feedback" + (cls ? " " + cls : "");
+}
+function renderTexts(){
+  document.documentElement.lang = settings.lang;
+  $("appTitle").textContent = t("title");
+  document.title = t("title");
+  $("settingsTitleText").textContent = t("settings");
+  $("lblLanguage").textContent = t("language");
+  $("lblCase").textContent = t("textCase");
+  $("lblFont").textContent = t("font");
+  $("lblImages").textContent = t("images");
+  $("pdfBtn").textContent = "📄 " + t("pdf");
+  $("closeSettingsBtn").setAttribute("aria-label", t("close"));
+  $("settingsBtn").setAttribute("aria-label", t("settings"));
+  $("speakerBtn").setAttribute("aria-label", t("listen"));
+  $("fullscreenBtn").setAttribute("aria-label", t("fullscreen"));
+  $("celebTitle").textContent = t("celeb");
+  $("celebSub").textContent = t("celebSub");
+  $("playAgainBtn").textContent = "↻ " + t("playAgain");
+  buildSettingsSegs();
+  renderRound(false);
+}
+
+/* ===================== Game flow ===================== */
+function makeOptions(c){
+  var correct = [c-1, c+1];
+  var pool = [c-2, c+2, c-3, c+3].filter(function(n){
+    return n>=1 && n<=10 && correct.indexOf(n)===-1 && n!==c;
+  });
+  var distractors = shuffle(pool).slice(0,2);
+  return shuffle(correct.concat(distractors));
+}
+function startGame(){
+  rounds = shuffle([2,3,4,5,6,7,8,9]);
+  roundIdx = 0; locked = false; advanceToken++;
+  $("celebration").classList.remove("show");
+  $("gameArea").style.display = "";
+  startRound();
+}
+function startRound(){
+  center = rounds[roundIdx];
+  filled = { before:false, after:false };
+  activeSlot = "before";
+  usedNums = {};
+  options = makeOptions(center);
+  locked = false;
+  renderRound(true);
+  ensureVisualsThenRender();
+}
+function burst(slotEl){
+  var r = slotEl.getBoundingClientRect();
+  var cx = r.left + r.width/2, cy = r.top + r.height/2;
+  for(var i=0;i<10;i++){
+    var s = document.createElement("span");
+    s.className = "burst-star"; s.textContent = "★";
+    s.style.left = cx + "px"; s.style.top = cy + "px";
+    s.style.color = NUM_COLORS[Math.floor(Math.random()*10)];
+    var ang = (Math.PI*2*i)/10 + Math.random()*0.5;
+    var dist = 70 + Math.random()*60;
+    s.style.setProperty("--dx", Math.cos(ang)*dist + "px");
+    s.style.setProperty("--dy", Math.sin(ang)*dist - 30 + "px");
+    document.body.appendChild(s);
+    (function(el){ setTimeout(function(){ el.remove(); }, 900); })(s);
+  }
+}
+function attempt(n, slotKey, cardEl){
+  if(locked || filled[slotKey]) return;
+  var correct = (slotKey === "before") ? center-1 : center+1;
+  var slotEl = $(slotKey === "before" ? "slotBefore" : "slotAfter");
+  if(n === correct){
+    filled[slotKey] = true;
+    usedNums[n] = true;
+    if(!filled.before) activeSlot = "before";
+    else if(!filled.after) activeSlot = "after";
+    renderSlots(); renderOptions(); renderPrompt();
+    slotEl.classList.remove("pop"); void slotEl.offsetWidth; slotEl.classList.add("pop");
+    burst(slotEl);
+    var phrase = fmt(slotKey === "before" ? t("goodBefore") : t("goodAfter"), center, n);
+    var bothDone = filled.before && filled.after;
+    if(bothDone){
+      locked = true;
+      renderSlots();
+      setFeedback(phrase + "  " + (center-1) + " – " + center + " – " + (center+1), "good");
+      var seq = (center-1) + ", " + center + ", " + (center+1) + ".";
+      var token = ++advanceToken;
+      /* Advance ONLY after the whole voice queue has finished. */
+      speak(phrase + " " + seq).then(function(){
+        if(token !== advanceToken) return;
+        setTimeout(function(){ if(token === advanceToken) nextRound(); }, 450);
+      });
+    } else {
+      setFeedback(phrase, "good");
+      speak(phrase);
+    }
+  } else {
+    setFeedback(t("tryAgain"), "bad");
+    [cardEl, slotEl].forEach(function(el){
+      if(!el) return;
+      el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    });
+    speak(t("tryAgain"));
+  }
+}
+function nextRound(){
+  roundIdx++;
+  if(roundIdx >= TOTAL){
+    locked = true;
+    renderProgress();
+    $("gameArea").style.display = "none";
+    $("celebration").classList.add("show");
+    speak(t("celeb") + " " + t("celebSub"));
+  } else {
+    startRound();
+  }
+}
+
+/* ===================== Tap + drag (Pointer Events) ===================== */
+function slotAtPoint(x, y){
+  var keys = ["before","after"];
+  for(var i=0;i<keys.length;i++){
+    if(filled[keys[i]]) continue;
+    var el = $(keys[i] === "before" ? "slotBefore" : "slotAfter");
+    var r = el.getBoundingClientRect(), pad = 14;
+    if(x >= r.left-pad && x <= r.right+pad && y >= r.top-pad && y <= r.bottom+pad) return keys[i];
+  }
+  return null;
+}
+function attachCardHandlers(card, n){
+  var startX=0, startY=0, dragging=false, clone=null, pointerId=null;
+  card.addEventListener("pointerdown", function(e){
+    if(locked || usedNums[n]) return;
+    pointerId = e.pointerId; startX = e.clientX; startY = e.clientY; dragging = false;
+    try{ card.setPointerCapture(pointerId); }catch(err){}
+  });
+  card.addEventListener("pointermove", function(e){
+    if(pointerId === null || e.pointerId !== pointerId) return;
+    var dx = e.clientX - startX, dy = e.clientY - startY;
+    if(!dragging && Math.hypot(dx,dy) > 9){
+      dragging = true;
+      var r = card.getBoundingClientRect();
+      clone = card.cloneNode(true);
+      clone.className = "card drag-clone";
+      clone.style.width = r.width + "px";
+      clone.style.height = r.height + "px";
+      clone.style.left = (e.clientX - r.width/2) + "px";
+      clone.style.top = (e.clientY - r.height/2) + "px";
+      document.body.appendChild(clone);
+      card.classList.add("drag-src");
+    }
+    if(dragging && clone){
+      var w = clone.offsetWidth, h = clone.offsetHeight;
+      clone.style.left = (e.clientX - w/2) + "px";
+      clone.style.top = (e.clientY - h/2) + "px";
+      var over = slotAtPoint(e.clientX, e.clientY);
+      $("slotBefore").classList.toggle("drop-hover", over === "before");
+      $("slotAfter").classList.toggle("drop-hover", over === "after");
+    }
+  });
+  function finish(e, cancelled){
+    if(pointerId === null || (e && e.pointerId !== pointerId)) return;
+    var wasDragging = dragging;
+    pointerId = null; dragging = false;
+    $("slotBefore").classList.remove("drop-hover");
+    $("slotAfter").classList.remove("drop-hover");
+    card.classList.remove("drag-src");
+    if(clone){ clone.remove(); clone = null; }
+    if(cancelled || locked || usedNums[n]) return;
+    if(wasDragging){
+      var target = slotAtPoint(e.clientX, e.clientY);
+      if(target) attempt(n, target, card);   /* drag: either gap, any order */
+    } else {
+      card.classList.remove("pulse-click"); void card.offsetWidth; card.classList.add("pulse-click");
+      attempt(n, activeSlot, card);          /* tap: fills the active gap */
+    }
+  }
+  card.addEventListener("pointerup", function(e){ finish(e,false); });
+  card.addEventListener("pointercancel", function(e){ finish(e,true); });
+  card.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); attempt(n, activeSlot, card); }
+  });
+}
+
+/* ===================== Settings ===================== */
+function buildSeg(containerId, items, current, onPick){
+  var box = $(containerId); box.innerHTML = "";
+  items.forEach(function(it){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = it.label;
+    b.setAttribute("aria-pressed", it.value === current ? "true" : "false");
+    b.addEventListener("click", function(){ onPick(it.value); });
+    box.appendChild(b);
+  });
+}
+function buildSettingsSegs(){
+  buildSeg("segLanguage",
+    Object.keys(LANG_LABELS).map(function(k){ return { value:k, label:LANG_LABELS[k] }; }),
+    settings.lang,
+    function(v){ settings.lang = v; renderTexts(); });
+  buildSeg("segCase",
+    [{value:"normal",label:t("normal")},{value:"upper",label:t("uppercase")}],
+    settings.uppercase ? "upper" : "normal",
+    function(v){ settings.uppercase = (v==="upper"); document.body.classList.toggle("uppercase", settings.uppercase); buildSettingsSegs(); });
+  buildSeg("segFont",
+    [{value:"current",label:t("fontCurrent")},{value:"playwrite",label:t("fontPlaywrite")}],
+    settings.playwrite ? "playwrite" : "current",
+    function(v){ settings.playwrite = (v==="playwrite"); document.body.classList.toggle("playwrite", settings.playwrite); buildSettingsSegs(); });
+  buildSeg("segImages",
+    [{value:"default",label:"★ " + t("imgDefault")},{value:"arasaac",label:t("imgArasaac")}],
+    settings.images,
+    function(v){
+      settings.images = v; buildSettingsSegs(); renderRound(false);
+      if(v === "arasaac") ensureVisualsThenRender();
+    });
+}
+$("settingsBtn").addEventListener("click", function(){ $("settingsOverlay").classList.add("show"); });
+$("closeSettingsBtn").addEventListener("click", function(){ $("settingsOverlay").classList.remove("show"); });
+$("settingsOverlay").addEventListener("click", function(e){
+  if(e.target === $("settingsOverlay")) $("settingsOverlay").classList.remove("show");
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape") $("settingsOverlay").classList.remove("show");
+});
+
+/* ===================== Fullscreen / speaker / play again ===================== */
+$("fullscreenBtn").addEventListener("click", function(){
+  try{
+    if(document.fullscreenElement){ document.exitFullscreen(); }
+    else if(document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); }
+  }catch(e){}
+});
+$("speakerBtn").addEventListener("click", function(){
+  var btn = $("speakerBtn");
+  btn.classList.add("ringing");
+  var text = (filled.before && filled.after)
+    ? (center-1) + ", " + center + ", " + (center+1) + "."
+    : currentQuestion();
+  speak(text).then(function(){ btn.classList.remove("ringing"); });
+});
+$("playAgainBtn").addEventListener("click", function(){ startGame(); });
+
+/* ===================== PDF worksheet (one single A4 page) =====================
+   The sheet is DRAWN directly on a 2100x2970 canvas (10px per mm) and
+   embedded full-page in the PDF. It used to be a hidden HTML sheet at
+   left:-12000px captured with html2canvas, which came out completely
+   white on some devices: an element far outside the viewport is exactly
+   what several mobile browsers fail to rasterise. Drawing by hand also
+   guarantees every number sits centred inside its square with a wide
+   empty margin, and that everything stays inside the one A4 page. */
+function pdfRoundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function pdfWrap(ctx, text, maxWidth){
+  var words = text.split(/\s+/), lines = [], line = "";
+  words.forEach(function(w){
+    var test = line ? line + " " + w : w;
+    if(ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = w; }
+    else line = test;
+  });
+  if(line) lines.push(line);
+  return lines;
+}
+function pdfUpper(s){
+  return settings.uppercase ? s.toLocaleUpperCase(settings.lang) : s;
+}
+function pdfUrlToImage(url){
+  var load = fetch(url).then(function(r){
+    if(!r.ok) throw new Error("http");
+    return r.blob();
+  }).then(function(blob){
+    return new Promise(function(resolve){
+      var u = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function(){ resolve(img); };
+      img.onerror = function(){ resolve(null); };
+      img.src = u;
+    });
+  }).catch(function(){ return null; });
+  /* Never let a slow pictogram hold the worksheet hostage: after 6s the
+     little stars are drawn instead. */
+  var timeout = new Promise(function(resolve){ setTimeout(function(){ resolve(null); }, 6000); });
+  return Promise.race([load, timeout]);
+}
+function pdfLoadImages(){
+  if(settings.images !== "arasaac") return Promise.resolve({});
+  var timeout = new Promise(function(resolve){ setTimeout(resolve, 8000); });
+  return Promise.race([preloadArasaac(), timeout]).then(function(){
+    var jobs = [];
+    for(var n=1;n<=10;n++){
+      (function(num){
+        jobs.push(arasaacCache[num]
+          ? pdfUrlToImage(arasaacCache[num]).then(function(img){ return [num, img]; })
+          : Promise.resolve([num, null]));
+      })(n);
+    }
+    return Promise.all(jobs);
+  }).then(function(pairs){
+    var map = {};
+    pairs.forEach(function(p){ map[p[0]] = p[1]; });
+    return map;
+  });
+}
+
+$("pdfBtn").addEventListener("click", function(){
+  var btn = $("pdfBtn"), msg = $("pdfMsg");
+  if(!window.jspdf || !window.jspdf.jsPDF){
+    msg.textContent = t("pdfError"); return;
+  }
+  btn.disabled = true; msg.textContent = t("pdfMaking");
+
+  var pw = settings.playwrite;
+  var family = pw ? '"Playwrite ES", cursive' : '"Fredoka", "Nunito", sans-serif';
+  var fontsReady = Promise.resolve();
+  if(document.fonts && document.fonts.load){
+    var face = pw ? '"Playwrite ES"' : '"Fredoka"';
+    fontsReady = Promise.all([
+      document.fonts.load('400 20px ' + face),
+      document.fonts.load('600 20px ' + face),
+      document.fonts.load('700 20px ' + face)
+    ]).then(function(){ return document.fonts.ready; }).catch(function(){});
+    fontsReady = Promise.race([fontsReady,
+      new Promise(function(resolve){ setTimeout(resolve, 4000); })]);
+  }
+
+  Promise.all([fontsReady, pdfLoadImages()]).then(function(res){
+    var imgs = res[1];
+    var centers = rounds.length === TOTAL ? rounds.slice() : [2,3,4,5,6,7,8,9];
+    var cutCards = [];
+    centers.forEach(function(c){ cutCards.push(c-1); cutCards.push(c+1); });
+    cutCards = shuffle(cutCards);
+
+    /* Fixed A4 geometry in millimetres: 210 x 297, everything inside. */
+    var S = 10; /* canvas px per mm -> 2100 x 2970 */
+    var canvas = document.createElement("canvas");
+    canvas.width = 210 * S; canvas.height = 297 * S;
+    var ctx = canvas.getContext("2d");
+    function X(mm){ return mm * S; }
+    /* Nominal sheet px (at 794px wide) -> canvas font px. The number
+       sizes are the small ones Jesús asked for: 30px in the exercise
+       squares (34 Playwrite), 26px on the cut-out cards (30 Playwrite),
+       so each number keeps a wide empty margin inside its frame. */
+    function F(px){ return px * (2100 / 794); }
+    function setFont(weight, px){ ctx.font = weight + " " + F(px) + "px " + family; }
+    function fitPx(weight, px, text, maxWmm){
+      setFont(weight, px);
+      while(px > 9 && ctx.measureText(text).width > X(maxWmm)){
+        px -= 0.5; setFont(weight, px);
+      }
+      return px;
+    }
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.textBaseline = "middle";
+
+    var margin = 12, contentW = 210 - margin * 2; /* 186mm */
+
+    /* Title: Playwrite is set larger than the normal sheet, as asked. */
+    var title = pdfUpper(t("title"));
+    var titlePx = fitPx(700, pw ? 29 : 26, title, contentW);
+    setFont(700, titlePx);
+    ctx.fillStyle = "#3d4a5c"; ctx.textAlign = "center";
+    var titleCy = 15;
+    ctx.fillText(title, X(105), X(titleCy));
+
+    /* Instructions, wrapped to at most two lines. */
+    var instr = pdfUpper(t("sheetInstr"));
+    var instrPx = pw ? 18.5 : 17, instrLines;
+    do {
+      setFont(600, instrPx);
+      instrLines = pdfWrap(ctx, instr, X(contentW - 8));
+      if(instrLines.length <= 2) break;
+      instrPx -= 0.5;
+    } while(instrPx >= 13);
+    instrLines = instrLines.slice(0, 2);
+    var instrLh = pw ? 7 : 6.2;
+    var instrCy = titleCy + (pw ? 9 : 8);
+    ctx.fillStyle = "#6b7a8d";
+    instrLines.forEach(function(line, i){
+      ctx.fillText(line, X(105), X(instrCy + i * instrLh));
+    });
+    var instrBottom = instrCy + (instrLines.length - 1) * instrLh + 3;
+
+    /* Name / date */
+    var nameCy = instrBottom + 6.5;
+    var metaPx = pw ? 17.5 : 16;
+    setFont(600, metaPx);
+    ctx.fillStyle = "#3d4a5c"; ctx.textAlign = "left";
+    var nameLabel = pdfUpper(t("name")) + ":";
+    var dateLabel = pdfUpper(t("date")) + ":";
+    ctx.fillText(nameLabel, X(margin), X(nameCy));
+    var nameW = ctx.measureText(nameLabel).width / S;
+    ctx.fillText(dateLabel, X(134), X(nameCy));
+    var dateW = ctx.measureText(dateLabel).width / S;
+    ctx.strokeStyle = "#b9c6d6"; ctx.lineWidth = X(0.45);
+    ctx.setLineDash([X(0.1), X(1.1)]); ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(X(margin + nameW + 2), X(nameCy + 2.4)); ctx.lineTo(X(128), X(nameCy + 2.4));
+    ctx.moveTo(X(134 + dateW + 2), X(nameCy + 2.4)); ctx.lineTo(X(210 - margin), X(nameCy + 2.4));
+    ctx.stroke();
+    ctx.setLineDash([]); ctx.lineCap = "butt";
+
+    /* Vertical budget: the cut-out zone is reserved first, the exercise
+       rows share what is left, so the sheet fills the page without ever
+       spilling off the bottom, in any language, case or image mode. */
+    var exTop = nameCy + 7;
+    var labelH = pw ? 6.5 : 5.5;
+    var cutH = 29, cutRowGap = 3.5;
+    var cutZoneH = 6 + 9.5 + 2 * cutH + cutRowGap;
+    var footH = settings.images === "arasaac" ? 6 : 0;
+    var exAvailH = 297 - 10 - footH - cutZoneH - exTop;
+    var rowGap = 4.5;
+    var boxH = (exAvailH - 3 * rowGap) / 4 - labelH;
+    if(boxH > 32) boxH = 32;
+    if(boxH < 26) boxH = 26;
+    var exUsedH = 4 * (labelH + boxH) + 3 * rowGap;
+    if(exUsedH < exAvailH) rowGap += (exAvailH - exUsedH) / 3;
+    exUsedH = 4 * (labelH + boxH) + 3 * rowGap;
+
+    var colGap = 8, colW = (contentW - colGap) / 2;      /* 89mm */
+    var boxGap = 3, boxW = (colW - 2 * boxGap) / 3;      /* ~27.7mm */
+
+    /* One number with its picture and name, centred as a block inside
+       its frame: pictogram (20% smaller than the old sheet size) or
+       quantity stars, then the number, then the name. */
+    function drawNumber(cx, cy, w, h, n, numberPx, namePx, pictoMm, starMm){
+      var img = imgs[n] || null;
+      var starRows = Math.ceil(n / 5);
+      var visualH = img ? pictoMm : starRows * starMm * 1.18;
+      var numberMm = numberPx * 210 / 794;
+      var nameMm = namePx * 210 / 794;
+      var totalH = visualH + 1.2 + numberMm + 0.8 + nameMm;
+      var y = cy - totalH / 2;
+      if(img){
+        ctx.drawImage(img, X(cx - pictoMm / 2), X(y), X(pictoMm), X(pictoMm));
+      } else {
+        ctx.font = "700 " + X(starMm) + 'px "Fredoka", "Nunito", sans-serif';
+        ctx.fillStyle = NUM_COLORS[n - 1]; ctx.textAlign = "center";
+        for(var r = 0; r < starRows; r++){
+          var inRow = Math.min(5, n - r * 5);
+          var rowY = y + starMm * 0.59 + r * starMm * 1.18;
+          for(var k = 0; k < inRow; k++){
+            ctx.fillText("★", X(cx + (k - (inRow - 1) / 2) * starMm * 1.08), X(rowY));
+          }
+        }
+      }
+      y += visualH + 1.2;
+      setFont(700, numberPx);
+      ctx.fillStyle = NUM_COLORS[n - 1]; ctx.textAlign = "center";
+      ctx.fillText(String(n), X(cx), X(y + numberMm / 2));
+      y += numberMm + 0.8;
+      var name = pdfUpper(numName(n));
+      var fittedNamePx = fitPx(600, namePx, name, w - 2);
+      setFont(600, fittedNamePx);
+      ctx.fillStyle = "#6b7a8d";
+      ctx.fillText(name, X(cx), X(y + nameMm / 2));
+    }
+
+    var labelPx = pw ? 14.5 : 14;
+    centers.forEach(function(c, i){
+      var col = i % 2, row = Math.floor(i / 2);
+      var x = margin + col * (colW + colGap);
+      var y = exTop + row * (labelH + boxH + rowGap);
+      /* antes / después labels over the empty squares */
+      ctx.fillStyle = "#6b7a8d"; ctx.textAlign = "center";
+      [[0, t("before")], [2, t("after")]].forEach(function(pair){
+        var text = pdfUpper(pair[1]);
+        var px = fitPx(700, labelPx, text, boxW - 1);
+        setFont(700, px);
+        ctx.fillText(text, X(x + pair[0] * (boxW + boxGap) + boxW / 2), X(y + labelH / 2));
+      });
+      var boxY = y + labelH;
+      for(var b = 0; b < 3; b++){
+        var bx = x + b * (boxW + boxGap);
+        if(b === 1){
+          ctx.fillStyle = "#dff1fd";
+          ctx.strokeStyle = "#4a9fd8"; ctx.lineWidth = X(0.7);
+          pdfRoundRect(ctx, X(bx), X(boxY), X(boxW), X(boxH), X(4));
+          ctx.fill(); ctx.stroke();
+          drawNumber(bx + boxW / 2, boxY + boxH / 2, boxW, boxH, c,
+            pw ? 34 : 30, pw ? 13.5 : 12, 8.5, 3.4);
+        } else {
+          ctx.fillStyle = "#fbfdff";
+          ctx.strokeStyle = "#b9c6d6"; ctx.lineWidth = X(0.7);
+          ctx.setLineDash([X(2), X(1.6)]);
+          pdfRoundRect(ctx, X(bx), X(boxY), X(boxW), X(boxH), X(4));
+          ctx.fill(); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+    });
+    var exBottom = exTop + exUsedH;
+
+    /* Cut-out zone at the bottom */
+    var cutLineY = exBottom + 6;
+    ctx.strokeStyle = "#9fb2c8"; ctx.lineWidth = X(0.6);
+    ctx.setLineDash([X(3), X(2.2)]);
+    ctx.beginPath();
+    ctx.moveTo(X(margin), X(cutLineY)); ctx.lineTo(X(210 - margin), X(cutLineY));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(X(margin + 1), X(cutLineY - 3), X(8), X(6));
+    ctx.font = "400 " + X(5.5) + 'px "Fredoka", "Nunito", sans-serif';
+    ctx.fillStyle = "#6b7a8d"; ctx.textAlign = "center";
+    ctx.fillText("✂", X(margin + 5), X(cutLineY));
+
+    var cutTitle = pdfUpper(t("cutInstr"));
+    var cutTitlePx = fitPx(700, pw ? 18.5 : 17, cutTitle, contentW - 8);
+    setFont(700, cutTitlePx);
+    ctx.fillStyle = "#6b7a8d";
+    ctx.fillText(cutTitle, X(105), X(cutLineY + 5));
+
+    var cutTop = cutLineY + 9.5;
+    var cutGap = 3, cutW = (contentW - 7 * cutGap) / 8;  /* ~20.6mm */
+    cutCards.forEach(function(n, i){
+      var col = i % 8, row = Math.floor(i / 8);
+      var x = margin + col * (cutW + cutGap);
+      var y = cutTop + row * (cutH + cutRowGap);
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#9fb2c8"; ctx.lineWidth = X(0.6);
+      ctx.setLineDash([X(2), X(1.6)]);
+      pdfRoundRect(ctx, X(x), X(y), X(cutW), X(cutH), X(3.5));
+      ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+      drawNumber(x + cutW / 2, y + cutH / 2, cutW, cutH, n,
+        pw ? 30 : 26, pw ? 12 : 11.5, 6.9, 2.9);
+    });
+    var cutBottom = cutTop + 2 * cutH + cutRowGap;
+    if(cutBottom > 297 - 8 - footH){
+      throw new Error("worksheet overflow: " + cutBottom + "mm");
+    }
+    if(settings.images === "arasaac"){
+      setFont(600, pw ? 12 : 11.5);
+      ctx.fillStyle = "#93a5ba"; ctx.textAlign = "center";
+      ctx.fillText(pdfUpper("Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA"),
+        X(105), X(cutBottom + 4));
+    }
+
+    /* Safety net: never hand over a white PDF. If the drawing somehow
+       came out blank, say so instead of saving an empty page. */
+    var probe = document.createElement("canvas");
+    probe.width = 105; probe.height = 148;
+    var pctx = probe.getContext("2d");
+    pctx.drawImage(canvas, 0, 0, probe.width, probe.height);
+    var data = pctx.getImageData(0, 0, probe.width, probe.height).data;
+    var nonWhite = 0;
+    for(var p = 0; p < data.length; p += 4){
+      if(data[p] < 245 || data[p + 1] < 245 || data[p + 2] < 245) nonWhite++;
+    }
+    if(nonWhite / (probe.width * probe.height) < 0.01){
+      throw new Error("worksheet rendered blank");
+    }
+
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ unit:"mm", format:"a4", orientation:"portrait" });
+    doc.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297);
+    /* Exactly one page: no addPage anywhere, margins are in the drawing. */
+    doc.save("anterior-y-posterior.pdf");
+    msg.textContent = "";
+  }).catch(function(){
+    msg.textContent = t("pdfError");
+  }).then(function(){
+    btn.disabled = false;
+  });
+});
+
+/* ===================== Init ===================== */
+renderTexts();
+startGame();
+</script>
+</body>
+</html>
