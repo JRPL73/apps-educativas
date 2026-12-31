@@ -1,0 +1,1984 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Aventura de Sílabas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Playwrite+ES:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --ink:#263238; --muted:#546e7a; --card:#ffffff; --accent:#ef6c00;
+  --theme:#43a047; --theme-bg:#e3f4df; --theme-soft:#c8eac2;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Nunito",system-ui,sans-serif;
+  background:linear-gradient(180deg,#fff6e0 0%,#eaf6e3 55%,#e3f2fd 100%);
+  background-color:#fff6e0; min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+body.playwrite{font-family:"Playwrite ES","Nunito",cursive;line-height:1.45}
+body.upper .i18n, body.upper .dyn{text-transform:uppercase}
+h1,h2,h3,.fredoka{font-family:"Fredoka","Nunito",sans-serif}
+body.playwrite h1,body.playwrite h2,body.playwrite h3,body.playwrite .fredoka{font-family:"Playwrite ES",cursive;line-height:1.35}
+button{font-family:inherit;cursor:pointer;border:none;color:var(--ink);min-height:44px}
+button:active{animation:pulse .35s ease}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 3px #ffb300}50%{box-shadow:0 0 0 8px rgba(255,179,0,.45)}}
+@keyframes hop{0%{transform:translate(-50%,0)}45%{transform:translate(-50%,-26px)}100%{transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.wrap{max-width:880px;margin:0 auto;padding:10px 14px 28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 2px}
+.iconbtn{width:52px;height:52px;border-radius:16px;background:#fff;font-size:26px;box-shadow:0 3px 0 rgba(38,50,56,.18);display:flex;align-items:center;justify-content:center}
+.iconbtn:active{transform:scale(.94)}
+.screen{display:none}
+.screen.active{display:block}
+.hero{text-align:center;padding:2px 0 6px}
+.hero h1{font-size:clamp(34px,7vw,56px);margin:4px 0 6px;color:#2e5e2e;line-height:1.15;overflow-wrap:break-word}
+body.playwrite .hero h1{font-size:clamp(36px,7.6vw,60px);line-height:1.35;margin-bottom:10px}
+.mission{font-size:clamp(17px,3.4vw,22px);font-weight:800;color:#37474f;max-width:640px;margin:0 auto 12px;line-height:1.35}
+body.playwrite .mission{font-size:clamp(18.5px,3.7vw,24px);line-height:1.6;margin-bottom:16px;max-width:680px}
+.how{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
+.how span{background:#fff;border-radius:999px;padding:9px 16px;font-weight:900;font-size:16px;box-shadow:0 2px 0 rgba(38,50,56,.15);line-height:1.3}
+body.playwrite .how{gap:10px;margin-bottom:20px}
+body.playwrite .how span{font-size:17.5px;padding:11px 19px;line-height:1.45}
+.panel{background:rgba(255,255,255,.82);border-radius:24px;padding:16px;margin:0 auto 16px;box-shadow:0 4px 14px rgba(38,50,56,.08);max-width:760px}
+body.playwrite .panel{padding:20px 18px;margin-bottom:20px}
+.panel h2{margin:0 0 12px;font-size:clamp(20px,4vw,26px);text-align:center;color:#37474f;line-height:1.25}
+body.playwrite .panel h2{font-size:clamp(22px,4.4vw,29px);line-height:1.45;margin-bottom:16px}
+.charrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.charcard{border-radius:20px;padding:14px 6px 10px;background:#f5f5f5;border:4px solid transparent;text-align:center;transition:transform .2s;overflow-wrap:break-word}
+body.playwrite .charcard{padding:16px 8px 14px}
+.charcard .face{font-size:56px;display:block;animation:bob 2.6s ease-in-out infinite;line-height:1.2}
+.charcard .cname{font-weight:900;font-size:19px;display:block;margin-top:4px;line-height:1.3}
+.charcard .scene{font-size:15px;font-weight:800;color:var(--muted);display:block;line-height:1.35}
+body.playwrite .charcard .cname{font-size:20.5px;line-height:1.45;margin-top:7px}
+body.playwrite .charcard .scene{font-size:16.5px;line-height:1.5}
+.charcard.sel{border-color:var(--theme);transform:scale(1.04);box-shadow:0 6px 14px rgba(38,50,56,.15)}
+.levelrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.levelcard{border-radius:20px;padding:14px 8px;background:#f5f5f5;border:4px solid transparent;text-align:center;overflow-wrap:break-word}
+body.playwrite .levelcard{padding:16px 10px 15px}
+.levelcard .lv{font-family:"Fredoka",sans-serif;font-size:26px;font-weight:700;display:block;line-height:1.2}
+body.playwrite .levelcard .lv{font-family:"Playwrite ES",cursive;font-size:28px;line-height:1.4}
+.levelcard .lname{font-weight:900;font-size:18px;display:block;line-height:1.3}
+.levelcard .ldesc{font-size:14.5px;font-weight:700;color:var(--muted);display:block;line-height:1.3;margin-top:3px}
+body.playwrite .levelcard .lname{font-size:19.5px;line-height:1.45}
+body.playwrite .levelcard .ldesc{font-size:16px;line-height:1.55;margin-top:5px}
+.levelcard.sel{border-color:var(--accent);background:#fff3e0;transform:scale(1.04);box-shadow:0 6px 14px rgba(38,50,56,.15)}
+.cheatgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:9px}
+.cheatitem{border-radius:16px;padding:10px 2px;text-align:center;overflow-wrap:break-word}
+body.playwrite .cheatitem{padding:13px 4px 12px}
+.cheatitem .csyl{font-family:"Fredoka",sans-serif;font-weight:700;font-size:26px;display:block;line-height:1.2}
+body.playwrite .cheatitem .csyl{font-family:"Playwrite ES",cursive;font-size:28px;line-height:1.4}
+.cheatitem .cimg{font-size:34px;display:block;line-height:1.25}
+.cheatitem .cimg img{width:52px;height:52px;object-fit:contain}
+.cheatitem .cimg svg{width:52px;height:52px}
+.cheatitem .cword{font-weight:900;font-size:16px;display:block;line-height:1.3}
+body.playwrite .cheatitem .cword{font-size:17.5px;line-height:1.5;margin-top:3px}
+.cheatnote{text-align:center;font-weight:800;color:var(--muted);margin:10px 0 0;line-height:1.35}
+body.playwrite .cheatnote{font-size:17.5px;line-height:1.55;margin-top:14px}
+.menubar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin-bottom:14px}
+.langbox{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 2px 0 rgba(38,50,56,.15);font-weight:900;line-height:1.35}
+body.playwrite .langbox{font-size:17.5px;padding:8px 10px 8px 19px}
+select{font-family:inherit;font-weight:800;font-size:16px;border:2px solid #cfd8dc;border-radius:999px;padding:9px 12px;background:#fff;color:var(--ink);min-height:44px;max-width:100%}
+body.playwrite select{font-size:17.5px;padding:11px 15px}
+.bestbox{background:#fff8e1;border:3px solid #ffd54f;border-radius:999px;padding:10px 18px;font-weight:900;font-size:17px;line-height:1.35;text-align:center}
+body.playwrite .bestbox{font-size:18.5px;padding:12px 21px;line-height:1.5}
+.startbtn{display:block;margin:4px auto 6px;background:linear-gradient(180deg,#66bb6a,#43a047);color:#fff;font-family:"Fredoka",sans-serif;font-size:clamp(26px,5.5vw,34px);font-weight:700;padding:16px 46px;border-radius:999px;box-shadow:0 6px 0 #2e7d32;letter-spacing:.5px;max-width:min(94vw,660px);white-space:normal;line-height:1.25;text-align:center}
+body.playwrite .startbtn{font-family:"Playwrite ES",cursive;font-size:clamp(27px,5.8vw,37px);padding:19px 42px;line-height:1.45}
+.startbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #2e7d32}
+/* game */
+.hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:2px 0 10px}
+.hud span{background:#fff;border-radius:999px;padding:8px 16px;font-weight:900;font-size:17px;box-shadow:0 2px 0 rgba(38,50,56,.15);line-height:1.3}
+body.playwrite .hud span{font-size:18.5px;padding:9px 18px;line-height:1.45}
+.pathbox{position:relative;background:var(--theme-bg);border-radius:24px;padding:44px 12px 14px;margin-bottom:14px;overflow:hidden}
+.pathbox .scenery{position:absolute;top:6px;left:14px;right:14px;display:flex;justify-content:space-between;font-size:26px;opacity:.9;pointer-events:none}
+.stones{display:flex;gap:5px;align-items:flex-end}
+.stone{flex:1;height:46px;border-radius:50% 50% 46% 46%/70% 70% 40% 40%;background:#b0bec5;display:flex;align-items:center;justify-content:center;font-family:"Fredoka",sans-serif;font-weight:700;font-size:14px;color:#fff;box-shadow:inset 0 -6px 0 rgba(0,0,0,.14);transition:background .4s;line-height:1.2}
+body.playwrite .stone{font-family:"Playwrite ES",cursive;font-size:15px}
+.stone.done{background:var(--theme)}
+.flagstone{flex:0 0 46px;font-size:34px;text-align:center;align-self:flex-end}
+#walker{position:absolute;bottom:48px;font-size:44px;transform:translateX(-50%);transition:left .8s cubic-bezier(.45,1.4,.55,1);z-index:2;filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+#walker.hopping{animation:hop .8s ease}
+.qcard{background:rgba(255,255,255,.9);border-radius:26px;padding:16px 14px 18px;text-align:center;box-shadow:0 4px 14px rgba(38,50,56,.08)}
+body.playwrite .qcard{padding:20px 16px 21px}
+.qimg{font-size:104px;line-height:1.15;display:block;animation:bob 3s ease-in-out infinite}
+.qimg img{width:150px;height:150px;object-fit:contain}
+.qimg svg{width:150px;height:150px}
+.promptrow{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 2px}
+.prompt{font-size:clamp(19px,4vw,25px);font-weight:900;color:#37474f;line-height:1.3;overflow-wrap:break-word}
+body.playwrite .prompt{font-size:clamp(20.5px,4.4vw,27px);line-height:1.55}
+.listenbtn{flex:0 0 auto;width:56px;height:56px;border-radius:50%;background:#ffe082;font-size:28px;box-shadow:0 4px 0 #ffb300}
+.worddisplay{font-family:"Fredoka",sans-serif;font-size:clamp(38px,10vw,68px);font-weight:700;letter-spacing:3px;margin:8px 0 4px;line-height:1.25;min-height:1.25em;max-width:100%;overflow-wrap:anywhere}
+body.playwrite .worddisplay{font-family:"Playwrite ES",cursive;font-size:clamp(42px,11vw,76px);line-height:1.4;margin:10px 0 6px}
+body.upper .worddisplay{letter-spacing:1.5px}
+.worddisplay.long{font-size:clamp(32px,8.6vw,58px)}
+body.playwrite .worddisplay.long{font-size:clamp(34px,9.4vw,64px)}
+.worddisplay .rest{color:#37474f}
+.worddisplay .seg-rest{color:#90a4ae}
+.dropzone{display:inline-flex;align-items:center;justify-content:center;min-width:1.9em;padding:0 .12em;border:4px dashed #ffb300;border-radius:16px;background:#fff8e1;color:#b28704;vertical-align:baseline;transition:background .2s,transform .2s;line-height:1.25}
+body.playwrite .dropzone{line-height:1.35;padding:.04em .14em}
+.dropzone.over{background:#ffe082;transform:scale(1.1)}
+.dropzone.filled{border-style:solid}
+.n3drop{font-family:"Fredoka",sans-serif;font-size:34px;font-weight:700;min-width:150px;padding:12px 20px;margin:8px auto 2px;display:inline-flex}
+body.playwrite .n3drop{font-family:"Playwrite ES",cursive;font-size:37px;padding:14px 22px;line-height:1.45}
+.hintbox{display:none;background:#fff3e0;border:3px solid #ffb74d;border-radius:16px;padding:10px 16px;font-weight:900;font-size:19px;margin:10px auto 0;max-width:520px;color:#6d4c00;line-height:1.35;overflow-wrap:break-word}
+body.playwrite .hintbox{font-size:20.5px;line-height:1.55;padding:12px 18px}
+.hintbox.show{display:block}
+.feedback{min-height:34px;font-size:23px;font-weight:900;margin-top:8px;line-height:1.3;overflow-wrap:break-word}
+body.playwrite .feedback{font-size:25px;min-height:40px;line-height:1.45;margin-top:10px}
+.feedback.good{color:#2e7d32}.feedback.bad{color:#c62828}
+/* Answer options: always one horizontal row, never a column.
+   Flex row (not grid repeat(var(--n),1fr), which some Safari/WebView
+   versions invalidate, collapsing the options into a vertical stack). */
+.cards{display:flex;flex-direction:row;flex-wrap:nowrap;width:100%;gap:10px;margin-top:16px}
+.sylcard{flex:1 1 0;border-radius:20px;padding:18px 2px 14px;text-align:center;border:4px solid transparent;box-shadow:0 5px 0 rgba(38,50,56,.2);touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .25s,transform .15s;min-width:0}
+.slotempty{flex:1 1 0;min-width:0}
+body.playwrite .sylcard{padding:20px 2px 16px}
+.sylcard .syl{font-family:"Fredoka",sans-serif;font-size:clamp(30px,7.5vw,46px);font-weight:700;display:block;line-height:1.1;white-space:nowrap}
+body.playwrite .sylcard .syl{font-family:"Playwrite ES",cursive;font-size:clamp(33px,8.2vw,51px);line-height:1.3}
+.cards[data-n="6"] .syl{font-size:clamp(26px,6.4vw,42px)}
+body.playwrite .cards[data-n="6"] .syl{font-size:clamp(28px,7vw,46px)}
+.cards[data-n="7"] .syl{font-size:clamp(23px,5.7vw,38px)}
+body.playwrite .cards[data-n="7"] .syl{font-size:clamp(25px,6.2vw,42px)}
+.sylcard .dot{font-size:17px;display:block;line-height:1.3}
+.sylcard:active{transform:scale(1.06)}
+.sylcard.disabled{opacity:.28;pointer-events:none;filter:grayscale(.7)}
+.sylcard.correct{border-color:#2e7d32;transform:scale(1.1)}
+.sylcard.reveal{animation:glow 1s ease-in-out infinite}
+.sylcard.shake{animation:shake .45s ease}
+.slotempty{visibility:hidden}
+.dragclone{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%) scale(1.12);opacity:.95}
+.gamebtns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.pillbtn{background:#fff;border-radius:999px;padding:12px 24px;font-weight:900;font-size:18px;box-shadow:0 3px 0 rgba(38,50,56,.2);line-height:1.3;max-width:94vw;white-space:normal}
+body.playwrite .pillbtn{font-size:19.5px;padding:13px 27px;line-height:1.45}
+/* final */
+.finalstars{font-size:56px;text-align:center;letter-spacing:8px;margin:6px 0;line-height:1.25}
+.finalscore{text-align:center;font-size:24px;font-weight:900;margin-bottom:14px;line-height:1.35;overflow-wrap:break-word}
+body.playwrite .finalscore{font-size:26.5px;line-height:1.55;margin-bottom:17px}
+.pills{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:16px}
+.pill{border-radius:999px;padding:9px 16px;font-weight:900;font-size:17px;display:inline-flex;gap:7px;align-items:center;line-height:1.35;max-width:100%;overflow-wrap:break-word}
+body.playwrite .pill{font-size:18.5px;padding:11px 18px;line-height:1.5}
+.pill svg{width:24px;height:24px;flex:0 0 auto}
+.pill.ok{background:#d3f0d0;color:#1b5e20;border:2px solid #81c784}
+.pill.helped{background:#ffe9c9;color:#7a4d00;border:2px solid #ffb74d}
+.pill .psyl{font-family:"Fredoka",sans-serif}
+body.playwrite .pill .psyl{font-family:"Playwrite ES",cursive}
+.nextmsg{text-align:center;font-size:20px;font-weight:900;color:#37474f;margin:6px auto 18px;max-width:560px;line-height:1.4;overflow-wrap:break-word}
+body.playwrite .nextmsg{font-size:22px;line-height:1.6;margin-bottom:21px}
+.reviewbox{text-align:center;margin-bottom:8px}
+.reviewbox h3{margin:0 0 10px;font-size:22px;line-height:1.3}
+body.playwrite .reviewbox h3{font-size:24.5px;line-height:1.5;margin-bottom:13px}
+/* modals */
+.overlay{display:none;position:fixed;inset:0;background:rgba(38,50,56,.45);z-index:50;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:#fffdf5;border-radius:26px;padding:22px;max-width:560px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+body.playwrite .modal{padding:25px 23px}
+.modal h2{margin:0 0 16px;text-align:center;font-size:27px;line-height:1.25;overflow-wrap:break-word}
+body.playwrite .modal h2{font-size:29.5px;line-height:1.45;margin-bottom:19px}
+.setrow{margin-bottom:16px}
+body.playwrite .setrow{margin-bottom:19px}
+.setrow .setlabel{font-weight:900;font-size:17px;margin-bottom:8px;display:block;line-height:1.35}
+body.playwrite .setrow .setlabel{font-size:18.5px;line-height:1.5;margin-bottom:10px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;border-radius:14px;background:#eceff1;padding:12px 8px;font-weight:900;font-size:16px;border:3px solid transparent;min-width:110px;line-height:1.3;white-space:normal;overflow-wrap:break-word}
+body.playwrite .seg{gap:10px}
+body.playwrite .seg button{font-size:17.5px;padding:14px 10px;line-height:1.5}
+.seg button.sel{background:#fff3e0;border-color:var(--accent)}
+.setrow select{width:100%}
+.pdfbtn{display:block;width:100%;background:linear-gradient(180deg,#ffb74d,#fb8c00);color:#fff;font-family:"Fredoka",sans-serif;font-size:22px;font-weight:700;padding:15px 18px;border-radius:999px;box-shadow:0 5px 0 #e65100;margin-top:6px;line-height:1.3;white-space:normal;overflow-wrap:break-word}
+body.playwrite .pdfbtn{font-family:"Playwrite ES",cursive;font-size:24.5px;padding:17px 20px;line-height:1.5}
+.pdfbtn:disabled{opacity:.6}
+.pdferr{display:none;color:#c62828;font-weight:900;text-align:center;margin-top:10px;line-height:1.4}
+body.playwrite .pdferr{font-size:17.5px;line-height:1.55}
+.closebtn{display:block;margin:16px auto 0;background:#eceff1;border-radius:999px;padding:12px 34px;font-weight:900;font-size:18px;line-height:1.3;max-width:94vw;white-space:normal}
+body.playwrite .closebtn{font-size:19.5px;padding:13px 37px;line-height:1.5;margin-top:19px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.confetti-piece{position:absolute;top:-16px;width:11px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--drift),105vh) rotate(720deg)}}
+/* Desktop menu: character and level panels side by side */
+@media (min-width:900px){
+  #menuScreen.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}
+  #menuScreen .hero,#menuScreen .menubar,#menuScreen .startbtn{grid-column:1/-1}
+  #menuScreen .panel{width:100%;margin-left:0;margin-right:0}
+  #menuScreen .panel:last-of-type{grid-column:1/-1}
+}
+/* Short desktop screens (incl. classroom boards): compact game and
+   final screens so cards, hint and buttons stay above the fold.
+   Playwrite sizes remain larger than the normal font's. */
+@media (min-width:561px) and (max-height:950px){
+  .wrap{padding-top:6px}
+  .iconbtn{width:46px;height:46px;font-size:23px}
+  .hud{gap:7px;margin-bottom:8px}
+  .hud span{padding:7px 15px;font-size:16px}
+  body.playwrite .hud span{font-size:17.5px;padding:8px 16px}
+  .pathbox{padding:36px 12px 11px;margin-bottom:11px}
+  .stone{height:40px}
+  #walker{font-size:38px;bottom:42px}
+  .qcard{padding:12px 14px 13px}
+  body.playwrite .qcard{padding:14px 15px 15px}
+  .qimg{font-size:76px}
+  .qimg img,.qimg svg{width:104px;height:104px}
+  .prompt{font-size:22px}
+  body.playwrite .prompt{font-size:24px;line-height:1.5}
+  .listenbtn{width:50px;height:50px;font-size:25px}
+  .worddisplay{font-size:56px;margin:5px 0 2px}
+  body.playwrite .worddisplay{font-size:60px;line-height:1.35;margin:6px 0 3px}
+  body.playwrite .n3drop{font-size:33px;padding:11px 20px}
+  .hintbox{font-size:18px;padding:8px 14px;margin-top:8px}
+  body.playwrite .hintbox{font-size:19.5px;padding:9px 16px}
+  .feedback{min-height:30px;font-size:21px;margin-top:6px}
+  body.playwrite .feedback{font-size:23px;min-height:34px;margin-top:7px}
+  .cards{margin-top:12px}
+  .sylcard{padding:14px 2px 11px}
+  body.playwrite .sylcard{padding:15px 2px 12px}
+  .sylcard .syl{font-size:40px}
+  body.playwrite .sylcard .syl{font-size:44px}
+  .cards[data-n="6"] .syl{font-size:37px}
+  body.playwrite .cards[data-n="6"] .syl{font-size:40px}
+  .cards[data-n="7"] .syl{font-size:34px}
+  body.playwrite .cards[data-n="7"] .syl{font-size:37px}
+  .gamebtns{margin-top:11px}
+  .pillbtn{padding:10px 22px;font-size:17px}
+  body.playwrite .pillbtn{font-size:18.5px;padding:11px 24px}
+  .finalstars{font-size:44px}
+  .hero h1{font-size:clamp(32px,5vw,46px)}
+  body.playwrite .hero h1{font-size:clamp(34px,5.4vw,50px)}
+  body.playwrite .mission{font-size:21px;line-height:1.55;margin-bottom:12px}
+  body.playwrite .how{margin-bottom:14px}
+  body.playwrite .panel{padding:16px;margin-bottom:14px}
+  body.playwrite .panel h2{margin-bottom:12px}
+  body.playwrite .charcard .face{font-size:46px}
+  body.playwrite .startbtn{padding:15px 38px}
+}
+@media (max-width:560px){
+  .charcard .face{font-size:44px}
+  .levelrow{gap:8px}.levelcard .ldesc{font-size:13px}
+  .cheatgrid{grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
+  .cheatitem .csyl{font-size:21px}.cheatitem .cimg{font-size:27px}
+  .cheatitem .cimg img,.cheatitem .cimg svg{width:42px;height:42px}
+  .cheatitem .cword{font-size:13.5px}
+  .cards{gap:7px}.sylcard{padding:14px 1px 10px;border-radius:16px}
+  .qimg{font-size:84px}.qimg img,.qimg svg{width:124px;height:124px}
+  .stone{font-size:11px;height:40px}
+  #walker{font-size:36px;bottom:42px}
+  /* Playwrite on phones: menu, panels, cheat sheet, final, settings.
+     Type stays larger than the normal font, spacing absorbs the rest. */
+  body.playwrite .wrap{padding:8px 12px 24px}
+  body.playwrite .panel{padding:15px 12px;margin-bottom:15px}
+  body.playwrite .panel h2{margin-bottom:12px}
+  body.playwrite .how span{font-size:16px;padding:9px 14px}
+  body.playwrite .charrow{gap:8px}
+  body.playwrite .charcard{padding:13px 4px 11px}
+  body.playwrite .charcard .face{font-size:40px}
+  body.playwrite .charcard .cname{font-size:17.5px}
+  body.playwrite .charcard .scene{font-size:14.5px}
+  body.playwrite .levelcard{padding:13px 6px 12px}
+  body.playwrite .levelcard .lv{font-size:24px}
+  body.playwrite .levelcard .lname{font-size:16.5px}
+  body.playwrite .levelcard .ldesc{font-size:14px;line-height:1.5}
+  body.playwrite .cheatitem{padding:10px 3px 9px}
+  body.playwrite .cheatitem .csyl{font-size:23px}
+  body.playwrite .cheatitem .cword{font-size:14.5px}
+  body.playwrite .cheatnote{font-size:15.5px}
+  body.playwrite .langbox{font-size:16px;padding:7px 8px 7px 15px}
+  body.playwrite select{font-size:16px;padding:10px 12px}
+  body.playwrite .bestbox{font-size:16.5px;padding:10px 16px}
+  body.playwrite .startbtn{font-size:26px;padding:16px 30px}
+  body.playwrite .finalstars{font-size:46px}
+  body.playwrite .pill{font-size:16.5px;padding:9px 14px}
+  body.playwrite .nextmsg{font-size:19px}
+  body.playwrite .modal{padding:19px 16px}
+  body.playwrite .modal h2{font-size:25px}
+  body.playwrite .seg button{min-width:96px;font-size:16px;padding:12px 8px}
+  body.playwrite .pdfbtn{font-size:21px;padding:15px 16px}
+  body.playwrite .closebtn{font-size:17.5px}
+  body.playwrite .pillbtn{font-size:17.5px;padding:11px 21px}
+}
+/* Mobile + Playwrite (normal case and UPPERCASE): compact game screen
+   so the syllable cards stay visible without scrolling even when the
+   hint + feedback show. Every text size stays above the normal font. */
+@media (max-width:560px){
+  body.playwrite .iconbtn{width:44px;height:44px;font-size:22px;border-radius:13px}
+  body.playwrite .hud{gap:6px;margin:0 0 7px}
+  body.playwrite .hud span{padding:6px 13px;font-size:17.5px;line-height:1.4}
+  body.playwrite .pathbox{padding:32px 10px 10px;margin-bottom:9px;border-radius:20px}
+  body.playwrite .pathbox .scenery{font-size:19px;top:4px}
+  body.playwrite .stone{height:33px;font-size:11.5px}
+  body.playwrite .flagstone{flex-basis:38px;font-size:27px}
+  body.playwrite #walker{font-size:30px;bottom:34px}
+  body.playwrite .qcard{padding:10px 10px 11px;border-radius:22px}
+  body.playwrite .qimg{font-size:62px;line-height:1.1}
+  body.playwrite .qimg img,body.playwrite .qimg svg{width:88px;height:88px}
+  body.playwrite .promptrow{gap:9px;margin:2px 0 0}
+  body.playwrite .prompt{font-size:20px;line-height:1.45}
+  body.playwrite .listenbtn{width:46px;height:46px;font-size:23px}
+  body.playwrite .worddisplay{font-size:46px;margin:4px 0 2px;line-height:1.3;letter-spacing:1.5px}
+  body.playwrite .worddisplay.long{font-size:37px}
+  .worddisplay.long{font-size:34px}
+  body.playwrite .n3drop{font-size:31px;min-width:136px;padding:9px 17px;margin-top:5px}
+  body.playwrite .hintbox{font-size:18.5px;padding:8px 12px;margin-top:7px;line-height:1.45}
+  body.playwrite .feedback{min-height:32px;font-size:22px;margin-top:6px;line-height:1.4}
+  body.playwrite .cards{gap:6px;margin-top:11px}
+  body.playwrite .sylcard{padding:11px 1px 9px;border-radius:15px}
+  body.playwrite .sylcard .syl{font-size:32px}
+  body.playwrite .cards[data-n="6"] .syl{font-size:29px}
+  body.playwrite .cards[data-n="7"] .syl{font-size:26px}
+  body.playwrite .sylcard .dot{font-size:14px}
+  body.playwrite .gamebtns{margin-top:11px}
+}
+/* ============================================================
+   Compact menu: the whole menu, start button included, must fit
+   above the fold on desktop and on a portrait phone, with the
+   normal font and with Playwrite + UPPERCASE. Playwrite sizes
+   stay larger than the normal font's at every breakpoint; the
+   saving comes from layout (wider desktop menu, character and
+   level panels side by side, cheat sheet as one row of pills,
+   level number and name on one line) and from tighter spacing.
+   Scoped to #menuScreen so game, final and modals keep their
+   sizes (the help modal cheat sheet stays as it was). */
+.wrap{padding:6px 12px 12px}
+.topbar{padding:2px}
+.iconbtn{width:44px;height:44px;font-size:23px;border-radius:14px}
+body:has(#menuScreen.active) .wrap{max-width:1140px}
+#menuScreen .hero{padding:0}
+#menuScreen .hero h1{font-size:clamp(28px,4.8vw,44px);line-height:1.12;margin:2px 0 5px}
+body.playwrite #menuScreen .hero h1{font-size:clamp(30px,5.2vw,48px);line-height:1.22;margin-bottom:7px}
+#menuScreen .mission{font-size:clamp(15px,2.3vw,20px);line-height:1.32;max-width:min(880px,100%);margin-bottom:8px}
+body.playwrite #menuScreen .mission{font-size:clamp(16px,2.5vw,21.5px);line-height:1.38;max-width:min(920px,100%);margin-bottom:9px}
+#menuScreen .how{gap:7px;margin-bottom:9px}
+#menuScreen .how span{font-size:14.5px;padding:6px 13px;line-height:1.3}
+body.playwrite #menuScreen .how{margin-bottom:10px}
+body.playwrite #menuScreen .how span{font-size:15.5px;padding:7px 14px;line-height:1.35}
+#menuScreen .menubar{flex-wrap:nowrap;gap:9px;margin-bottom:10px}
+#menuScreen .langbox{font-size:15px;padding:4px 6px 4px 13px;gap:7px;flex:0 1 auto;min-width:0}
+#menuScreen .langbox select{font-size:15px;padding:7px 10px;min-height:40px}
+body.playwrite #menuScreen .langbox{font-size:16px;padding:5px 7px 5px 14px}
+body.playwrite #menuScreen .langbox select{font-size:16px;padding:8px 11px}
+#menuScreen .bestbox{font-size:15px;padding:8px 14px;line-height:1.3;flex:0 1 auto;min-width:0;align-self:center}
+body.playwrite #menuScreen .bestbox{font-size:16px;padding:9px 15px;line-height:1.38}
+#menuScreen .panel{min-width:0;padding:12px 14px;margin-bottom:11px;border-radius:22px}
+body.playwrite #menuScreen .panel{padding:13px 15px;margin-bottom:12px}
+#menuScreen .panel h2{font-size:22px;line-height:1.25;margin:0 0 8px}
+body.playwrite #menuScreen .panel h2{font-size:24px;line-height:1.32;margin-bottom:9px}
+#menuScreen .charrow,#menuScreen .levelrow{gap:10px}
+#menuScreen .charcard{min-width:0;padding:9px 5px 7px;border-radius:18px}
+#menuScreen .charcard .face{font-size:44px;line-height:1.15}
+#menuScreen .charcard .cname{font-size:18px;line-height:1.3;margin-top:2px}
+#menuScreen .charcard .scene{font-size:14px;line-height:1.32}
+body.playwrite #menuScreen .charcard{padding:10px 6px 8px}
+body.playwrite #menuScreen .charcard .face{font-size:46px}
+body.playwrite #menuScreen .charcard .cname{font-size:19.5px;line-height:1.38}
+body.playwrite #menuScreen .charcard .scene{font-size:15px;line-height:1.4}
+#menuScreen .levelcard{min-width:0;overflow-wrap:normal;padding:10px 8px 8px;border-radius:18px}
+#menuScreen .levelcard .lv{display:inline;font-size:24px;line-height:1.25;margin-right:6px}
+#menuScreen .levelcard .lname{display:inline;font-size:18.5px;line-height:1.3}
+#menuScreen .levelcard .ldesc{font-size:14px;line-height:1.35;margin-top:4px}
+body.playwrite #menuScreen .levelcard{padding:11px 9px 9px}
+body.playwrite #menuScreen .levelcard .lv{font-size:26px;line-height:1.32}
+body.playwrite #menuScreen .levelcard .lname{font-size:20px;line-height:1.38}
+body.playwrite #menuScreen .levelcard .ldesc{font-size:15px;line-height:1.42}
+/* Menu cheat sheet: one row of horizontal pills (syllable, image, word) */
+#menuScreen .cheatgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#menuScreen .cheatitem{flex:1 1 124px;max-width:215px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 7px;padding:8px 10px;border-radius:16px}
+#menuScreen .cheatitem .csyl{font-size:22px;line-height:1.25}
+#menuScreen .cheatitem .cimg{font-size:24px;line-height:1;display:inline-flex}
+#menuScreen .cheatitem .cimg img,#menuScreen .cheatitem .cimg svg{width:30px;height:30px}
+#menuScreen .cheatitem .cword{font-size:16px;line-height:1.3}
+body.playwrite #menuScreen .cheatitem{flex-basis:132px;padding:9px 11px}
+body.playwrite #menuScreen .cheatitem .csyl{font-size:24px;line-height:1.32}
+body.playwrite #menuScreen .cheatitem .cimg{font-size:26px}
+body.playwrite #menuScreen .cheatitem .cimg img,body.playwrite #menuScreen .cheatitem .cimg svg{width:32px;height:32px}
+body.playwrite #menuScreen .cheatitem .cword{font-size:17.5px;line-height:1.38}
+#menuScreen .cheatnote{font-size:14.5px;line-height:1.35;margin-top:7px}
+body.playwrite #menuScreen .cheatnote{font-size:15.5px;line-height:1.42;margin-top:8px}
+.startbtn{font-size:clamp(24px,4vw,31px);padding:13px 42px;margin:2px auto 4px;line-height:1.25}
+body.playwrite .startbtn{font-size:clamp(26px,4.3vw,34px);padding:14px 42px;line-height:1.35}
+/* Character and level panels side by side from tablet width up */
+@media (min-width:760px){
+  #menuScreen.active{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}
+  #menuScreen .hero,#menuScreen .menubar,#menuScreen .startbtn{grid-column:1/-1}
+  #menuScreen .panel{width:100%;margin-left:0;margin-right:0;max-width:none}
+  #menuScreen .panel:last-of-type{grid-column:1/-1}
+}
+/* Short desktop / classroom board (<=860px tall): one more step */
+@media (min-width:561px) and (max-height:860px){
+  #menuScreen .hero h1{font-size:38px}
+  body.playwrite #menuScreen .hero h1{font-size:42px;margin-bottom:5px}
+  #menuScreen .mission{font-size:18px;margin-bottom:6px}
+  body.playwrite #menuScreen .mission{font-size:19.5px;margin-bottom:7px}
+  #menuScreen .how{margin-bottom:7px}
+  #menuScreen .how span{font-size:13.5px;padding:5px 12px}
+  body.playwrite #menuScreen .how{margin-bottom:8px}
+  body.playwrite #menuScreen .how span{font-size:14.5px;padding:6px 13px}
+  #menuScreen .menubar{margin-bottom:8px}
+  #menuScreen .langbox{font-size:14px}
+  #menuScreen .langbox select{font-size:14px;min-height:38px;padding:6px 9px}
+  body.playwrite #menuScreen .langbox{font-size:15px}
+  body.playwrite #menuScreen .langbox select{font-size:15px}
+  #menuScreen .bestbox{font-size:14px;padding:7px 12px}
+  body.playwrite #menuScreen .bestbox{font-size:15px;padding:8px 13px}
+  #menuScreen .panel{padding:10px 12px;margin-bottom:9px}
+  body.playwrite #menuScreen .panel{padding:11px 13px;margin-bottom:10px}
+  #menuScreen .panel h2{font-size:19.5px;margin-bottom:6px}
+  body.playwrite #menuScreen .panel h2{font-size:21.5px;margin-bottom:7px}
+  #menuScreen .charcard{padding:7px 4px 6px}
+  #menuScreen .charcard .face{font-size:36px}
+  #menuScreen .charcard .cname{font-size:16px}
+  #menuScreen .charcard .scene{font-size:12.5px}
+  body.playwrite #menuScreen .charcard{padding:8px 5px 7px}
+  body.playwrite #menuScreen .charcard .face{font-size:38px}
+  body.playwrite #menuScreen .charcard .cname{font-size:17.5px}
+  body.playwrite #menuScreen .charcard .scene{font-size:13.5px}
+  #menuScreen .levelcard{padding:8px 7px 7px}
+  #menuScreen .levelcard .lv{font-size:21px}
+  #menuScreen .levelcard .lname{font-size:16.5px}
+  #menuScreen .levelcard .ldesc{font-size:12.5px}
+  body.playwrite #menuScreen .levelcard{padding:9px 8px 8px}
+  body.playwrite #menuScreen .levelcard .lv{font-size:23px}
+  body.playwrite #menuScreen .levelcard .lname{font-size:18px}
+  body.playwrite #menuScreen .levelcard .ldesc{font-size:13.5px}
+  #menuScreen .cheatitem{padding:7px 9px}
+  #menuScreen .cheatitem .csyl{font-size:19px}
+  #menuScreen .cheatitem .cimg{font-size:21px}
+  #menuScreen .cheatitem .cimg img,#menuScreen .cheatitem .cimg svg{width:26px;height:26px}
+  #menuScreen .cheatitem .cword{font-size:14px}
+  body.playwrite #menuScreen .cheatitem{padding:8px 10px}
+  body.playwrite #menuScreen .cheatitem .csyl{font-size:21px}
+  body.playwrite #menuScreen .cheatitem .cimg{font-size:23px}
+  body.playwrite #menuScreen .cheatitem .cimg img,body.playwrite #menuScreen .cheatitem .cimg svg{width:28px;height:28px}
+  body.playwrite #menuScreen .cheatitem .cword{font-size:15.5px}
+  #menuScreen .cheatnote{font-size:13px;margin-top:5px}
+  body.playwrite #menuScreen .cheatnote{font-size:14px;margin-top:6px}
+  .startbtn{font-size:27px;padding:11px 38px}
+  body.playwrite .startbtn{font-size:30px;padding:12px 38px}
+}
+/* Portrait phone / narrow tablet menu */
+@media (max-width:700px){
+  .wrap{padding:5px 10px 10px}
+  .iconbtn{width:40px;height:40px;font-size:21px;border-radius:13px}
+  #menuScreen .hero h1{font-size:23px;line-height:1.12;margin:1px 0 3px}
+  body.playwrite #menuScreen .hero h1{font-size:24px;line-height:1.15;margin-bottom:4px}
+  #menuScreen .mission{font-size:12.5px;line-height:1.3;margin-bottom:6px}
+  body.playwrite #menuScreen .mission{font-size:13.5px;line-height:1.3;margin-bottom:6px}
+  #menuScreen .how{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:7px}
+  #menuScreen .how span{font-size:10px;padding:4px;line-height:1.28;display:flex;align-items:center;justify-content:center;text-align:center}
+  body.playwrite #menuScreen .how{margin-bottom:7px}
+  body.playwrite #menuScreen .how span{font-size:11px;padding:4px;line-height:1.28}
+  #menuScreen .menubar{gap:7px;margin-bottom:8px}
+  #menuScreen .langbox{font-size:12.5px;padding:2px 4px 2px 9px;gap:4px;flex:1.25 1 auto}
+  #menuScreen .langbox select{font-size:12.5px;padding:4px 7px;min-height:34px;line-height:1.2;max-width:118px;min-width:86px;flex:1 1 auto}
+  body.playwrite #menuScreen .langbox{font-size:13.5px;padding:2px 5px 2px 10px}
+  body.playwrite #menuScreen .langbox select{font-size:13.5px;padding:5px 8px}
+  #menuScreen .bestbox{font-size:11px;padding:5px 8px;line-height:1.25;flex:1 1 auto}
+  body.playwrite #menuScreen .bestbox{font-size:11.5px;padding:5px 8px;line-height:1.25}
+  #menuScreen .panel{padding:8px 10px;margin-bottom:7px;border-radius:19px}
+  body.playwrite #menuScreen .panel{padding:8px 11px;margin-bottom:7px}
+  #menuScreen .panel h2{font-size:15px;line-height:1.25;margin-bottom:5px}
+  body.playwrite #menuScreen .panel h2{font-size:16.5px;line-height:1.3;margin-bottom:5px}
+  #menuScreen .charrow,#menuScreen .levelrow{gap:7px}
+  #menuScreen .charcard{min-width:0;padding:6px 3px 5px;border-radius:16px}
+  #menuScreen .charcard .face{font-size:27.5px;line-height:1.12}
+  #menuScreen .charcard .cname{font-size:13px;line-height:1.28;margin-top:0;overflow-wrap:break-word}
+  #menuScreen .charcard .scene{font-size:10.5px;line-height:1.3;overflow-wrap:break-word}
+  body.playwrite #menuScreen .charcard{padding:7px 4px 6px}
+  body.playwrite #menuScreen .charcard .face{font-size:29px}
+  body.playwrite #menuScreen .charcard .cname{font-size:14px;line-height:1.34}
+  body.playwrite #menuScreen .charcard .scene{font-size:11.5px;line-height:1.36}
+  #menuScreen .levelcard{min-width:0;overflow-wrap:normal;padding:7px 5px 6px;border-radius:16px}
+  #menuScreen .levelcard .lv{font-size:15px;margin-right:4px}
+  #menuScreen .levelcard .lname{font-size:12px}
+  #menuScreen .levelcard .ldesc{font-size:10px;line-height:1.3;margin-top:3px}
+  body.playwrite #menuScreen .levelcard{padding:8px 6px 7px}
+  body.playwrite #menuScreen .levelcard .lv{font-size:16px}
+  body.playwrite #menuScreen .levelcard .lname{font-size:12.5px}
+  body.playwrite #menuScreen .levelcard .ldesc{font-size:11px;line-height:1.32}
+  /* cheat sheet: single row, syllable + image on one line, word below */
+  #menuScreen .cheatgrid{flex-wrap:nowrap;gap:5px}
+  #menuScreen .cheatitem{flex:1 1 0;min-width:0;max-width:none;flex-wrap:wrap;gap:1px 3px;padding:5px 2px;border-radius:14px}
+  #menuScreen .cheatitem .csyl{font-size:14px}
+  #menuScreen .cheatitem .cimg{font-size:15px}
+  #menuScreen .cheatitem .cimg img,#menuScreen .cheatitem .cimg svg{width:19px;height:19px}
+  #menuScreen .cheatitem .cword{flex-basis:100%;font-size:9.5px;line-height:1.28;overflow-wrap:anywhere;text-align:center}
+  body.playwrite #menuScreen .cheatitem{padding:6px 2px}
+  body.playwrite #menuScreen .cheatitem .csyl{font-size:15px}
+  body.playwrite #menuScreen .cheatitem .cimg{font-size:16px}
+  body.playwrite #menuScreen .cheatitem .cimg img,body.playwrite #menuScreen .cheatitem .cimg svg{width:21px;height:21px}
+  body.playwrite #menuScreen .cheatitem .cword{font-size:10px;line-height:1.3}
+  #menuScreen .cheatnote{font-size:10.5px;line-height:1.3;margin-top:5px}
+  body.playwrite #menuScreen .cheatnote{font-size:11.5px;line-height:1.3;margin-top:5px}
+  .startbtn{font-size:21px;padding:10px 24px;margin:1px auto 3px;max-width:96vw}
+  body.playwrite .startbtn{font-size:22.5px;padding:10px 18px}
+  html[lang="en"] .startbtn{font-size:19.5px}
+  html[lang="en"] body.playwrite .startbtn{font-size:20px}
+}
+/* Short portrait phone (<=760px tall): one more step, so the menu
+   also fits a 740px-tall phone. Playwrite stays larger. */
+@media (max-width:700px) and (max-height:760px){
+  .iconbtn{width:36px;height:36px;font-size:19px}
+  #menuScreen .hero h1{font-size:21px;margin-bottom:2px}
+  body.playwrite #menuScreen .hero h1{font-size:22px;margin-bottom:3px}
+  #menuScreen .mission{font-size:11.5px;margin-bottom:5px}
+  body.playwrite #menuScreen .mission{font-size:12.5px;margin-bottom:5px}
+  #menuScreen .how{margin-bottom:6px}
+  #menuScreen .how span{font-size:9px;padding:3px}
+  body.playwrite #menuScreen .how{margin-bottom:6px}
+  body.playwrite #menuScreen .how span{font-size:10px;padding:4px 3px}
+  #menuScreen .menubar{margin-bottom:6px}
+  #menuScreen .langbox{font-size:11.5px}
+  #menuScreen .langbox select{font-size:11.5px;min-height:32px;padding:3px 6px;min-width:80px}
+  body.playwrite #menuScreen .langbox{font-size:12.5px}
+  body.playwrite #menuScreen .langbox select{font-size:12.5px;padding:4px 7px}
+  #menuScreen .bestbox{font-size:10px;padding:4px 7px}
+  body.playwrite #menuScreen .bestbox{font-size:10.5px;padding:4px 7px}
+  #menuScreen .panel{padding:7px 9px;margin-bottom:6px}
+  body.playwrite #menuScreen .panel{padding:8px 10px;margin-bottom:6px}
+  #menuScreen .panel h2{font-size:14px;margin-bottom:4px}
+  body.playwrite #menuScreen .panel h2{font-size:15.5px;margin-bottom:4px}
+  #menuScreen .charcard{padding:5px 3px 4px}
+  #menuScreen .charcard .face{font-size:24px}
+  #menuScreen .charcard .cname{font-size:12px}
+  #menuScreen .charcard .scene{font-size:9.5px}
+  body.playwrite #menuScreen .charcard{padding:6px 4px 5px}
+  body.playwrite #menuScreen .charcard .face{font-size:26px}
+  body.playwrite #menuScreen .charcard .cname{font-size:13px}
+  body.playwrite #menuScreen .charcard .scene{font-size:10.5px}
+  #menuScreen .levelcard{padding:6px 5px 5px}
+  #menuScreen .levelcard .lv{font-size:14px}
+  #menuScreen .levelcard .lname{font-size:11px}
+  #menuScreen .levelcard .ldesc{font-size:9px;margin-top:2px}
+  body.playwrite #menuScreen .levelcard{padding:7px 6px 6px}
+  body.playwrite #menuScreen .levelcard .lv{font-size:15px}
+  body.playwrite #menuScreen .levelcard .lname{font-size:11.5px}
+  body.playwrite #menuScreen .levelcard .ldesc{font-size:10px}
+  #menuScreen .cheatitem{padding:4px 2px}
+  #menuScreen .cheatitem .csyl{font-size:13px}
+  #menuScreen .cheatitem .cimg{font-size:13px}
+  #menuScreen .cheatitem .cimg img,#menuScreen .cheatitem .cimg svg{width:16px;height:16px}
+  #menuScreen .cheatitem .cword{font-size:8.5px}
+  body.playwrite #menuScreen .cheatitem{padding:5px 2px}
+  body.playwrite #menuScreen .cheatitem .csyl{font-size:14px}
+  body.playwrite #menuScreen .cheatitem .cimg{font-size:14px}
+  body.playwrite #menuScreen .cheatitem .cimg img,body.playwrite #menuScreen .cheatitem .cimg svg{width:18px;height:18px}
+  body.playwrite #menuScreen .cheatitem .cword{font-size:9.5px}
+  #menuScreen .cheatnote{font-size:9.5px;margin-top:4px}
+  body.playwrite #menuScreen .cheatnote{font-size:10.5px;margin-top:4px}
+  .startbtn{font-size:19px;padding:9px 22px}
+  body.playwrite .startbtn{font-size:20.5px;padding:9px 18px}
+  html[lang="en"] .startbtn{font-size:18px}
+  html[lang="en"] body.playwrite .startbtn{font-size:18.5px}
+}
+/* Very short portrait phone (<=690px tall, e.g. 375x667): last step
+   for the menu, plus the same trim for the game screen. */
+@media (max-width:700px) and (max-height:690px){
+  .iconbtn{width:34px;height:34px;font-size:18px}
+  #menuScreen .hero h1{font-size:19.5px}
+  body.playwrite #menuScreen .hero h1{font-size:20.5px}
+  #menuScreen .mission{font-size:10.5px;margin-bottom:4px}
+  body.playwrite #menuScreen .mission{font-size:11.5px;margin-bottom:4px}
+  #menuScreen .how{margin-bottom:5px}
+  #menuScreen .how span{font-size:8.5px;padding:3px 2px}
+  body.playwrite #menuScreen .how{margin-bottom:5px}
+  body.playwrite #menuScreen .how span{font-size:9.5px;padding:3px 2px}
+  #menuScreen .menubar{margin-bottom:5px}
+  #menuScreen .langbox{font-size:11px}
+  #menuScreen .langbox select{font-size:11px;min-height:30px;padding:3px 6px;min-width:74px}
+  body.playwrite #menuScreen .langbox{font-size:12px}
+  body.playwrite #menuScreen .langbox select{font-size:12px;padding:3px 6px}
+  #menuScreen .bestbox{font-size:9.5px;padding:3px 6px}
+  body.playwrite #menuScreen .bestbox{font-size:10px;padding:4px 6px}
+  #menuScreen .panel{padding:6px 8px;margin-bottom:5px}
+  body.playwrite #menuScreen .panel{padding:7px 9px;margin-bottom:5px}
+  #menuScreen .panel h2{font-size:13px;margin-bottom:3px}
+  body.playwrite #menuScreen .panel h2{font-size:14.5px;margin-bottom:3px}
+  #menuScreen .charcard{padding:4px 3px}
+  #menuScreen .charcard .face{font-size:22px}
+  #menuScreen .charcard .cname{font-size:11px}
+  #menuScreen .charcard .scene{font-size:9px}
+  body.playwrite #menuScreen .charcard{padding:5px 3px}
+  body.playwrite #menuScreen .charcard .face{font-size:24px}
+  body.playwrite #menuScreen .charcard .cname{font-size:12px}
+  body.playwrite #menuScreen .charcard .scene{font-size:10px}
+  #menuScreen .levelcard{padding:5px 4px}
+  #menuScreen .levelcard .lv{font-size:13px}
+  #menuScreen .levelcard .lname{font-size:10.5px}
+  #menuScreen .levelcard .ldesc{font-size:8.5px}
+  body.playwrite #menuScreen .levelcard{padding:6px 5px}
+  body.playwrite #menuScreen .levelcard .lv{font-size:14px}
+  body.playwrite #menuScreen .levelcard .lname{font-size:11px}
+  body.playwrite #menuScreen .levelcard .ldesc{font-size:9.5px}
+  #menuScreen .cheatitem{padding:4px 1px}
+  #menuScreen .cheatitem .csyl{font-size:12px}
+  #menuScreen .cheatitem .cimg{font-size:12px}
+  #menuScreen .cheatitem .cimg img,#menuScreen .cheatitem .cimg svg{width:15px;height:15px}
+  #menuScreen .cheatitem .cword{font-size:8px}
+  body.playwrite #menuScreen .cheatitem{padding:4px 1px}
+  body.playwrite #menuScreen .cheatitem .csyl{font-size:13px}
+  body.playwrite #menuScreen .cheatitem .cimg{font-size:13px}
+  body.playwrite #menuScreen .cheatitem .cimg img,body.playwrite #menuScreen .cheatitem .cimg svg{width:16px;height:16px}
+  body.playwrite #menuScreen .cheatitem .cword{font-size:9px}
+  #menuScreen .cheatnote{font-size:9px;margin-top:3px}
+  body.playwrite #menuScreen .cheatnote{font-size:10px;margin-top:3px}
+  .startbtn{font-size:18px;padding:8px 20px}
+  body.playwrite .startbtn{font-size:19.5px;padding:9px 18px}
+  html[lang="en"] .startbtn{font-size:17px}
+  html[lang="en"] body.playwrite .startbtn{font-size:17.5px}
+  /* game screen on very short phones */
+  .hud{gap:5px;margin-bottom:6px}
+  .hud span{padding:5px 11px;font-size:14px}
+  body.playwrite .hud span{padding:5px 12px;font-size:15.5px}
+  .pathbox{padding:28px 9px 8px;margin-bottom:8px}
+  body.playwrite .pathbox{padding:28px 9px 8px;margin-bottom:8px}
+  .stone{height:30px}
+  body.playwrite .stone{height:30px}
+  #walker{font-size:30px;bottom:32px}
+  body.playwrite #walker{font-size:28px;bottom:31px}
+  .qcard{padding:9px 10px}
+  body.playwrite .qcard{padding:9px 10px}
+  .qimg{font-size:62px}
+  .qimg img,.qimg svg{width:88px;height:88px}
+  body.playwrite .qimg{font-size:54px}
+  body.playwrite .qimg img,body.playwrite .qimg svg{width:76px;height:76px}
+  .prompt{font-size:17px}
+  body.playwrite .prompt{font-size:18px}
+  .listenbtn{width:44px;height:44px;font-size:22px}
+  body.playwrite .listenbtn{width:44px;height:44px;font-size:22px}
+  .worddisplay{font-size:40px;margin:3px 0 1px}
+  body.playwrite .worddisplay{font-size:42px;margin:3px 0 1px}
+  .worddisplay.long{font-size:32px}
+  body.playwrite .worddisplay.long{font-size:34px}
+  body.playwrite .n3drop{font-size:28px;padding:8px 15px}
+  .hintbox{font-size:16px;padding:7px 11px;margin-top:6px}
+  body.playwrite .hintbox{font-size:17px;padding:7px 11px;margin-top:6px}
+  .feedback{min-height:28px;font-size:19px;margin-top:5px}
+  body.playwrite .feedback{min-height:29px;font-size:20px;margin-top:5px}
+  .cards{margin-top:9px}
+  body.playwrite .cards{margin-top:9px}
+  .sylcard{padding:10px 1px 8px}
+  body.playwrite .sylcard{padding:10px 1px 8px}
+  .sylcard .syl{font-size:28px}
+  body.playwrite .sylcard .syl{font-size:29px}
+  .cards[data-n="6"] .syl{font-size:25px}
+  body.playwrite .cards[data-n="6"] .syl{font-size:26px}
+  .cards[data-n="7"] .syl{font-size:22px}
+  body.playwrite .cards[data-n="7"] .syl{font-size:23px}
+  .gamebtns{margin-top:9px}
+  body.playwrite .gamebtns{margin-top:9px}
+  .pillbtn{padding:9px 19px;font-size:15.5px}
+  body.playwrite .pillbtn{padding:9px 20px;font-size:16.5px}
+}
+/* Very short desktop / landscape tablet (<=660px tall) */
+@media (min-width:701px) and (max-height:660px){
+  #menuScreen .hero h1{font-size:28px;margin-bottom:3px}
+  body.playwrite #menuScreen .hero h1{font-size:31px;margin-bottom:4px}
+  #menuScreen .mission{font-size:14px;margin-bottom:5px}
+  body.playwrite #menuScreen .mission{font-size:15.5px;margin-bottom:6px}
+  #menuScreen .how{margin-bottom:6px}
+  #menuScreen .how span{font-size:12px;padding:4px 11px}
+  body.playwrite #menuScreen .how{margin-bottom:6px}
+  body.playwrite #menuScreen .how span{font-size:13px;padding:5px 12px}
+  #menuScreen .menubar{margin-bottom:7px}
+  #menuScreen .langbox{font-size:13px}
+  #menuScreen .langbox select{font-size:13px;min-height:36px;padding:5px 8px}
+  body.playwrite #menuScreen .langbox{font-size:14px}
+  body.playwrite #menuScreen .langbox select{font-size:14px}
+  #menuScreen .bestbox{font-size:13px;padding:6px 11px}
+  body.playwrite #menuScreen .bestbox{font-size:14px;padding:7px 12px}
+  #menuScreen .panel{padding:8px 11px;margin-bottom:8px}
+  body.playwrite #menuScreen .panel{padding:9px 12px;margin-bottom:8px}
+  #menuScreen .panel h2{font-size:16px;margin-bottom:5px}
+  body.playwrite #menuScreen .panel h2{font-size:17.5px;margin-bottom:5px}
+  #menuScreen .charcard{padding:6px 4px 5px}
+  #menuScreen .charcard .face{font-size:28px}
+  #menuScreen .charcard .cname{font-size:13.5px}
+  #menuScreen .charcard .scene{font-size:11.5px}
+  body.playwrite #menuScreen .charcard{padding:7px 5px 6px}
+  body.playwrite #menuScreen .charcard .face{font-size:30px}
+  body.playwrite #menuScreen .charcard .cname{font-size:14.5px}
+  body.playwrite #menuScreen .charcard .scene{font-size:12.5px}
+  #menuScreen .levelcard{padding:7px 6px 6px}
+  #menuScreen .levelcard .lv{font-size:16px}
+  #menuScreen .levelcard .lname{font-size:12.5px}
+  #menuScreen .levelcard .ldesc{font-size:11px;margin-top:2px}
+  body.playwrite #menuScreen .levelcard{padding:8px 7px 7px}
+  body.playwrite #menuScreen .levelcard .lv{font-size:17.5px}
+  body.playwrite #menuScreen .levelcard .lname{font-size:13.5px}
+  body.playwrite #menuScreen .levelcard .ldesc{font-size:12px}
+  #menuScreen .cheatitem{padding:6px 8px}
+  #menuScreen .cheatitem .csyl{font-size:15px}
+  #menuScreen .cheatitem .cimg{font-size:18px}
+  #menuScreen .cheatitem .cimg img,#menuScreen .cheatitem .cimg svg{width:22px;height:22px}
+  #menuScreen .cheatitem .cword{font-size:11.5px}
+  body.playwrite #menuScreen .cheatitem{padding:7px 9px}
+  body.playwrite #menuScreen .cheatitem .csyl{font-size:16.5px}
+  body.playwrite #menuScreen .cheatitem .cimg{font-size:20px}
+  body.playwrite #menuScreen .cheatitem .cimg img,body.playwrite #menuScreen .cheatitem .cimg svg{width:24px;height:24px}
+  body.playwrite #menuScreen .cheatitem .cword{font-size:12.5px}
+  #menuScreen .cheatnote{font-size:11.5px;margin-top:4px}
+  body.playwrite #menuScreen .cheatnote{font-size:12.5px;margin-top:4px}
+  .startbtn{font-size:23px;padding:10px 34px}
+  body.playwrite .startbtn{font-size:25px;padding:11px 34px}
+}
+/* Compact final screen (same above-the-fold rule as the menu) */
+body:has(#finalScreen.active) .wrap{max-width:1140px}
+#finalScreen .hero{padding:0}
+#finalScreen .hero h1{font-size:clamp(28px,4.6vw,42px);line-height:1.12;margin:2px 0 4px}
+body.playwrite #finalScreen .hero h1{font-size:clamp(30px,5vw,46px);line-height:1.2;margin-bottom:6px}
+#finalScreen .finalstars{font-size:40px;margin:2px 0;line-height:1.2}
+body.playwrite #finalScreen .finalstars{font-size:44px}
+#finalScreen .finalscore{font-size:21px;line-height:1.32;margin-bottom:10px}
+body.playwrite #finalScreen .finalscore{font-size:23px;line-height:1.38;margin-bottom:11px}
+#finalScreen .panel{padding:12px 14px;margin-bottom:10px;max-width:920px}
+body.playwrite #finalScreen .panel{padding:13px 15px;margin-bottom:11px}
+#finalScreen .pills{gap:7px;margin-bottom:10px}
+#finalScreen .pill{font-size:15px;padding:7px 13px;line-height:1.32;gap:6px}
+body.playwrite #finalScreen .pill{font-size:16.5px;padding:8px 14px;line-height:1.38}
+#finalScreen .pill svg{width:20px;height:20px}
+#finalScreen .reviewbox{margin-bottom:4px}
+#finalScreen .reviewbox h3{font-size:19px;line-height:1.3;margin:0 0 7px}
+body.playwrite #finalScreen .reviewbox h3{font-size:21px;line-height:1.38;margin-bottom:8px}
+#finalScreen .nextmsg{font-size:17px;line-height:1.38;margin:4px auto 12px;max-width:680px}
+body.playwrite #finalScreen .nextmsg{font-size:19px;line-height:1.45;margin-bottom:13px}
+#finalScreen .gamebtns{margin-top:10px}
+@media (max-width:700px){
+  #finalScreen .hero h1{font-size:23px}
+  body.playwrite #finalScreen .hero h1{font-size:25px}
+  #finalScreen .finalstars{font-size:32px}
+  body.playwrite #finalScreen .finalstars{font-size:36px}
+  #finalScreen .finalscore{font-size:16px;margin-bottom:8px}
+  body.playwrite #finalScreen .finalscore{font-size:17.5px;margin-bottom:8px}
+  #finalScreen .panel{padding:9px 10px;margin-bottom:8px}
+  body.playwrite #finalScreen .panel{padding:10px 11px;margin-bottom:8px}
+  #finalScreen .pills{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  #finalScreen .pill{font-size:12px;padding:6px 8px;line-height:1.28;justify-content:center;text-align:center}
+  body.playwrite #finalScreen .pill{font-size:13px;padding:6px 8px;line-height:1.32}
+  #finalScreen .pill{flex-wrap:wrap}
+  #finalScreen .pill small{flex-basis:100%}
+  #finalScreen .pill svg{width:17px;height:17px}
+  #finalScreen .reviewbox h3{font-size:15.5px;margin-bottom:6px}
+  body.playwrite #finalScreen .reviewbox h3{font-size:17px;margin-bottom:6px}
+  #finalScreen .nextmsg{font-size:14px;margin:2px auto 9px}
+  body.playwrite #finalScreen .nextmsg{font-size:15.5px;margin-bottom:10px}
+  #finalScreen .gamebtns{margin-top:8px}
+}
+/* Lowest desktop heights (<=620px, e.g. 800x600 split screen) */
+@media (min-width:701px) and (max-height:620px){
+  .iconbtn{width:38px;height:38px;font-size:20px}
+  #menuScreen .hero h1{font-size:26px;margin-bottom:2px}
+  body.playwrite #menuScreen .hero h1{font-size:28.5px;margin-bottom:3px}
+  #menuScreen .mission{font-size:13px;margin-bottom:4px}
+  body.playwrite #menuScreen .mission{font-size:14px;margin-bottom:5px}
+  #menuScreen .how{margin-bottom:5px}
+  #menuScreen .how span{font-size:11px;padding:3px 10px}
+  body.playwrite #menuScreen .how{margin-bottom:5px}
+  body.playwrite #menuScreen .how span{font-size:12px;padding:4px 11px}
+  #menuScreen .menubar{margin-bottom:6px}
+  #menuScreen .langbox{font-size:12px}
+  #menuScreen .langbox select{font-size:12px;min-height:32px;padding:4px 7px}
+  body.playwrite #menuScreen .langbox{font-size:13px}
+  body.playwrite #menuScreen .langbox select{font-size:13px}
+  #menuScreen .bestbox{font-size:12px;padding:5px 10px}
+  body.playwrite #menuScreen .bestbox{font-size:13px;padding:6px 11px}
+  #menuScreen .panel{padding:7px 10px;margin-bottom:7px}
+  body.playwrite #menuScreen .panel{padding:8px 11px;margin-bottom:7px}
+  #menuScreen .panel h2{font-size:15px;margin-bottom:4px}
+  body.playwrite #menuScreen .panel h2{font-size:16.5px;margin-bottom:4px}
+  #menuScreen .charcard{padding:5px 4px}
+  #menuScreen .charcard .face{font-size:25px}
+  #menuScreen .charcard .cname{font-size:12.5px}
+  #menuScreen .charcard .scene{font-size:10.5px}
+  body.playwrite #menuScreen .charcard{padding:6px 5px}
+  body.playwrite #menuScreen .charcard .face{font-size:27px}
+  body.playwrite #menuScreen .charcard .cname{font-size:13.5px}
+  body.playwrite #menuScreen .charcard .scene{font-size:11.5px}
+  #menuScreen .levelcard{padding:6px 5px}
+  #menuScreen .levelcard .lv{font-size:15.5px}
+  #menuScreen .levelcard .lname{font-size:11.5px}
+  #menuScreen .levelcard .ldesc{font-size:10.5px}
+  body.playwrite #menuScreen .levelcard{padding:7px 6px}
+  body.playwrite #menuScreen .levelcard .lv{font-size:16.5px}
+  body.playwrite #menuScreen .levelcard .lname{font-size:12.5px}
+  body.playwrite #menuScreen .levelcard .ldesc{font-size:11.5px}
+  #menuScreen .cheatitem{padding:5px 7px}
+  #menuScreen .cheatitem .csyl{font-size:14.5px}
+  #menuScreen .cheatitem .cimg{font-size:15px}
+  #menuScreen .cheatitem .cimg img,#menuScreen .cheatitem .cimg svg{width:19px;height:19px}
+  #menuScreen .cheatitem .cword{font-size:10.5px}
+  body.playwrite #menuScreen .cheatitem{padding:6px 8px}
+  body.playwrite #menuScreen .cheatitem .csyl{font-size:15.5px}
+  body.playwrite #menuScreen .cheatitem .cimg{font-size:17px}
+  body.playwrite #menuScreen .cheatitem .cimg img,body.playwrite #menuScreen .cheatitem .cimg svg{width:21px;height:21px}
+  body.playwrite #menuScreen .cheatitem .cword{font-size:11.5px}
+  #menuScreen .cheatnote{font-size:10.5px;margin-top:3px}
+  body.playwrite #menuScreen .cheatnote{font-size:11.5px;margin-top:3px}
+  .startbtn{font-size:21px;padding:9px 30px}
+  body.playwrite .startbtn{font-size:22.5px;padding:10px 30px}
+}
+/* Answer row on very narrow screens: keep the single horizontal row
+   (3 options in N1, 5-7 in N2/N3, accented syllables included) and
+   shrink gap, card and text instead of ever stacking vertically. */
+@media (max-width:430px){
+  .cards,body.playwrite .cards{gap:5px}
+  .sylcard{border-width:3px}
+}
+@media (max-width:360px){
+  .cards[data-n="6"] .syl{font-size:24px}
+  body.playwrite .cards[data-n="6"] .syl{font-size:25px}
+  .cards[data-n="7"] .syl{font-size:20px}
+  body.playwrite .cards[data-n="7"] .syl{font-size:21px}
+  .sylcard .dot{font-size:14px}
+}
+@media (max-width:340px){
+  .cards[data-n="6"] .syl{font-size:21px}
+  body.playwrite .cards[data-n="6"] .syl{font-size:22px}
+  .cards[data-n="7"] .syl{font-size:18px}
+  body.playwrite .cards[data-n="7"] .syl{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="iconbtn" id="settingsBtn" aria-label="Configuración">⚙️</button>
+    <button class="iconbtn" id="fsBtn" aria-label="Pantalla completa">⛶</button>
+  </div>
+
+  <!-- MENU -->
+  <section class="screen active" id="menuScreen">
+    <div class="hero">
+      <h1 class="i18n" data-i18n="title"></h1>
+      <p class="mission i18n" data-i18n="mission"></p>
+      <div class="how">
+        <span class="i18n" data-i18n="how1"></span>
+        <span class="i18n" data-i18n="how2"></span>
+        <span class="i18n" data-i18n="how3"></span>
+      </div>
+    </div>
+    <div class="menubar">
+      <label class="langbox">🌍 <span class="i18n" data-i18n="language"></span>
+        <select id="langSelectMenu" aria-label="Idioma"></select>
+      </label>
+      <div class="bestbox" id="bestBox" style="display:none"></div>
+    </div>
+    <div class="panel">
+      <h2 class="i18n" data-i18n="chooseChar"></h2>
+      <div class="charrow" id="charRow"></div>
+    </div>
+    <div class="panel">
+      <h2 class="i18n" data-i18n="chooseLevel"></h2>
+      <div class="levelrow" id="levelRow"></div>
+    </div>
+    <div class="panel">
+      <h2 class="i18n" data-i18n="cheatTitle"></h2>
+      <div class="cheatgrid" id="cheatGridMenu"></div>
+      <p class="cheatnote i18n" data-i18n="cheatNote"></p>
+    </div>
+    <button class="startbtn i18n" id="startBtn" data-i18n="start"></button>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="gameScreen">
+    <div class="hud" id="hud"></div>
+    <div class="pathbox" id="pathBox">
+      <div class="scenery" id="scenery"></div>
+      <div id="walker">🦊</div>
+      <div class="stones" id="stones"></div>
+    </div>
+    <div class="qcard">
+      <span class="qimg" id="qImg"></span>
+      <div class="promptrow">
+        <span class="prompt dyn" id="promptText"></span>
+        <button class="listenbtn" id="listenBtn" aria-label="Escuchar">🔊</button>
+      </div>
+      <div class="worddisplay dyn" id="wordDisplay"></div>
+      <div class="hintbox dyn" id="hintBox"></div>
+      <div class="feedback dyn" id="feedback"></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="gamebtns">
+      <button class="pillbtn dyn" id="helpBtn"></button>
+      <button class="pillbtn dyn" id="quitBtn"></button>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="screen" id="finalScreen">
+    <div class="hero">
+      <h1 class="i18n" data-i18n="finalTitle"></h1>
+      <div class="finalstars" id="finalStars"></div>
+      <div class="finalscore dyn" id="finalScore"></div>
+    </div>
+    <div class="panel">
+      <div class="pills" id="finalPills"></div>
+      <div class="reviewbox" id="reviewBox"></div>
+      <p class="nextmsg dyn" id="nextMsg"></p>
+      <button class="startbtn i18n" id="againBtn" data-i18n="again"></button>
+      <div class="gamebtns">
+        <button class="pillbtn i18n" id="menuBtn" data-i18n="menu"></button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- SETTINGS -->
+<div class="overlay" id="settingsOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 class="i18n" data-i18n="settings"></h2>
+    <div class="setrow">
+      <span class="setlabel">🌍 <span class="i18n" data-i18n="language"></span></span>
+      <select id="langSelectSettings" aria-label="Idioma"></select>
+    </div>
+    <div class="setrow">
+      <span class="setlabel i18n" data-i18n="caseLabel"></span>
+      <div class="seg" id="caseSeg">
+        <button data-val="normal" class="i18n" data-i18n="normal"></button>
+        <button data-val="upper" class="i18n" data-i18n="upper"></button>
+      </div>
+    </div>
+    <div class="setrow">
+      <span class="setlabel i18n" data-i18n="fontLabel"></span>
+      <div class="seg" id="fontSeg">
+        <button data-val="normal" class="i18n" data-i18n="fontNormal"></button>
+        <button data-val="playwrite">Playwrite</button>
+      </div>
+    </div>
+    <div class="setrow">
+      <span class="setlabel i18n" data-i18n="imagesLabel"></span>
+      <div class="seg" id="imgSeg">
+        <button data-val="emoji" class="i18n" data-i18n="imgEmoji"></button>
+        <button data-val="arasaac">ARASAAC</button>
+      </div>
+    </div>
+    <button class="pdfbtn i18n" id="pdfBtn" data-i18n="pdf"></button>
+    <div class="pdferr dyn" id="pdfErr"></div>
+    <button class="closebtn i18n" id="settingsClose" data-i18n="close"></button>
+  </div>
+</div>
+
+<!-- HELP / CHEAT -->
+<div class="overlay" id="helpOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 class="i18n" data-i18n="cheatTitle"></h2>
+    <div class="cheatgrid" id="cheatGridHelp"></div>
+    <p class="cheatnote i18n" data-i18n="cheatNote"></p>
+    <button class="closebtn i18n" id="helpClose" data-i18n="close"></button>
+  </div>
+</div>
+
+<div id="confetti"></div>
+
+<script>
+"use strict";
+/* ---------- data ---------- */
+/* Colour + dot are keyed by the vowel, so accented syllables
+   (PÉ, PÁ, PÈ, PÊ) share the colour of their vowel family. */
+var VOWEL_STYLE={
+  A:{color:"#c62828",bg:"#ffd9d4",dot:"🔴"},
+  E:{color:"#e65100",bg:"#ffe3c2",dot:"🟠"},
+  I:{color:"#2e7d32",bg:"#d3f0d0",dot:"🟢"},
+  O:{color:"#1565c0",bg:"#d2e8ff",dot:"🔵"},
+  U:{color:"#6a1b9a",bg:"#ecd7ff",dot:"🟣"}
+};
+function styleFor(syl){
+  var v=syl.charAt(1).normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  return VOWEL_STYLE[v]||VOWEL_STYLE.A;
+}
+/* Default images with no clear emoji are drawn as inline SVG:
+   a real shovel for pala/pa/pá (never a pickaxe), a sweater for
+   pull and a match for poxpolo. */
+var SVGS={
+  shovel:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 100 100" role="img" aria-label="pala"><path d="M34 5h32v11h-10v9H44v-9H34z" fill="#8d6e63"/><rect x="46" y="23" width="8" height="33" rx="3" fill="#a1887f"/><rect x="41" y="54" width="18" height="9" rx="3" fill="#78909c"/><path d="M31 63h38v13c0 11-8 17-19 21-11-4-19-10-19-21z" fill="#90a4ae" stroke="#607d8b" stroke-width="3"/></svg>',
+  sweater:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 100 100" role="img" aria-label="pull"><path d="M37 16L19 25 10 49l15 6v33h50V55l15-6-9-24-18-9a13 9 0 0 1-26 0z" fill="#7e57c2" stroke="#5e35b1" stroke-width="3" stroke-linejoin="round"/><path d="M25 74h50M25 82h50" stroke="#b39ddb" stroke-width="4"/></svg>',
+  match:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 100 100" role="img" aria-label="poxpolo"><line x1="18" y1="84" x2="70" y2="32" stroke="#deb887" stroke-width="10" stroke-linecap="round"/><circle cx="75" cy="27" r="10" fill="#e53935"/></svg>'
+};
+/* One natural word set per language. w=word, s=initial syllable as
+   written in that language (accents included), e=emoji or svg key,
+   es=Spanish term for the ARASAAC lookup, seg=rest split in
+   syllables for level N1. */
+var WORD_SETS={
+es:[
+  {w:"pato",s:"PA",e:"🦆",es:"pato",seg:"-to"},
+  {w:"pala",s:"PA",svg:"shovel",es:"pala",seg:"-la"},
+  {w:"pelo",s:"PE",e:"💇",es:"pelo",seg:"-lo"},
+  {w:"pera",s:"PE",e:"🍐",es:"pera",seg:"-ra"},
+  {w:"pie",s:"PI",e:"🦶",es:"pie",seg:"-e"},
+  {w:"pila",s:"PI",e:"🔋",es:"pila",seg:"-la"},
+  {w:"pollo",s:"PO",e:"🐔",es:"pollo",seg:"-llo"},
+  {w:"pozo",s:"PO",e:"🕳️",es:"pozo",seg:"-zo"},
+  {w:"puente",s:"PU",e:"🌉",es:"puente",seg:"en-te"},
+  {w:"pulpo",s:"PU",e:"🐙",es:"pulpo",seg:"l-po"}
+],
+gl:[
+  {w:"parrulo",s:"PA",e:"🦆",es:"pato",seg:"-rru-lo"},
+  {w:"pa",s:"PA",svg:"shovel",es:"pala",seg:""},
+  {w:"pelo",s:"PE",e:"💇",es:"pelo",seg:"-lo"},
+  {w:"pera",s:"PE",e:"🍐",es:"pera",seg:"-ra"},
+  {w:"pé",s:"PÉ",e:"🦶",es:"pie",seg:""},
+  {w:"pila",s:"PI",e:"🔋",es:"pila",seg:"-la"},
+  {w:"polo",s:"PO",e:"🐔",es:"pollo",seg:"-lo"},
+  {w:"ponte",s:"PO",e:"🌉",es:"puente",seg:"n-te"},
+  {w:"polbo",s:"PO",e:"🐙",es:"pulpo",seg:"l-bo"},
+  {w:"puño",s:"PU",e:"✊",es:"puño",seg:"-ño"}
+],
+en:[
+  {w:"panda",s:"PA",e:"🐼",es:"panda",seg:"n-da"},
+  {w:"pan",s:"PA",e:"🍳",es:"sartén",seg:"-n"},
+  {w:"pen",s:"PE",e:"🖊️",es:"bolígrafo",seg:"-n"},
+  {w:"pear",s:"PE",e:"🍐",es:"pera",seg:"-ar"},
+  {w:"pig",s:"PI",e:"🐷",es:"cerdo",seg:"-g"},
+  {w:"pizza",s:"PI",e:"🍕",es:"pizza",seg:"z-za"},
+  {w:"pony",s:"PO",e:"🐴",es:"poni",seg:"-ny"},
+  {w:"popcorn",s:"PO",e:"🍿",es:"palomitas",seg:"p-corn"},
+  {w:"puzzle",s:"PU",e:"🧩",es:"puzzle",seg:"z-zle"},
+  {w:"pumpkin",s:"PU",e:"🎃",es:"calabaza",seg:"m-pkin"}
+],
+ca:[
+  {w:"pa",s:"PA",e:"🍞",es:"pan",seg:""},
+  {w:"pala",s:"PA",svg:"shovel",es:"pala",seg:"-la"},
+  {w:"pera",s:"PE",e:"🍐",es:"pera",seg:"-ra"},
+  {w:"peu",s:"PE",e:"🦶",es:"pie",seg:"-u"},
+  {w:"pèl",s:"PÈ",e:"💇",es:"pelo",seg:"-l"},
+  {w:"pila",s:"PI",e:"🔋",es:"pila",seg:"-la"},
+  {w:"pollastre",s:"PO",e:"🐔",es:"gallina",seg:"llas-tre"},
+  {w:"pont",s:"PO",e:"🌉",es:"puente",seg:"-nt"},
+  {w:"pop",s:"PO",e:"🐙",es:"pulpo",seg:"-p"},
+  {w:"puny",s:"PU",e:"✊",es:"puño",seg:"-ny"}
+],
+eu:[
+  {w:"papera",s:"PA",e:"📄",es:"papel",seg:"pe-ra"},
+  {w:"patata",s:"PA",e:"🥔",es:"patata",seg:"ta-ta"},
+  {w:"pelikula",s:"PE",e:"🎬",es:"película",seg:"li-ku-la"},
+  {w:"perretxiko",s:"PE",e:"🍄",es:"seta",seg:"rre-txi-ko"},
+  {w:"pilota",s:"PI",e:"⚽",es:"pelota",seg:"lo-ta"},
+  {w:"pinu",s:"PI",e:"🌲",es:"pino",seg:"-nu"},
+  {w:"poltsa",s:"PO",e:"👜",es:"bolsa",seg:"l-tsa"},
+  {w:"poxpolo",s:"PO",svg:"match",es:"cerilla",seg:"x-po-lo"},
+  {w:"puzle",s:"PU",e:"🧩",es:"puzzle",seg:"-zle"},
+  {w:"pupu",s:"PU",e:"🤕",es:"dolor",seg:"-pu"}
+],
+pt:[
+  {w:"pato",s:"PA",e:"🦆",es:"pato",seg:"-to"},
+  {w:"pá",s:"PÁ",svg:"shovel",es:"pala",seg:""},
+  {w:"pelo",s:"PE",e:"💇",es:"pelo",seg:"-lo"},
+  {w:"pera",s:"PE",e:"🍐",es:"pera",seg:"-ra"},
+  {w:"pé",s:"PÉ",e:"🦶",es:"pie",seg:""},
+  {w:"pilha",s:"PI",e:"🔋",es:"pila",seg:"-lha"},
+  {w:"polvo",s:"PO",e:"🐙",es:"pulpo",seg:"l-vo"},
+  {w:"poço",s:"PO",e:"🕳️",es:"pozo",seg:"-ço"},
+  {w:"ponte",s:"PO",e:"🌉",es:"puente",seg:"n-te"},
+  {w:"punho",s:"PU",e:"✊",es:"puño",seg:"-nho"}
+],
+fr:[
+  {w:"papa",s:"PA",e:"👨",es:"papá",seg:"-pa"},
+  {w:"panier",s:"PA",e:"🧺",es:"cesta",seg:"-nier"},
+  {w:"pêche",s:"PÊ",e:"🍑",es:"melocotón",seg:"-che"},
+  {w:"pied",s:"PI",e:"🦶",es:"pie",seg:"-ed"},
+  {w:"pile",s:"PI",e:"🔋",es:"pila",seg:"-le"},
+  {w:"poule",s:"PO",e:"🐔",es:"gallina",seg:"-ule"},
+  {w:"pomme",s:"PO",e:"🍎",es:"manzana",seg:"m-me"},
+  {w:"pont",s:"PO",e:"🌉",es:"puente",seg:"-nt"},
+  {w:"pull",s:"PU",svg:"sweater",es:"jersey",seg:"-ll"},
+  {w:"puzzle",s:"PU",e:"🧩",es:"puzzle",seg:"z-zle"}
+]};
+function words(){return WORD_SETS[settings.lang]||WORD_SETS.es;}
+/* Syllable cards of the current language, in vowel order A E I O U
+   (plain before accented within each vowel). */
+function sylList(){
+  var seen={},out=[];
+  words().forEach(function(it){if(!seen[it.s]){seen[it.s]=1;out.push(it.s);}});
+  var order="AEIOU";
+  out.sort(function(a,b){
+    var va=order.indexOf(styleKey(a)),vb=order.indexOf(styleKey(b));
+    if(va!==vb)return va-vb;
+    return a<b?-1:(a>b?1:0);
+  });
+  return out;
+}
+function styleKey(syl){
+  return syl.charAt(1).normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+function cheatItems(){
+  return sylList().map(function(syl){
+    for(var i=0;i<words().length;i++)if(words()[i].s===syl)return words()[i];
+  });
+}
+function iconHTML(item){return item.svg?SVGS[item.svg]:(item.e||"");}
+var CHARS=[
+  {emoji:"🦊",theme:"#43a047",bg:"#e3f4df",soft:"#c8eac2",scenery:["🌲","🌳","🍄","🌲","🦉"]},
+  {emoji:"🐰",theme:"#ec407a",bg:"#ffe3ee",soft:"#ffc7da",scenery:["🌸","🌼","🌷","🦋","🌸"]},
+  {emoji:"🐸",theme:"#1e88e5",bg:"#e1f0fd",soft:"#bbdefb",scenery:["🌊","🪷","🐟","🌊","🦆"]}
+];
+var LANGS=[
+  {code:"es",name:"Castellano",voice:"es-ES"},
+  {code:"gl",name:"Galego",voice:"gl-ES"},
+  {code:"en",name:"English",voice:"en-GB"},
+  {code:"ca",name:"Català",voice:"ca-ES"},
+  {code:"eu",name:"Euskara",voice:"eu-ES"},
+  {code:"pt",name:"Português",voice:"pt-PT"},
+  {code:"fr",name:"Français",voice:"fr-FR"}
+];
+var I18N={
+es:{title:"🪨 Aventura de Sílabas 🏁",mission:"Ayuda a tu personaje a cruzar el camino de piedras recogiendo las sílabas {syls} hasta llegar a la meta.",
+how1:"👀 Mira la imagen",how2:"🔊 Escucha la palabra",how3:"👆 Toca o arrastra la sílaba",
+chooseChar:"Elige tu personaje",chars:["Zorro","Conejo","Rana"],scenes:["🌲 bosque","🌸 prado","🌊 río"],
+chooseLevel:"Elige el nivel de ayuda",levels:[["Guiado","Palabra en sílabas y 3 opciones"],["Visual","Palabra con hueco y todas las sílabas"],["Reto","Solo imagen y voz, todas las sílabas"]],
+cheatTitle:"💡 Chuleta de sílabas",cheatNote:"Mira los ejemplos antes de jugar. Puedes abrirla durante el juego.",
+start:"▶ ¡A la aventura!",best:"🏆 Mejor puntuación",language:"Idioma",round:"Ronda",points:"Puntos",
+help:"💡 Ayuda",close:"Cerrar",quit:"🏠 Menú",
+prompt:"¿Con qué sílaba empieza {word}?",listen:"Escuchar otra vez",drop:"Suelta aquí",
+tryAgain:"¡Casi! Inténtalo otra vez.",hint:"Fíjate: {word} empieza por {syl}.",
+praise:["¡Muy bien!","¡Genial!","¡Fantástico!","¡Bravo!"],
+finalTitle:"🏁 ¡Has llegado a la meta!",first:"a la primera",withHelp:"con ayuda",
+review:"🔁 Repasa estas palabras",noMistakes:"¡Sin fallos! Lo has hecho perfecto. 🌟",
+again:"▶ Jugar otra vez",menu:"🏠 Volver al menú",
+next:["Siguiente reto: prueba el nivel N2 Visual, con todas las sílabas.","Siguiente reto: prueba el nivel N3 Reto, solo con imagen y voz.","Siguiente reto: juega sin abrir la chuleta y supera tu mejor puntuación."],
+scoreLine:"{points} puntos · {stars} estrellas a la primera",
+settings:"⚙️ Configuración",caseLabel:"Texto",normal:"Normal",upper:"MAYÚSCULAS",
+fontLabel:"Tipografía",fontNormal:"Actual",imagesLabel:"Imágenes",imgEmoji:"😀 Emojis",
+pdf:"📄 Descargar ficha PDF",pdfMaking:"Creando la ficha…",pdfErr:"No se pudo crear el PDF. Inténtalo otra vez.",
+name:"Nombre",pdfInstr:"Completa cada palabra con la sílaba que falta. Recorta las sílabas de abajo y pégalas en el hueco.",
+cut:"✂️ Recorta y pega"},
+gl:{title:"🪨 Aventura de Sílabas 🏁",mission:"Axuda á túa personaxe a cruzar o camiño de pedras recollendo as sílabas {syls} ata chegar á meta.",
+how1:"👀 Mira a imaxe",how2:"🔊 Escoita a palabra",how3:"👆 Toca ou arrastra a sílaba",
+chooseChar:"Escolle a túa personaxe",chars:["Raposo","Coello","Ra"],scenes:["🌲 bosque","🌸 prado","🌊 río"],
+chooseLevel:"Escolle o nivel de axuda",levels:[["Guiado","Palabra en sílabas e 3 opcións"],["Visual","Palabra con oco e todas as sílabas"],["Reto","Só imaxe e voz, todas as sílabas"]],
+cheatTitle:"💡 Chuleta de sílabas",cheatNote:"Mira os exemplos antes de xogar. Podes abrila durante o xogo.",
+start:"▶ Á aventura!",best:"🏆 Mellor puntuación",language:"Idioma",round:"Rolda",points:"Puntos",
+help:"💡 Axuda",close:"Pechar",quit:"🏠 Menú",
+prompt:"Con que sílaba comeza {word}?",listen:"Escoitar outra vez",drop:"Solta aquí",
+tryAgain:"Case! Inténtao outra vez.",hint:"Fíxate: {word} comeza por {syl}.",
+praise:["Parabéns!","Ben feito!","Fantástico!","Bravo!"],
+finalTitle:"🏁 Chegaches á meta!",first:"á primeira",withHelp:"con axuda",
+review:"🔁 Repasa estas palabras",noMistakes:"Sen fallos! Fixéchelo perfecto. 🌟",
+again:"▶ Xogar outra vez",menu:"🏠 Volver ao menú",
+next:["Seguinte reto: proba o nivel N2 Visual, con todas as sílabas.","Seguinte reto: proba o nivel N3 Reto, só con imaxe e voz.","Seguinte reto: xoga sen abrir a chuleta e supera a túa mellor puntuación."],
+scoreLine:"{points} puntos · {stars} estrelas á primeira",
+settings:"⚙️ Configuración",caseLabel:"Texto",normal:"Normal",upper:"MAIÚSCULAS",
+fontLabel:"Tipografía",fontNormal:"Actual",imagesLabel:"Imaxes",imgEmoji:"😀 Emojis",
+pdf:"📄 Descargar ficha PDF",pdfMaking:"Creando a ficha…",pdfErr:"Non se puido crear o PDF. Inténtao outra vez.",
+name:"Nome",pdfInstr:"Completa cada palabra coa sílaba que falta. Recorta as sílabas de abaixo e pégaas no oco.",
+cut:"✂️ Recorta e pega"},
+en:{title:"🪨 Syllable Adventure 🏁",mission:"Help your character cross the stepping stones, collecting the syllables {syls}, all the way to the finish.",
+how1:"👀 Look at the picture",how2:"🔊 Listen to the word",how3:"👆 Tap or drag the syllable",
+chooseChar:"Choose your character",chars:["Fox","Rabbit","Frog"],scenes:["🌲 forest","🌸 meadow","🌊 river"],
+chooseLevel:"Choose the help level",levels:[["Guided","Word in syllables, 3 options"],["Visual","Word with a gap, all the syllables"],["Challenge","Picture and voice only, all the syllables"]],
+cheatTitle:"💡 Syllable cheat sheet",cheatNote:"Look at the examples before playing. You can open it during the game.",
+start:"▶ Start the adventure!",best:"🏆 Best score",language:"Language",round:"Round",points:"Points",
+help:"💡 Help",close:"Close",quit:"🏠 Menu",
+prompt:"Which syllable does {word} start with?",listen:"Listen again",drop:"Drop here",
+tryAgain:"Nearly! Try again.",hint:"Look: {word} starts with {syl}.",
+praise:["Well done!","Great job!","Fantastic!","Bravo!"],
+finalTitle:"🏁 You reached the finish!",first:"first try",withHelp:"with help",
+review:"🔁 Review these words",noMistakes:"No mistakes! You did it perfectly. 🌟",
+again:"▶ Play again",menu:"🏠 Back to menu",
+next:["Next challenge: try level N2 Visual, with all the syllables.","Next challenge: try level N3 Challenge, with picture and voice only.","Next challenge: play without opening the cheat sheet and beat your best score."],
+scoreLine:"{points} points · {stars} first-try stars",
+settings:"⚙️ Settings",caseLabel:"Text",normal:"Normal",upper:"UPPERCASE",
+fontLabel:"Font",fontNormal:"Current",imagesLabel:"Images",imgEmoji:"😀 Emojis",
+pdf:"📄 Download PDF worksheet",pdfMaking:"Making the worksheet…",pdfErr:"The PDF could not be created. Please try again.",
+name:"Name",pdfInstr:"Complete each word with the missing syllable. Cut out the syllables below and paste them in the gap.",
+cut:"✂️ Cut out and paste"},
+ca:{title:"🪨 Aventura de Síl·labes 🏁",mission:"Ajuda el teu personatge a travessar el camí de pedres recollint les síl·labes {syls} fins arribar a la meta.",
+how1:"👀 Mira la imatge",how2:"🔊 Escolta la paraula",how3:"👆 Toca o arrossega la síl·laba",
+chooseChar:"Tria el teu personatge",chars:["Guineu","Conill","Granota"],scenes:["🌲 bosc","🌸 prat","🌊 riu"],
+chooseLevel:"Tria el nivell d'ajuda",levels:[["Guiat","Paraula en síl·labes i 3 opcions"],["Visual","Paraula amb buit i totes les síl·labes"],["Repte","Només imatge i veu, totes les síl·labes"]],
+cheatTitle:"💡 Xuleta de síl·labes",cheatNote:"Mira els exemples abans de jugar. Pots obrir-la durant el joc.",
+start:"▶ A l'aventura!",best:"🏆 Millor puntuació",language:"Idioma",round:"Ronda",points:"Punts",
+help:"💡 Ajuda",close:"Tanca",quit:"🏠 Menú",
+prompt:"Amb quina síl·laba comença {word}?",listen:"Escolta una altra vegada",drop:"Deixa-la aquí",
+tryAgain:"Gairebé! Torna-ho a provar.",hint:"Fixa-t'hi: {word} comença per {syl}.",
+praise:["Molt bé!","Genial!","Fantàstic!","Bravo!"],
+finalTitle:"🏁 Has arribat a la meta!",first:"a la primera",withHelp:"amb ajuda",
+review:"🔁 Repassa aquestes paraules",noMistakes:"Sense errors! Ho has fet perfecte. 🌟",
+again:"▶ Juga una altra vegada",menu:"🏠 Torna al menú",
+next:["Següent repte: prova el nivell N2 Visual, amb totes les síl·labes.","Següent repte: prova el nivell N3 Repte, només amb imatge i veu.","Següent repte: juga sense obrir la xuleta i supera la teva millor puntuació."],
+scoreLine:"{points} punts · {stars} estrelles a la primera",
+settings:"⚙️ Configuració",caseLabel:"Text",normal:"Normal",upper:"MAJÚSCULES",
+fontLabel:"Tipografia",fontNormal:"Actual",imagesLabel:"Imatges",imgEmoji:"😀 Emojis",
+pdf:"📄 Descarrega la fitxa PDF",pdfMaking:"Creant la fitxa…",pdfErr:"No s'ha pogut crear el PDF. Torna-ho a provar.",
+name:"Nom",pdfInstr:"Completa cada paraula amb la síl·laba que falta. Retalla les síl·labes de baix i enganxa-les al buit.",
+cut:"✂️ Retalla i enganxa"},
+eu:{title:"🪨 Silaba Abentura 🏁",mission:"Lagundu zure pertsonaiari harriz harri ibiltzen eta {syls} silabak biltzen helmugara iritsi arte.",
+how1:"👀 Begiratu irudia",how2:"🔊 Entzun hitza",how3:"👆 Ukitu edo arrastatu silaba",
+chooseChar:"Aukeratu zure pertsonaia",chars:["Azeria","Untxia","Igel"],scenes:["🌲 basoa","🌸 belardia","🌊 ibaia"],
+chooseLevel:"Aukeratu laguntza maila",levels:[["Gidatua","Hitza silabatan eta 3 aukera"],["Ikusizkoa","Hitza hutsunearekin eta silaba guztiak"],["Erronka","Irudia eta ahotsa bakarrik"]],
+cheatTitle:"💡 Silaben txuleta",cheatNote:"Begiratu adibideak jolastu aurretik. Jokoan zehar ere ireki dezakezu.",
+start:"▶ Hasi abentura!",best:"🏆 Marka onena",language:"Hizkuntza",round:"Txanda",points:"Puntuak",
+help:"💡 Laguntza",close:"Itxi",quit:"🏠 Menua",
+prompt:"Zein silabarekin hasten da {word}?",listen:"Entzun berriro",drop:"Utzi hemen",
+tryAgain:"Ia! Saiatu berriro.",hint:"Begiratu: {word} {syl} silabarekin hasten da.",
+praise:["Primeran!","Oso ondo!","Bikain!","Bravo!"],
+finalTitle:"🏁 Helmugara iritsi zara!",first:"lehenengoan",withHelp:"laguntzarekin",
+review:"🔁 Berrikusi hitz hauek",noMistakes:"Akatsik gabe! Primeran egin duzu. 🌟",
+again:"▶ Jolastu berriro",menu:"🏠 Itzuli menura",
+next:["Hurrengo erronka: probatu N2 maila, silaba guztiekin.","Hurrengo erronka: probatu N3 maila, irudi eta ahotsarekin bakarrik.","Hurrengo erronka: jolastu txuletarik ireki gabe eta hobetu zure marka."],
+scoreLine:"{points} puntu · {stars} izar lehenengoan",
+settings:"⚙️ Ezarpenak",caseLabel:"Testua",normal:"Normala",upper:"MAIUSKULAK",
+fontLabel:"Tipografia",fontNormal:"Oraingoa",imagesLabel:"Irudiak",imgEmoji:"😀 Emojiak",
+pdf:"📄 Deskargatu PDF fitxa",pdfMaking:"Fitxa sortzen…",pdfErr:"Ezin izan da PDFa sortu. Saiatu berriro.",
+name:"Izena",pdfInstr:"Osatu hitz bakoitza falta den silabarekin. Moztu beheko silabak eta itsatsi hutsunean.",
+cut:"✂️ Moztu eta itsatsi"},
+pt:{title:"🪨 Aventura de Sílabas 🏁",mission:"Ajuda a tua personagem a atravessar o caminho de pedras recolhendo as sílabas {syls} até chegar à meta.",
+how1:"👀 Olha para a imagem",how2:"🔊 Ouve a palavra",how3:"👆 Toca ou arrasta a sílaba",
+chooseChar:"Escolhe a tua personagem",chars:["Raposa","Coelho","Sapo"],scenes:["🌲 floresta","🌸 prado","🌊 rio"],
+chooseLevel:"Escolhe o nível de ajuda",levels:[["Guiado","Palavra em sílabas e 3 opções"],["Visual","Palavra com lacuna e todas as sílabas"],["Desafio","Só imagem e voz, todas as sílabas"]],
+cheatTitle:"💡 Cábula de sílabas",cheatNote:"Olha para os exemplos antes de jogar. Podes abri-la durante o jogo.",
+start:"▶ À aventura!",best:"🏆 Melhor pontuação",language:"Idioma",round:"Ronda",points:"Pontos",
+help:"💡 Ajuda",close:"Fechar",quit:"🏠 Menu",
+prompt:"Com que sílaba começa {word}?",listen:"Ouvir outra vez",drop:"Larga aqui",
+tryAgain:"Quase! Tenta outra vez.",hint:"Repara: {word} começa por {syl}.",
+praise:["Muito bem!","Ótimo!","Fantástico!","Bravo!"],
+finalTitle:"🏁 Chegaste à meta!",first:"à primeira",withHelp:"com ajuda",
+review:"🔁 Revê estas palavras",noMistakes:"Sem erros! Fizeste tudo perfeito. 🌟",
+again:"▶ Jogar outra vez",menu:"🏠 Voltar ao menu",
+next:["Próximo desafio: experimenta o nível N2 Visual, com todas as sílabas.","Próximo desafio: experimenta o nível N3 Desafio, só com imagem e voz.","Próximo desafio: joga sem abrir a cábula e supera a tua melhor pontuação."],
+scoreLine:"{points} pontos · {stars} estrelas à primeira",
+settings:"⚙️ Configuração",caseLabel:"Texto",normal:"Normal",upper:"MAIÚSCULAS",
+fontLabel:"Tipografia",fontNormal:"Atual",imagesLabel:"Imagens",imgEmoji:"😀 Emojis",
+pdf:"📄 Descarregar ficha PDF",pdfMaking:"A criar a ficha…",pdfErr:"Não foi possível criar o PDF. Tenta outra vez.",
+name:"Nome",pdfInstr:"Completa cada palavra com a sílaba que falta. Recorta as sílabas de baixo e cola-as na lacuna.",
+cut:"✂️ Recorta e cola"},
+fr:{title:"🪨 Aventure des Syllabes 🏁",mission:"Aide ton personnage à traverser le chemin de pierres en ramassant les syllabes {syls} jusqu'à l'arrivée.",
+how1:"👀 Regarde l'image",how2:"🔊 Écoute le mot",how3:"👆 Touche ou glisse la syllabe",
+chooseChar:"Choisis ton personnage",chars:["Renard","Lapin","Grenouille"],scenes:["🌲 forêt","🌸 prairie","🌊 rivière"],
+chooseLevel:"Choisis le niveau d'aide",levels:[["Guidé","Mot en syllabes et 3 choix"],["Visuel","Mot avec un trou et toutes les syllabes"],["Défi","Image et voix seulement, toutes les syllabes"]],
+cheatTitle:"💡 Mémo des syllabes",cheatNote:"Regarde les exemples avant de jouer. Tu peux l'ouvrir pendant le jeu.",
+start:"▶ À l'aventure !",best:"🏆 Meilleur score",language:"Langue",round:"Manche",points:"Points",
+help:"💡 Aide",close:"Fermer",quit:"🏠 Menu",
+prompt:"Par quelle syllabe commence {word} ?",listen:"Écouter encore",drop:"Dépose ici",
+tryAgain:"Presque ! Essaie encore.",hint:"Regarde : {word} commence par {syl}.",
+praise:["Très bien !","Super !","Fantastique !","Bravo !"],
+finalTitle:"🏁 Tu es arrivé à l'arrivée !",first:"du premier coup",withHelp:"avec aide",
+review:"🔁 Revois ces mots",noMistakes:"Aucune erreur ! C'était parfait. 🌟",
+again:"▶ Rejouer",menu:"🏠 Retour au menu",
+next:["Prochain défi : essaie le niveau N2 Visuel, avec toutes les syllabes.","Prochain défi : essaie le niveau N3 Défi, avec l'image et la voix seulement.","Prochain défi : joue sans ouvrir le mémo et bats ton meilleur score."],
+scoreLine:"{points} points · {stars} étoiles du premier coup",
+settings:"⚙️ Réglages",caseLabel:"Texte",normal:"Normal",upper:"MAJUSCULES",
+fontLabel:"Police",fontNormal:"Actuelle",imagesLabel:"Images",imgEmoji:"😀 Émojis",
+pdf:"📄 Télécharger la fiche PDF",pdfMaking:"Création de la fiche…",pdfErr:"Impossible de créer le PDF. Réessaie.",
+name:"Nom",pdfInstr:"Complète chaque mot avec la syllabe manquante. Découpe les syllabes ci-dessous et colle-les dans le trou.",
+cut:"✂️ Découpe et colle"}
+};
+
+var PROMPT_HIDDEN={es:"Escucha la palabra. ¿Con qué sílaba empieza?",gl:"Escoita a palabra. Con que sílaba comeza?",en:"Listen to the word. Which syllable does it start with?",ca:"Escolta la paraula. Amb quina síl·laba comença?",eu:"Entzun hitza. Zein silabarekin hasten da?",pt:"Ouve a palavra. Com que sílaba começa?",fr:"Écoute le mot. Par quelle syllabe commence-t-il ?"};
+
+/* ---------- state ---------- */
+var settings={lang:"es",upper:false,font:"normal",images:"emoji"};
+var sel={char:0,level:1};
+var game=null;
+var screen="menu";
+function t(){return I18N[settings.lang];}
+function fmt(s,obj){return s.replace(/\{(\w+)\}/g,function(m,k){return obj[k];});}
+function $(id){return document.getElementById(id);}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;}return a;}
+function caseWord(w){return settings.upper?w.toUpperCase():w;}
+/* Syllables are stored uppercase (PA, PÉ…) as internal ids; how they
+   are shown follows the case setting: normal text reads Pa, Pé…
+   (capital consonant, lowercase vowel) and UPPERCASE reads PA, PÉ… */
+function caseSyl(syl){return settings.upper?syl.toUpperCase():syl.charAt(0).toUpperCase()+syl.slice(1).toLowerCase();}
+
+/* ---------- speech: sequential queue, never cancelled ---------- */
+var speechChain=Promise.resolve();
+function speak(text){
+  var langCode="es-ES";
+  for(var i=0;i<LANGS.length;i++) if(LANGS[i].code===settings.lang) langCode=LANGS[i].voice;
+  speechChain=speechChain.then(function(){return speakNow(text,langCode);});
+  return speechChain;
+}
+function speakNow(text,langCode){
+  return new Promise(function(resolve){
+    if(!("speechSynthesis" in window)){setTimeout(resolve,350);return;}
+    var started=Date.now();
+    var minMs=Math.max(900,Math.min(4200,text.length*75));
+    var done=false;
+    function finish(){
+      if(done)return;
+      var wait=minMs-(Date.now()-started);
+      if(wait>0){setTimeout(finish,wait);return;}
+      if((window.speechSynthesis.speaking||window.speechSynthesis.pending)&&
+         Date.now()-started<minMs+2500){
+        setTimeout(finish,150);return;
+      }
+      done=true;resolve();
+    }
+    try{
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang=langCode;u.rate=0.92;u.pitch=1.05;
+      var voices=window.speechSynthesis.getVoices()||[];
+      for(var i=0;i<voices.length;i++){
+        if(voices[i].lang && voices[i].lang.toLowerCase().indexOf(langCode.slice(0,2))===0){u.voice=voices[i];break;}
+      }
+      u.onend=finish;u.onerror=finish;
+      window.speechSynthesis.speak(u);
+      setTimeout(finish,minMs+3000); /* safety: never hang the game */
+    }catch(e){setTimeout(resolve,350);}
+  });
+}
+
+/* ---------- ARASAAC ---------- */
+var arasaacCache={};
+/* Pinned pictograms, checked one by one against the ARASAAC API:
+   "pala" 2867 is a real shovel (not a pickaxe), "pollo" 2533 is the
+   live chick (the first result, 4952, is a roast chicken) and
+   "bolsa" 23849 is a bag (the first result, 21453, is the stock
+   market). Every other term's first result depicts the concept. */
+var ARASAAC_EXCEPTIONS={"pala":2867,"pollo":2533,"bolsa":23849};
+function arasaacUrl(term){
+  if(arasaacCache[term])return arasaacCache[term];
+  if(ARASAAC_EXCEPTIONS[term]){
+    var exId=ARASAAC_EXCEPTIONS[term];
+    arasaacCache[term]=Promise.resolve(
+      "https://static.arasaac.org/pictograms/"+exId+"/"+exId+"_300.png");
+    return arasaacCache[term];
+  }
+  var p=fetch("https://api.arasaac.org/v1/pictograms/es/search/"+encodeURIComponent(term))
+    .then(function(r){if(!r.ok)throw new Error("http");return r.json();})
+    .then(function(data){
+      if(data&&data.length&&data[0]._id)
+        return "https://static.arasaac.org/pictograms/"+data[0]._id+"/"+data[0]._id+"_300.png";
+      return null;
+    })
+    .catch(function(){return null;});
+  arasaacCache[term]=p;
+  return p;
+}
+function setImage(el,item){
+  el.innerHTML=iconHTML(item);
+  if(settings.images==="arasaac"){
+    /* lookup always in Spanish, for the concept the word names */
+    arasaacUrl(item.es).then(function(url){
+      if(url&&settings.images==="arasaac"){
+        var img=document.createElement("img");
+        img.src=url;img.alt=item.w;
+        img.onerror=function(){el.innerHTML=iconHTML(item);};
+        el.innerHTML="";el.appendChild(img);
+      }
+    });
+  }
+}
+
+/* ---------- rendering: menu pieces ---------- */
+function renderChars(){
+  var row=$("charRow");row.innerHTML="";
+  CHARS.forEach(function(c,i){
+    var b=document.createElement("button");
+    b.className="charcard"+(sel.char===i?" sel":"");
+    b.style.background=c.bg;
+    if(sel.char===i)b.style.borderColor=c.theme;
+    b.innerHTML='<span class="face">'+c.emoji+'</span><span class="cname dyn">'+t().chars[i]+'</span><span class="scene dyn">'+t().scenes[i]+'</span>';
+    b.onclick=function(){sel.char=i;applyTheme();renderChars();};
+    row.appendChild(b);
+  });
+}
+function renderLevels(){
+  var row=$("levelRow");row.innerHTML="";
+  t().levels.forEach(function(lv,i){
+    var b=document.createElement("button");
+    b.className="levelcard"+(sel.level===i+1?" sel":"");
+    b.innerHTML='<span class="lv">N'+(i+1)+'</span><span class="lname dyn">'+lv[0]+'</span><span class="ldesc dyn">'+lv[1]+'</span>';
+    b.onclick=function(){sel.level=i+1;renderLevels();};
+    row.appendChild(b);
+  });
+}
+function renderCheat(el){
+  el.innerHTML="";
+  cheatItems().forEach(function(c){
+    var st=styleFor(c.s);
+    var d=document.createElement("div");
+    d.className="cheatitem";d.style.background=st.bg;
+    d.innerHTML='<span class="csyl" style="color:'+st.color+'">'+caseSyl(c.s)+'</span>'+
+      '<span class="cimg"></span><span class="cword dyn">'+caseWord(c.w)+'</span>';
+    el.appendChild(d);
+    setImage(d.querySelector(".cimg"),c);
+  });
+}
+function renderBest(){
+  var box=$("bestBox"),best=null;
+  try{best=JSON.parse(localStorage.getItem("aventura-silabas-best")||"null");}catch(e){}
+  if(best&&best.points){
+    box.style.display="block";
+    box.textContent=t().best+": "+best.points+" ⭐".repeat(0)+" "+"⭐".repeat(best.stars||0);
+    box.className="bestbox dyn";
+  }else box.style.display="none";
+}
+function applyTheme(){
+  var c=CHARS[sel.char];
+  document.documentElement.style.setProperty("--theme",c.theme);
+  document.documentElement.style.setProperty("--theme-bg",c.bg);
+  document.documentElement.style.setProperty("--theme-soft",c.soft);
+  $("walker").textContent=c.emoji;
+  $("scenery").innerHTML=c.scenery.map(function(s){return "<span>"+s+"</span>";}).join("");
+}
+
+/* ---------- rendering: game ---------- */
+function currentItem(){return words()[game.order[game.idx]];}
+function renderHud(){
+  var flame=game.streak>=2?" 🔥"+game.streak:"";
+  $("hud").innerHTML=
+    "<span class='dyn'>"+t().round+" "+(game.idx+1)+" / 10</span>"+
+    "<span class='dyn'>⭐ "+game.stars+"</span>"+
+    "<span class='dyn'>🏆 "+game.score+" "+t().points+flame+"</span>";
+}
+function renderPath(){
+  var stones=$("stones");stones.innerHTML="";
+  for(var i=0;i<10;i++){
+    var s=document.createElement("div");
+    s.className="stone"+(i<game.progress?" done":"");
+    s.textContent=i<game.progress?caseSyl(game.collected[i]):(i+1);
+    stones.appendChild(s);
+  }
+  var f=document.createElement("div");f.className="flagstone";f.textContent="🏁";
+  stones.appendChild(f);
+  /* walker position over current stone */
+  var box=$("pathBox");
+  var stoneW=(box.clientWidth-24-46-5*10)/10;
+  var pos=Math.max(32,12+stoneW*(game.progress+0.5)+5*game.progress);
+  if(game.progress>=10)pos=box.clientWidth-35;
+  $("walker").style.left=pos+"px";
+}
+function wordDisplayHTML(item){
+  var st=styleFor(item.s);
+  var rest=item.w.slice(item.s.length);
+  if(game.solved){
+    return '<span style="color:'+st.color+'">'+caseSyl(item.s)+'</span><span class="rest">'+
+      (settings.upper?rest.toUpperCase():rest)+'</span>';
+  }
+  if(sel.level===1){
+    var seg=item.seg!==undefined?item.seg:("-"+rest);
+    return '<span class="dropzone filled" id="dropZone" style="background:'+st.bg+';border-color:'+st.color+';color:'+st.color+'">'+caseSyl(item.s)+'</span>'+
+      '<span class="seg-rest">'+(settings.upper?seg.toUpperCase():seg)+'</span>';
+  }
+  if(sel.level===2){
+    return '<span class="dropzone" id="dropZone">__</span><span class="rest">'+
+      (settings.upper?rest.toUpperCase():rest)+'</span>';
+  }
+  return '<span class="dropzone n3drop dyn" id="dropZone">❓ '+t().drop+'</span>';
+}
+function renderRound(){
+  var item=currentItem();
+  renderHud();renderPath();
+  setImage($("qImg"),item);
+  $("promptText").textContent=(sel.level===3&&!game.solved)?PROMPT_HIDDEN[settings.lang]:fmt(t().prompt,{word:caseWord(item.w)});
+  var wd=$("wordDisplay");
+  wd.innerHTML=wordDisplayHTML(item);
+  wd.classList.toggle("long",item.w.length>=9);
+  var hint=$("hintBox");
+  if(game.hintShown){
+    hint.textContent="💡 "+fmt(t().hint,{word:caseWord(item.w),syl:caseSyl(item.s)});
+    hint.className="hintbox dyn show";
+  }else{hint.className="hintbox dyn";hint.textContent="";}
+  var fb=$("feedback");
+  if(game.feedbackKind==="good")
+    fb.textContent="🎉 "+t().praise[game.praiseIdx||0]+" "+caseWord(item.w)+"!";
+  else if(game.feedbackKind==="bad")
+    fb.textContent="💪 "+t().tryAgain;
+  else fb.textContent="";
+  fb.className="feedback dyn "+(game.feedbackKind||"");
+  $("helpBtn").textContent=t().help;
+  $("quitBtn").textContent=t().quit;
+  renderCards(item);
+}
+function renderCards(item){
+  var cards=$("cards");cards.innerHTML="";
+  var syls=sylList();
+  cards.dataset.n=syls.length;
+  syls.forEach(function(syl,i){
+    if(game.options.indexOf(syl)===-1){
+      var empty=document.createElement("div");empty.className="slotempty";
+      cards.appendChild(empty);return;
+    }
+    var st=styleFor(syl);
+    var b=document.createElement("button");
+    b.className="sylcard";
+    b.style.background=st.bg;
+    b.dataset.syl=syl;
+    b.innerHTML='<span class="syl" style="color:'+st.color+'">'+caseSyl(syl)+'</span><span class="dot">'+st.dot+'</span>';
+    if(game.disabled[syl])b.classList.add("disabled");
+    if(game.solved&&syl===item.s)b.classList.add("correct");
+    if(game.hintShown&&syl===item.s&&!game.solved)b.classList.add("reveal");
+    attachCard(b,syl);
+    cards.appendChild(b);
+  });
+}
+
+/* ---------- answering ---------- */
+function answer(syl,cardEl){
+  if(!game||game.locked||game.disabled[syl])return;
+  var item=currentItem();
+  if(syl===item.s){
+    game.locked=true;game.solved=true;
+    var firstTry=game.errors===0;
+    var gained=firstTry?10:(game.errors===1?5:2);
+    game.score+=gained;
+    if(firstTry){game.stars++;game.streak++;}else game.streak=0;
+    game.results.push({idx:game.order[game.idx],first:firstTry});
+    game.collected.push(item.s);
+    game.progress++;
+    game.praiseIdx=Math.floor(Math.random()*t().praise.length);
+    var praise=t().praise[game.praiseIdx];
+    game.feedbackKind="good";
+    renderRound();
+    var w=$("walker");w.classList.remove("hopping");void w.offsetWidth;w.classList.add("hopping");
+    confetti();
+    /* wait for the full praise before advancing */
+    var roundIdx=game.idx,advanced=false;
+    function advance(){
+      if(advanced||!game||game.idx!==roundIdx||!game.locked)return;
+      advanced=true;
+      if(game.idx>=9){finishGame();}
+      else{game.idx++;setupRound();renderRound();speakPrompt();}
+    }
+    speak(praise+" "+item.w+"!").then(advance);
+    setTimeout(advance,9000); /* watchdog if speech synthesis hangs */
+  }else{
+    game.errors++;game.streak=0;game.disabled[syl]=true;
+    if(cardEl){cardEl.classList.add("shake");}
+    game.feedbackKind="bad";
+    if(game.errors>=2){
+      game.hintShown=true;
+      renderRound();
+      speak(fmt(t().hint,{word:item.w,syl:item.s}));
+    }else{
+      renderRound();
+      speak(t().tryAgain);
+    }
+  }
+}
+function setupRound(){
+  var item=currentItem();
+  game.errors=0;game.disabled={};game.locked=false;game.solved=false;
+  game.hintShown=false;game.feedbackKind="";
+  if(sel.level===1){
+    var others=shuffle(sylList().filter(function(s){return s!==item.s;})).slice(0,2);
+    game.options=others.concat([item.s]);
+  }else game.options=sylList();
+}
+function speakPrompt(){
+  var item=currentItem();
+  speak(fmt(t().prompt,{word:item.w}));
+}
+function startGame(){
+  game={order:shuffle(words().map(function(_,i){return i;})),idx:0,score:0,stars:0,
+    streak:0,progress:0,collected:[],results:[],options:[],disabled:{},
+    errors:0,locked:false,solved:false,hintShown:false,feedbackKind:"",praiseIdx:0,
+    helpUsed:false,level:sel.level};
+  showScreen("game");
+  setupRound();renderRound();speakPrompt();
+}
+function renderFinalPills(){
+  var pills=$("finalPills");pills.innerHTML="";
+  game.results.forEach(function(r){
+    var item=words()[r.idx];
+    var p=document.createElement("span");
+    p.className="pill "+(r.first?"ok":"helped");
+    p.innerHTML=(r.first?"✅":"💡")+" "+iconHTML(item)+" <span class='psyl'>"+caseSyl(item.s)+"</span> "+caseWord(item.w)+
+      " <small>("+(r.first?t().first:t().withHelp)+")</small>";
+    pills.appendChild(p);
+  });
+  var failed=game.results.filter(function(r){return !r.first;});
+  var rb=$("reviewBox");
+  if(failed.length){
+    rb.innerHTML="<h3 class='dyn'>"+t().review+"</h3><div class='pills'>"+
+      failed.map(function(r){
+        var item=words()[r.idx];
+        return "<span class='pill helped'>"+iconHTML(item)+" <span class='psyl'>"+caseSyl(item.s)+"</span> "+caseWord(item.w)+"</span>";
+      }).join("")+"</div>";
+  }else{
+    rb.innerHTML="<p class='nextmsg dyn'>"+t().noMistakes+"</p>";
+  }
+  $("nextMsg").textContent=t().next[game.level-1];
+}
+function finishGame(){
+  showScreen("final");
+  var stars=game.stars>=9?3:(game.stars>=6?2:1);
+  $("finalStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+  $("finalScore").textContent=fmt(t().scoreLine,{points:game.score,stars:game.stars});
+  renderFinalPills();
+  /* best score */
+  try{
+    var prev=JSON.parse(localStorage.getItem("aventura-silabas-best")||"null");
+    if(!prev||game.score>prev.points)
+      localStorage.setItem("aventura-silabas-best",JSON.stringify({points:game.score,stars:stars}));
+  }catch(e){}
+  renderBest();
+  confetti();setTimeout(confetti,450);
+  speak(t().finalTitle.replace(/[🏁]/g,"").trim()+" "+fmt(t().scoreLine,{points:game.score,stars:game.stars}));
+}
+function confetti(){
+  var box=$("confetti");
+  var colors=["#ef5350","#ffb300","#66bb6a","#42a5f5","#ab47bc","#ec407a"];
+  for(var i=0;i<42;i++){
+    var p=document.createElement("div");
+    p.className="confetti-piece";
+    p.style.left=Math.random()*100+"vw";
+    p.style.background=colors[i%colors.length];
+    p.style.setProperty("--drift",(Math.random()*160-80)+"px");
+    p.style.animationDuration=(1.4+Math.random()*1.2)+"s";
+    box.appendChild(p);
+    (function(el){setTimeout(function(){el.remove();},2800);})(p);
+  }
+}
+
+/* ---------- tap + drag ---------- */
+var suppressClickUntil=0;
+function attachCard(el,syl){
+  el.addEventListener("click",function(){
+    if(Date.now()<suppressClickUntil)return;
+    answer(syl,el);
+  });
+  el.addEventListener("pointerdown",function(ev){
+    if(game.locked||game.disabled[syl])return;
+    var startX=ev.clientX,startY=ev.clientY,dragging=false,clone=null;
+    function overDrop(x,y){
+      var dz=$("dropZone");if(!dz)return false;
+      var r=dz.getBoundingClientRect();
+      return x>=r.left-14&&x<=r.right+14&&y>=r.top-14&&y<=r.bottom+14;
+    }
+    function move(e){
+      if(!dragging&&Math.hypot(e.clientX-startX,e.clientY-startY)>10){
+        dragging=true;
+        clone=el.cloneNode(true);
+        clone.className="sylcard dragclone";
+        clone.style.width=el.offsetWidth+"px";
+        document.body.appendChild(clone);
+      }
+      if(dragging&&clone){
+        clone.style.left=e.clientX+"px";clone.style.top=e.clientY+"px";
+        var dz=$("dropZone");
+        if(dz)dz.classList.toggle("over",overDrop(e.clientX,e.clientY));
+      }
+    }
+    function up(e){
+      document.removeEventListener("pointermove",move);
+      document.removeEventListener("pointerup",up);
+      document.removeEventListener("pointercancel",up);
+      var dz=$("dropZone");if(dz)dz.classList.remove("over");
+      if(dragging){
+        suppressClickUntil=Date.now()+350;
+        if(clone)clone.remove();
+        if(overDrop(e.clientX,e.clientY))answer(syl,el);
+      }
+    }
+    document.addEventListener("pointermove",move);
+    document.addEventListener("pointerup",up);
+    document.addEventListener("pointercancel",up);
+  });
+}
+
+/* ---------- screens & settings ---------- */
+function showScreen(name){
+  screen=name;
+  ["menu","game","final"].forEach(function(s){
+    $(s+"Screen").classList.toggle("active",s===name);
+  });
+  window.scrollTo(0,0);
+  if(name==="game"&&game)renderPath();
+}
+var lastLang=settings.lang;
+/* Changing language mid-game keeps round, points and stars: the
+   current and completed words adapt to the new language's set. */
+function adaptGameToLanguage(){
+  if(!game)return;
+  game.collected=game.results.map(function(r){return words()[r.idx].s;});
+  game.progress=game.results.length;
+  var item=currentItem(),syls=sylList();
+  if(sel.level===1){
+    var others=shuffle(syls.filter(function(x){return x!==item.s;})).slice(0,2);
+    game.options=others.concat([item.s]);
+  }else game.options=syls;
+  var kept={};
+  Object.keys(game.disabled).forEach(function(k){
+    if(syls.indexOf(k)!==-1&&k!==item.s)kept[k]=true;
+  });
+  game.disabled=kept;
+}
+function applySettings(){
+  document.body.classList.toggle("upper",settings.upper);
+  document.body.classList.toggle("playwrite",settings.font==="playwrite");
+  document.documentElement.lang=settings.lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var v=t()[el.dataset.i18n];
+    if(typeof v==="string")el.textContent=v;
+  });
+  document.querySelector('[data-i18n="mission"]').textContent=
+    fmt(t().mission,{syls:sylList().map(caseSyl).join(" ")});
+  $("langSelectMenu").value=settings.lang;
+  $("langSelectSettings").value=settings.lang;
+  syncSeg("caseSeg",settings.upper?"upper":"normal");
+  syncSeg("fontSeg",settings.font);
+  syncSeg("imgSeg",settings.images);
+  renderChars();renderLevels();
+  renderCheat($("cheatGridMenu"));renderCheat($("cheatGridHelp"));
+  renderBest();
+  /* re-render current state WITHOUT losing progress */
+  if(settings.lang!==lastLang){adaptGameToLanguage();lastLang=settings.lang;}
+  if(screen==="game"&&game)renderRound();
+  if(screen==="final"&&game){
+    /* refresh final texts in the new language/settings */
+    var keep=game;finishGameTextsOnly(keep);
+  }
+}
+function finishGameTextsOnly(g){
+  var stars=g.stars>=9?3:(g.stars>=6?2:1);
+  $("finalStars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+  $("finalScore").textContent=fmt(t().scoreLine,{points:g.score,stars:g.stars});
+  renderFinalPills();
+}
+function syncSeg(id,val){
+  $(id).querySelectorAll("button").forEach(function(b){
+    b.classList.toggle("sel",b.dataset.val===val);
+  });
+}
+
+/* ---------- PDF worksheet (A4 canvas, one page) ---------- */
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function loadImg(src){
+  return new Promise(function(resolve){
+    var img=new Image();img.crossOrigin="anonymous";
+    var to=setTimeout(function(){resolve(null);},6000);
+    img.onload=function(){clearTimeout(to);resolve(img);};
+    img.onerror=function(){clearTimeout(to);resolve(null);};
+    img.src=src;
+  });
+}
+function wrapText(ctx,text,x,y,maxW,lineH){
+  var words=text.split(" "),line="",yy=y;
+  words.forEach(function(w){
+    var test=line?line+" "+w:w;
+    if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,yy);line=w;yy+=lineH;}
+    else line=test;
+  });
+  if(line)ctx.fillText(line,x,yy);
+  return yy;
+}
+async function makePDF(){
+  var btn=$("pdfBtn"),err=$("pdfErr");
+  err.style.display="none";
+  btn.disabled=true;btn.textContent=t().pdfMaking;
+  try{
+    if(!window.jspdf)throw new Error("jspdf missing");
+    var play=settings.font==="playwrite";
+    var titleFont=play?'"Playwrite ES",cursive':'"Fredoka",sans-serif';
+    var bodyFont=play?'"Playwrite ES",cursive':'"Nunito",sans-serif';
+    /* wait for the real fonts */
+    await Promise.all([
+      document.fonts.load('700 60px Fredoka'),
+      document.fonts.load('800 34px Nunito'),
+      document.fonts.load('700 50px "Playwrite ES"')
+    ]);
+    /* images of the current language's words: ARASAAC pictograms
+       (lookup always in Spanish) or the default emoji/SVG */
+    var langWords=words(),pics={};
+    await Promise.all(langWords.map(async function(w,i){
+      if(settings.images==="arasaac"){
+        var url=await arasaacUrl(w.es);
+        if(url)pics[i]=await loadImg(url);
+      }
+      if(!pics[i]&&w.svg){
+        var blob=new Blob([SVGS[w.svg]],{type:"image/svg+xml"});
+        pics[i]=await loadImg(URL.createObjectURL(blob));
+      }
+    }));
+    var W=1240,H=1754,M=70;
+    var canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+    var ctx=canvas.getContext("2d");
+    /* background: light pastel, never blank */
+    ctx.fillStyle="#fff6e0";ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#e3f4df";roundRect(ctx,0,H-430,W,430,0);ctx.fill();
+    /* header band */
+    ctx.fillStyle="#ffe0b2";roundRect(ctx,M,44,W-2*M,150,36);ctx.fill();
+    ctx.fillStyle="#37474f";ctx.textAlign="center";ctx.textBaseline="middle";
+    var title=t().title.replace(/[🪨🏁]/g,"").trim();
+    if(settings.upper)title=title.toUpperCase();
+    /* Playwrite title smaller, with space below so it never overlaps */
+    ctx.font="700 "+(play?46:62)+"px "+titleFont;
+    ctx.fillText(title,W/2,play?112:120,W-2*M-60);
+    /* instructions: Playwrite + UPPERCASE wraps to 3 lines in several
+       languages, so the header below is placed from the real wrapped
+       height instead of fixed coordinates (and slightly smaller type). */
+    ctx.fillStyle="#455a64";
+    var instrSize=play?(settings.upper?27:30):32;
+    var instrLineH=play?(settings.upper?38:43):40;
+    ctx.font="800 "+instrSize+"px "+bodyFont;
+    var instr=settings.upper?t().pdfInstr.toUpperCase():t().pdfInstr;
+    var instrEndY=wrapText(ctx,instr,W/2,play?236:232,W-2*M-40,instrLineH);
+    /* name line: always clear of the last instruction line */
+    var nameY=Math.max(318,instrEndY+54);
+    ctx.textAlign="left";ctx.fillStyle="#37474f";
+    ctx.font="800 "+(play?32:34)+"px "+bodyFont;
+    var nameLabel=(settings.upper?t().name.toUpperCase():t().name)+":";
+    ctx.fillText(nameLabel,M,nameY);
+    ctx.strokeStyle="#90a4ae";ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(M+ctx.measureText(nameLabel).width+22,nameY+14);ctx.lineTo(M+520,nameY+14);ctx.stroke();
+    ctx.textAlign="right";ctx.font="40px sans-serif";
+    ctx.fillText(CHARS[sel.char].emoji+" 🏁",W-M,nameY);
+    /* word cards: 2 columns x 5 rows. Card height and cut-out height
+       share whatever space the dynamic header leaves, so the sheet
+       always ends at the bottom safety margin on one A4 page. */
+    var gridTop=nameY+40,gap=14,cardW=(W-2*M-gap)/2;
+    var bottomLimit=H-M,cutGap=24,cutH=320;
+    var cardH=Math.floor((bottomLimit-gridTop-cutGap-cutH-4*gap)/5);
+    if(cardH>178)cardH=178;
+    if(cardH<148){cardH=148;cutH=bottomLimit-gridTop-cutGap-(5*cardH+4*gap);}
+    else cutH=bottomLimit-gridTop-cutGap-(5*cardH+4*gap);
+    var order=shuffle(langWords.map(function(_,i){return i;}));
+    order.forEach(function(wi,i){
+      var item=langWords[wi];
+      var col=i%2,row=Math.floor(i/2);
+      var x=M+col*(cardW+gap),y=gridTop+row*(cardH+gap);
+      ctx.fillStyle="#ffffff";roundRect(ctx,x,y,cardW,cardH,28);ctx.fill();
+      ctx.strokeStyle="#cfd8dc";ctx.lineWidth=3;roundRect(ctx,x,y,cardW,cardH,28);ctx.stroke();
+      /* image 20% smaller (emoji 72 instead of 90, pictogram 96 instead of 120) */
+      var pic=pics[wi];
+      if(pic)ctx.drawImage(pic,x+26,y+(cardH-96)/2,96,96);
+      else{ctx.font="72px sans-serif";ctx.textAlign="center";ctx.fillText(item.e||"",x+78,y+cardH/2+4);}
+      /* word with initial gap, fitted inside its frame */
+      var rest=item.w.slice(item.s.length);
+      var restTxt=settings.upper?rest.toUpperCase():rest;
+      var size=play?58:56;
+      ctx.textAlign="left";
+      /* Gap width is always measured in the normal font: in Playwrite
+         "__" collapses to one short dash, so the coloured box (and the
+         gap drawn in it) must keep the normal-font width. */
+      function blankWidth(s){
+        ctx.font="700 "+s+'px "Fredoka",sans-serif';
+        return ctx.measureText("__").width;
+      }
+      function measure(s){
+        ctx.font="700 "+s+"px "+titleFont;
+        var restW=ctx.measureText(restTxt).width;
+        return blankWidth(s)+restW;
+      }
+      while(measure(size)>cardW-195&&size>28)size-=4;
+      ctx.font="700 "+size+"px "+titleFont;
+      var tx=x+158,ty=y+cardH/2+4;
+      var bw=blankWidth(size);
+      var st=styleFor(item.s);
+      ctx.fillStyle=st.bg;roundRect(ctx,tx-8,ty-size*0.62,bw+16,size*1.24,14);ctx.fill();
+      /* draw the gap as two underscore strokes spanning the full width */
+      ctx.strokeStyle=st.color;ctx.lineWidth=Math.max(4,size*0.09);ctx.lineCap="round";
+      var segW=bw*0.42,segGap=bw*0.16,segY=ty+size*0.36;
+      ctx.beginPath();
+      ctx.moveTo(tx+2,segY);ctx.lineTo(tx+2+segW,segY);
+      ctx.moveTo(tx+2+segW+segGap,segY);ctx.lineTo(tx+bw-2,segY);
+      ctx.stroke();
+      ctx.font="700 "+size+"px "+titleFont;
+      ctx.fillStyle="#37474f";ctx.fillText(restTxt,tx+bw+6,ty);
+    });
+    /* cut-out section (cutH computed with the dynamic header above,
+       ending exactly at the bottom safety margin) */
+    var cutY=gridTop+5*cardH+4*gap+cutGap;
+    ctx.fillStyle="#ffffff";roundRect(ctx,M,cutY,W-2*M,cutH,28);ctx.fill();
+    ctx.strokeStyle="#fb8c00";ctx.lineWidth=4;ctx.setLineDash([14,10]);
+    roundRect(ctx,M,cutY,W-2*M,cutH,28);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle="#e65100";ctx.textAlign="center";
+    ctx.font="700 "+(play?36:40)+"px "+titleFont;
+    ctx.fillText(settings.upper?t().cut.toUpperCase():t().cut,W/2,cutY+42);
+    var chipSyls=sylList(),nChips=chipSyls.length;
+    var chipGap=16,chipW=(W-2*M-40-(nChips-1)*chipGap)/nChips;
+    var chipH=Math.min(108,Math.floor((cutH-76-16-18)/2));
+    var chipsTop=cutY+76+Math.max(0,Math.floor((cutH-76-(2*chipH+16)-18)/2));
+    for(var r=0;r<2;r++){
+      chipSyls.forEach(function(syl,c){
+        var cx=M+20+c*(chipW+chipGap),cy=chipsTop+r*(chipH+16);
+        var st2=styleFor(syl);
+        ctx.fillStyle=st2.bg;roundRect(ctx,cx,cy,chipW,chipH,20);ctx.fill();
+        ctx.strokeStyle=st2.color;ctx.lineWidth=3;ctx.setLineDash([9,7]);
+        roundRect(ctx,cx,cy,chipW,chipH,20);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle=st2.color;
+        var chipTxt=caseSyl(syl);
+        var chipSize=play?48:52;
+        ctx.font="700 "+chipSize+"px "+titleFont;
+        while(ctx.measureText(chipTxt).width>chipW-26&&chipSize>26){
+          chipSize-=4;ctx.font="700 "+chipSize+"px "+titleFont;
+        }
+        ctx.fillText(chipTxt,cx+chipW/2,cy+chipH/2+3);
+      });
+    }
+    /* anti-blank check */
+    var data=ctx.getImageData(0,0,W,H).data,nonBg=0;
+    for(var p=0;p<data.length;p+=160){
+      if(!(data[p]>245&&data[p+1]>235&&data[p+2]>205))nonBg++;
+    }
+    if(nonBg<400)throw new Error("blank sheet");
+    var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+    pdf.addImage(canvas.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297);
+    pdf.save("aventura-de-silabas.pdf");
+  }catch(e){
+    err.textContent="⚠️ "+t().pdfErr;
+    err.style.display="block";
+  }finally{
+    btn.disabled=false;btn.textContent=t().pdf;
+  }
+}
+
+/* ---------- wiring ---------- */
+function init(){
+  [$("langSelectMenu"),$("langSelectSettings")].forEach(function(selEl){
+    LANGS.forEach(function(l){
+      var o=document.createElement("option");o.value=l.code;o.textContent=l.name;
+      selEl.appendChild(o);
+    });
+    selEl.addEventListener("change",function(){
+      settings.lang=selEl.value;applySettings();
+    });
+  });
+  $("caseSeg").querySelectorAll("button").forEach(function(b){
+    b.onclick=function(){settings.upper=b.dataset.val==="upper";applySettings();};
+  });
+  $("fontSeg").querySelectorAll("button").forEach(function(b){
+    b.onclick=function(){settings.font=b.dataset.val;applySettings();};
+  });
+  $("imgSeg").querySelectorAll("button").forEach(function(b){
+    b.onclick=function(){settings.images=b.dataset.val;applySettings();};
+  });
+  $("settingsBtn").onclick=function(){$("settingsOverlay").classList.add("open");};
+  $("settingsClose").onclick=function(){$("settingsOverlay").classList.remove("open");};
+  $("settingsOverlay").addEventListener("click",function(e){
+    if(e.target===this)this.classList.remove("open");
+  });
+  $("helpBtn").onclick=function(){
+    if(game)game.helpUsed=true;
+    renderCheat($("cheatGridHelp"));
+    $("helpOverlay").classList.add("open");
+  };
+  $("helpClose").onclick=function(){$("helpOverlay").classList.remove("open");};
+  $("helpOverlay").addEventListener("click",function(e){
+    if(e.target===this)this.classList.remove("open");
+  });
+  $("fsBtn").onclick=function(){
+    try{
+      if(document.fullscreenElement)document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }catch(e){}
+  };
+  $("startBtn").onclick=startGame;
+  $("againBtn").onclick=startGame;
+  $("menuBtn").onclick=function(){showScreen("menu");renderBest();};
+  $("quitBtn").onclick=function(){showScreen("menu");renderBest();};
+  $("listenBtn").onclick=function(){if(game)speakPrompt();};
+  $("pdfBtn").onclick=makePDF;
+  window.addEventListener("resize",function(){
+    if(screen==="game"&&game)renderPath();
+  });
+  if("speechSynthesis" in window)speechSynthesis.getVoices();
+  applyTheme();
+  applySettings();
+}
+init();
+</script>
+</body>
+</html>

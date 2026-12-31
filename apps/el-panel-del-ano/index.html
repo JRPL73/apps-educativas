@@ -1,0 +1,2173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>El panel del año</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#4a3f55; --ink-soft:#7a6d8a; --card:#ffffff; --accent:#ff9f68;
+  --good:#4da85e; --bad:#d96a6a; --focus:#ff8c42;
+  --fs:1; --lh:1.25; --ls:0;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Baloo 2","Comic Sans MS",system-ui,sans-serif;
+  font-size:calc(17px * var(--fs)); line-height:var(--lh); letter-spacing:var(--ls);
+  background:linear-gradient(180deg,#e8f4fd 0%,#fdf6e0 45%,#fdeeda 75%,#eaf6ec 100%);
+  overflow:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+body[data-theme="parque"]{background:linear-gradient(180deg,#e6f6e9 0%,#e3f2fd 60%,#fdf6e0 100%)}
+body[data-theme="sol"]{background:linear-gradient(180deg,#fff6d9 0%,#ffe9d6 55%,#fdeef4 100%)}
+body.playwrite, body.playwrite *{font-family:"Playwrite ES",cursive !important; font-weight:400 !important}
+body.contrast{--ink:#241a33; --ink-soft:#3d3152; background:#ffffff}
+button{font:inherit; color:inherit; cursor:pointer; border:none; background:none; min-height:40px}
+button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus); outline-offset:2px; border-radius:14px}
+#app{display:flex; flex-direction:column; height:100dvh; max-width:1180px; margin:0 auto; padding:6px 12px 8px}
+header{display:flex; align-items:center; gap:8px; min-height:52px}
+.icon-btn{width:48px;height:48px;border-radius:16px;background:var(--card);box-shadow:0 3px 0 rgba(74,63,85,.14);font-size:23px;display:grid;place-items:center;flex:0 0 auto;transition:transform .15s}
+.icon-btn:active{transform:scale(.92)}
+#levelPills{margin:0 auto; display:flex; gap:6px; background:rgba(255,255,255,.75); padding:5px; border-radius:999px; box-shadow:0 3px 0 rgba(74,63,85,.10)}
+.level-pill{border-radius:999px; padding:6px 16px; min-width:48px; font-weight:800; font-size:calc(16px * var(--fs)); color:var(--ink-soft); min-height:40px; transition:all .15s; white-space:nowrap}
+.level-pill.active{background:#ffd9a8; color:var(--ink); box-shadow:0 2px 0 rgba(74,63,85,.18)}
+body.contrast .level-pill.active{background:#ffb35c}
+@media (max-width:640px){
+  #app{padding:6px 8px 8px}
+  .icon-btn{width:44px;height:44px}
+  .level-pill{padding:6px 9px; font-size:calc(14px * var(--fs))}
+  .level-pill .lname{display:none}
+  #prompt{padding:6px 14px}
+}
+#promptRow{display:flex; align-items:center; justify-content:center; gap:10px; padding:6px 0 2px}
+#prompt{font-weight:800; font-size:calc(clamp(19px,4.4vw,30px) * var(--fs)); text-align:center; margin:0; background:rgba(255,255,255,.88); padding:6px 22px; border-radius:999px; box-shadow:0 3px 0 rgba(74,63,85,.10); max-width:100%}
+#listenBtn{width:52px;height:52px;border-radius:50%;background:#dff2ec;box-shadow:0 3px 0 rgba(74,63,85,.16);font-size:25px;display:grid;place-items:center;flex:0 0 auto;transition:transform .15s,opacity .2s}
+#listenBtn:active{transform:scale(.9)}
+#listenBtn:disabled{opacity:.45}
+#stage{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; min-height:0; width:100%}
+/* panel del año: 12 meses de izquierda a derecha, un color fijo por estación */
+#panel{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(3px,.7vw,8px); width:100%; max-width:1140px;
+  background:rgba(255,255,255,.72); border:4px solid #f2d7b6; border-radius:26px; padding:clamp(8px,1.6vw,18px);
+  box-shadow:0 6px 0 rgba(74,63,85,.10)}
+body.contrast #panel{border-color:#8a6d3b; background:#fff}
+#panel.mini{max-width:980px; padding:8px 10px; border-width:3px}
+.m-cell{position:relative; border-radius:16px; border:3px solid var(--dc); background:var(--db);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  padding:10px 1px 8px; min-height:clamp(104px,22dvh,164px); text-align:center; transition:transform .18s, box-shadow .18s}
+#panel.mini .m-cell{min-height:clamp(60px,12dvh,92px); padding:6px 1px 5px; border-radius:12px}
+button.m-cell{width:100%}
+button.m-cell:active{transform:scale(.95)}
+.m-cell .ini{font-weight:800; font-size:calc(clamp(20px,3.4vw,36px) * var(--fs)); line-height:1; color:var(--ink)}
+#panel.mini .ini{font-size:calc(clamp(15px,2.6vw,24px) * var(--fs))}
+.m-cell .pic{height:clamp(30px,5.4vw,50px); display:grid; place-items:center}
+#panel.mini .pic{height:clamp(20px,3.8vw,32px)}
+.pic{position:relative; overflow:hidden; flex:0 0 auto; aspect-ratio:1/1}
+.pic img{position:absolute; inset:0; margin:auto; height:100%; width:100%; object-fit:contain; display:block}
+.m-cell .pic svg{height:100%; width:auto}
+.m-cell .pic img{height:100%; width:auto; object-fit:contain}
+.m-cell .dname{font-weight:700; font-size:calc(clamp(8px,1.5vw,16px) * var(--fs) * var(--dns,1)); line-height:1.12; white-space:nowrap; letter-spacing:-.02em; padding:0 1px}
+body.playwrite .m-cell .dname{font-size:calc(clamp(7px,1.28vw,14px) * var(--fs) * var(--dns,1)); letter-spacing:-.04em}
+#panel.mini .dname{font-size:calc(clamp(7px,1.3vw,13px) * var(--fs) * var(--dns,1))}
+body.playwrite #panel.mini .dname{font-size:calc(clamp(6px,1.1vw,12px) * var(--fs) * var(--dns,1))}
+.m-cell.is-now{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--focus); transform:translateY(-4px); z-index:1}
+.now-badge{position:absolute; top:-14px; left:50%; transform:translateX(-50%) rotate(-3deg);
+  background:#ff8c42; color:#fff; font-weight:800; font-size:calc(clamp(10px,1.9vw,15px) * var(--fs));
+  padding:2px 10px; border-radius:999px; box-shadow:0 3px 0 rgba(74,63,85,.25); white-space:nowrap; z-index:2}
+body.contrast .now-badge{background:#c2540a}
+.m-cell.gap{background:rgba(255,255,255,.65); border-style:dashed; border-width:4px}
+.m-cell.gap .ini{color:var(--dc); opacity:.9}
+.m-cell.gap .qmark{font-size:calc(clamp(28px,5.4vw,48px) * var(--fs)); font-weight:800; color:var(--ink-soft); line-height:1}
+.m-cell.gap.drop-hot{background:#fff7e0; transform:scale(1.06)}
+.m-cell.filled-ok{animation:pop .5s ease}
+.m-cell.past{opacity:.55}
+@keyframes pop{0%{transform:scale(.85)}55%{transform:scale(1.09)}100%{transform:scale(1)}}
+/* leyenda de estaciones: el código de colores del panel */
+#legend{display:flex; gap:clamp(6px,1.6vw,16px); flex-wrap:wrap; justify-content:center}
+.legend-chip{display:flex; align-items:center; gap:7px; border:3px solid var(--dc); background:var(--db);
+  border-radius:999px; padding:3px 16px 3px 8px; font-weight:800; font-size:calc(clamp(14px,2.8vw,19px) * var(--fs))}
+.legend-chip .pic{height:30px; display:grid; place-items:center}
+.legend-chip .pic svg{height:100%; width:auto}
+.legend-chip .pic img{height:100%; width:auto; object-fit:contain}
+/* dos filas de 6 en pantallas estrechas */
+@media (max-width:920px){
+  #panel{grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; padding:10px 7px; border-radius:20px}
+  .m-cell{min-height:clamp(86px,17dvh,128px); border-radius:14px; padding:8px 1px 6px}
+  .m-cell .ini{font-size:calc(clamp(19px,5.6vw,30px) * var(--fs))}
+  .m-cell .pic{height:clamp(28px,8vw,42px)}
+  .m-cell .dname{font-size:calc(clamp(9px,2.9vw,15px) * var(--fs) * var(--dns,1))}
+  body.playwrite .m-cell .dname{font-size:calc(clamp(8px,2.5vw,13px) * var(--fs) * var(--dns,1))}
+  #panel.mini .m-cell{min-height:clamp(52px,10.5dvh,74px)}
+  #panel.mini .ini{font-size:calc(clamp(14px,4.2vw,20px) * var(--fs))}
+  #panel.mini .pic{height:clamp(18px,5vw,26px)}
+  #panel.mini .dname{font-size:calc(clamp(7.5px,2.4vw,12px) * var(--fs) * var(--dns,1))}
+}
+/* anterior / este mes / siguiente */
+#pn{display:grid; grid-template-columns:1fr 1fr 1fr; gap:clamp(8px,2vw,22px); width:100%; max-width:860px; align-items:stretch}
+.pn-box{position:relative; border-radius:22px; border:4px solid var(--dc,#d8c6ea); background:var(--db,#fff);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  padding:14px 6px 12px; min-height:clamp(124px,25dvh,192px); text-align:center}
+.pn-box .when{font-weight:800; font-size:calc(clamp(14px,3.2vw,22px) * var(--fs)); color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em}
+.pn-box .ini{font-weight:800; font-size:calc(clamp(30px,7vw,52px) * var(--fs)); line-height:1}
+.pn-box .pic{height:clamp(38px,8vw,60px); display:grid; place-items:center}
+.pn-box .pic svg{height:100%; width:auto}
+.pn-box .pic img{height:100%; width:auto; object-fit:contain}
+.pn-box .dname{font-weight:800; font-size:calc(clamp(15px,4vw,29px) * var(--fs)); line-height:1.1; white-space:nowrap}
+.pn-box.gap{background:rgba(255,255,255,.6); border-style:dashed; border-color:#b9a8d4}
+.pn-box.gap .qmark{font-size:calc(clamp(36px,8vw,60px) * var(--fs)); font-weight:800; color:var(--ink-soft); line-height:1.1}
+.pn-box.gap.drop-hot{background:#fff7e0; transform:scale(1.04)}
+.pn-box.is-now{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--focus)}
+.pn-box.filled-ok{animation:pop .5s ease}
+#phrase{font-weight:700; font-size:calc(clamp(16px,3.6vw,24px) * var(--fs)); text-align:center; background:rgba(255,255,255,.85);
+  padding:6px 20px; border-radius:999px; box-shadow:0 3px 0 rgba(74,63,85,.10); max-width:100%}
+#phrase .blank{color:var(--ink-soft); border-bottom:3px dotted #b9a8d4; padding:0 14px}
+/* secuencia nivel 3 */
+#seq{display:flex; align-items:center; justify-content:center; gap:clamp(6px,2vw,18px); width:100%; max-width:860px}
+.seq-box{flex:1; max-width:240px; border-radius:22px; border:4px solid var(--dc,#cfc4de); background:var(--db,#fff);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  padding:14px 6px 12px; min-height:clamp(122px,25dvh,188px); text-align:center}
+.seq-box .ini{font-weight:800; font-size:calc(clamp(28px,6.4vw,48px) * var(--fs)); line-height:1}
+.seq-box .pic{height:clamp(36px,7.6vw,56px); display:grid; place-items:center}
+.seq-box .pic svg{height:100%; width:auto}
+.seq-box .pic img{height:100%; width:auto; object-fit:contain}
+.seq-box .dname{font-weight:800; font-size:calc(clamp(14px,3.8vw,27px) * var(--fs)); line-height:1.1; white-space:nowrap}
+.seq-box.gap{background:rgba(255,255,255,.6); border-style:dashed}
+.seq-box.gap .qmark{font-size:calc(clamp(38px,8.4vw,62px) * var(--fs)); font-weight:800; color:var(--ink-soft); line-height:1.1}
+.seq-box.gap.drop-hot{background:#fff7e0; transform:scale(1.05)}
+.seq-box.filled-ok{animation:pop .5s ease}
+.seq-arrow{font-size:clamp(24px,5vw,40px); color:var(--ink-soft); font-weight:800; flex:0 0 auto}
+#feedback{min-height:calc(30px * var(--fs)); text-align:center; font-weight:700; font-size:calc(clamp(16px,3.6vw,22px) * var(--fs)); padding:0 10px}
+#feedback .ok{color:var(--good)} #feedback .no{color:var(--bad)}
+#optionsWrap{display:flex; align-items:center; justify-content:center; gap:clamp(8px,2vw,20px); width:100%}
+#owlBtn{flex:0 0 auto; width:clamp(62px,14vw,92px); height:clamp(62px,14vw,92px); border-radius:50%;
+  background:rgba(255,255,255,.9); box-shadow:0 4px 0 rgba(74,63,85,.16); display:grid; place-items:center; padding:6px;
+  transition:transform .15s, opacity .2s; animation:bob 3.2s ease-in-out infinite}
+#owlBtn svg{width:100%; height:100%}
+#owlBtn:active{transform:scale(.9)}
+#owlBtn:disabled{opacity:.45; animation:none}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#options{display:flex; flex-direction:row; justify-content:center; gap:clamp(8px,2.4vw,20px); flex-wrap:nowrap}
+.opt{width:clamp(88px,25vw,172px); min-height:clamp(104px,21dvh,152px); border-radius:22px;
+  border:4px solid var(--dc); background:var(--db); box-shadow:0 5px 0 rgba(74,63,85,.16);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:10px 4px;
+  touch-action:none; user-select:none; -webkit-user-select:none; position:relative;
+  transition:transform .15s, opacity .2s}
+.opt:active{transform:scale(.94)}
+.opt .ini{font-weight:800; font-size:calc(clamp(24px,6vw,42px) * var(--fs)); line-height:1; pointer-events:none}
+.opt .pic{height:clamp(34px,7.4vw,54px); display:grid; place-items:center; pointer-events:none}
+.opt .pic svg{height:100%; width:auto}
+.opt .pic img{height:100%; width:auto; object-fit:contain; pointer-events:none}
+.opt .dname{font-weight:800; font-size:calc(clamp(13px,3.35vw,25px) * var(--fs)); line-height:1.1; white-space:nowrap; pointer-events:none; text-align:center}
+body.playwrite .opt .dname{font-size:calc(clamp(12px,3.1vw,22px) * var(--fs))}
+.opt.discarded{opacity:.38; filter:grayscale(.7)}
+.opt.discarded::after{content:"✕"; position:absolute; inset:0; display:grid; place-items:center;
+  font-size:64px; font-weight:800; color:var(--bad)}
+.opt.wrong{opacity:.45; filter:grayscale(.5)}
+.opt.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.opt.scan-focus,#owlBtn.scan-focus,#listenBtn.scan-focus,#playBtn.scan-focus{outline:5px solid var(--focus); outline-offset:3px}
+.drag-clone{position:fixed; z-index:60; pointer-events:none; margin:0; box-shadow:0 14px 28px rgba(74,63,85,.35); transform:rotate(-3deg) scale(1.04)}
+#footer{display:flex; align-items:center; justify-content:center; gap:14px; min-height:38px; padding-top:4px}
+#dots{display:flex; gap:7px}
+.dot{width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.9);border:2px solid #d8c6ea}
+.dot.done{background:var(--good); border-color:var(--good)}
+.dot.current{background:#ffd9a8; border-color:var(--accent)}
+#score{font-weight:800; color:var(--ink-soft); font-size:calc(15px * var(--fs))}
+#playBtn{display:inline-flex; align-items:center; gap:10px; background:#7ec8a9; color:#fff; font-weight:800;
+  font-size:calc(clamp(22px,5vw,30px) * var(--fs)); padding:12px 44px; border-radius:999px;
+  box-shadow:0 6px 0 rgba(74,63,85,.25); transition:transform .15s; animation:pulse 1.8s ease-in-out infinite}
+#playBtn:active{transform:scale(.93)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.stars-burst{position:fixed; z-index:55; pointer-events:none; font-size:30px; animation:burst 1s ease-out forwards}
+@keyframes burst{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(40deg);opacity:0}}
+.modal-back{position:fixed; inset:0; background:rgba(74,63,85,.45); display:none; place-items:center; z-index:70; padding:14px}
+.modal-back.open{display:grid}
+.modal{background:#fffdf8; border-radius:26px; max-width:560px; width:100%; max-height:92dvh; overflow-y:auto;
+  padding:20px 22px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))); box-shadow:0 18px 44px rgba(74,63,85,.35)}
+.modal h2{margin:0 0 12px; font-size:calc(24px * var(--fs)); text-align:center}
+.set-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:2px dotted #efe3d2}
+.set-row label{font-weight:700; flex:1}
+.seg{display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end}
+.seg button{border-radius:999px; padding:7px 14px; font-weight:700; background:#f3ecdf; min-height:40px; transition:all .12s}
+.seg button.active{background:#ffd9a8; box-shadow:0 2px 0 rgba(74,63,85,.2)}
+.set-row select{font:inherit; font-weight:700; padding:8px 10px; border-radius:12px; border:2px solid #e5d9c8; background:#fff; min-height:44px; max-width:58%}
+.set-row input[type=range]{width:150px; min-height:40px}
+.set-head{font-weight:800; color:var(--ink-soft); margin:16px 0 2px; font-size:calc(15px * var(--fs)); text-transform:uppercase; letter-spacing:.05em}
+.action-btn{display:inline-flex; align-items:center; gap:8px; background:#ffe3c2; font-weight:800; border-radius:999px;
+  padding:11px 26px; box-shadow:0 4px 0 rgba(74,63,85,.2); font-size:calc(18px * var(--fs)); transition:transform .14s; min-height:48px}
+.action-btn:active{transform:scale(.94)}
+.action-btn.primary{background:#7ec8a9; color:#fff}
+.modal-btns{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:18px}
+#pdfMsg,#sumPdfMsg{text-align:center; font-weight:700; min-height:26px; margin-top:8px; color:#3e7d4e}
+#pdfMsg.err,#sumPdfMsg.err{color:#b5504a}
+#sumStars{font-size:52px; text-align:center; letter-spacing:6px; line-height:1.15}
+#sumText{text-align:center; font-weight:700; font-size:calc(20px * var(--fs))}
+@media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important} }
+body.reduce-motion *{animation:none !important; transition:none !important}
+</style>
+</head>
+<body data-theme="aula">
+<div id="app">
+  <header>
+    <button id="settingsBtn" class="icon-btn" aria-label="Ajustes">⚙️</button>
+    <nav id="levelPills" aria-label="Nivel"></nav>
+    <button id="fsBtn" class="icon-btn" aria-label="Pantalla completa">⛶</button>
+  </header>
+  <div id="promptRow">
+    <p id="prompt" aria-live="polite"></p>
+    <button id="listenBtn" aria-label="Escuchar">🔊</button>
+  </div>
+  <main id="stage"></main>
+  <div id="feedback" aria-live="polite"></div>
+  <div id="optionsWrap">
+    <button id="owlBtn" aria-label="Ayuda"></button>
+    <div id="options" role="group"></div>
+  </div>
+  <div id="footer">
+    <div id="dots"></div>
+    <div id="score"></div>
+  </div>
+</div>
+
+<div class="modal-back" id="settingsBack" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2 id="settingsTitle">⚙️</h2>
+    <div id="settingsBody"></div>
+    <div id="pdfMsg" aria-live="polite"></div>
+    <div class="modal-btns">
+      <button id="pdfBtn" class="action-btn"></button>
+      <button id="closeSettings" class="action-btn primary"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="summaryBack" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div id="sumStars"></div>
+    <h2 id="sumTitle"></h2>
+    <p id="sumText"></p>
+    <div id="sumPdfMsg" aria-live="polite"></div>
+    <div class="modal-btns">
+      <button id="sumNextBtn" class="action-btn primary"></button>
+      <button id="sumRepeatBtn" class="action-btn"></button>
+      <button id="sumPdfBtn" class="action-btn"></button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+function $(id){ return document.getElementById(id); }
+function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+
+/* ================================================================
+   El panel del año — estructuración temporal TEACCH de la asamblea:
+   los 12 meses de izquierda a derecha, un color fijo por estación
+   (invierno azul, primavera verde, verano amarillo, otoño naranja),
+   marcador de «este mes» y anterior-siguiente para anticipar.
+   Apoyos que se retiran por niveles: panel completo →
+   anterior y siguiente → sin panel, primero con colores de
+   estación y después sin colores ni pictogramas.
+   ================================================================ */
+var SEASON_COLORS = [
+  {bg:"#d6ecfa", bd:"#4a90c4"}, /* invierno azul suave */
+  {bg:"#d9f2d0", bd:"#5da85f"}, /* primavera verde */
+  {bg:"#fdf0b3", bd:"#c9a227"}, /* verano amarillo */
+  {bg:"#fde0c2", bd:"#d97b36"}  /* otoño naranja */
+];
+/* estación de cada mes: dic-ene-feb invierno, mar-abr-may primavera,
+   jun-jul-ago verano, sep-oct-nov otoño */
+var SEASON_OF = [0,0,1,1,1,2,2,2,3,3,3,0];
+var SEASON_MONTHS = [[11,0,1],[2,3,4],[5,6,7],[8,9,10]];
+/* Pictogramas ARASAAC buscados en castellano: los 12 meses y las 4 estaciones */
+var ARASAAC_MONTHS = [6488,6498,6558,6024,6559,6539,6538,6034,6613,6571,6570,6476];
+var ARASAAC_SEASONS = [5493,5553,5604,5531]; /* invierno, primavera, verano, otoño */
+function arasaacURL(id){ return "https://static.arasaac.org/pictograms/"+id+"/"+id+"_500.png"; }
+
+/* ---------- idiomas: los meses y las estaciones propios de cada lengua ---------- */
+var LANGS = {
+es:{ code:"es-ES", label:"Castellano",
+  months:["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],
+  ini:["E","F","M","A","M","J","J","A","S","O","N","D"],
+  seasons:["invierno","primavera","verano","otoño"],
+  seasonArt:["el invierno","la primavera","el verano","el otoño"],
+  seasonIn:["en invierno","en primavera","en verano","en otoño"],
+  title:"El panel del año", play:"▶ ¡A jugar!", listen:"Escuchar", help:"Ayuda del búho",
+  levels:["1 · El panel","2 · Antes y después","3 · ¡Reto!"],
+  nowBadge:"ESTE MES", prevLabel:"Anterior", centerLabel:"Este mes", nextLabel:"Siguiente",
+  weAreIn:function(m){ return "Estamos en "+m+"."; },
+  monthInfo:function(m,sIn,d){ return cap(m)+" está "+sIn+" y tiene "+d+" días."; },
+  promptBetween:function(a,b){ return "Entre "+a+" y "+b+", ¿qué mes falta?"; },
+  promptFirst:function(b){ return "¿Qué mes va antes de "+b+", al principio del año?"; },
+  promptLast:function(a){ return "¿Qué mes va después de "+a+", al final del año?"; },
+  promptPrev:function(c){ return "Estamos en "+c+". ¿Qué mes va antes de "+c+"?"; },
+  promptNext:function(c){ return "Estamos en "+c+". ¿Qué mes viene después de "+c+"?"; },
+  promptAfter:function(a){ return "¿Qué mes viene después de "+a+"?"; },
+  promptBefore:function(b){ return "¿Qué mes va antes de "+b+"?"; },
+  promptSeason:function(m){ return "¿En qué estación está "+m+"?"; },
+  phraseTpl:"Antes de {c} va {p}, y después de {c} va {n}.",
+  praise:["¡Muy bien!","¡Genial!","¡Eso es!","¡Fantástico!"],
+  afterExplain:function(a,d){ return "Después de "+a+" viene "+d+"."; },
+  beforeExplain:function(d,b){ return "Antes de "+b+" va "+d+"."; },
+  betweenExplain:function(a,d,b){ return "Entre "+a+" y "+b+" va "+d+"."; },
+  seasonExplain:function(m,sIn,others){ return cap(m)+" está "+sIn+", con "+others+"."; },
+  wrongSay:function(w,rel){ return "Ese es "+w+". "+cap(w)+" "+rel+". Busca otra vez."; },
+  relAfter:function(a){ return "va después de "+a; }, relBefore:function(b){ return "va antes de "+b; },
+  helperSay:function(w,rel){ return cap(w)+" no va aquí: "+w+" "+rel+"."; },
+  wrongSeasonSay:function(sArt,ms){ return "Esa es "+sArt+", la estación de "+ms+". Busca otra vez."; },
+  helperSeasonSay:function(sArt,ms){ return cap(sArt)+" no es: es la estación de "+ms+"."; },
+  helperLast:"¡Ya casi lo tienes! Fíjate bien en la que queda.",
+  levelDone:"¡Nivel completado!", allDone:"¡Año completado!",
+  summary:function(h,m){ return "Aciertos: "+h+" · Fallos: "+m; },
+  nextLevel:"Siguiente nivel ▶", repeat:"↺ Otra vez", playAgain:"↺ Jugar otra vez",
+  settings:"Ajustes", close:"Cerrar", pdf:"📄 Ficha PDF A4",
+  sLang:"Idioma", sCase:"Texto", sNormal:"Normal", sUpper:"MAYÚSCULAS",
+  sFont:"Tipografía", sFontNow:"Actual", sFontPlay:"Playwrite",
+  sImages:"Imágenes", sImgDef:"Dibujos", sImgAra:"ARASAAC",
+  sOptions:"Opciones", sMonth:"Mes actual", sMonthAuto:"El de verdad",
+  sHelper:"Ayudante", sOwl:"Búho", sFox:"Zorro", sTurtle:"Tortuga",
+  sTheme:"Fondo", sThemeAula:"Aula", sThemeParque:"Parque", sThemeSol:"Sol",
+  sAccess:"Accesibilidad", sSize:"Tamaño de letra", sSizeN:"Normal", sSizeL:"Grande", sSizeXL:"Muy grande",
+  sSpacing:"Espaciado amplio", sContrast:"Contraste alto", sMotion:"Menos movimiento",
+  sVoice:"Velocidad de la voz", sTextFb:"Feedback en texto", sScan:"Barrido (conmutador)",
+  sOn:"Sí", sOff:"No",
+  pdfTitle:"El panel del año", pdfName:"Nombre:", pdfDate:"Fecha:",
+  pdfInstr:"Recorta los meses de abajo y pégalos en el panel. Después completa el mes anterior y el siguiente.",
+  pdfPanel:"El panel del año", pdfPrevNext:"El mes anterior y el siguiente",
+  pdfCut:"✂ Recorta los meses y pégalos en su casilla",
+  pdfFooter:"Cada estación tiene su color. Este mes es el marcado.",
+  pdfDone:"Ficha PDF descargada ✔", pdfErr:"No se pudo crear el PDF. Inténtalo otra vez."},
+gl:{ code:"gl-ES", label:"Galego",
+  months:["xaneiro","febreiro","marzo","abril","maio","xuño","xullo","agosto","setembro","outubro","novembro","decembro"],
+  ini:["X","F","M","A","M","X","X","A","S","O","N","D"],
+  seasons:["inverno","primavera","verán","outono"],
+  seasonArt:["o inverno","a primavera","o verán","o outono"],
+  seasonIn:["no inverno","na primavera","no verán","no outono"],
+  title:"O panel do ano", play:"▶ A xogar!", listen:"Escoitar", help:"Axuda do moucho",
+  levels:["1 · O panel","2 · Antes e despois","3 · Reto!"],
+  nowBadge:"ESTE MES", prevLabel:"Anterior", centerLabel:"Este mes", nextLabel:"Seguinte",
+  weAreIn:function(m){ return "Estamos en "+m+"."; },
+  monthInfo:function(m,sIn,d){ return cap(m)+" está "+sIn+" e ten "+d+" días."; },
+  promptBetween:function(a,b){ return "Entre "+a+" e "+b+", que mes falta?"; },
+  promptFirst:function(b){ return "Que mes vai antes de "+b+", ao principio do ano?"; },
+  promptLast:function(a){ return "Que mes vai despois de "+a+", ao final do ano?"; },
+  promptPrev:function(c){ return "Estamos en "+c+". Que mes vai antes de "+c+"?"; },
+  promptNext:function(c){ return "Estamos en "+c+". Que mes vén despois de "+c+"?"; },
+  promptAfter:function(a){ return "Que mes vén despois de "+a+"?"; },
+  promptBefore:function(b){ return "Que mes vai antes de "+b+"?"; },
+  promptSeason:function(m){ return "En que estación está "+m+"?"; },
+  phraseTpl:"Antes de {c} vai {p}, e despois de {c} vai {n}.",
+  praise:["Parabéns!","Genial!","Iso é!","Fantástico!"],
+  afterExplain:function(a,d){ return "Despois de "+a+" vén "+d+"."; },
+  beforeExplain:function(d,b){ return "Antes de "+b+" vai "+d+"."; },
+  betweenExplain:function(a,d,b){ return "Entre "+a+" e "+b+" vai "+d+"."; },
+  seasonExplain:function(m,sIn,others){ return cap(m)+" está "+sIn+", con "+others+"."; },
+  wrongSay:function(w,rel){ return "Ese é "+w+". "+cap(w)+" "+rel+". Busca outra vez."; },
+  relAfter:function(a){ return "vai despois de "+a; }, relBefore:function(b){ return "vai antes de "+b; },
+  helperSay:function(w,rel){ return cap(w)+" non vai aquí: "+w+" "+rel+"."; },
+  wrongSeasonSay:function(sArt,ms){ return "Esa é "+sArt+", a estación de "+ms+". Busca outra vez."; },
+  helperSeasonSay:function(sArt,ms){ return cap(sArt)+" non é: é a estación de "+ms+"."; },
+  helperLast:"Xa case o tes! Fíxate ben na que queda.",
+  levelDone:"Nivel completado!", allDone:"Ano completado!",
+  summary:function(h,m){ return "Aciertos: "+h+" · Fallos: "+m; },
+  nextLevel:"Seguinte nivel ▶", repeat:"↺ Outra vez", playAgain:"↺ Xogar outra vez",
+  settings:"Axustes", close:"Pechar", pdf:"📄 Ficha PDF A4",
+  sLang:"Idioma", sCase:"Texto", sNormal:"Normal", sUpper:"MAIÚSCULAS",
+  sFont:"Tipografía", sFontNow:"Actual", sFontPlay:"Playwrite",
+  sImages:"Imaxes", sImgDef:"Debuxos", sImgAra:"ARASAAC",
+  sOptions:"Opcións", sMonth:"Mes actual", sMonthAuto:"O de verdade",
+  sHelper:"Axudante", sOwl:"Moucho", sFox:"Raposo", sTurtle:"Tartaruga",
+  sTheme:"Fondo", sThemeAula:"Aula", sThemeParque:"Parque", sThemeSol:"Sol",
+  sAccess:"Accesibilidade", sSize:"Tamaño de letra", sSizeN:"Normal", sSizeL:"Grande", sSizeXL:"Moi grande",
+  sSpacing:"Espazado amplo", sContrast:"Contraste alto", sMotion:"Menos movemento",
+  sVoice:"Velocidade da voz", sTextFb:"Feedback en texto", sScan:"Varrido (conmutador)",
+  sOn:"Si", sOff:"Non",
+  pdfTitle:"O panel do ano", pdfName:"Nome:", pdfDate:"Data:",
+  pdfInstr:"Recorta os meses de abaixo e pégaos no panel. Despois completa o mes anterior e o seguinte.",
+  pdfPanel:"O panel do ano", pdfPrevNext:"O mes anterior e o seguinte",
+  pdfCut:"✂ Recorta os meses e pégaos na súa casiña",
+  pdfFooter:"Cada estación ten a súa cor. Este mes é o marcado.",
+  pdfDone:"Ficha PDF descargada ✔", pdfErr:"Non se puido crear o PDF. Inténtao outra vez."},
+en:{ code:"en-GB", label:"English",
+  months:["January","February","March","April","May","June","July","August","September","October","November","December"],
+  ini:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+  seasons:["winter","spring","summer","autumn"],
+  seasonArt:["winter","spring","summer","autumn"],
+  seasonIn:["in winter","in spring","in summer","in autumn"],
+  title:"The year panel", play:"▶ Let's play!", listen:"Listen", help:"Owl help",
+  levels:["1 · The panel","2 · Before & after","3 · Challenge!"],
+  nowBadge:"THIS MONTH", prevLabel:"Before", centerLabel:"This month", nextLabel:"After",
+  weAreIn:function(m){ return "We are in "+m+"."; },
+  monthInfo:function(m,sIn,d){ return m+" is "+sIn+" and has "+d+" days."; },
+  promptBetween:function(a,b){ return "Between "+a+" and "+b+", which month is missing?"; },
+  promptFirst:function(b){ return "Which month comes before "+b+", at the start of the year?"; },
+  promptLast:function(a){ return "Which month comes after "+a+", at the end of the year?"; },
+  promptPrev:function(c){ return "We are in "+c+". Which month comes before "+c+"?"; },
+  promptNext:function(c){ return "We are in "+c+". Which month comes after "+c+"?"; },
+  promptAfter:function(a){ return "Which month comes after "+a+"?"; },
+  promptBefore:function(b){ return "Which month comes before "+b+"?"; },
+  promptSeason:function(m){ return "In which season is "+m+"?"; },
+  phraseTpl:"Before {c} comes {p}, and after {c} comes {n}.",
+  praise:["Well done!","Great!","That's it!","Fantastic!"],
+  afterExplain:function(a,d){ return "After "+a+" comes "+d+"."; },
+  beforeExplain:function(d,b){ return "Before "+b+" comes "+d+"."; },
+  betweenExplain:function(a,d,b){ return "Between "+a+" and "+b+" comes "+d+"."; },
+  seasonExplain:function(m,sIn,others){ return m+" is "+sIn+", with "+others+"."; },
+  wrongSay:function(w,rel){ return "That is "+w+". "+w+" "+rel+". Try again."; },
+  relAfter:function(a){ return "comes after "+a; }, relBefore:function(b){ return "comes before "+b; },
+  helperSay:function(w,rel){ return w+" does not go here: "+w+" "+rel+"."; },
+  wrongSeasonSay:function(sArt,ms){ return "That is "+sArt+", the season of "+ms+". Try again."; },
+  helperSeasonSay:function(sArt,ms){ return cap(sArt)+" is not it: it is the season of "+ms+"."; },
+  helperLast:"You are nearly there! Look at the one that is left.",
+  levelDone:"Level complete!", allDone:"Year complete!",
+  summary:function(h,m){ return "Right: "+h+" · Wrong: "+m; },
+  nextLevel:"Next level ▶", repeat:"↺ Again", playAgain:"↺ Play again",
+  settings:"Settings", close:"Close", pdf:"📄 PDF worksheet A4",
+  sLang:"Language", sCase:"Text", sNormal:"Normal", sUpper:"UPPERCASE",
+  sFont:"Font", sFontNow:"Current", sFontPlay:"Playwrite",
+  sImages:"Images", sImgDef:"Drawings", sImgAra:"ARASAAC",
+  sOptions:"Options", sMonth:"Current month", sMonthAuto:"The real one",
+  sHelper:"Helper", sOwl:"Owl", sFox:"Fox", sTurtle:"Turtle",
+  sTheme:"Background", sThemeAula:"Classroom", sThemeParque:"Park", sThemeSol:"Sun",
+  sAccess:"Accessibility", sSize:"Letter size", sSizeN:"Normal", sSizeL:"Large", sSizeXL:"Extra large",
+  sSpacing:"Wide spacing", sContrast:"High contrast", sMotion:"Less motion",
+  sVoice:"Voice speed", sTextFb:"Text feedback", sScan:"Scanning (switch)",
+  sOn:"Yes", sOff:"No",
+  pdfTitle:"The year panel", pdfName:"Name:", pdfDate:"Date:",
+  pdfInstr:"Cut out the months below and stick them on the panel. Then complete the month before and the month after.",
+  pdfPanel:"The year panel", pdfPrevNext:"The month before and the month after",
+  pdfCut:"✂ Cut out the months and stick each one in its box",
+  pdfFooter:"Every season has its own colour. This month is the marked one.",
+  pdfDone:"PDF worksheet downloaded ✔", pdfErr:"The PDF could not be created. Please try again."},
+ca:{ code:"ca-ES", label:"Català",
+  months:["gener","febrer","març","abril","maig","juny","juliol","agost","setembre","octubre","novembre","desembre"],
+  ini:["G","F","M","A","M","J","J","A","S","O","N","D"],
+  seasons:["hivern","primavera","estiu","tardor"],
+  seasonArt:["l'hivern","la primavera","l'estiu","la tardor"],
+  seasonIn:["a l'hivern","a la primavera","a l'estiu","a la tardor"],
+  title:"El panell de l'any", play:"▶ A jugar!", listen:"Escolta", help:"Ajuda del mussol",
+  levels:["1 · El panell","2 · Abans i després","3 · Repte!"],
+  nowBadge:"AQUEST MES", prevLabel:"Anterior", centerLabel:"Aquest mes", nextLabel:"Següent",
+  weAreIn:function(m){ return "Som al "+m+"."; },
+  monthInfo:function(m,sIn,d){ return "El "+m+" és "+sIn+" i té "+d+" dies."; },
+  promptBetween:function(a,b){ return "Entre el "+a+" i el "+b+", quin mes falta?"; },
+  promptFirst:function(b){ return "Quin mes va abans del "+b+", al principi de l'any?"; },
+  promptLast:function(a){ return "Quin mes va després del "+a+", al final de l'any?"; },
+  promptPrev:function(c){ return "Som al "+c+". Quin mes va abans del "+c+"?"; },
+  promptNext:function(c){ return "Som al "+c+". Quin mes ve després del "+c+"?"; },
+  promptAfter:function(a){ return "Quin mes ve després del "+a+"?"; },
+  promptBefore:function(b){ return "Quin mes va abans del "+b+"?"; },
+  promptSeason:function(m){ return "En quina estació és el "+m+"?"; },
+  phraseTpl:"Abans del {c} va el {p}, i després del {c} va el {n}.",
+  praise:["Molt bé!","Genial!","Això és!","Fantàstic!"],
+  afterExplain:function(a,d){ return "Després del "+a+" ve el "+d+"."; },
+  beforeExplain:function(d,b){ return "Abans del "+b+" va el "+d+"."; },
+  betweenExplain:function(a,d,b){ return "Entre el "+a+" i el "+b+" va el "+d+"."; },
+  seasonExplain:function(m,sIn,others){ return "El "+m+" és "+sIn+", amb "+others+"."; },
+  wrongSay:function(w,rel){ return "Aquest és el "+w+". El "+w+" "+rel+". Torna-ho a provar."; },
+  relAfter:function(a){ return "va després del "+a; }, relBefore:function(b){ return "va abans del "+b; },
+  helperSay:function(w,rel){ return "El "+w+" no va aquí: el "+w+" "+rel+"."; },
+  wrongSeasonSay:function(sArt,ms){ return "Aquesta és "+sArt+", l'estació de "+ms+". Torna-ho a provar."; },
+  helperSeasonSay:function(sArt,ms){ return cap(sArt)+" no és: és l'estació de "+ms+"."; },
+  helperLast:"Ja gairebé ho tens! Fixa't en la que queda.",
+  levelDone:"Nivell completat!", allDone:"Any completat!",
+  summary:function(h,m){ return "Encerts: "+h+" · Errors: "+m; },
+  nextLevel:"Nivell següent ▶", repeat:"↺ Una altra vegada", playAgain:"↺ Torna a jugar",
+  settings:"Configuració", close:"Tanca", pdf:"📄 Fitxa PDF A4",
+  sLang:"Idioma", sCase:"Text", sNormal:"Normal", sUpper:"MAJÚSCULES",
+  sFont:"Tipografia", sFontNow:"Actual", sFontPlay:"Playwrite",
+  sImages:"Imatges", sImgDef:"Dibuixos", sImgAra:"ARASAAC",
+  sOptions:"Opcions", sMonth:"Mes actual", sMonthAuto:"El de veritat",
+  sHelper:"Ajudant", sOwl:"Mussol", sFox:"Guineu", sTurtle:"Tortuga",
+  sTheme:"Fons", sThemeAula:"Aula", sThemeParque:"Parc", sThemeSol:"Sol",
+  sAccess:"Accessibilitat", sSize:"Mida de lletra", sSizeN:"Normal", sSizeL:"Gran", sSizeXL:"Molt gran",
+  sSpacing:"Espaiat ampli", sContrast:"Contrast alt", sMotion:"Menys moviment",
+  sVoice:"Velocitat de la veu", sTextFb:"Feedback en text", sScan:"Escaneig (commutador)",
+  sOn:"Sí", sOff:"No",
+  pdfTitle:"El panell de l'any", pdfName:"Nom:", pdfDate:"Data:",
+  pdfInstr:"Retalla els mesos de baix i enganxa'ls al panell. Després completa el mes anterior i el següent.",
+  pdfPanel:"El panell de l'any", pdfPrevNext:"El mes anterior i el següent",
+  pdfCut:"✂ Retalla els mesos i enganxa'ls a la seva casella",
+  pdfFooter:"Cada estació té el seu color. Aquest mes és el marcat.",
+  pdfDone:"Fitxa PDF descarregada ✔", pdfErr:"No s'ha pogut crear el PDF. Torna-ho a provar."},
+eu:{ code:"eu-ES", label:"Euskara",
+  months:["urtarrila","otsaila","martxoa","apirila","maiatza","ekaina","uztaila","abuztua","iraila","urria","azaroa","abendua"],
+  ini:["U","O","M","A","M","E","U","A","I","U","A","A"],
+  seasons:["negua","udaberria","uda","udazkena"],
+  seasonArt:["negua","udaberria","uda","udazkena"],
+  seasonIn:["neguan","udaberrian","udan","udazkenean"],
+  title:"Urteko panela", play:"▶ Jolastera!", listen:"Entzun", help:"Hontzaren laguntza",
+  levels:["1 · Panela","2 · Aurretik eta gero","3 · Erronka!"],
+  nowBadge:"HILABETE HAU", prevLabel:"Aurrekoa", centerLabel:"Hilabete hau", nextLabel:"Hurrengoa",
+  weAreIn:function(m){ return cap(m)+"n gaude."; },
+  monthInfo:function(m,sIn,d){ return cap(m)+" "+sIn+" dago eta "+d+" egun ditu."; },
+  promptBetween:function(a,b){ return cap(a)+" eta "+b+" artean, zer hilabete falta da?"; },
+  promptFirst:function(b){ return "Zer hilabete dator "+b+" baino lehen, urtearen hasieran?"; },
+  promptLast:function(a){ return "Zer hilabete dator "+a+" eta gero, urtearen amaieran?"; },
+  promptPrev:function(c){ return cap(c)+"n gaude. Zer hilabete dator "+c+" baino lehen?"; },
+  promptNext:function(c){ return cap(c)+"n gaude. Zer hilabete dator "+c+" eta gero?"; },
+  promptAfter:function(a){ return "Zer hilabete dator "+a+" eta gero?"; },
+  promptBefore:function(b){ return "Zer hilabete dator "+b+" baino lehen?"; },
+  promptSeason:function(m){ return "Zein urtarotan dago "+m+"?"; },
+  phraseTpl:"{c} baino lehen {p} dator, eta {c} eta gero {n} dator.",
+  praise:["Oso ondo!","Primeran!","Hori da!","Zoragarri!"],
+  afterExplain:function(a,d){ return cap(a)+" eta gero "+d+" dator."; },
+  beforeExplain:function(d,b){ return cap(b)+" baino lehen "+d+" dator."; },
+  betweenExplain:function(a,d,b){ return cap(a)+" eta "+b+" artean "+d+" dator."; },
+  seasonExplain:function(m,sIn,others){ return cap(m)+" "+sIn+" dago, "+others+"rekin."; },
+  wrongSay:function(w,rel){ return "Hori "+w+" da. "+cap(w)+" "+rel+". Saiatu berriro."; },
+  relAfter:function(a){ return a+" eta gero dator"; }, relBefore:function(b){ return b+" baino lehen dator"; },
+  helperSay:function(w,rel){ return cap(w)+" ez doa hemen: "+w+" "+rel+"."; },
+  wrongSeasonSay:function(sArt,ms){ return "Hori "+sArt+" da, "+ms+"ren urtaroa. Saiatu berriro."; },
+  helperSeasonSay:function(sArt,ms){ return cap(sArt)+" ez da: "+ms+"ren urtaroa da."; },
+  helperLast:"Ia lortu duzu! Begiratu geratzen denari.",
+  levelDone:"Maila osatuta!", allDone:"Urtea osatuta!",
+  summary:function(h,m){ return "Asmatuak: "+h+" · Hutsak: "+m; },
+  nextLevel:"Hurrengo maila ▶", repeat:"↺ Berriro", playAgain:"↺ Jolastu berriro",
+  settings:"Ezarpenak", close:"Itxi", pdf:"📄 PDF fitxa A4",
+  sLang:"Hizkuntza", sCase:"Testua", sNormal:"Normala", sUpper:"MAIUSKULAK",
+  sFont:"Tipografia", sFontNow:"Oraingoa", sFontPlay:"Playwrite",
+  sImages:"Irudiak", sImgDef:"Marrazkiak", sImgAra:"ARASAAC",
+  sOptions:"Aukerak", sMonth:"Oraingo hilabetea", sMonthAuto:"Benetakoa",
+  sHelper:"Laguntzailea", sOwl:"Hontza", sFox:"Azeria", sTurtle:"Dortoka",
+  sTheme:"Atzeko planoa", sThemeAula:"Gela", sThemeParque:"Parkea", sThemeSol:"Eguzkia",
+  sAccess:"Irisgarritasuna", sSize:"Letra tamaina", sSizeN:"Normala", sSizeL:"Handia", sSizeXL:"Oso handia",
+  sSpacing:"Tarte zabala", sContrast:"Kontraste handia", sMotion:"Mugimendu gutxiago",
+  sVoice:"Ahots abiadura", sTextFb:"Testu feedbacka", sScan:"Eskaneatzea (etengailua)",
+  sOn:"Bai", sOff:"Ez",
+  pdfTitle:"Urteko panela", pdfName:"Izena:", pdfDate:"Data:",
+  pdfInstr:"Moztu beheko hilabeteak eta itsatsi panelean. Gero osatu aurreko eta hurrengo hilabeteak.",
+  pdfPanel:"Urteko panela", pdfPrevNext:"Aurreko eta hurrengo hilabeteak",
+  pdfCut:"✂ Moztu hilabeteak eta itsatsi bakoitza bere laukian",
+  pdfFooter:"Urtaro bakoitzak bere kolorea du. Hilabete hau markatuta dago.",
+  pdfDone:"PDF fitxa deskargatuta ✔", pdfErr:"Ezin izan da PDFa sortu. Saiatu berriro."},
+pt:{ code:"pt-PT", label:"Português",
+  months:["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],
+  ini:["J","F","M","A","M","J","J","A","S","O","N","D"],
+  seasons:["inverno","primavera","verão","outono"],
+  seasonArt:["o inverno","a primavera","o verão","o outono"],
+  seasonIn:["no inverno","na primavera","no verão","no outono"],
+  title:"O painel do ano", play:"▶ Vamos jogar!", listen:"Ouvir", help:"Ajuda da coruja",
+  levels:["1 · O painel","2 · Antes e depois","3 · Desafio!"],
+  nowBadge:"ESTE MÊS", prevLabel:"Anterior", centerLabel:"Este mês", nextLabel:"Seguinte",
+  weAreIn:function(m){ return "Estamos em "+m+"."; },
+  monthInfo:function(m,sIn,d){ return cap(m)+" está "+sIn+" e tem "+d+" dias."; },
+  promptBetween:function(a,b){ return "Entre "+a+" e "+b+", que mês falta?"; },
+  promptFirst:function(b){ return "Que mês vem antes de "+b+", no princípio do ano?"; },
+  promptLast:function(a){ return "Que mês vem depois de "+a+", no fim do ano?"; },
+  promptPrev:function(c){ return "Estamos em "+c+". Que mês vem antes de "+c+"?"; },
+  promptNext:function(c){ return "Estamos em "+c+". Que mês vem depois de "+c+"?"; },
+  promptAfter:function(a){ return "Que mês vem depois de "+a+"?"; },
+  promptBefore:function(b){ return "Que mês vem antes de "+b+"?"; },
+  promptSeason:function(m){ return "Em que estação está "+m+"?"; },
+  phraseTpl:"Antes de {c} vem {p}, e depois de {c} vem {n}.",
+  praise:["Muito bem!","Genial!","Isso mesmo!","Fantástico!"],
+  afterExplain:function(a,d){ return "Depois de "+a+" vem "+d+"."; },
+  beforeExplain:function(d,b){ return "Antes de "+b+" vem "+d+"."; },
+  betweenExplain:function(a,d,b){ return "Entre "+a+" e "+b+" vem "+d+"."; },
+  seasonExplain:function(m,sIn,others){ return cap(m)+" está "+sIn+", com "+others+"."; },
+  wrongSay:function(w,rel){ return "Esse é "+w+". "+cap(w)+" "+rel+". Tenta outra vez."; },
+  relAfter:function(a){ return "vem depois de "+a; }, relBefore:function(b){ return "vem antes de "+b; },
+  helperSay:function(w,rel){ return cap(w)+" não vai aqui: "+w+" "+rel+"."; },
+  wrongSeasonSay:function(sArt,ms){ return "Essa é "+sArt+", a estação de "+ms+". Tenta outra vez."; },
+  helperSeasonSay:function(sArt,ms){ return cap(sArt)+" não é: é a estação de "+ms+"."; },
+  helperLast:"Já quase consegues! Olha para a que fica.",
+  levelDone:"Nível completo!", allDone:"Ano completo!",
+  summary:function(h,m){ return "Certos: "+h+" · Errados: "+m; },
+  nextLevel:"Nível seguinte ▶", repeat:"↺ Outra vez", playAgain:"↺ Jogar outra vez",
+  settings:"Definições", close:"Fechar", pdf:"📄 Ficha PDF A4",
+  sLang:"Idioma", sCase:"Texto", sNormal:"Normal", sUpper:"MAIÚSCULAS",
+  sFont:"Tipografia", sFontNow:"Atual", sFontPlay:"Playwrite",
+  sImages:"Imagens", sImgDef:"Desenhos", sImgAra:"ARASAAC",
+  sOptions:"Opções", sMonth:"Mês atual", sMonthAuto:"O verdadeiro",
+  sHelper:"Ajudante", sOwl:"Coruja", sFox:"Raposa", sTurtle:"Tartaruga",
+  sTheme:"Fundo", sThemeAula:"Sala", sThemeParque:"Parque", sThemeSol:"Sol",
+  sAccess:"Acessibilidade", sSize:"Tamanho da letra", sSizeN:"Normal", sSizeL:"Grande", sSizeXL:"Muito grande",
+  sSpacing:"Espaçamento amplo", sContrast:"Contraste alto", sMotion:"Menos movimento",
+  sVoice:"Velocidade da voz", sTextFb:"Feedback em texto", sScan:"Varrimento (interruptor)",
+  sOn:"Sim", sOff:"Não",
+  pdfTitle:"O painel do ano", pdfName:"Nome:", pdfDate:"Data:",
+  pdfInstr:"Recorta os meses de baixo e cola-os no painel. Depois completa o mês anterior e o seguinte.",
+  pdfPanel:"O painel do ano", pdfPrevNext:"O mês anterior e o seguinte",
+  pdfCut:"✂ Recorta os meses e cola-os na sua caixa",
+  pdfFooter:"Cada estação tem a sua cor. Este mês é o marcado.",
+  pdfDone:"Ficha PDF descarregada ✔", pdfErr:"Não foi possível criar o PDF. Tenta outra vez."},
+fr:{ code:"fr-FR", label:"Français",
+  months:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],
+  ini:["Jan","Fév","Mar","Avr","Mai","Juin","Juil","Aoû","Sep","Oct","Nov","Déc"],
+  seasons:["hiver","printemps","été","automne"],
+  seasonArt:["l'hiver","le printemps","l'été","l'automne"],
+  seasonIn:["en hiver","au printemps","en été","en automne"],
+  title:"Le panneau de l'année", play:"▶ À toi de jouer !", listen:"Écouter", help:"Aide du hibou",
+  levels:["1 · Le panneau","2 · Avant et après","3 · Défi !"],
+  nowBadge:"CE MOIS-CI", prevLabel:"Avant", centerLabel:"Ce mois-ci", nextLabel:"Après",
+  weAreIn:function(m){ return "Nous sommes en "+m+"."; },
+  monthInfo:function(m,sIn,d){ return cap(m)+" est "+sIn+" et il a "+d+" jours."; },
+  promptBetween:function(a,b){ return "Entre "+a+" et "+b+", quel mois manque ?"; },
+  promptFirst:function(b){ return "Quel mois vient avant "+b+", au début de l'année ?"; },
+  promptLast:function(a){ return "Quel mois vient après "+a+", à la fin de l'année ?"; },
+  promptPrev:function(c){ return "Nous sommes en "+c+". Quel mois vient avant "+c+" ?"; },
+  promptNext:function(c){ return "Nous sommes en "+c+". Quel mois vient après "+c+" ?"; },
+  promptAfter:function(a){ return "Quel mois vient après "+a+" ?"; },
+  promptBefore:function(b){ return "Quel mois vient avant "+b+" ?"; },
+  promptSeason:function(m){ return "En quelle saison est "+m+" ?"; },
+  phraseTpl:"Avant {c} vient {p}, et après {c} vient {n}.",
+  praise:["Très bien !","Génial !","C'est ça !","Fantastique !"],
+  afterExplain:function(a,d){ return "Après "+a+" vient "+d+"."; },
+  beforeExplain:function(d,b){ return "Avant "+b+" vient "+d+"."; },
+  betweenExplain:function(a,d,b){ return "Entre "+a+" et "+b+" vient "+d+"."; },
+  seasonExplain:function(m,sIn,others){ return cap(m)+" est "+sIn+", avec "+others+"."; },
+  wrongSay:function(w,rel){ return "Celui-là, c'est "+w+". "+cap(w)+" "+rel+". Essaie encore."; },
+  relAfter:function(a){ return "vient après "+a; }, relBefore:function(b){ return "vient avant "+b; },
+  helperSay:function(w,rel){ return cap(w)+" ne va pas ici : "+w+" "+rel+"."; },
+  wrongSeasonSay:function(sArt,ms){ return "Celle-là, c'est "+sArt+", la saison de "+ms+". Essaie encore."; },
+  helperSeasonSay:function(sArt,ms){ return cap(sArt)+" n'est pas la bonne : c'est la saison de "+ms+"."; },
+  helperLast:"Tu y es presque ! Regarde celui qui reste.",
+  levelDone:"Niveau terminé !", allDone:"Année terminée !",
+  summary:function(h,m){ return "Réussites : "+h+" · Erreurs : "+m; },
+  nextLevel:"Niveau suivant ▶", repeat:"↺ Encore", playAgain:"↺ Rejouer",
+  settings:"Réglages", close:"Fermer", pdf:"📄 Fiche PDF A4",
+  sLang:"Langue", sCase:"Texte", sNormal:"Normal", sUpper:"MAJUSCULES",
+  sFont:"Typographie", sFontNow:"Actuelle", sFontPlay:"Playwrite",
+  sImages:"Images", sImgDef:"Dessins", sImgAra:"ARASAAC",
+  sOptions:"Choix", sMonth:"Mois actuel", sMonthAuto:"Le vrai",
+  sHelper:"Aide", sOwl:"Hibou", sFox:"Renard", sTurtle:"Tortue",
+  sTheme:"Fond", sThemeAula:"Classe", sThemeParque:"Parc", sThemeSol:"Soleil",
+  sAccess:"Accessibilité", sSize:"Taille des lettres", sSizeN:"Normale", sSizeL:"Grande", sSizeXL:"Très grande",
+  sSpacing:"Espacement large", sContrast:"Contraste élevé", sMotion:"Moins de mouvement",
+  sVoice:"Vitesse de la voix", sTextFb:"Retour en texte", sScan:"Balayage (contacteur)",
+  sOn:"Oui", sOff:"Non",
+  pdfTitle:"Le panneau de l'année", pdfName:"Nom :", pdfDate:"Date :",
+  pdfInstr:"Découpe les mois ci-dessous et colle-les sur le panneau. Ensuite, complète le mois d'avant et celui d'après.",
+  pdfPanel:"Le panneau de l'année", pdfPrevNext:"Le mois d'avant et le mois d'après",
+  pdfCut:"✂ Découpe les mois et colle-les dans leur case",
+  pdfFooter:"Chaque saison a sa couleur. Ce mois-ci est le mois marqué.",
+  pdfDone:"Fiche PDF téléchargée ✔", pdfErr:"Impossible de créer le PDF. Essaie encore."}
+};
+
+/* ---------- estado ---------- */
+var S = {
+  lang:"es", upper:false, playwrite:false, arasaac:false,
+  options:3, monthOverride:null, helper:"owl", theme:"aula",
+  fs:1, spacing:false, contrast:false, reduceMotion:false,
+  voiceRate:0.95, textFb:false, scan:false,
+  pdfMode:"single", pdfLevel:1, pdfVariants:1, pdfSolutions:false, pdfBusy:false,
+  screen:"start", level:1, tasks:[], taskIdx:0, task:null,
+  hits:0, misses:0, levelHits:0, levelMisses:0,
+  locked:false, speaking:false, pnFilled:{prev:null, next:null}, pnRound:-1,
+  solved:false
+};
+function t(){ return LANGS[S.lang]; }
+function tc(s){ return S.upper ? String(s).toUpperCase() : String(s); }
+function monthName(i){ return t().months[((i%12)+12)%12]; }
+function realMonth(){ return new Date().getMonth(); }
+function nowIdx(){ return S.monthOverride===null ? realMonth() : S.monthOverride; }
+function daysInMonth(i){ return new Date(new Date().getFullYear(), i+1, 0).getDate(); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var x=a[i];a[i]=a[j];a[j]=x; } return a; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function seasonOthers(m){
+  /* los otros dos meses de la estación de m, en orden del año */
+  var L=t(), ms=SEASON_MONTHS[SEASON_OF[m]].filter(function(x){ return x!==m; });
+  return monthName(ms[0])+" "+(S.lang==="eu"?"eta":S.lang==="fr"?"et":S.lang==="en"?"and":S.lang==="ca"?"i":"e")+" "+monthName(ms[1]);
+}
+function seasonMonthsList(s){
+  var ms=SEASON_MONTHS[s];
+  var conj=S.lang==="eu"?"eta":S.lang==="fr"?"et":S.lang==="en"?"and":S.lang==="ca"?"i":"e";
+  if(S.lang==="es") conj="y";
+  return monthName(ms[0])+", "+monthName(ms[1])+" "+conj+" "+monthName(ms[2]);
+}
+
+/* ---------- dibujos por defecto (SVG): un pictograma estacional por mes ---------- */
+function svgMonth(i){
+  var s='<svg viewBox="0 0 100 100" aria-hidden="true">';
+  if(i===0){ /* enero: copo de nieve */
+    s+='<g stroke="#4a90c4" stroke-width="6" stroke-linecap="round">'
+      +'<line x1="50" y1="12" x2="50" y2="88"/><line x1="17" y1="31" x2="83" y2="69"/><line x1="83" y1="31" x2="17" y2="69"/>'
+      +'<path d="M38 24 L50 34 L62 24" fill="none"/><path d="M38 76 L50 66 L62 76" fill="none"/></g>'
+      +'<circle cx="50" cy="50" r="7" fill="#bfe3f7"/>';
+  } else if(i===1){ /* febrero: corazón */
+    s+='<path d="M50 84 C20 62 14 44 14 32 C14 19 24 12 35 12 C43 12 48 17 50 22 C52 17 57 12 65 12 C76 12 86 19 86 32 C86 44 80 62 50 84Z" fill="#f28bb4" stroke="#d96b93" stroke-width="4" stroke-linejoin="round"/>';
+  } else if(i===2){ /* marzo: brote */
+    s+='<path d="M50 88 L50 46" stroke="#5da85f" stroke-width="6" stroke-linecap="round"/>'
+      +'<path d="M50 52 C34 52 24 40 24 24 C40 24 50 34 50 52Z" fill="#8fd0a8" stroke="#5da85f" stroke-width="4" stroke-linejoin="round"/>'
+      +'<path d="M50 44 C50 28 60 16 78 14 C78 32 68 44 50 44Z" fill="#a8dcb8" stroke="#5da85f" stroke-width="4" stroke-linejoin="round"/>'
+      +'<path d="M24 90 Q50 80 76 90" fill="none" stroke="#a9744f" stroke-width="6" stroke-linecap="round"/>';
+  } else if(i===3){ /* abril: lluvia */
+    s+='<path d="M28 52 a16 16 0 1 1 6-30 a20 20 0 0 1 38 4 a14 14 0 1 1 2 26Z" fill="#cfe6f5" stroke="#7aa7c4" stroke-width="4" stroke-linejoin="round"/>'
+      +'<g stroke="#4a90c4" stroke-width="5" stroke-linecap="round"><line x1="32" y1="64" x2="27" y2="78"/><line x1="50" y1="64" x2="45" y2="78"/><line x1="68" y1="64" x2="63" y2="78"/></g>';
+  } else if(i===4){ /* mayo: flor */
+    s+='<path d="M50 92 L50 58" stroke="#5da85f" stroke-width="6" stroke-linecap="round"/>'
+      +'<path d="M50 76 C38 76 30 68 29 58 C41 58 49 65 50 76Z" fill="#8fd0a8"/>'
+      +'<g fill="#f7a8c4" stroke="#d96b93" stroke-width="3.5">'
+      +'<circle cx="50" cy="22" r="13"/><circle cx="29" cy="36" r="13"/><circle cx="71" cy="36" r="13"/><circle cx="37" cy="54" r="13"/><circle cx="63" cy="54" r="13"/></g>'
+      +'<circle cx="50" cy="40" r="11" fill="#ffd94d" stroke="#c9a227" stroke-width="3.5"/>';
+  } else if(i===5){ /* junio: sol */
+    s+='<g stroke="#e8a33d" stroke-width="6" stroke-linecap="round">'
+      +'<line x1="50" y1="6" x2="50" y2="20"/><line x1="50" y1="80" x2="50" y2="94"/><line x1="6" y1="50" x2="20" y2="50"/><line x1="80" y1="50" x2="94" y2="50"/>'
+      +'<line x1="19" y1="19" x2="29" y2="29"/><line x1="71" y1="71" x2="81" y2="81"/><line x1="81" y1="19" x2="71" y2="29"/><line x1="29" y1="71" x2="19" y2="81"/></g>'
+      +'<circle cx="50" cy="50" r="24" fill="#ffd94d" stroke="#c9a227" stroke-width="4"/>'
+      +'<circle cx="42" cy="47" r="3" fill="#8a6d1f"/><circle cx="58" cy="47" r="3" fill="#8a6d1f"/>'
+      +'<path d="M41 56 Q50 63 59 56" fill="none" stroke="#8a6d1f" stroke-width="3.5" stroke-linecap="round"/>';
+  } else if(i===6){ /* julio: sombrilla de playa */
+    s+='<path d="M12 48 A40 40 0 0 1 88 48 Q76 38 64 48 Q52 38 40 48 Q26 38 12 48Z" fill="#f28b6b" stroke="#d96a4e" stroke-width="4" stroke-linejoin="round"/>'
+      +'<path d="M50 12 L50 48" stroke="#fff3e2" stroke-width="5"/>'
+      +'<path d="M50 48 L50 82 Q50 92 60 90" fill="none" stroke="#8a5a3b" stroke-width="6" stroke-linecap="round"/>';
+  } else if(i===7){ /* agosto: helado */
+    s+='<path d="M32 46 L50 92 L68 46Z" fill="#e8b06b" stroke="#c98d4e" stroke-width="4" stroke-linejoin="round"/>'
+      +'<path d="M38 58 L60 58 M43 70 L57 70" stroke="#c98d4e" stroke-width="3.5"/>'
+      +'<circle cx="38" cy="38" r="15" fill="#f7a8c4" stroke="#d96b93" stroke-width="3.5"/>'
+      +'<circle cx="62" cy="38" r="15" fill="#a8dcb8" stroke="#5da85f" stroke-width="3.5"/>'
+      +'<circle cx="50" cy="24" r="15" fill="#fff3d6" stroke="#c9a227" stroke-width="3.5"/>';
+  } else if(i===8){ /* septiembre: mochila */
+    s+='<path d="M38 26 a12 10 0 0 1 24 0" fill="none" stroke="#d97b36" stroke-width="6"/>'
+      +'<rect x="24" y="26" width="52" height="62" rx="14" fill="#f4a259" stroke="#d97b36" stroke-width="4"/>'
+      +'<rect x="36" y="52" width="28" height="26" rx="8" fill="#ffd9a8" stroke="#d97b36" stroke-width="4"/>'
+      +'<line x1="24" y1="44" x2="76" y2="44" stroke="#d97b36" stroke-width="4"/>';
+  } else if(i===9){ /* octubre: hoja de otoño */
+    s+='<path d="M78 16 C50 20 26 38 24 74 C60 72 78 48 78 16Z" fill="#f4a259" stroke="#d97b36" stroke-width="4" stroke-linejoin="round"/>'
+      +'<path d="M28 78 C42 56 58 38 74 22" fill="none" stroke="#b55a1f" stroke-width="4" stroke-linecap="round"/>'
+      +'<path d="M24 74 Q18 84 12 88" fill="none" stroke="#8a5a3b" stroke-width="5" stroke-linecap="round"/>';
+  } else if(i===10){ /* noviembre: paraguas */
+    s+='<path d="M10 52 A42 42 0 0 1 90 52 Q79 42 68 52 Q57 42 46 52 Q35 42 24 52 Q16 44 10 52Z" fill="#8fb8dd" stroke="#4a90c4" stroke-width="4" stroke-linejoin="round"/>'
+      +'<path d="M50 14 L50 80 Q50 92 62 90" fill="none" stroke="#4a3f55" stroke-width="6" stroke-linecap="round"/>'
+      +'<g stroke="#4a90c4" stroke-width="4" stroke-linecap="round"><line x1="20" y1="66" x2="16" y2="76"/><line x1="84" y1="66" x2="80" y2="76"/></g>';
+  } else { /* diciembre: árbol de Navidad */
+    s+='<path d="M50 8 L72 42 L60 42 L80 70 L20 70 L40 42 L28 42Z" fill="#5da85f" stroke="#3e7d4e" stroke-width="4" stroke-linejoin="round"/>'
+      +'<rect x="44" y="70" width="12" height="16" fill="#8a5a3b"/>'
+      +'<circle cx="50" cy="34" r="5" fill="#f28b6b"/><circle cx="40" cy="54" r="5" fill="#ffd94d"/><circle cx="60" cy="56" r="5" fill="#f7a8c4"/>'
+      +'<path d="M50 2 l2.6 5.4 5.9.8 -4.3 4.1 1 5.8 -5.2-2.8 -5.2 2.8 1-5.8 -4.3-4.1 5.9-.8Z" fill="#ffd94d" stroke="#c9a227" stroke-width="2" stroke-linejoin="round"/>';
+  }
+  return s+'</svg>';
+}
+function svgSeason(sIdx){
+  if(sIdx===0) return svgMonth(0);       /* invierno: copo */
+  if(sIdx===1) return svgMonth(4);       /* primavera: flor */
+  if(sIdx===2) return svgMonth(5);       /* verano: sol */
+  return svgMonth(9);                    /* otoño: hoja */
+}
+function svgHelper(kind){
+  if(kind==="fox"){
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path d="M18 12 L40 34 L14 44 Z" fill="#e8843c"/><path d="M82 12 L60 34 L86 44 Z" fill="#e8843c"/>'
+    +'<path d="M20 20 L34 34 L20 40 Z" fill="#7d4a2b"/><path d="M80 20 L66 34 L80 40 Z" fill="#7d4a2b"/>'
+    +'<ellipse cx="50" cy="58" rx="36" ry="34" fill="#f49b4a"/>'
+    +'<path d="M22 62 Q50 108 78 62 Q64 84 50 84 Q36 84 22 62Z" fill="#fff3e2"/>'
+    +'<circle cx="36" cy="54" r="5" fill="#4a3f55"/><circle cx="64" cy="54" r="5" fill="#4a3f55"/>'
+    +'<ellipse cx="50" cy="74" rx="6" ry="4.5" fill="#4a3f55"/></svg>';
+  }
+  if(kind==="turtle"){
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<ellipse cx="50" cy="62" rx="40" ry="30" fill="#7ec8a9"/>'
+    +'<path d="M14 62 Q50 22 86 62 Q50 78 14 62Z" fill="#5da85f"/>'
+    +'<circle cx="50" cy="50" r="11" fill="#8fd0a8"/><circle cx="30" cy="58" r="8" fill="#8fd0a8"/><circle cx="70" cy="58" r="8" fill="#8fd0a8"/>'
+    +'<circle cx="50" cy="24" r="14" fill="#a8dcb8"/>'
+    +'<circle cx="45" cy="22" r="2.8" fill="#4a3f55"/><circle cx="55" cy="22" r="2.8" fill="#4a3f55"/>'
+    +'<path d="M44 29 Q50 34 56 29" fill="none" stroke="#4a3f55" stroke-width="3" stroke-linecap="round"/>'
+    +'<ellipse cx="24" cy="90" rx="10" ry="6" fill="#a8dcb8"/><ellipse cx="76" cy="90" rx="10" ry="6" fill="#a8dcb8"/></svg>';
+  }
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">'
+  +'<path d="M22 18 L34 34 L16 36 Z" fill="#8a6fc9"/><path d="M78 18 L66 34 L84 36 Z" fill="#8a6fc9"/>'
+  +'<ellipse cx="50" cy="56" rx="34" ry="38" fill="#a58fd6"/>'
+  +'<ellipse cx="50" cy="70" rx="21" ry="21" fill="#e9e2f7"/>'
+  +'<circle cx="37" cy="46" r="12" fill="#fff"/><circle cx="63" cy="46" r="12" fill="#fff"/>'
+  +'<circle cx="37" cy="47" r="5.5" fill="#4a3f55"/><circle cx="63" cy="47" r="5.5" fill="#4a3f55"/>'
+  +'<circle cx="39" cy="45" r="1.8" fill="#fff"/><circle cx="65" cy="45" r="1.8" fill="#fff"/>'
+  +'<path d="M44 58 L56 58 L50 67 Z" fill="#ff9f68"/>'
+  +'<path d="M18 56 Q8 70 20 80" fill="none" stroke="#8a6fc9" stroke-width="7" stroke-linecap="round"/>'
+  +'<path d="M82 56 Q92 70 80 80" fill="none" stroke="#8a6fc9" stroke-width="7" stroke-linecap="round"/></svg>';
+}
+function picHTML(kind, idx){
+  /* kind: 'month' | 'season' */
+  if(S.arasaac){
+    var id = kind==="season" ? ARASAAC_SEASONS[idx] : ARASAAC_MONTHS[idx];
+    return '<span class="pic"><img src="'+arasaacURL(id)+'" alt="" draggable="false" '
+      +'onerror="this.parentNode.innerHTML=window.__picFallback(\''+kind+'\','+idx+')"></span>';
+  }
+  return '<span class="pic">'+(kind==="season"?svgSeason(idx):svgMonth(idx))+'</span>';
+}
+window.__picFallback = function(kind, idx){ return kind==="season"?svgSeason(idx):svgMonth(idx); };
+
+/* ---------- voz: nunca se corta, se espera a que termine ---------- */
+function pickVoice(helper){
+  if(!("speechSynthesis" in window)) return null;
+  var vs = speechSynthesis.getVoices() || [];
+  var code = t().code.toLowerCase(), base = code.split("-")[0];
+  var exact = vs.filter(function(v){ return v.lang && v.lang.toLowerCase().replace("_","-")===code; });
+  var near = vs.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf(base)===0; });
+  var pool = exact.length ? exact : near;
+  if(!pool.length) return null;
+  if(helper && pool.length>1) return pool[1];
+  return pool[0];
+}
+function speak(text, opts){
+  opts = opts || {};
+  return new Promise(function(resolve){
+    var done=false;
+    function finish(){ if(!done){ done=true; S.speaking=false; updateListen(); resolve(); } }
+    if(!("speechSynthesis" in window) || !text){ setTimeout(finish, 650); return; }
+    try{
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = t().code;
+      u.rate = S.voiceRate * (opts.helper ? 1.02 : 1);
+      u.pitch = opts.helper ? 1.45 : 1.05;
+      var v = pickVoice(opts.helper);
+      if(v) u.voice = v;
+      u.onend = finish; u.onerror = finish;
+      S.speaking = true; updateListen();
+      speechSynthesis.speak(u);
+      /* red de seguridad si el navegador no dispara onend */
+      var est = Math.min(16000, 1800 + text.length*105/Math.max(.6,u.rate));
+      setTimeout(finish, est);
+    }catch(e){ setTimeout(finish, 650); }
+  });
+}
+function updateListen(){ $("listenBtn").disabled = S.speaking; }
+if("speechSynthesis" in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=function(){}; }
+
+/* ---------- generación de tareas por nivel ---------- */
+function makeOptions(answer){
+  var pool=[(answer+1)%12,(answer+11)%12,(answer+2)%12,(answer+10)%12,(answer+3)%12,(answer+9)%12];
+  var distract = shuffle(pool.slice(0,4)).slice(0, S.options-1);
+  return shuffle([answer].concat(distract));
+}
+function makeSeasonOptions(answer){
+  var pool=shuffle([0,1,2,3].filter(function(s){ return s!==answer; }));
+  return shuffle([answer].concat(pool.slice(0, S.options-1)));
+}
+function genTasks(level){
+  var tasks=[], i, order;
+  if(level===1){
+    order = shuffle([0,1,2,3,4,5,6,7,8,9,10,11]).slice(0,6);
+    for(i=0;i<order.length;i++)
+      tasks.push({type:"missing", answer:order[i], options:makeOptions(order[i]), discarded:[], wrong:[]});
+  } else if(level===2){
+    var start = nowIdx();
+    for(i=0;i<3;i++){
+      var center=(start+i)%12;
+      tasks.push({type:"pn", round:i, center:center, ask:"prev", answer:(center+11)%12, options:makeOptions((center+11)%12), discarded:[], wrong:[]});
+      tasks.push({type:"pn", round:i, center:center, ask:"next", answer:(center+1)%12, options:makeOptions((center+1)%12), discarded:[], wrong:[]});
+    }
+  } else {
+    /* primero con colores de estación, después sin colores ni pictogramas */
+    var colorKinds = shuffle(["after","before","between","season"]);
+    var plainKinds = shuffle(["after","before","between","season"]);
+    var refs = shuffle([0,1,2,3,4,5,6,7,8,9,10,11]);
+    var kinds = colorKinds.concat(plainKinds);
+    for(i=0;i<8;i++){
+      var kind=kinds[i], ref=refs[i], ans, prev, next;
+      if(kind==="season"){
+        ans=SEASON_OF[ref];
+        tasks.push({type:"season", ref:ref, answer:ans, colorPhase:i<4,
+          options:makeSeasonOptions(ans), discarded:[], wrong:[]});
+        continue;
+      }
+      if(kind==="after"){ ans=(ref+1)%12; prev=ref; next=(ref+2)%12; }
+      else if(kind==="before"){ ans=(ref+11)%12; prev=(ref+10)%12; next=ref; }
+      else { ans=ref; prev=(ref+11)%12; next=(ref+1)%12; }
+      tasks.push({type:kind, ref:ref, prev:prev, next:next, answer:ans,
+        colorPhase:i<4, options:makeOptions(ans), discarded:[], wrong:[]});
+    }
+  }
+  return tasks;
+}
+function promptFor(task){
+  var L=t();
+  if(task.type==="missing"){
+    if(task.answer===0) return L.promptFirst(monthName(1));
+    if(task.answer===11) return L.promptLast(monthName(10));
+    return L.promptBetween(monthName(task.answer-1), monthName(task.answer+1));
+  }
+  if(task.type==="pn")
+    return task.ask==="prev" ? L.promptPrev(monthName(task.center)) : L.promptNext(monthName(task.center));
+  if(task.type==="after") return L.promptAfter(monthName(task.ref));
+  if(task.type==="before") return L.promptBefore(monthName(task.ref));
+  if(task.type==="season") return L.promptSeason(monthName(task.ref));
+  return L.promptBetween(monthName(task.prev), monthName(task.next));
+}
+function explainFor(task){
+  var L=t(), d=monthName(task.answer);
+  if(task.type==="missing"){
+    if(task.answer===0) return L.beforeExplain(d, monthName(1));
+    if(task.answer===11) return L.afterExplain(monthName(10), d);
+    return L.betweenExplain(monthName(task.answer-1), d, monthName(task.answer+1));
+  }
+  if(task.type==="pn"){
+    if(task.ask==="prev") return L.beforeExplain(monthName((task.center+11)%12), monthName(task.center));
+    return L.afterExplain(monthName(task.center), monthName((task.center+1)%12));
+  }
+  if(task.type==="after") return L.afterExplain(monthName(task.ref), d);
+  if(task.type==="before") return L.beforeExplain(d, monthName(task.ref));
+  if(task.type==="season")
+    return L.seasonExplain(monthName(task.ref), L.seasonIn[task.answer], seasonOthers(task.ref));
+  return L.betweenExplain(monthName(task.prev), d, monthName(task.next));
+}
+function relationFor(wrongIdx, answerIdx){
+  /* relación verdadera del mes equivocado sin nombrar la respuesta */
+  var L=t(), prev=(wrongIdx+11)%12, next=(wrongIdx+1)%12;
+  if(prev!==answerIdx) return L.relAfter(monthName(prev));
+  return L.relBefore(monthName(next));
+}
+
+/* ---------- render ---------- */
+function cellStyle(seasonIdx, colored){
+  if(colored===false) return "--db:#ffffff;--dc:#cfc4de";
+  return "--db:"+SEASON_COLORS[seasonIdx].bg+";--dc:"+SEASON_COLORS[seasonIdx].bd;
+}
+function nameScale(name){ var n=name.length; var k=n>=11?0.72:n===10?0.78:n===9?0.86:n===8?0.93:1; return S.upper?k*0.9:k; }
+function monthCellHTML(i, opts){
+  opts=opts||{};
+  var L=t(), cls="m-cell"+(opts.now?" is-now":"")+(opts.past?" past":"");
+  var badge = opts.now ? '<span class="now-badge">'+esc(tc(L.nowBadge))+'</span>' : "";
+  var inner = badge+'<span class="ini">'+esc(tc(L.ini[i]))+'</span>'
+    + picHTML("month", i)
+    + '<span class="dname" style="--dns:'+nameScale(L.months[i])+'">'+esc(tc(L.months[i]))+'</span>';
+  if(opts.button)
+    return '<button type="button" class="'+cls+'" style="'+cellStyle(SEASON_OF[i])+'" data-monthcell="'+i+'" aria-label="'+esc(tc(L.months[i]))+'">'+inner+'</button>';
+  return '<div class="'+cls+'" style="'+cellStyle(SEASON_OF[i])+'">'+inner+'</div>';
+}
+function gapCellHTML(answerIdx){
+  var L=t();
+  var inner = '<span class="ini">'+esc(tc(L.ini[answerIdx]))+'</span><span class="qmark">?</span>';
+  return '<div class="m-cell gap" id="gap" style="'+cellStyle(SEASON_OF[answerIdx])+'">'+inner+'</div>';
+}
+function renderPanel(opts){
+  /* opts: {mini, gapAnswer:-1, buttons, now} */
+  var html='<div id="panel"'+(opts.mini?' class="mini"':'')+'>';
+  for(var i=0;i<12;i++){
+    if(opts.gapAnswer===i && !S.solved) html+=gapCellHTML(i);
+    else if(opts.gapAnswer===i && S.solved)
+      html+='<div class="m-cell filled-ok" style="'+cellStyle(SEASON_OF[i])+'">'
+        +'<span class="ini">'+esc(tc(t().ini[i]))+'</span>'+picHTML("month",i)
+        +'<span class="dname" style="--dns:'+nameScale(t().months[i])+'">'+esc(tc(t().months[i]))+'</span></div>';
+    else html+=monthCellHTML(i,{button:opts.buttons, now:opts.now===i, past:opts.pastBefore!==undefined && i<opts.pastBefore});
+  }
+  return html+'</div>';
+}
+function legendHTML(){
+  var L=t();
+  return '<div id="legend">'+[0,1,2,3].map(function(s){
+    return '<span class="legend-chip" style="'+cellStyle(s)+'">'+picHTML("season",s)
+      +'<span>'+esc(tc(L.seasons[s]))+'</span></span>';
+  }).join("")+'</div>';
+}
+function pnBoxHTML(which, monthIdx, isGap){
+  var L=t();
+  var label = which==="prev"?L.prevLabel:which==="center"?L.centerLabel:L.nextLabel;
+  var revealed = which==="center" || S.pnFilled[which]!==null || (isGap && S.solved);
+  if(!revealed)
+    return '<div class="pn-box gap"'+(isGap?' id="gap"':"")+'><span class="when">'+esc(tc(label))+'</span>'
+      + '<span class="qmark">?</span></div>';
+  var filled = isGap && S.solved;
+  var isNow = which==="center" && monthIdx===nowIdx();
+  return '<div class="pn-box'+(isNow?" is-now":"")+(filled?" filled-ok":"")+'" style="'+cellStyle(SEASON_OF[monthIdx])+'">'
+    + (isNow ? '<span class="now-badge">'+esc(tc(L.nowBadge))+'</span>' : "")
+    + '<span class="when">'+esc(tc(label))+'</span>'
+    + '<span class="ini">'+esc(tc(L.ini[monthIdx]))+'</span>'
+    + picHTML("month", monthIdx)
+    + '<span class="dname">'+esc(tc(L.months[monthIdx]))+'</span></div>';
+}
+function phraseText(task, blanks){
+  var L=t();
+  var prev=(task.center+11)%12, next=(task.center+1)%12;
+  var pFilled = S.pnFilled.prev!==null || (task.ask==="prev" && S.solved);
+  var nFilled = S.pnFilled.next!==null || (task.ask==="next" && S.solved);
+  return L.phraseTpl
+    .replace(/\{c\}/g, monthName(task.center))
+    .replace("{p}", blanks && !pFilled ? "____" : monthName(prev))
+    .replace("{n}", blanks && !nFilled ? "____" : monthName(next));
+}
+function phraseHTML(task){
+  var L=t();
+  var prev=(task.center+11)%12, next=(task.center+1)%12;
+  var pFilled = S.pnFilled.prev!==null || (task.ask==="prev" && S.solved);
+  var nFilled = S.pnFilled.next!==null || (task.ask==="next" && S.solved);
+  var html = esc(tc(L.phraseTpl))
+    .replace(/\{c\}/g, esc(tc(monthName(task.center))))
+    .replace("{p}", pFilled ? esc(tc(monthName(prev))) : '<span class="blank">?</span>')
+    .replace("{n}", nFilled ? esc(tc(monthName(next))) : '<span class="blank">?</span>');
+  return '<div id="phrase">'+html+'</div>';
+}
+function seqBoxHTML(kind, idx, colored, isGap){
+  var L=t();
+  var seasonIdx = kind==="season" ? idx : SEASON_OF[idx];
+  if(isGap && !S.solved)
+    return '<div class="seq-box gap" id="gap" style="'+cellStyle(seasonIdx,colored)+'"><span class="qmark">?</span></div>';
+  var filled=isGap && S.solved;
+  var ini = kind==="season" ? cap(L.seasons[idx].charAt(0)) : L.ini[idx];
+  var name = kind==="season" ? L.seasons[idx] : L.months[idx];
+  var inner='<span class="ini">'+esc(tc(ini))+'</span>'
+    + (colored ? picHTML(kind, idx) : "")
+    + '<span class="dname">'+esc(tc(name))+'</span>';
+  return '<div class="seq-box'+(filled?" filled-ok":"")+'" style="'+cellStyle(seasonIdx,colored)+'">'+inner+'</div>';
+}
+function renderStage(){
+  var stage=$("stage"), L=t();
+  if(S.screen==="start"){
+    $("prompt").textContent = tc(L.weAreIn(monthName(nowIdx()))+" "+L.title);
+    stage.innerHTML = renderPanel({buttons:true, now:nowIdx(), gapAnswer:-1})
+      + legendHTML()
+      + '<button id="playBtn" type="button">'+esc(tc(L.play))+'</button>';
+    $("playBtn").addEventListener("click", function(){ startLevel(S.level, true); });
+    stage.querySelectorAll("[data-monthcell]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var i=+b.getAttribute("data-monthcell");
+        if(S.locked) return;
+        speak(L.monthInfo(monthName(i), L.seasonIn[SEASON_OF[i]], daysInMonth(i)));
+      });
+    });
+    $("optionsWrap").style.display="none";
+    $("feedback").textContent="";
+    renderDots(); renderScore();
+    return;
+  }
+  $("optionsWrap").style.display="flex";
+  var task=S.task;
+  $("prompt").textContent = tc(promptFor(task));
+  if(S.level===1){
+    stage.innerHTML = renderPanel({gapAnswer:task.answer, now:-1}) + legendHTML();
+  } else if(S.level===2){
+    var prev=(task.center+11)%12, next=(task.center+1)%12;
+    stage.innerHTML = renderPanel({mini:true, now:task.center, gapAnswer:-1})
+      + '<div id="pn">'
+      + pnBoxHTML("prev", prev, task.ask==="prev")
+      + pnBoxHTML("center", task.center, false)
+      + pnBoxHTML("next", next, task.ask==="next")
+      + '</div>' + phraseHTML(task);
+  } else {
+    var c=task.colorPhase;
+    var boxes;
+    if(task.type==="after")
+      boxes = seqBoxHTML("month",task.ref,c,false)+'<span class="seq-arrow">➜</span>'+seqBoxHTML("month",task.answer,c,true);
+    else if(task.type==="before")
+      boxes = seqBoxHTML("month",task.answer,c,true)+'<span class="seq-arrow">➜</span>'+seqBoxHTML("month",task.ref,c,false);
+    else if(task.type==="season")
+      boxes = seqBoxHTML("month",task.ref,c,false)+'<span class="seq-arrow">➜</span>'+seqBoxHTML("season",task.answer,c,true);
+    else
+      boxes = seqBoxHTML("month",task.prev,c,false)+'<span class="seq-arrow">➜</span>'+seqBoxHTML("month",task.answer,c,true)
+        +'<span class="seq-arrow">➜</span>'+seqBoxHTML("month",task.next,c,false);
+    stage.innerHTML = '<div id="seq">'+boxes+'</div>';
+  }
+  renderOptions();
+  renderDots(); renderScore();
+}
+function optionColored(){
+  if(S.level===3 && S.task) return S.task.colorPhase;
+  return true;
+}
+function renderOptions(){
+  var L=t(), task=S.task, wrap=$("options");
+  if(!task){ wrap.innerHTML=""; return; }
+  var colored=optionColored();
+  var kind = task.type==="season" ? "season" : "month";
+  wrap.innerHTML = task.options.map(function(i){
+    var cls="opt";
+    if(task.discarded.indexOf(i)>=0) cls+=" discarded";
+    if(task.wrong.indexOf(i)>=0) cls+=" wrong";
+    var dis = (task.discarded.indexOf(i)>=0 || task.wrong.indexOf(i)>=0 || S.solved) ? " disabled" : "";
+    var seasonIdx = kind==="season" ? i : SEASON_OF[i];
+    var ini = kind==="season" ? cap(L.seasons[i].charAt(0)) : L.ini[i];
+    var name = kind==="season" ? L.seasons[i] : L.months[i];
+    return '<button type="button" class="'+cls+'" style="'+cellStyle(seasonIdx,colored)+'" data-opt="'+i+'"'+dis
+      +' aria-label="'+esc(tc(name))+'">'
+      + '<span class="ini">'+esc(tc(ini))+'</span>'
+      + (colored ? picHTML(kind, i) : "")
+      + '<span class="dname">'+esc(tc(name))+'</span></button>';
+  }).join("");
+  wrap.querySelectorAll("[data-opt]").forEach(function(b){
+    attachOption(b);
+  });
+  $("owlBtn").innerHTML = svgHelper(S.helper);
+  $("owlBtn").setAttribute("aria-label", tc(L.help));
+  $("owlBtn").disabled = S.solved || S.locked;
+}
+function renderDots(){
+  var d=$("dots");
+  if(S.screen!=="play" || !S.tasks.length){ d.innerHTML=""; return; }
+  var html="";
+  for(var i=0;i<S.tasks.length;i++)
+    html+='<span class="dot'+(i<S.taskIdx||(i===S.taskIdx&&S.solved)?" done":i===S.taskIdx?" current":"")+'"></span>';
+  d.innerHTML=html;
+}
+function renderScore(){
+  $("score").textContent = (S.hits||S.misses) ? "★ "+S.hits+"   ✕ "+S.misses : "";
+}
+function renderLevels(){
+  var L=t();
+  $("levelPills").innerHTML = L.levels.map(function(name,i){
+    var parts=tc(name).split("·");
+    return '<button type="button" class="level-pill'+(S.level===i+1?" active":"")+'" data-level="'+(i+1)+'" aria-label="'+esc(tc(name))+'">'
+      + esc(parts[0].trim()) + (parts[1] ? '<span class="lname"> · '+esc(parts.slice(1).join("·").trim())+'</span>' : "") + '</button>';
+  }).join("");
+  $("levelPills").querySelectorAll("[data-level]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var lv=+b.getAttribute("data-level");
+      if(S.screen==="start"){ S.level=lv; renderLevels(); }
+      else if(lv!==S.level && !S.locked) startLevel(lv,false);
+    });
+  });
+}
+function setFeedback(text, kind){
+  var f=$("feedback");
+  if(!text){ f.textContent=""; return; }
+  if(S.textFb) f.innerHTML='<span class="'+(kind||"")+'">'+esc(tc(text))+'</span>';
+  else f.innerHTML = kind==="ok" ? '<span class="ok">✔</span>' : kind==="no" ? '<span class="no">✕</span>' : "";
+}
+
+/* ---------- flujo del juego ---------- */
+function startLevel(level, fromStart){
+  S.level=level; S.screen="play";
+  S.tasks=genTasks(level); S.taskIdx=0;
+  S.levelHits=0; S.levelMisses=0;
+  S.pnRound=-1; S.pnFilled={prev:null,next:null};
+  renderLevels();
+  loadTask(true);
+}
+function loadTask(speakIt){
+  S.task=S.tasks[S.taskIdx];
+  S.solved=false; S.locked=false;
+  if(S.task.type==="pn" && S.task.round!==S.pnRound){
+    S.pnRound=S.task.round; S.pnFilled={prev:null,next:null};
+  }
+  setFeedback("");
+  renderStage();
+  if(speakIt) speak(promptFor(S.task));
+}
+function starsBurst(){
+  if(S.reduceMotion) return;
+  var gap=$("gap"); if(!gap) return;
+  var r=gap.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  for(var i=0;i<10;i++){
+    var s=document.createElement("span");
+    s.className="stars-burst"; s.textContent=i%2?"⭐":"✨";
+    s.style.left=cx+"px"; s.style.top=cy+"px";
+    var ang=(i/10)*Math.PI*2, dist=70+Math.random()*60;
+    s.style.setProperty("--dx", Math.cos(ang)*dist+"px");
+    s.style.setProperty("--dy", Math.sin(ang)*dist-30+"px");
+    document.body.appendChild(s);
+    (function(el){ setTimeout(function(){ el.remove(); },1050); })(s);
+  }
+}
+async function answer(idx, btn){
+  var task=S.task;
+  if(!task || S.locked || S.solved) return;
+  if(task.discarded.indexOf(idx)>=0 || task.wrong.indexOf(idx)>=0) return;
+  var L=t();
+  if(idx===task.answer){
+    S.locked=true; S.solved=true;
+    S.hits++; S.levelHits++;
+    if(task.type==="pn") S.pnFilled[task.ask]=idx;
+    renderStage(); starsBurst();
+    var praise=L.praise[Math.floor(Math.random()*L.praise.length)];
+    var msg=praise+" "+explainFor(task);
+    if(task.type==="pn" && task.ask==="next") msg+=" "+phraseText(task,false);
+    setFeedback(msg,"ok");
+    await speak(msg);           /* la voz termina entera antes de avanzar */
+    S.locked=false;
+    if(S.taskIdx+1<S.tasks.length){ S.taskIdx++; loadTask(true); }
+    else showSummary();
+  } else {
+    S.locked=true;
+    task.wrong.push(idx);
+    S.misses++; S.levelMisses++;
+    renderOptions(); renderScore();
+    var el=$("options").querySelector('[data-opt="'+idx+'"]');
+    if(el && !S.reduceMotion){ el.classList.add("shake"); }
+    var msg2 = task.type==="season"
+      ? L.wrongSeasonSay(L.seasonArt[idx], seasonMonthsList(idx))
+      : L.wrongSay(monthName(idx), relationFor(idx, task.answer));
+    setFeedback(msg2,"no");
+    await speak(msg2);
+    S.locked=false;
+    renderOptions();
+  }
+}
+async function owlHelp(){
+  var task=S.task, L=t();
+  if(!task || S.locked || S.solved) return;
+  var candidates=task.options.filter(function(i){
+    return i!==task.answer && task.discarded.indexOf(i)<0 && task.wrong.indexOf(i)<0;
+  });
+  S.locked=true; renderOptions();
+  if(!candidates.length){
+    setFeedback(L.helperLast,"ok");
+    await speak(L.helperLast,{helper:true});
+  } else {
+    var w=candidates[Math.floor(Math.random()*candidates.length)];
+    task.discarded.push(w);
+    renderOptions();
+    var msg = task.type==="season"
+      ? L.helperSeasonSay(L.seasonArt[w], seasonMonthsList(w))
+      : L.helperSay(monthName(w), relationFor(w, task.answer));
+    setFeedback(msg,"no");
+    await speak(msg,{helper:true});   /* otra voz para el ayudante */
+  }
+  S.locked=false; renderOptions();
+}
+function showSummary(){
+  var L=t(), final=S.level===3;
+  $("sumStars").textContent = S.levelMisses===0 ? "⭐⭐⭐" : S.levelMisses<=2 ? "⭐⭐" : "⭐";
+  $("sumTitle").textContent = tc(final?L.allDone:L.levelDone);
+  $("sumText").textContent = tc(L.summary(S.hits,S.misses));
+  $("sumNextBtn").textContent = tc(final?L.playAgain:L.nextLevel);
+  $("sumRepeatBtn").textContent = tc(L.repeat);
+  $("sumPdfBtn").textContent = tc(pdfButtonLabel());
+  $("sumPdfMsg").textContent="";
+  $("summaryBack").classList.add("open");
+  speak((final?L.allDone:L.levelDone)+" "+L.summary(S.hits,S.misses));
+}
+$("sumNextBtn").addEventListener("click", function(){
+  $("summaryBack").classList.remove("open");
+  if(S.level===3){ S.hits=0; S.misses=0; startLevel(1,false); }
+  else startLevel(S.level+1,false);
+});
+$("sumRepeatBtn").addEventListener("click", function(){
+  $("summaryBack").classList.remove("open");
+  startLevel(S.level,false);
+});
+$("owlBtn").addEventListener("click", owlHelp);
+$("listenBtn").addEventListener("click", function(){
+  if(S.speaking) return;
+  if(S.screen==="start") speak(t().weAreIn(monthName(nowIdx())));
+  else if(S.task) speak(promptFor(S.task));
+});
+$("fsBtn").addEventListener("click", function(){
+  try{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+});
+
+/* ---------- pulsar o arrastrar la tarjeta a su hueco ---------- */
+function attachOption(btn){
+  var startX=0,startY=0,dragging=false,clone=null,moved=false;
+  btn.addEventListener("pointerdown", function(e){
+    if(btn.disabled || S.locked || S.solved) return;
+    startX=e.clientX; startY=e.clientY; moved=false; dragging=false;
+    try{ btn.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  btn.addEventListener("pointermove", function(e){
+    if(btn.disabled || S.locked || S.solved) return;
+    var dx=e.clientX-startX, dy=e.clientY-startY;
+    if(!dragging && Math.hypot(dx,dy)>10){
+      dragging=true; moved=true;
+      clone=btn.cloneNode(true);
+      clone.classList.add("drag-clone");
+      var r=btn.getBoundingClientRect();
+      clone.style.width=r.width+"px"; clone.style.height=r.height+"px";
+      clone.style.left=(e.clientX-r.width/2)+"px"; clone.style.top=(e.clientY-r.height/2)+"px";
+      document.body.appendChild(clone);
+      btn.style.opacity=".35";
+    }
+    if(dragging && clone){
+      var r2=btn.getBoundingClientRect();
+      clone.style.left=(e.clientX-r2.width/2)+"px"; clone.style.top=(e.clientY-r2.height/2)+"px";
+      var gap=$("gap");
+      if(gap){
+        var g=gap.getBoundingClientRect();
+        var hot=e.clientX>=g.left&&e.clientX<=g.right&&e.clientY>=g.top&&e.clientY<=g.bottom;
+        gap.classList.toggle("drop-hot",hot);
+      }
+    }
+  });
+  function endDrag(e){
+    if(clone){ clone.remove(); clone=null; }
+    btn.style.opacity="";
+    var gap=$("gap");
+    if(gap) gap.classList.remove("drop-hot");
+    if(dragging && gap){
+      var g=gap.getBoundingClientRect();
+      if(e.clientX>=g.left-14&&e.clientX<=g.right+14&&e.clientY>=g.top-14&&e.clientY<=g.bottom+14){
+        dragging=false;
+        answer(+btn.getAttribute("data-opt"), btn);
+        return;
+      }
+    }
+    dragging=false;
+  }
+  btn.addEventListener("pointerup", endDrag);
+  btn.addEventListener("pointercancel", endDrag);
+  btn.addEventListener("click", function(){
+    if(moved){ moved=false; return; }
+    answer(+btn.getAttribute("data-opt"), btn);
+  });
+}
+
+/* ---------- teclado y barrido con conmutador ---------- */
+document.addEventListener("keydown", function(e){
+  if($("settingsBack").classList.contains("open") || $("summaryBack").classList.contains("open")){
+    if(e.key==="Escape"){ $("settingsBack").classList.remove("open"); }
+    return;
+  }
+  if(S.scan && (e.key===" " || e.key==="Enter")){
+    e.preventDefault();
+    var cur=document.querySelector(".scan-focus");
+    if(cur) cur.click();
+    return;
+  }
+  if(e.key==="ArrowRight" || e.key==="ArrowLeft"){
+    var opts=Array.prototype.slice.call(document.querySelectorAll("#options .opt:not(:disabled)"));
+    if(!opts.length) return;
+    var idx=opts.indexOf(document.activeElement);
+    idx = e.key==="ArrowRight" ? Math.min(opts.length-1, idx+1) : Math.max(0, idx-1);
+    if(idx<0) idx=0;
+    opts[idx].focus(); e.preventDefault();
+  }
+  if(["1","2","3"].indexOf(e.key)>=0 && S.task && !S.locked){
+    var o=S.task.options[+e.key-1];
+    if(o!==undefined) answer(o,null);
+  }
+});
+var scanTimer=null, scanIdx=0;
+function scanTargets(){
+  var list=[];
+  if(S.screen==="start"){ var p=$("playBtn"); if(p) list.push(p); }
+  else{
+    document.querySelectorAll("#options .opt:not(:disabled)").forEach(function(b){ list.push(b); });
+    if(!$("owlBtn").disabled) list.push($("owlBtn"));
+  }
+  if(!$("listenBtn").disabled) list.push($("listenBtn"));
+  return list;
+}
+function restartScan(){
+  if(scanTimer){ clearInterval(scanTimer); scanTimer=null; }
+  document.querySelectorAll(".scan-focus").forEach(function(el){ el.classList.remove("scan-focus"); });
+  if(!S.scan) return;
+  scanTimer=setInterval(function(){
+    if($("settingsBack").classList.contains("open") || $("summaryBack").classList.contains("open")) return;
+    var list=scanTargets();
+    document.querySelectorAll(".scan-focus").forEach(function(el){ el.classList.remove("scan-focus"); });
+    if(!list.length) return;
+    scanIdx=scanIdx%list.length;
+    list[scanIdx].classList.add("scan-focus");
+    scanIdx++;
+  },1500);
+}
+
+/* ---------- ajustes (todo en ajustes, sin borrar el progreso) ---------- */
+function segRow(label, key, choices){
+  var btns=choices.map(function(c){
+    return '<button type="button" data-set="'+key+'" data-val="'+c[0]+'"'
+      +(String(S[key])===String(c[0])?' class="active"':"")+'>'+esc(tc(c[1]))+'</button>';
+  }).join("");
+  return '<div class="set-row"><label>'+esc(tc(label))+'</label><div class="seg">'+btns+'</div></div>';
+}
+function boolRow(label, key){
+  return segRow(label, key, [[true,t().sOn],[false,t().sOff]]);
+}
+function buildSettings(){
+  var L=t();
+  $("settingsTitle").textContent="⚙️ "+tc(L.settings);
+  $("pdfBtn").textContent=tc(pdfButtonLabel());
+  $("closeSettings").textContent=tc(L.close);
+  var langOpts=Object.keys(LANGS).map(function(k){ return [k, LANGS[k].label]; });
+  var monthOpts='<option value="auto"'+(S.monthOverride===null?" selected":"")+'>'+esc(tc(L.sMonthAuto))+'</option>'
+    + L.months.map(function(d,i){
+        return '<option value="'+i+'"'+(S.monthOverride===i?" selected":"")+'>'+esc(tc(d))+'</option>';
+      }).join("");
+  $("settingsBody").innerHTML =
+      segRow(L.sLang,"lang",langOpts)
+    + segRow(L.sCase,"upper",[[false,L.sNormal],[true,L.sUpper]])
+    + segRow(L.sFont,"playwrite",[[false,L.sFontNow],[true,L.sFontPlay]])
+    + segRow(L.sImages,"arasaac",[[false,L.sImgDef],[true,L.sImgAra]])
+    + segRow(L.sOptions,"options",[[2,"2"],[3,"3"]])
+    + '<div class="set-row"><label>'+esc(tc(L.sMonth))+'</label><select id="monthSel">'+monthOpts+'</select></div>'
+    + segRow(L.sHelper,"helper",[["owl",L.sOwl],["fox",L.sFox],["turtle",L.sTurtle]])
+    + segRow(L.sTheme,"theme",[["aula",L.sThemeAula],["parque",L.sThemeParque],["sol",L.sThemeSol]])
+    + '<div class="set-head">'+esc(tc(pdfT().head))+'</div>'
+    + segRow(pdfT().mode,"pdfMode",[["single",pdfT().single],["pack",pdfT().pack],["level",pdfT().onlyLevel]])
+    + (S.pdfMode==="level"
+        ? segRow(pdfT().which,"pdfLevel",[[1,pdfT().short[0]],[2,pdfT().short[1]],[3,pdfT().short[2]],[4,pdfT().short[3]]])
+        : "")
+    + (S.pdfMode!=="single"
+        ? segRow(pdfT().variants,"pdfVariants",[[1,"1"],[2,"2"],[3,"3"],[4,"4"]])
+          + boolRow(pdfT().solutions,"pdfSolutions")
+        : "")
+    + '<div class="set-head">'+esc(tc(L.sAccess))+'</div>'
+    + segRow(L.sSize,"fs",[[1,L.sSizeN],[1.15,L.sSizeL],[1.3,L.sSizeXL]])
+    + boolRow(L.sSpacing,"spacing")
+    + boolRow(L.sContrast,"contrast")
+    + boolRow(L.sMotion,"reduceMotion")
+    + boolRow(L.sTextFb,"textFb")
+    + boolRow(L.sScan,"scan")
+    + '<div class="set-row"><label>'+esc(tc(L.sVoice))+'</label>'
+    + '<input type="range" id="voiceRange" min="0.7" max="1.2" step="0.05" value="'+S.voiceRate+'"></div>';
+  $("settingsBody").querySelectorAll("[data-set]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var key=b.getAttribute("data-set"), val=b.getAttribute("data-val");
+      if(val==="true") val=true; else if(val==="false") val=false;
+      else if(!isNaN(+val) && key!=="lang" && key!=="helper" && key!=="theme" && key!=="pdfMode") val=+val;
+      applySetting(key,val);
+    });
+  });
+  $("monthSel").addEventListener("change", function(){
+    S.monthOverride = this.value==="auto" ? null : +this.value;
+    /* el nivel 2 parte del mes elegido; se regenera solo si aún no se ha jugado */
+    if(S.screen==="start") renderStage();
+    else if(S.level===2 && S.taskIdx===0 && !S.hits && !S.misses) startLevel(2,false);
+    else renderStage();
+  });
+  $("voiceRange").addEventListener("input", function(){ S.voiceRate=+this.value; });
+}
+var playwritePromise=null;
+function loadPlaywrite(){
+  if(playwritePromise) return playwritePromise;
+  playwritePromise=new Promise(function(resolve){
+    var link=document.createElement("link");
+    link.id="playwriteCss"; link.rel="stylesheet";
+    link.href="https://fonts.googleapis.com/css2?family=Playwrite+ES:wght@400&display=swap";
+    link.onload=function(){ resolve(); };
+    link.onerror=function(){ resolve(); };
+    document.head.appendChild(link);
+    setTimeout(resolve, 4000);
+  });
+  return playwritePromise;
+}
+function applySetting(key,val){
+  var oldOptions=S.options;
+  S[key]=val;
+  if(key==="playwrite" && val) loadPlaywrite();
+  document.body.classList.toggle("playwrite", S.playwrite);
+  document.body.classList.toggle("contrast", S.contrast);
+  document.body.classList.toggle("reduce-motion", S.reduceMotion);
+  document.body.setAttribute("data-theme", S.theme);
+  document.documentElement.style.setProperty("--fs", S.fs);
+  document.documentElement.style.setProperty("--lh", S.spacing?1.55:1.25);
+  document.documentElement.style.setProperty("--ls", S.spacing?"0.04em":"0");
+  document.documentElement.lang=S.lang;
+  document.title=t().title;
+  $("settingsBtn").setAttribute("aria-label", tc(t().settings));
+  $("listenBtn").setAttribute("aria-label", tc(t().listen));
+  if(key==="options" && val!==oldOptions && S.screen==="play" && S.task && !S.solved){
+    S.task.options = S.task.type==="season" ? makeSeasonOptions(S.task.answer) : makeOptions(S.task.answer);
+    S.task.discarded=[]; S.task.wrong=[];
+  }
+  buildSettings();
+  renderLevels();
+  renderStage();          /* cambiar ajustes nunca borra el progreso */
+  restartScan();
+}
+$("settingsBtn").addEventListener("click", function(){
+  buildSettings();
+  $("pdfMsg").textContent="";
+  $("settingsBack").classList.add("open");
+});
+$("closeSettings").addEventListener("click", function(){
+  $("settingsBack").classList.remove("open");
+});
+$("settingsBack").addEventListener("click", function(e){
+  if(e.target===this) this.classList.remove("open");
+});
+
+/* ---------- pack de fichas PDF: una hoja A4 por ejercicio ---------- */
+var PDF_T = {
+es:{head:"Fichas PDF",mode:"Qué descargar",single:"Una ficha",pack:"Pack completo",onlyLevel:"Solo un nivel",
+  which:"Nivel",variants:"Variantes de cada hoja",solutions:"Hoja de soluciones (docente)",
+  making:"Creando el PDF…",donePdf:"PDF descargado ✔",solTitle:"Soluciones para el docente",variant:"Variante",
+  sheets:["1 · El panel del año","2 · El mes anterior y el siguiente","3 · Reto sin colores","4 · Ordena los 12 meses"],
+  short:["1 Panel","2 Antes/después","3 Reto","4 Ordenar"],
+  instr:["Recorta los meses de abajo y pégalos en los huecos del panel.",
+    "Recorta y pega el mes anterior y el siguiente, o únelos con una flecha. Después completa la frase.",
+    "Sin colores: ¿qué mes viene después o antes? ¿Y en qué estación está? Recorta y pega cada respuesta en su hueco.",
+    "Recorta las 12 tarjetas y pégalas en orden: de {a} a {b}."],
+  foot:["Cada estación tiene su color. Este mes es el marcado.","Cada estación tiene su color. Este mes es el marcado.",
+    "Mira la flecha y piensa qué va en el hueco.","El año empieza en {a} y termina en {b}."]},
+gl:{head:"Fichas PDF",mode:"Que descargar",single:"Unha ficha",pack:"Pack completo",onlyLevel:"Só un nivel",
+  which:"Nivel",variants:"Variantes de cada folla",solutions:"Folla de solucións (docente)",
+  making:"Creando o PDF…",donePdf:"PDF descargado ✔",solTitle:"Solucións para o docente",variant:"Variante",
+  sheets:["1 · O panel do ano","2 · O mes anterior e o seguinte","3 · Reto sen cores","4 · Ordena os 12 meses"],
+  short:["1 Panel","2 Antes/despois","3 Reto","4 Ordenar"],
+  instr:["Recorta os meses de abaixo e pégaos nos ocos do panel.",
+    "Recorta e pega o mes anterior e o seguinte, ou úneos cunha frecha. Despois completa a frase.",
+    "Sen cores: que mes vén despois ou antes? E en que estación está? Recorta e pega cada resposta no seu oco.",
+    "Recorta as 12 tarxetas e pégaas en orde: de {a} a {b}."],
+  foot:["Cada estación ten a súa cor. Este mes é o marcado.","Cada estación ten a súa cor. Este mes é o marcado.",
+    "Mira a frecha e pensa que vai no oco.","O ano empeza en {a} e remata en {b}."]},
+en:{head:"PDF worksheets",mode:"What to download",single:"One worksheet",pack:"Full pack",onlyLevel:"One level only",
+  which:"Level",variants:"Variants of each sheet",solutions:"Solutions sheet (teacher)",
+  making:"Creating the PDF…",donePdf:"PDF downloaded ✔",solTitle:"Solutions for the teacher",variant:"Variant",
+  sheets:["1 · The year panel","2 · The month before and after","3 · Challenge without colours","4 · Put the 12 months in order"],
+  short:["1 Panel","2 Before/after","3 Challenge","4 Order"],
+  instr:["Cut out the months below and stick them in the gaps on the panel.",
+    "Cut out and stick the month before and the month after, or join them with an arrow. Then complete the sentence.",
+    "Without colours: which month comes after or before? And in which season is it? Cut out and stick each answer in its gap.",
+    "Cut out the 12 cards and stick them in order: from {a} to {b}."],
+  foot:["Every season has its own colour. This month is the marked one.","Every season has its own colour. This month is the marked one.",
+    "Look at the arrow and think what goes in the gap.","The year starts in {a} and ends in {b}."]},
+ca:{head:"Fitxes PDF",mode:"Què descarregar",single:"Una fitxa",pack:"Pack complet",onlyLevel:"Només un nivell",
+  which:"Nivell",variants:"Variants de cada full",solutions:"Full de solucions (docent)",
+  making:"Creant el PDF…",donePdf:"PDF descarregat ✔",solTitle:"Solucions per al docent",variant:"Variant",
+  sheets:["1 · El panell de l'any","2 · El mes anterior i el següent","3 · Repte sense colors","4 · Ordena els 12 mesos"],
+  short:["1 Panell","2 Abans/després","3 Repte","4 Ordenar"],
+  instr:["Retalla els mesos de baix i enganxa'ls als forats del panell.",
+    "Retalla i enganxa el mes anterior i el següent, o uneix-los amb una fletxa. Després completa la frase.",
+    "Sense colors: quin mes ve després o abans? I en quina estació és? Retalla i enganxa cada resposta al seu forat.",
+    "Retalla les 12 targetes i enganxa-les en ordre: del {a} al {b}."],
+  foot:["Cada estació té el seu color. Aquest mes és el marcat.","Cada estació té el seu color. Aquest mes és el marcat.",
+    "Mira la fletxa i pensa què va al forat.","L'any comença el {a} i acaba el {b}."]},
+eu:{head:"PDF fitxak",mode:"Zer deskargatu",single:"Fitxa bat",pack:"Pack osoa",onlyLevel:"Maila bat bakarrik",
+  which:"Maila",variants:"Orri bakoitzaren aldaerak",solutions:"Soluzioen orria (irakaslea)",
+  making:"PDFa sortzen…",donePdf:"PDFa deskargatuta ✔",solTitle:"Irakaslearentzako soluzioak",variant:"Aldaera",
+  sheets:["1 · Urteko panela","2 · Aurreko eta hurrengo hilabeteak","3 · Erronka kolorerik gabe","4 · Ordenatu 12 hilabeteak"],
+  short:["1 Panela","2 Aurretik/gero","3 Erronka","4 Ordenatu"],
+  instr:["Moztu beheko hilabeteak eta itsatsi panelaren hutsuneetan.",
+    "Moztu eta itsatsi aurreko eta hurrengo hilabeteak, edo lotu gezi batekin. Gero osatu esaldia.",
+    "Kolorerik gabe: zer hilabete dator gero edo lehen? Eta zein urtarotan dago? Moztu eta itsatsi erantzun bakoitza bere hutsunean.",
+    "Moztu 12 txartelak eta itsatsi ordenan: {a} lehenengo, {b} azkena."],
+  foot:["Urtaro bakoitzak bere kolorea du. Hilabete hau markatuta dago.","Urtaro bakoitzak bere kolorea du. Hilabete hau markatuta dago.",
+    "Begiratu geziari eta pentsatu zer doan hutsunean.","Lehenengo hilabetea {a} da eta azkena {b}."]},
+pt:{head:"Fichas PDF",mode:"O que descarregar",single:"Uma ficha",pack:"Pack completo",onlyLevel:"Só um nível",
+  which:"Nível",variants:"Variantes de cada folha",solutions:"Folha de soluções (professor)",
+  making:"A criar o PDF…",donePdf:"PDF descarregado ✔",solTitle:"Soluções para o professor",variant:"Variante",
+  sheets:["1 · O painel do ano","2 · O mês anterior e o seguinte","3 · Desafio sem cores","4 · Ordena os 12 meses"],
+  short:["1 Painel","2 Antes/depois","3 Desafio","4 Ordenar"],
+  instr:["Recorta os meses de baixo e cola-os nos espaços do painel.",
+    "Recorta e cola o mês anterior e o seguinte, ou liga-os com uma seta. Depois completa a frase.",
+    "Sem cores: que mês vem depois ou antes? E em que estação está? Recorta e cola cada resposta no seu espaço.",
+    "Recorta os 12 cartões e cola-os por ordem: de {a} a {b}."],
+  foot:["Cada estação tem a sua cor. Este mês é o marcado.","Cada estação tem a sua cor. Este mês é o marcado.",
+    "Olha para a seta e pensa o que vai no espaço.","O ano começa em {a} e termina em {b}."]},
+fr:{head:"Fiches PDF",mode:"Que télécharger",single:"Une fiche",pack:"Pack complet",onlyLevel:"Un niveau seulement",
+  which:"Niveau",variants:"Variantes de chaque fiche",solutions:"Fiche de solutions (enseignant)",
+  making:"Création du PDF…",donePdf:"PDF téléchargé ✔",solTitle:"Solutions pour l'enseignant",variant:"Variante",
+  sheets:["1 · Le panneau de l'année","2 · Le mois d'avant et le mois d'après","3 · Défi sans couleurs","4 · Range les 12 mois"],
+  short:["1 Panneau","2 Avant/après","3 Défi","4 Ranger"],
+  instr:["Découpe les mois ci-dessous et colle-les dans les trous du panneau.",
+    "Découpe et colle le mois d'avant et celui d'après, ou relie-les par une flèche. Ensuite, complète la phrase.",
+    "Sans couleurs : quel mois vient après ou avant ? Et en quelle saison est-il ? Découpe et colle chaque réponse dans son trou.",
+    "Découpe les 12 cartes et colle-les dans l'ordre : de {a} à {b}."],
+  foot:["Chaque saison a sa couleur. Ce mois-ci est le mois marqué.","Chaque saison a sa couleur. Ce mois-ci est le mois marqué.",
+    "Regarde la flèche et réfléchis à ce qui va dans le trou.","L'année commence en {a} et finit en {b}."]}
+};
+function pdfT(){ return PDF_T[S.lang] || PDF_T.es; }
+function pdfButtonLabel(){
+  if(S.pdfMode==="single") return t().pdf;
+  if(S.pdfMode==="pack") return "📄 "+pdfT().pack+" PDF";
+  return "📄 "+pdfT().short[S.pdfLevel-1]+" PDF";
+}
+var PW=1240, PH=1754, PM=64, PCW=PW-2*PM;
+function rng(seed){
+  var a=seed>>>0;
+  return function(){
+    a|=0; a=(a+0x6D2B79F5)|0;
+    var x=Math.imul(a^(a>>>15),1|a);
+    x=(x+Math.imul(x^(x>>>7),61|x))^x;
+    return ((x^(x>>>14))>>>0)/4294967296;
+  };
+}
+function shuffleSeed(arr,seed){
+  var r=rng(seed), a=arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(r()*(i+1)); var x=a[i];a[i]=a[j];a[j]=x; }
+  return a;
+}
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function pdfFont(size, weight){
+  if(S.playwrite) return '400 '+size+'px "Playwrite ES", cursive';
+  return (weight||700)+' '+size+'px "Baloo 2", sans-serif';
+}
+function fitText(ctx, text, maxW, base, weight){
+  var size=base;
+  ctx.font=pdfFont(size,weight);
+  while(ctx.measureText(text).width>maxW && size>13){
+    size-=2; ctx.font=pdfFont(size,weight);
+  }
+  return size;
+}
+function loadImg(src){
+  return new Promise(function(resolve){
+    var img=new Image();
+    img.crossOrigin="anonymous";
+    img.onload=function(){ resolve(img); };
+    img.onerror=function(){ resolve(null); };
+    img.src=src;
+    setTimeout(function(){ resolve(null); }, 6000);
+  });
+}
+async function loadPdfAssets(){
+  if(S.playwrite){
+    await loadPlaywrite();
+    try{ await document.fonts.load('400 40px "Playwrite ES"'); }catch(e){}
+  } else {
+    try{ await document.fonts.load('700 40px "Baloo 2"'); await document.fonts.load('800 40px "Baloo 2"'); }catch(e){}
+  }
+  var assets={months:[],seasons:[]};
+  if(S.arasaac){
+    var imgs=await Promise.all(ARASAAC_MONTHS.concat(ARASAAC_SEASONS)
+      .map(function(id){ return loadImg(arasaacURL(id)); }));
+    assets.months=imgs.slice(0,12); assets.seasons=imgs.slice(12);
+  }
+  return assets;
+}
+/* dibujo estacional en canvas, en una caja de 100x100 centrada en cx,cy */
+function drawIconCanvas(ctx, cx, cy, size, kind, idx){
+  var m = kind==="season" ? [0,4,5,9][idx] : idx;
+  var s=size/100;
+  ctx.save(); ctx.translate(cx-50*s, cy-50*s); ctx.scale(s,s);
+  ctx.lineCap="round"; ctx.lineJoin="round";
+  function line(x1,y1,x2,y2,color,w){ ctx.strokeStyle=color; ctx.lineWidth=w||5; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+  function circ(x,y,r,fill,stroke,w){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); if(fill){ctx.fillStyle=fill;ctx.fill();} if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w||3.5;ctx.stroke();} }
+  if(m===0){ /* copo */
+    line(50,12,50,88,"#4a90c4",6); line(17,31,83,69,"#4a90c4",6); line(83,31,17,69,"#4a90c4",6);
+    circ(50,50,7,"#bfe3f7",null);
+  } else if(m===1){ /* corazón */
+    ctx.beginPath();
+    ctx.moveTo(50,84); ctx.bezierCurveTo(20,62,14,44,14,32); ctx.bezierCurveTo(14,19,24,12,35,12);
+    ctx.bezierCurveTo(43,12,48,17,50,22); ctx.bezierCurveTo(52,17,57,12,65,12);
+    ctx.bezierCurveTo(76,12,86,19,86,32); ctx.bezierCurveTo(86,44,80,62,50,84);
+    ctx.fillStyle="#f28bb4"; ctx.fill(); ctx.strokeStyle="#d96b93"; ctx.lineWidth=4; ctx.stroke();
+  } else if(m===2){ /* brote */
+    line(50,88,50,46,"#5da85f",6);
+    ctx.beginPath(); ctx.moveTo(50,52); ctx.bezierCurveTo(34,52,24,40,24,24); ctx.bezierCurveTo(40,24,50,34,50,52);
+    ctx.fillStyle="#8fd0a8"; ctx.fill(); ctx.strokeStyle="#5da85f"; ctx.lineWidth=4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(50,44); ctx.bezierCurveTo(50,28,60,16,78,14); ctx.bezierCurveTo(78,32,68,44,50,44);
+    ctx.fillStyle="#a8dcb8"; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(24,90); ctx.quadraticCurveTo(50,80,76,90); ctx.strokeStyle="#a9744f"; ctx.lineWidth=6; ctx.stroke();
+  } else if(m===3){ /* lluvia */
+    ctx.beginPath(); ctx.arc(34,44,17,Math.PI*0.5,Math.PI*1.5); ctx.arc(52,32,19,Math.PI,Math.PI*1.95); ctx.arc(70,44,15,Math.PI*1.4,Math.PI*0.5);
+    ctx.closePath(); ctx.fillStyle="#cfe6f5"; ctx.fill(); ctx.strokeStyle="#7aa7c4"; ctx.lineWidth=4; ctx.stroke();
+    line(32,64,27,78,"#4a90c4",5); line(50,64,45,78,"#4a90c4",5); line(68,64,63,78,"#4a90c4",5);
+  } else if(m===4){ /* flor */
+    line(50,92,50,58,"#5da85f",6);
+    circ(50,22,13,"#f7a8c4","#d96b93"); circ(29,36,13,"#f7a8c4","#d96b93"); circ(71,36,13,"#f7a8c4","#d96b93");
+    circ(37,54,13,"#f7a8c4","#d96b93"); circ(63,54,13,"#f7a8c4","#d96b93");
+    circ(50,40,11,"#ffd94d","#c9a227");
+  } else if(m===5){ /* sol */
+    var rays=[[50,6,50,20],[50,80,50,94],[6,50,20,50],[80,50,94,50],[19,19,29,29],[71,71,81,81],[81,19,71,29],[29,71,19,81]];
+    rays.forEach(function(r){ line(r[0],r[1],r[2],r[3],"#e8a33d",6); });
+    circ(50,50,24,"#ffd94d","#c9a227",4);
+    circ(42,47,3,"#8a6d1f",null); circ(58,47,3,"#8a6d1f",null);
+    ctx.beginPath(); ctx.moveTo(41,56); ctx.quadraticCurveTo(50,63,59,56); ctx.strokeStyle="#8a6d1f"; ctx.lineWidth=3.5; ctx.stroke();
+  } else if(m===6){ /* sombrilla de playa */
+    ctx.beginPath(); ctx.moveTo(12,48); ctx.arc(50,48,38,Math.PI,0);
+    ctx.quadraticCurveTo(76,38,64,48); ctx.quadraticCurveTo(52,38,40,48); ctx.quadraticCurveTo(26,38,12,48);
+    ctx.closePath(); ctx.fillStyle="#f28b6b"; ctx.fill(); ctx.strokeStyle="#d96a4e"; ctx.lineWidth=4; ctx.stroke();
+    line(50,12,50,48,"#fff3e2",5);
+    ctx.beginPath(); ctx.moveTo(50,48); ctx.lineTo(50,82); ctx.quadraticCurveTo(50,92,60,90);
+    ctx.strokeStyle="#8a5a3b"; ctx.lineWidth=6; ctx.stroke();
+  } else if(m===7){ /* helado */
+    ctx.beginPath(); ctx.moveTo(32,46); ctx.lineTo(50,92); ctx.lineTo(68,46); ctx.closePath();
+    ctx.fillStyle="#e8b06b"; ctx.fill(); ctx.strokeStyle="#c98d4e"; ctx.lineWidth=4; ctx.stroke();
+    circ(38,38,15,"#f7a8c4","#d96b93"); circ(62,38,15,"#a8dcb8","#5da85f"); circ(50,24,15,"#fff3d6","#c9a227");
+  } else if(m===8){ /* mochila */
+    ctx.beginPath(); ctx.arc(50,28,12,Math.PI,0); ctx.strokeStyle="#d97b36"; ctx.lineWidth=6; ctx.stroke();
+    ctx.fillStyle="#f4a259"; rr(ctx,24,26,52,62,14); ctx.fill(); ctx.strokeStyle="#d97b36"; ctx.lineWidth=4; ctx.stroke();
+    ctx.fillStyle="#ffd9a8"; rr(ctx,36,52,28,26,8); ctx.fill(); ctx.stroke();
+    line(24,44,76,44,"#d97b36",4);
+  } else if(m===9){ /* hoja */
+    ctx.beginPath(); ctx.moveTo(78,16); ctx.bezierCurveTo(50,20,26,38,24,74); ctx.bezierCurveTo(60,72,78,48,78,16);
+    ctx.fillStyle="#f4a259"; ctx.fill(); ctx.strokeStyle="#d97b36"; ctx.lineWidth=4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(28,78); ctx.bezierCurveTo(42,56,58,38,74,22); ctx.strokeStyle="#b55a1f"; ctx.lineWidth=4; ctx.stroke();
+  } else if(m===10){ /* paraguas */
+    ctx.beginPath(); ctx.moveTo(10,52); ctx.arc(50,52,40,Math.PI,0);
+    ctx.quadraticCurveTo(79,42,68,52); ctx.quadraticCurveTo(57,42,46,52); ctx.quadraticCurveTo(35,42,24,52); ctx.quadraticCurveTo(16,44,10,52);
+    ctx.closePath(); ctx.fillStyle="#8fb8dd"; ctx.fill(); ctx.strokeStyle="#4a90c4"; ctx.lineWidth=4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(50,14); ctx.lineTo(50,80); ctx.quadraticCurveTo(50,92,62,90);
+    ctx.strokeStyle="#4a3f55"; ctx.lineWidth=6; ctx.stroke();
+  } else { /* árbol */
+    ctx.beginPath();
+    ctx.moveTo(50,10); ctx.lineTo(72,42); ctx.lineTo(60,42); ctx.lineTo(80,70); ctx.lineTo(20,70); ctx.lineTo(40,42); ctx.lineTo(28,42); ctx.closePath();
+    ctx.fillStyle="#5da85f"; ctx.fill(); ctx.strokeStyle="#3e7d4e"; ctx.lineWidth=4; ctx.stroke();
+    ctx.fillStyle="#8a5a3b"; ctx.fillRect(44,70,12,16);
+    circ(50,36,5,"#f28b6b",null); circ(40,56,5,"#ffd94d",null); circ(60,58,5,"#f7a8c4",null);
+    circ(50,8,6,"#ffd94d","#c9a227",2);
+  }
+  ctx.restore();
+}
+function drawPicPack(ctx,cx,cy,kind,idx,assets,size){
+  if(S.arasaac){
+    var img=kind==="season"?assets.seasons[idx]:assets.months[idx];
+    if(img){ ctx.drawImage(img,cx-size/2,cy-size/2,size,size); return; }
+  }
+  drawIconCanvas(ctx,cx,cy,size,kind,idx);
+}
+/* style: filled | slot | cut | plainFilled | plainSlot | plainCut (plain = reto sin colores) */
+function packCard(ctx,x,y,w,h,kind,idx,style,assets,opts){
+  opts=opts||{};
+  var L=t(), plain=style.indexOf("plain")===0;
+  var k=plain?style.slice(5).toLowerCase():style;
+  var seasonIdx=kind==="season"?idx:SEASON_OF[idx];
+  var ini=kind==="season"?cap(L.seasons[idx].charAt(0)):L.ini[idx];
+  var name=kind==="season"?L.seasons[idx]:L.months[idx];
+  ctx.fillStyle=(plain||k==="slot")?"#ffffff":SEASON_COLORS[seasonIdx].bg;
+  rr(ctx,x,y,w,h,22); ctx.fill();
+  ctx.strokeStyle=plain?"#b9a8c9":(k==="cut"?"#9a8aa8":SEASON_COLORS[seasonIdx].bd);
+  ctx.lineWidth=k==="cut"||k==="slot"?4:5;
+  if(k==="cut") ctx.setLineDash([13,9]);
+  if(k==="slot") ctx.setLineDash([14,10]);
+  rr(ctx,x,y,w,h,22); ctx.stroke(); ctx.setLineDash([]);
+  var iniBase=w>200?84:58, nameBase=w>200?48:34, picSize=w>200?92:64; /* imágenes un 20% más pequeñas en la ficha */
+  if(k==="slot"){
+    if(opts.scaffoldIni){
+      ctx.fillStyle=plain?"#9a8aa8":SEASON_COLORS[seasonIdx].bd;
+      fitText(ctx,tc(ini),w-16,iniBase,800);
+      ctx.fillText(tc(ini),x+w/2,y+h*0.26);
+    }
+    ctx.fillStyle="#b9a8d4"; ctx.font=pdfFont(80,800);
+    ctx.fillText("?",x+w/2,y+h*(opts.scaffoldIni?0.66:0.52));
+    return;
+  }
+  ctx.fillStyle="#4a3f55";
+  fitText(ctx,tc(ini),w-16,iniBase,800);
+  ctx.fillText(tc(ini),x+w/2,y+h*(plain?0.34:0.20));
+  if(!plain) drawPicPack(ctx,x+w/2,y+h*0.50,kind,idx,assets,picSize);
+  fitText(ctx,tc(name),w-14,nameBase,800);
+  ctx.fillText(tc(name),x+w/2,y+h*(plain?0.68:0.82));
+}
+function drawNowBadgePack(ctx,x,y,w){
+  var L=t();
+  ctx.font=pdfFont(26,800);
+  var bw=Math.max(110,ctx.measureText(tc(L.nowBadge)).width+40);
+  ctx.fillStyle="#ff8c42";
+  rr(ctx,x+w/2-bw/2,y-24,bw,46,23); ctx.fill();
+  ctx.fillStyle="#ffffff";
+  ctx.fillText(tc(L.nowBadge),x+w/2,y-1);
+}
+function drawLegendPack(ctx,y,assets){
+  var L=t(), chipW=(PCW-3*16)/4;
+  for(var s=0;s<4;s++){
+    var x=PM+s*(chipW+16);
+    ctx.fillStyle=SEASON_COLORS[s].bg; rr(ctx,x,y,chipW,58,29); ctx.fill();
+    ctx.strokeStyle=SEASON_COLORS[s].bd; ctx.lineWidth=4; rr(ctx,x,y,chipW,58,29); ctx.stroke();
+    drawPicPack(ctx,x+36,y+29,"season",s,assets,42);
+    ctx.fillStyle="#4a3f55"; ctx.textAlign="left";
+    fitText(ctx,tc(L.seasons[s]),chipW-84,32,800);
+    ctx.fillText(tc(L.seasons[s]),x+66,y+31);
+    ctx.textAlign="center";
+  }
+}
+function newSheet(title,instr){
+  var L=t();
+  var canvas=document.createElement("canvas");
+  canvas.width=PW; canvas.height=PH;
+  var ctx=canvas.getContext("2d");
+  ctx.fillStyle="#fffdf6"; ctx.fillRect(0,0,PW,PH);
+  ctx.strokeStyle="#f2d7b6"; ctx.lineWidth=6; rr(ctx,26,26,PW-52,PH-52,36); ctx.stroke();
+  ctx.fillStyle="#4a3f55"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  fitText(ctx,tc(title),PCW,54,800);
+  ctx.fillText(tc(title),PW/2,100);
+  var y=166;
+  ctx.textAlign="left"; ctx.font=pdfFont(30,700);
+  ctx.fillText(tc(L.pdfName),PM,y);
+  ctx.strokeStyle="#d8c6ea"; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(PM+ctx.measureText(tc(L.pdfName)).width+16,y+14); ctx.lineTo(PM+560,y+14); ctx.stroke();
+  ctx.fillText(tc(L.pdfDate),PM+620,y);
+  ctx.beginPath(); ctx.moveTo(PM+620+ctx.measureText(tc(L.pdfDate)).width+16,y+14); ctx.lineTo(PW-PM,y+14); ctx.stroke();
+  y+=56;
+  ctx.textAlign="center"; ctx.fillStyle="#7a6d8a";
+  var words=tc(instr).split(" "), lines=[], cur="";
+  ctx.font=pdfFont(30,700);
+  words.forEach(function(w){
+    if(ctx.measureText(cur+" "+w).width>PCW-40 && cur){ lines.push(cur); cur=w; }
+    else cur=cur?cur+" "+w:w;
+  });
+  if(cur) lines.push(cur);
+  lines.slice(0,3).forEach(function(ln){ fitText(ctx,ln,PCW-40,30,700); ctx.fillText(ln,PW/2,y); y+=40; });
+  ctx.fillStyle="#4a3f55";
+  return {canvas:canvas,ctx:ctx,y:y+8};
+}
+function sectionLabelPack(ctx,text,y){
+  ctx.fillStyle="#4a3f55"; ctx.textAlign="left";
+  fitText(ctx,tc(text),PCW,36,800);
+  ctx.fillText(tc(text),PM,y);
+  ctx.textAlign="center";
+}
+function finishSheet(sh,level,v,footerY,sol){
+  if(footerY>PH-56) throw new Error("overflow");
+  var P=pdfT();
+  var foot=P.foot[level-1].replace("{a}",monthName(0)).replace("{b}",monthName(11));
+  if(S.pdfVariants>1) foot+=" · "+P.variant+" "+(v+1);
+  var ctx=sh.ctx;
+  ctx.fillStyle="#7a6d8a"; ctx.textAlign="center";
+  fitText(ctx,tc(foot),PCW,30,700);
+  ctx.fillText(tc(foot),PW/2,footerY);
+  var px=ctx.getImageData(0,0,PW,PH).data, nonWhite=0;
+  for(var p=0;p<px.length;p+=1600){
+    if(px[p]<245||px[p+1]<245||px[p+2]<240) nonWhite++;
+  }
+  if(nonWhite<200) throw new Error("blank");
+  return {canvas:sh.canvas,sol:sol,title:P.sheets[level-1]};
+}
+function solPrefix(level,v){
+  var P=pdfT();
+  return P.sheets[level-1]+(S.pdfVariants>1?" · "+P.variant+" "+(v+1):"")+": ";
+}
+/* Hoja 1 · panel completo (2 filas de 6): pegar los meses que faltan */
+function sheetPanel(v,assets,seed){
+  var L=t(), P=pdfT(), b=seed%12;
+  var missing=[(b+v)%12,(b+v+4)%12,(b+v+8)%12];
+  var distractors=[(b+v+2)%12,(b+v+6)%12];
+  var sh=newSheet(P.sheets[0],P.instr[0]), ctx=sh.ctx;
+  var gap=8, cellW=Math.floor((PCW-5*gap)/6), panelY=sh.y+34;
+  var h=Math.min(345,Math.floor((PH-72-(panelY+216))/3));
+  for(var i=0;i<12;i++){
+    var x=PM+(i%6)*(cellW+gap), y=panelY+Math.floor(i/6)*(h+gap);
+    if(missing.indexOf(i)>=0) packCard(ctx,x,y,cellW,h,"month",i,"slot",assets,{scaffoldIni:true});
+    else packCard(ctx,x,y,cellW,h,"month",i,"filled",assets,{});
+    if(i===nowIdx()) drawNowBadgePack(ctx,x,y,cellW);
+  }
+  var legendY=panelY+2*h+gap+22;
+  drawLegendPack(ctx,legendY,assets);
+  var cutLabelY=legendY+58+46;
+  sectionLabelPack(ctx,L.pdfCut,cutLabelY);
+  var cutsY=cutLabelY+36;
+  var cuts=shuffleSeed(missing.concat(distractors),seed+v*31+11);
+  var cutX=(PW-(5*cellW+4*gap))/2;
+  cuts.forEach(function(m,idx){
+    packCard(ctx,cutX+idx*(cellW+gap),cutsY,cellW,h,"month",m,"cut",assets,{});
+  });
+  var sol=solPrefix(1,v)+missing.slice().sort(function(a,c){return a-c;})
+    .map(function(m){ return monthName(m); }).join(", ");
+  return finishSheet(sh,1,v,cutsY+h+58,sol);
+}
+/* Hoja 2 · mes anterior y siguiente: completar la frase pegando o con flechas */
+function sheetPrevNext(v,assets,seed){
+  var L=t(), P=pdfT();
+  var center=(nowIdx()+v)%12, prev=(center+11)%12, next=(center+1)%12;
+  var sh=newSheet(P.sheets[1],P.instr[1]), ctx=sh.ctx;
+  var phrase=L.phraseTpl.replace(/\{c\}/g,monthName(center)).replace("{p}","____").replace("{n}","____");
+  var phraseY=sh.y+36;
+  ctx.fillStyle="#4a3f55";
+  fitText(ctx,tc(phrase),PCW,44,800);
+  ctx.fillText(tc(phrase),PW/2,phraseY);
+  var labelsY=phraseY+68, boxesY=labelsY+42;
+  var boxW=Math.floor((PCW-3*18)/4);
+  var h=Math.min(520,Math.floor((PH-72-(boxesY+156))/2));
+  var pnGap=44, pnX=(PW-(3*boxW+2*pnGap))/2;
+  var parts=[["prev",prev,L.prevLabel],["center",center,L.centerLabel],["next",next,L.nextLabel]];
+  parts.forEach(function(part,idx){
+    var x=pnX+idx*(boxW+pnGap);
+    ctx.fillStyle="#7a6d8a";
+    fitText(ctx,tc(part[2]),boxW+30,36,800);
+    ctx.fillText(tc(part[2]),x+boxW/2,labelsY);
+    if(part[0]==="center"){
+      packCard(ctx,x,boxesY,boxW,h,"month",part[1],"filled",assets,{});
+      ctx.strokeStyle="#ff8c42"; ctx.lineWidth=6;
+      rr(ctx,x-7,boxesY-7,boxW+14,h+14,28); ctx.stroke();
+      if(center===nowIdx()) drawNowBadgePack(ctx,x,boxesY,boxW);
+    } else {
+      packCard(ctx,x,boxesY,boxW,h,"month",part[1],"slot",assets,{});
+    }
+  });
+  var cutLabelY=boxesY+h+58;
+  sectionLabelPack(ctx,L.pdfCut,cutLabelY);
+  var cutsY=cutLabelY+36;
+  var cuts=shuffleSeed([prev,next,(center+2)%12,(center+10)%12],seed+v*37+5);
+  var cutX=(PW-(4*boxW+3*18))/2;
+  cuts.forEach(function(m,idx){
+    packCard(ctx,cutX+idx*(boxW+18),cutsY,boxW,h,"month",m,"cut",assets,{});
+  });
+  var sol=solPrefix(2,v)+L.prevLabel+": "+monthName(prev)+" · "+L.nextLabel+": "+monthName(next);
+  return finishSheet(sh,2,v,cutsY+h+62,sol);
+}
+/* Hoja 3 · reto sin colores: después, antes, entre y la estación */
+function sheetReto(v,assets,seed){
+  var P=pdfT();
+  var base=(seed+v*3)%12;
+  var rows=[
+    {kind:"after",  ans:(base)%12,        seq:[["month",(base+11)%12,"plainFilled"],["month",base%12,"plainSlot"]]},
+    {kind:"before", ans:(base+3)%12,      seq:[["month",(base+3)%12,"plainSlot"],["month",(base+4)%12,"plainFilled"]]},
+    {kind:"between",ans:(base+6)%12,      seq:[["month",(base+5)%12,"plainFilled"],["month",(base+6)%12,"plainSlot"],["month",(base+7)%12,"plainFilled"]]},
+    {kind:"season", ans:SEASON_OF[(base+9)%12], seq:[["month",(base+9)%12,"plainFilled"],["season",SEASON_OF[(base+9)%12],"plainSlot"]]}
+  ];
+  var sh=newSheet(P.sheets[2],P.instr[2]), ctx=sh.ctx;
+  var rowsY=sh.y+10, rowGap=24, boxW=252;
+  var h=Math.min(232,Math.floor((PH-72-(rowsY+222))/5));
+  rows.forEach(function(row,i){
+    var y=rowsY+i*(h+rowGap);
+    ctx.fillStyle="#ffe3c2";
+    ctx.beginPath(); ctx.arc(118,y+h/2,30,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="#4a3f55"; ctx.font=pdfFont(36,800);
+    ctx.fillText(String(i+1),118,y+h/2+2);
+    var totalW=row.seq.length*boxW+(row.seq.length-1)*54;
+    var x=PW/2+30-totalW/2;
+    row.seq.forEach(function(part,idx){
+      packCard(ctx,x+idx*(boxW+54),y,boxW,h,part[0],part[1],part[2],assets,{});
+      if(idx<row.seq.length-1){
+        var ax=x+idx*(boxW+54)+boxW+8, ay=y+h/2;
+        ctx.strokeStyle="#7a6d8a"; ctx.fillStyle="#7a6d8a"; ctx.lineWidth=7; ctx.lineCap="round";
+        ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(ax+26,ay); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ax+38,ay); ctx.lineTo(ax+20,ay-13); ctx.lineTo(ax+20,ay+13);
+        ctx.closePath(); ctx.fill();
+      }
+    });
+  });
+  var cutLabelY=rowsY+4*h+3*rowGap+50;
+  sectionLabelPack(ctx,t().pdfCut,cutLabelY);
+  var cutsY=cutLabelY+34;
+  var cutItems=rows.map(function(r){ return [r.kind==="season"?"season":"month", r.ans]; });
+  var cuts=shuffleSeed(cutItems,seed+v*41+3);
+  if(cuts.map(function(c){return c[1];}).join()===cutItems.map(function(c){return c[1];}).join())
+    cuts=cuts.slice(1).concat([cuts[0]]);
+  var cutX=(PW-(4*boxW+3*18))/2;
+  cuts.forEach(function(c,idx){
+    packCard(ctx,cutX+idx*(boxW+18),cutsY,boxW,h,c[0],c[1],"plainCut",assets,{});
+  });
+  var sol=solPrefix(3,v)+rows.map(function(r,i){
+    return (i+1)+") "+(r.kind==="season"?t().seasons[r.ans]:monthName(r.ans));
+  }).join(" · ");
+  return finishSheet(sh,3,v,cutsY+h+56,sol);
+}
+/* Hoja 4 · ordenar los 12 meses recortando y pegando (2 filas de 6) */
+function sheetOrdenar(v,assets,seed){
+  var L=t(), P=pdfT();
+  function permFor(vv){
+    var p=shuffleSeed([0,1,2,3,4,5,6,7,8,9,10,11],seed+vv*101+17);
+    if(p.join()==="0,1,2,3,4,5,6,7,8,9,10,11") p=p.slice(1).concat(p[0]);
+    return p;
+  }
+  var perm=permFor(v);
+  if(v>0 && perm.join()===permFor(v-1).join()){
+    perm=perm.slice(1).concat(perm[0]);
+    if(perm.join()==="0,1,2,3,4,5,6,7,8,9,10,11") perm=perm.slice(1).concat(perm[0]);
+  }
+  var instr=P.instr[3].replace("{a}",monthName(0)).replace("{b}",monthName(11));
+  var sh=newSheet(P.sheets[3],instr), ctx=sh.ctx;
+  var gap=8, cellW=Math.floor((PCW-5*gap)/6), slotsY=sh.y+48;
+  var h=Math.min(272,Math.floor((PH-72-(slotsY+168))/4));
+  for(var i=0;i<12;i++){
+    var x=PM+(i%6)*(cellW+gap), y=slotsY+Math.floor(i/6)*(h+gap);
+    if(i<6){
+      ctx.fillStyle="#7a6d8a"; ctx.font=pdfFont(34,800);
+      ctx.fillText(String(i+1),x+cellW/2,sh.y+18);
+    }
+    ctx.fillStyle="#ffffff"; rr(ctx,x,y,cellW,h,22); ctx.fill();
+    ctx.strokeStyle="#b9a8c9"; ctx.lineWidth=4; ctx.setLineDash([14,10]);
+    rr(ctx,x,y,cellW,h,22); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#d8c6ea"; ctx.font=pdfFont(72,800);
+    ctx.fillText(String(i+1),x+cellW/2,y+h/2);
+  }
+  var cutLabelY=slotsY+2*h+gap+52;
+  sectionLabelPack(ctx,L.pdfCut,cutLabelY);
+  var cutsY=cutLabelY+36;
+  perm.forEach(function(m,idx){
+    var x=PM+(idx%6)*(cellW+gap), y=cutsY+Math.floor(idx/6)*(h+gap);
+    packCard(ctx,x,y,cellW,h,"month",m,"cut",assets,{});
+  });
+  var sol=solPrefix(4,v)+[0,1,2,3,4,5,6,7,8,9,10,11].map(function(m){ return monthName(m); }).join(" → ");
+  return finishSheet(sh,4,v,cutsY+2*h+gap+56,sol);
+}
+function solutionsSheet(sheets){
+  var P=pdfT();
+  var canvas=document.createElement("canvas");
+  canvas.width=PW; canvas.height=PH;
+  var ctx=canvas.getContext("2d");
+  ctx.fillStyle="#fffdf6"; ctx.fillRect(0,0,PW,PH);
+  ctx.strokeStyle="#f2d7b6"; ctx.lineWidth=6; rr(ctx,26,26,PW-52,PH-52,36); ctx.stroke();
+  ctx.fillStyle="#4a3f55"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  fitText(ctx,tc(P.solTitle),PCW,54,800);
+  ctx.fillText(tc(P.solTitle),PW/2,110);
+  var lines=sheets.map(function(s){ return tc(s.sol); });
+  var size=34, wrapped=[], lh=0, totalH=0;
+  while(size>=20){
+    ctx.font=pdfFont(size,700);
+    wrapped=lines.map(function(ln){
+      var words=ln.split(" "), out=[], cur="";
+      words.forEach(function(w){
+        if(ctx.measureText(cur+" "+w).width>PCW-30 && cur){ out.push(cur); cur=w; }
+        else cur=cur?cur+" "+w:w;
+      });
+      if(cur) out.push(cur);
+      return out;
+    });
+    lh=size*1.45;
+    totalH=wrapped.reduce(function(acc,out){ return acc+out.length*lh+lh*0.4; },0);
+    if(totalH<=PH-330) break;
+    size-=2;
+  }
+  var y=210;
+  ctx.textAlign="left"; ctx.font=pdfFont(size,700);
+  wrapped.forEach(function(out){
+    out.forEach(function(ln){ ctx.fillText(ln,PM+10,y); y+=lh; });
+    y+=lh*0.4;
+  });
+  if(y>PH-70) throw new Error("overflow");
+  return {canvas:canvas,sol:"",title:P.solTitle};
+}
+async function buildPackSheets(keepCanvas){
+  var assets=await loadPdfAssets();
+  var levels=S.pdfMode==="pack"?[1,2,3,4]:[S.pdfLevel];
+  var builders={1:sheetPanel,2:sheetPrevNext,3:sheetReto,4:sheetOrdenar};
+  var seed=Math.floor(Math.random()*9973)+13;
+  var out=[];
+  function push(sheet){
+    if(!keepCanvas){
+      sheet.jpeg=canvasJpegBytes(sheet.canvas,0.88);
+      sheet.width=sheet.canvas.width; sheet.height=sheet.canvas.height;
+      sheet.canvas.width=0; delete sheet.canvas;
+    }
+    out.push(sheet);
+  }
+  for(var v=0;v<S.pdfVariants;v++)
+    for(var i=0;i<levels.length;i++)
+      push(builders[levels[i]](v,assets,seed));
+  if(S.pdfSolutions) push(solutionsSheet(out.slice()));
+  return out;
+}
+window.__buildPackSheets=buildPackSheets;
+window.__buildPackCanvases=async function(){
+  var sheets=await buildPackSheets(true);
+  return sheets.map(function(s){ return s.canvas; });
+};
+/* ficha única A4: panel + anterior/siguiente + recortables, una sola página */
+async function buildWorksheetCanvas(){
+  var L=t(), assets=await loadPdfAssets();
+  var sh=newSheet(L.pdfTitle,L.pdfInstr), ctx=sh.ctx;
+  var center=nowIdx(), prev=(center+11)%12, next=(center+1)%12;
+  var pool=[0,1,2,3,4,5,6,7,8,9,10,11].filter(function(m){
+    return m!==center && m!==prev && m!==next;
+  });
+  var missing=shuffle(pool).slice(0,3);
+  var gap=8, cellW=Math.floor((PCW-5*gap)/6);
+  var panelLabelY=sh.y+22, panelY=panelLabelY+44;
+  var h=Math.min(252,Math.floor((PH-72-(panelY+250))/4));
+  sectionLabelPack(ctx,L.pdfPanel,panelLabelY);
+  for(var i=0;i<12;i++){
+    var x=PM+(i%6)*(cellW+gap), y=panelY+Math.floor(i/6)*(h+gap);
+    if(missing.indexOf(i)>=0) packCard(ctx,x,y,cellW,h,"month",i,"slot",assets,{scaffoldIni:true});
+    else packCard(ctx,x,y,cellW,h,"month",i,"filled",assets,{});
+    if(i===center) drawNowBadgePack(ctx,x,y,cellW);
+  }
+  var pnLabelY=panelY+2*h+gap+50;
+  sectionLabelPack(ctx,L.pdfPrevNext,pnLabelY);
+  var labelsY=pnLabelY+44, boxesY=labelsY+38;
+  var pnGap=64, pnX=(PW-(3*cellW+2*pnGap))/2;
+  var parts=[["prev",prev,L.prevLabel],["center",center,L.centerLabel],["next",next,L.nextLabel]];
+  parts.forEach(function(part,idx){
+    var x=pnX+idx*(cellW+pnGap);
+    ctx.fillStyle="#7a6d8a";
+    fitText(ctx,tc(part[2]),cellW+40,32,800);
+    ctx.fillText(tc(part[2]),x+cellW/2,labelsY);
+    if(part[0]==="center"){
+      packCard(ctx,x,boxesY,cellW,h,"month",part[1],"filled",assets,{});
+      ctx.strokeStyle="#ff8c42"; ctx.lineWidth=6;
+      rr(ctx,x-7,boxesY-7,cellW+14,h+14,28); ctx.stroke();
+      drawNowBadgePack(ctx,x,boxesY,cellW);
+    } else {
+      packCard(ctx,x,boxesY,cellW,h,"month",part[1],"slot",assets,{});
+    }
+  });
+  var cutLabelY=boxesY+h+52;
+  sectionLabelPack(ctx,L.pdfCut,cutLabelY);
+  var cutsY=cutLabelY+34;
+  var cuts=shuffle(missing.concat([prev,next]));
+  var cutX=(PW-(5*cellW+4*gap))/2;
+  cuts.forEach(function(m,idx){
+    packCard(ctx,cutX+idx*(cellW+gap),cutsY,cellW,h,"month",m,"cut",assets,{});
+  });
+  var footY=cutsY+h+54;
+  if(footY>PH-56) throw new Error("overflow");
+  ctx.fillStyle="#7a6d8a"; ctx.textAlign="center";
+  fitText(ctx,tc(L.pdfFooter),PCW,30,700);
+  ctx.fillText(tc(L.pdfFooter),PW/2,footY);
+  var px=ctx.getImageData(0,0,PW,PH).data, nonWhite=0;
+  for(var p=0;p<px.length;p+=1600){
+    if(px[p]<245||px[p+1]<245||px[p+2]<240) nonWhite++;
+  }
+  if(nonWhite<200) throw new Error("blank");
+  return sh.canvas;
+}
+window.__buildWorksheetCanvas=buildWorksheetCanvas;
+function canvasJpegBytes(canvas,quality){
+  var b64=canvas.toDataURL("image/jpeg",quality).split(",")[1];
+  var bin=atob(b64);
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+/* PDF multipágina: una página A4 por hoja */
+function itemsToPdfBlob(items){
+  var enc=new TextEncoder();
+  var parts=[],offsets=[],length=0;
+  function push(bytes){ parts.push(bytes); length+=bytes.length; }
+  function pushStr(s){ push(enc.encode(s)); }
+  var n=items.length, total=2+3*n;
+  var kids=items.map(function(_,i){ return (3+i*3)+" 0 R"; }).join(" ");
+  pushStr("%PDF-1.4\n");
+  for(var obj=1;obj<=total;obj++){
+    offsets[obj]=length;
+    if(obj===1){
+      pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+    } else if(obj===2){
+      pushStr("2 0 obj\n<< /Type /Pages /Kids ["+kids+"] /Count "+n+" >>\nendobj\n");
+    } else {
+      var idx=Math.floor((obj-3)/3), kind=(obj-3)%3, item=items[idx];
+      if(kind===0){
+        pushStr(obj+" 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89]"
+          +" /Resources << /XObject << /Im1 "+(obj+1)+" 0 R >> >> /Contents "+(obj+2)+" 0 R >>\nendobj\n");
+      } else if(kind===1){
+        var bytes=item.jpeg||canvasJpegBytes(item.canvas,0.92);
+        var w=item.width||item.canvas.width, h=item.height||item.canvas.height;
+        pushStr(obj+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+w+" /Height "+h
+          +" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bytes.length+" >>\nstream\n");
+        push(bytes);
+        pushStr("\nendstream\nendobj\n");
+      } else {
+        var content="q 595.28 0 0 841.89 0 0 cm /Im1 Do Q";
+        pushStr(obj+" 0 obj\n<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream\nendobj\n");
+      }
+    }
+  }
+  var xrefPos=length;
+  var xref="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(var k=1;k<=total;k++){
+    var off=String(offsets[k]);
+    while(off.length<10) off="0"+off;
+    xref+=off+" 00000 n \n";
+  }
+  pushStr(xref+"trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});
+}
+function canvasToPdfBlob(canvas){
+  return itemsToPdfBlob([{canvas:canvas}]);
+}
+async function downloadPdf(msgEl){
+  if(S.pdfBusy) return;
+  S.pdfBusy=true;
+  msgEl.textContent=tc(pdfT().making); msgEl.className="";
+  try{
+    var blob, filename;
+    if(S.pdfMode==="single"){
+      var canvas=await buildWorksheetCanvas();
+      blob=canvasToPdfBlob(canvas);
+      filename="el-panel-del-ano.pdf";
+    } else {
+      var sheets=await buildPackSheets(false);
+      blob=itemsToPdfBlob(sheets);
+      filename=S.pdfMode==="pack"
+        ? "el-panel-del-ano-pack.pdf"
+        : "el-panel-del-ano-nivel-"+S.pdfLevel+".pdf";
+    }
+    if(!blob||blob.size<8000) throw new Error("small");
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;
+    a.download=filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+    msgEl.textContent=tc(S.pdfMode==="single"?t().pdfDone:pdfT().donePdf);
+  }catch(e){
+    msgEl.textContent=tc(t().pdfErr);
+    msgEl.className="err";
+  }
+  S.pdfBusy=false;
+}
+$("pdfBtn").addEventListener("click",function(){ downloadPdf($("pdfMsg")); });
+$("sumPdfBtn").addEventListener("click",function(){ downloadPdf($("sumPdfMsg")); });
+
+/* ---------- arranque ---------- */
+document.title=t().title;
+renderLevels();
+renderStage();
+</script>
+</body>
+</html>

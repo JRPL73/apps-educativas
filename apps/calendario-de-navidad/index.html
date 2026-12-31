@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Calendario de Navidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800&family=Playwrite+ES:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#edf3f1; --ink:#2e4a44; --muted:#6d857e; --pine:#2f6b57; --pine-dark:#245544;
+    --berry:#c0534f; --card:#ffffff; --line:#d8e4de;
+    --school-bg:#e9f1fc; --school-line:#c2d6f2; --school-ink:#3c639e;
+    --home-bg:#fdf0e4; --home-line:#f2d3b9; --home-ink:#a05a2c;
+    --holiday-bg:#e5f4e9; --holiday-line:#bfe0cb; --holiday-ink:#2f7a4d;
+    --party-bg:#f2ebfd; --party-line:#dacdf6; --party-ink:#6b4fa1;
+    --festivo-bg:#fdecec; --festivo-line:#f0c2c0; --festivo-ink:#a13d3a;
+    --nochebuena-bg:#e8eaf8; --nochebuena-line:#c3c8ee; --nochebuena-ink:#3f4a8a;
+    --navidad-bg:#e0efe4; --navidad-line:#a9d3b8; --navidad-ink:#256b45;
+    --finano-bg:#fdf3d8; --finano-line:#ecd28f; --finano-ink:#8a6414;
+    --anonuevo-bg:#e6f3fb; --anonuevo-line:#b7d9f0; --anonuevo-ink:#2f6b9a;
+    --reyes-bg:#f3eafd; --reyes-line:#d3bdf2; --reyes-ink:#6b3fa0;
+  }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Nunito",system-ui,sans-serif; color:var(--ink); background:var(--bg);
+    background-image:radial-gradient(circle at 12% 0%, #f7fbf9 0, transparent 42%), radial-gradient(circle at 92% 8%, #e2efe9 0, transparent 40%);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button, select, input{ font:inherit; min-height:2.75rem; }
+  button{ cursor:pointer; }
+  body.playwrite, body.playwrite button, body.playwrite select, body.playwrite input{ font-family:"Playwrite ES","Baloo 2",cursive; }
+  body.upper .sheet, body.upper .toolbar .btn, body.upper .hint, body.upper .editbar, body.upper .viewbar, body.upper .dialog{ text-transform:uppercase; }
+
+  .wrap{ max-width:1460px; margin:0 auto; padding:14px clamp(10px,2.4vw,28px) 30px; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px; }
+  .yearbox{ display:flex; align-items:center; gap:6px; background:var(--card); border:1.5px solid var(--line); border-radius:999px; padding:4px; }
+  .yearbox label{ font-weight:800; color:var(--muted); font-size:14px; padding-left:10px; }
+  .yearbox select{ border:0; background:transparent; font-weight:800; font-size:17px; color:var(--ink); padding:0 4px; min-height:2.4rem; }
+  .navbtn{ width:40px; height:40px; min-height:40px; border-radius:50%; border:0; background:#e7f0ec; color:var(--pine-dark); font-size:20px; font-weight:800; line-height:1; display:grid; place-items:center; }
+  .navbtn:hover{ background:#d9e9e1; }
+  .spacer{ flex:1; }
+  .btn{ display:inline-flex; align-items:center; gap:8px; border-radius:999px; border:1.5px solid var(--line); background:var(--card); color:var(--ink); font-weight:800; font-size:15px; padding:9px 18px; }
+  .btn svg{ width:19px; height:19px; flex:none; }
+  .btn:hover{ border-color:#bcd2c7; }
+  .btn[aria-pressed="true"]{ background:var(--pine); border-color:var(--pine); color:#fff; }
+  .btn.primary{ background:var(--pine); border-color:var(--pine); color:#fff; }
+  .btn.primary:hover{ background:var(--pine-dark); }
+  .btn.primary:disabled{ opacity:.6; cursor:wait; }
+  .iconbtn{ width:46px; height:46px; min-height:46px; border-radius:50%; border:1.5px solid var(--line); background:var(--card); color:var(--pine-dark); display:grid; place-items:center; padding:0; }
+  .iconbtn svg{ width:22px; height:22px; }
+  .iconbtn:hover{ border-color:#bcd2c7; }
+  .hint{ margin:2px 4px 12px; color:var(--muted); font-weight:700; font-size:14.5px; }
+  .msg{ margin:0 4px 10px; color:var(--berry); font-weight:800; font-size:14.5px; min-height:0; }
+  .msg:empty{ display:none; }
+
+  /* ---------- Edit bar ---------- */
+  .editbar{ display:none; flex-wrap:wrap; align-items:center; gap:10px 16px; background:#fffdf4; border:1.5px dashed #e3cf9a; border-radius:16px; padding:10px 16px; margin-bottom:12px; font-weight:800; font-size:14.5px; }
+  body.editing .editbar{ display:flex; }
+  .editbar .field{ display:flex; align-items:center; gap:8px; }
+  .editbar input[type="date"]{ border:1.5px solid var(--line); border-radius:10px; padding:6px 10px; background:#fff; color:var(--ink); font-weight:700; }
+  .editbar .reset{ margin-left:auto; }
+
+  /* ---------- Quick view options: language, typography, case ---------- */
+  .viewbar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; background:rgba(255,255,255,.7); border:1.5px solid var(--line); border-radius:16px; padding:8px 14px; margin-bottom:10px; }
+  .vgroup{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .vgroup > span{ font-weight:800; color:var(--muted); font-size:13.5px; }
+  .qseg{ display:flex; gap:2px; background:#e7f0ec; border-radius:999px; padding:3px; }
+  .qseg button{ border:0; background:transparent; border-radius:999px; padding:6px 14px; min-height:38px; font-weight:800; font-size:14px; color:var(--pine-dark); }
+  .qseg button:hover{ background:#d9e9e1; }
+  .qseg button[aria-pressed="true"]{ background:var(--pine); color:#fff; }
+  .qseg button:focus-visible{ outline:3px solid var(--pine); outline-offset:2px; }
+  body.playwrite .qseg button{ font-size:12.5px; padding:6px 11px; }
+  body.playwrite .vgroup > span{ font-size:12.5px; }
+
+  /* ---------- Sheet (landscape) ---------- */
+  .sheet{ position:relative; overflow:hidden; background:var(--card); border:1.5px solid var(--line); border-radius:26px; box-shadow:0 18px 44px rgba(47,90,76,.13); padding:clamp(18px,3vw,38px) clamp(14px,3.2vw,44px) clamp(16px,2.4vw,30px); }
+  .deco{ position:absolute; pointer-events:none; }
+  .deco.mistletoe-l{ top:6px; left:10px; width:clamp(74px,9vw,124px); transform:rotate(-8deg); }
+  .deco.mistletoe-r{ top:6px; right:10px; width:clamp(74px,9vw,124px); transform:scaleX(-1) rotate(-8deg); }
+  .deco.flake{ color:#c8dde8; }
+  .sheet h1{ margin:0; text-align:center; font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:clamp(30px,4.6vw,52px); line-height:1.08; color:var(--pine-dark); letter-spacing:.2px; }
+  body.playwrite .sheet h1{ font-family:"Playwrite ES",cursive; font-weight:600; font-size:clamp(24px,3.6vw,40px); line-height:1.35; margin-bottom:8px; }
+  .months{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(16px,3vw,44px); margin-top:clamp(12px,2vw,24px); }
+  .month h2{ margin:0 0 10px; text-align:center; font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:clamp(22px,2.8vw,34px); color:var(--ink); }
+  body.playwrite .month h2{ font-family:"Playwrite ES",cursive; font-weight:600; font-size:clamp(18px,2.3vw,27px); line-height:1.4; }
+  .weekdays, .days{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .weekdays{ margin-bottom:6px; }
+  .weekdays span{ text-align:center; font-weight:800; font-size:clamp(12px,1.4vw,16px); color:var(--muted); padding:2px 0; }
+  .weekdays span.weekend{ color:var(--berry); }
+  .day{ position:relative; aspect-ratio:.86; border-radius:14px; border:1.5px solid; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:14px 2px 4px; background:#fff; color:var(--ink); transition:transform .15s ease; }
+  .day .num{ position:absolute; top:5px; left:9px; font-weight:800; font-size:clamp(13px,1.5vw,18px); color:#54655f; }
+  .day .pict{ width:62%; max-width:58px; aspect-ratio:1; display:grid; place-items:center; }
+  .day .pict svg, .day .pict img{ width:100%; height:100%; object-fit:contain; display:block; }
+  .day .lbl{ font-weight:800; font-size:clamp(10px,1.15vw,13.5px); line-height:1.05; text-align:center; padding:0 2px; }
+  .day.nochebuena .lbl, .day.finano .lbl, .day.anonuevo .lbl{ font-size:clamp(9px,1vw,12px); }
+  body.playwrite .day .lbl{ font-size:clamp(9px,1vw,12px); }
+  .day.colegio{ background:var(--school-bg); border-color:var(--school-line); } .day.colegio .lbl{ color:var(--school-ink); }
+  .day.casa{ background:var(--home-bg); border-color:var(--home-line); } .day.casa .lbl{ color:var(--home-ink); }
+  .day.vacaciones{ background:var(--holiday-bg); border-color:var(--holiday-line); } .day.vacaciones .lbl{ color:var(--holiday-ink); }
+  .day.fiesta{ background:var(--party-bg); border-color:var(--party-line); } .day.fiesta .lbl{ color:var(--party-ink); }
+  .day.festivo{ background:var(--festivo-bg); border-color:var(--festivo-line); } .day.festivo .lbl{ color:var(--festivo-ink); }
+  .day.nochebuena{ background:var(--nochebuena-bg); border-color:var(--nochebuena-line); } .day.nochebuena .lbl{ color:var(--nochebuena-ink); }
+  .day.navidad{ background:var(--navidad-bg); border-color:var(--navidad-line); } .day.navidad .lbl{ color:var(--navidad-ink); }
+  .day.finano{ background:var(--finano-bg); border-color:var(--finano-line); } .day.finano .lbl{ color:var(--finano-ink); }
+  .day.anonuevo{ background:var(--anonuevo-bg); border-color:var(--anonuevo-line); } .day.anonuevo .lbl{ color:var(--anonuevo-ink); }
+  .day.reyes{ background:var(--reyes-bg); border-color:var(--reyes-line); } .day.reyes .lbl{ color:var(--reyes-ink); }
+  .day.ninguno{ background:#f8f8f6; border-color:#e4e4de; }
+  .day.empty{ background:#fbfcfc; border-color:#eef2f0; }
+  .day.today{ box-shadow:inset 0 0 0 3px var(--berry); }
+  .day.today .num{ color:var(--berry); }
+  body.editing .day:not(.empty){ border-style:dashed; border-width:2px; }
+  .day.edited::after{ content:""; position:absolute; right:7px; bottom:7px; width:8px; height:8px; border-radius:50%; background:var(--berry); opacity:0; }
+  body.editing .day.edited::after{ opacity:.85; }
+  .day.pulse{ animation:pulse .45s ease; }
+  @keyframes pulse{ 0%{ transform:scale(1);} 40%{ transform:scale(1.07);} 100%{ transform:scale(1);} }
+  @media (prefers-reduced-motion: reduce){ .day.pulse{ animation:none; } .day{ transition:none; } }
+
+  .legend{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px 22px; margin-top:clamp(14px,2.2vw,24px); }
+  .legend .item{ display:flex; align-items:center; gap:8px; font-weight:800; font-size:clamp(13px,1.45vw,16.5px); }
+  .legend .pict{ width:34px; height:34px; display:grid; place-items:center; }
+  .legend .pict svg, .legend .pict img{ width:100%; height:100%; object-fit:contain; }
+
+  /* ---------- Dialogs ---------- */
+  .overlay{ position:fixed; inset:0; background:rgba(38,62,55,.45); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
+  .overlay.open{ display:flex; }
+  .dialog{ background:#fff; border-radius:22px; padding:24px; width:min(680px,100%); max-height:calc(100vh - 40px); overflow:auto; box-shadow:0 24px 60px rgba(0,0,0,.25); }
+  .dialog h2{ margin:0 0 6px; font-family:"Baloo 2","Nunito",sans-serif; font-size:25px; color:var(--pine-dark); }
+  body.playwrite .dialog h2{ font-family:"Playwrite ES",cursive; font-weight:600; font-size:21px; line-height:1.4; }
+  .dialog .sub{ margin:0 0 18px; color:var(--muted); font-weight:700; }
+  .options{ display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:10px; }
+  .option{ border:2px solid var(--line); border-radius:16px; background:#fff; padding:14px 6px 10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; font-weight:800; font-size:14px; line-height:1.15; text-align:center; color:var(--ink); min-height:104px; }
+  .option .pict{ width:54px; height:54px; display:grid; place-items:center; }
+  .option .pict svg, .option .pict img{ width:100%; height:100%; object-fit:contain; }
+  .option[aria-pressed="true"]{ border-color:var(--pine); background:#eef6f1; box-shadow:inset 0 0 0 1.5px var(--pine); }
+  .dialog .row{ display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+  .setting{ margin-bottom:18px; }
+  .setting > span{ display:block; font-weight:800; margin-bottom:8px; }
+  .setting select{ width:100%; border:1.5px solid var(--line); border-radius:12px; padding:8px 12px; background:#fff; font-weight:700; color:var(--ink); }
+  .segmented{ display:flex; gap:8px; flex-wrap:wrap; }
+  .segmented button{ flex:1; min-width:120px; border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:9px 14px; font-weight:800; color:var(--ink); }
+  .segmented button[aria-pressed="true"]{ background:var(--pine); border-color:var(--pine); color:#fff; }
+
+  /* ---------- PDF orientation chooser ---------- */
+  .pdf-dialog{ width:min(600px,100%); }
+  .pdf-options{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+  .pdf-option{ min-width:0; border:2px solid var(--line); border-radius:18px; background:#fbfdfc; padding:18px 12px 14px; display:flex; flex-direction:column; align-items:center; gap:12px; color:var(--ink); }
+  .pdf-option:hover{ border-color:var(--pine); background:#eef6f1; }
+  .pdf-option:focus-visible{ outline:3px solid var(--pine); outline-offset:2px; }
+  .pdf-preview{ width:100%; height:158px; display:grid; place-items:center; }
+  .pdf-page{ background:#fff; border:1.5px solid #c4d4cc; border-radius:6px; box-shadow:0 6px 16px rgba(47,90,76,.14); padding:8px; display:flex; gap:6px; }
+  .pdf-page.landscape{ width:min(196px,100%); aspect-ratio:297/210; flex-direction:row; }
+  .pdf-page.portrait{ height:157px; aspect-ratio:210/297; flex-direction:column; }
+  .mini-month{ flex:1; border-radius:4px; border:1px solid var(--line);
+    background:
+      repeating-linear-gradient(to right, transparent 0, transparent calc(100%/7 - 1px), #dfe9e3 calc(100%/7 - 1px), #dfe9e3 calc(100%/7)),
+      repeating-linear-gradient(to bottom, transparent 0, transparent calc(100%/6 - 1px), #dfe9e3 calc(100%/6 - 1px), #dfe9e3 calc(100%/6)),
+      linear-gradient(160deg, #fdf6ec, #e9f3ee); }
+  .pdf-option .name{ font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:19px; color:var(--pine-dark); line-height:1.1; }
+  body.playwrite .pdf-option .name{ font-family:"Playwrite ES",cursive; font-weight:600; font-size:16px; }
+  .pdf-option .dims{ font-weight:800; font-size:13.5px; color:var(--muted); margin-top:-6px; white-space:nowrap; }
+  @media (max-width:520px){
+    .pdf-options{ gap:10px; }
+    .pdf-preview{ height:128px; }
+    .pdf-page.portrait{ height:127px; }
+    .pdf-option{ padding:14px 6px 12px; }
+    .pdf-option .dims{ font-size:12.5px; }
+  }
+
+  @media (max-width:860px){
+    .months{ grid-template-columns:1fr; }
+    .day{ aspect-ratio:.95; padding-top:12px; }
+    .day .lbl{ display:none; }
+    .day .pict{ width:74%; }
+    .toolbar .btn{ padding:9px 14px; font-size:14px; }
+    .viewbar{ gap:8px 12px; padding:8px 10px; }
+    .qseg button{ padding:6px 10px; font-size:13.5px; }
+    body.playwrite .qseg button{ padding:6px 8px; font-size:11.5px; }
+    .editbar .reset{ margin-left:0; }
+    #fsBtn{ margin-left:auto; }
+    .deco.mistletoe-l, .deco.mistletoe-r{ width:52px; top:2px; }
+    .sheet h1{ font-size:clamp(23px,6.4vw,30px); padding:4px 48px 0; }
+    body.playwrite .sheet h1{ font-size:clamp(19px,5.4vw,25px); }
+  }
+  @media print{
+    .toolbar, .viewbar, .hint, .editbar, .msg{ display:none !important; }
+    body{ background:#fff; }
+    .sheet{ box-shadow:none; border:0; }
+    @page{ size:A4 landscape; margin:8mm; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="toolbar">
+    <div class="yearbox">
+      <button type="button" class="navbtn" id="yearPrev" aria-label="−">‹</button>
+      <label for="yearSelect" id="yearLabel">Año</label>
+      <select id="yearSelect" aria-label="Año"></select>
+      <button type="button" class="navbtn" id="yearNext" aria-label="+">›</button>
+    </div>
+    <div class="spacer"></div>
+    <button type="button" class="btn" id="editBtn" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+      <span id="editBtnText">Editar</span>
+    </button>
+    <button type="button" class="iconbtn" id="settingsBtn" aria-label="Configuración">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+    </button>
+    <button type="button" class="btn primary" id="pdfBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span id="pdfBtnText">Descargar PDF</span>
+    </button>
+    <button type="button" class="iconbtn" id="fsBtn" aria-label="Pantalla completa">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+    </button>
+  </div>
+
+  <div class="viewbar" id="viewbar">
+    <div class="vgroup">
+      <span id="qLangLabel">Idioma</span>
+      <div class="qseg" id="langQuick" role="group" aria-labelledby="qLangLabel">
+        <button type="button" data-val="es" aria-pressed="true">Castellano</button>
+        <button type="button" data-val="gl" aria-pressed="false">Galego</button>
+      </div>
+    </div>
+    <div class="vgroup">
+      <span id="qFontLabel">Tipografía</span>
+      <div class="qseg" id="fontQuick" role="group" aria-labelledby="qFontLabel">
+        <button type="button" data-val="normal" id="qFontNormal" aria-pressed="true">Normal</button>
+        <button type="button" data-val="playwrite" aria-pressed="false">Playwrite</button>
+      </div>
+    </div>
+    <div class="vgroup">
+      <span id="qCaseLabel">Texto</span>
+      <div class="qseg" id="caseQuick" role="group" aria-labelledby="qCaseLabel">
+        <button type="button" data-val="normal" id="qCaseNormal" aria-pressed="true">Normal</button>
+        <button type="button" data-val="upper" id="qCaseUpper" aria-pressed="false">MAYÚSCULAS</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint" id="hint"></p>
+  <p class="msg" id="msg" role="status"></p>
+
+  <div class="editbar" id="editbar">
+    <span id="vacLabel">Vacaciones de Navidad:</span>
+    <span class="field"><label for="vacStart" id="vacFromLabel">desde</label><input type="date" id="vacStart"></span>
+    <span class="field"><label for="vacEnd" id="vacToLabel">hasta</label><input type="date" id="vacEnd"></span>
+    <button type="button" class="btn reset" id="resetBtn">Restablecer</button>
+  </div>
+
+  <main class="sheet" id="sheet">
+    <div class="deco mistletoe-l" id="mistletoeL" aria-hidden="true"></div>
+    <div class="deco mistletoe-r" id="mistletoeR" aria-hidden="true"></div>
+    <h1 id="title">Calendario de Navidad</h1>
+    <div class="months" id="months"></div>
+    <div class="legend" id="legend"></div>
+  </main>
+</div>
+
+<!-- Day editor -->
+<div class="overlay" id="dayOverlay">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dayDialogTitle">
+    <h2 id="dayDialogTitle"></h2>
+    <p class="sub" id="dayDialogSub"></p>
+    <div class="options" id="dayOptions"></div>
+    <div class="row"><button type="button" class="btn" id="dayCancel">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="overlay" id="settingsOverlay">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">Configuración</h2>
+    <p class="sub" id="settingsSub"></p>
+    <div class="setting">
+      <span id="langLabel">Idioma</span>
+      <select id="langSelect">
+        <option value="es">Castellano</option>
+        <option value="gl">Galego</option>
+        <option value="en">English</option>
+        <option value="ca">Català</option>
+        <option value="eu">Euskera</option>
+        <option value="pt">Português</option>
+        <option value="fr">Français</option>
+      </select>
+    </div>
+    <div class="setting">
+      <span id="caseLabel">Texto</span>
+      <div class="segmented" id="caseSeg">
+        <button type="button" data-val="normal">Normal</button>
+        <button type="button" data-val="upper">MAYÚSCULAS</button>
+      </div>
+    </div>
+    <div class="setting">
+      <span id="fontLabel">Tipografía</span>
+      <div class="segmented" id="fontSeg">
+        <button type="button" data-val="normal" id="fontNormalBtn">Actual</button>
+        <button type="button" data-val="playwrite">Playwrite</button>
+      </div>
+    </div>
+    <div class="setting">
+      <span id="imgLabel">Pictogramas</span>
+      <div class="segmented" id="imgSeg">
+        <button type="button" data-val="original" id="imgOriginalBtn">Originales</button>
+        <button type="button" data-val="arasaac">ARASAAC</button>
+      </div>
+    </div>
+    <div class="row"><button type="button" class="btn primary" id="settingsClose">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- PDF orientation -->
+<div class="overlay" id="pdfOverlay">
+  <div class="dialog pdf-dialog" role="dialog" aria-modal="true" aria-labelledby="pdfDialogTitle">
+    <h2 id="pdfDialogTitle">Descargar PDF</h2>
+    <p class="sub" id="pdfDialogSub"></p>
+    <div class="pdf-options">
+      <button type="button" class="pdf-option" id="pdfLandscape">
+        <span class="pdf-preview"><span class="pdf-page landscape"><span class="mini-month"></span><span class="mini-month"></span></span></span>
+        <span class="name" id="pdfLandscapeName">Horizontal</span>
+        <span class="dims">A4 · 297 × 210 mm</span>
+      </button>
+      <button type="button" class="pdf-option" id="pdfPortrait">
+        <span class="pdf-preview"><span class="pdf-page portrait"><span class="mini-month"></span><span class="mini-month"></span></span></span>
+        <span class="name" id="pdfPortraitName">Vertical</span>
+        <span class="dims">A4 · 210 × 297 mm</span>
+      </button>
+    </div>
+    <div class="row"><button type="button" class="btn" id="pdfCancel">Cancelar</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================== I18N ============================== */
+var LOCALES = { es:"es-ES", gl:"gl-ES", en:"en-GB", ca:"ca-ES", eu:"eu-ES", pt:"pt-PT", fr:"fr-FR" };
+var STR = {
+  es:{ title:"Calendario de Navidad", colegio:"colegio", casa:"casa", vacaciones:"vacaciones", fiesta:"fiesta", festivo:"festivo", nochebuena:"nochebuena", navidad:"navidad", finano:"fin de año", anonuevo:"año nuevo", reyes:"reyes", ninguno:"sin pictograma",
+    year:"Año", edit:"Editar", done:"Terminar", settings:"Configuración", language:"Idioma", text:"Texto", normal:"Normal", upper:"MAYÚSCULAS",
+    typography:"Tipografía", current:"Actual", pictograms:"Pictogramas", originals:"Originales", downloadPdf:"Descargar PDF", generating:"Generando…",
+    pdfError:"No se pudo generar el PDF. Comprueba tu conexión e inténtalo de nuevo.", cancel:"Cancelar", close:"Cerrar",
+    hintView:"Toca un día para escucharlo. Activa «Editar» para cambiar su pictograma.",
+    hintEdit:"Toca un día para cambiar su pictograma. También puedes ajustar las fechas de vacaciones.",
+    choose:"Elige el pictograma para este día", vacLabel:"Vacaciones de Navidad:", from:"desde", to:"hasta", reset:"Restablecer",
+    fullscreen:"Pantalla completa", exitFullscreen:"Salir de pantalla completa", today:"hoy" },
+  gl:{ title:"Calendario de Nadal", colegio:"colexio", casa:"casa", vacaciones:"vacacións", fiesta:"festa", festivo:"festivo", nochebuena:"noiteboa", navidad:"Nadal", finano:"fin de ano", anonuevo:"ano novo", reyes:"Reis", ninguno:"sen pictograma",
+    year:"Ano", edit:"Editar", done:"Rematar", settings:"Configuración", language:"Idioma", text:"Texto", normal:"Normal", upper:"MAIÚSCULAS",
+    typography:"Tipografía", current:"Actual", pictograms:"Pictogramas", originals:"Orixinais", downloadPdf:"Descargar PDF", generating:"Xerando…",
+    pdfError:"Non se puido xerar o PDF. Comproba a túa conexión e téntao de novo.", cancel:"Cancelar", close:"Pechar",
+    hintView:"Toca un día para escoitalo. Activa «Editar» para cambiar o seu pictograma.",
+    hintEdit:"Toca un día para cambiar o seu pictograma. Tamén podes axustar as datas de vacacións.",
+    choose:"Escolle o pictograma para este día", vacLabel:"Vacacións de Nadal:", from:"desde", to:"ata", reset:"Restablecer",
+    fullscreen:"Pantalla completa", exitFullscreen:"Saír da pantalla completa", today:"hoxe" },
+  en:{ title:"Christmas Calendar", colegio:"school", casa:"home", vacaciones:"holidays", fiesta:"party", festivo:"public holiday", nochebuena:"Christmas Eve", navidad:"Christmas Day", finano:"New Year's Eve", anonuevo:"New Year's Day", reyes:"Three Kings", ninguno:"no pictogram",
+    year:"Year", edit:"Edit", done:"Done", settings:"Settings", language:"Language", text:"Text", normal:"Normal", upper:"UPPERCASE",
+    typography:"Typography", current:"Current", pictograms:"Pictograms", originals:"Original", downloadPdf:"Download PDF", generating:"Generating…",
+    pdfError:"The PDF could not be generated. Check your connection and try again.", cancel:"Cancel", close:"Close",
+    hintView:"Tap a day to hear it. Turn on “Edit” to change its pictogram.",
+    hintEdit:"Tap a day to change its pictogram. You can also adjust the holiday dates.",
+    choose:"Choose the pictogram for this day", vacLabel:"Christmas holidays:", from:"from", to:"to", reset:"Reset",
+    fullscreen:"Full screen", exitFullscreen:"Exit full screen", today:"today" },
+  ca:{ title:"Calendari de Nadal", colegio:"escola", casa:"casa", vacaciones:"vacances", fiesta:"festa", festivo:"festiu", nochebuena:"nit de Nadal", navidad:"Nadal", finano:"cap d'any", anonuevo:"any nou", reyes:"Reis", ninguno:"sense pictograma",
+    year:"Any", edit:"Editar", done:"Acabar", settings:"Configuració", language:"Idioma", text:"Text", normal:"Normal", upper:"MAJÚSCULES",
+    typography:"Tipografia", current:"Actual", pictograms:"Pictogrames", originals:"Originals", downloadPdf:"Descarregar PDF", generating:"Generant…",
+    pdfError:"No s'ha pogut generar el PDF. Comprova la connexió i torna-ho a provar.", cancel:"Cancel·lar", close:"Tancar",
+    hintView:"Toca un dia per escoltar-lo. Activa «Editar» per canviar-ne el pictograma.",
+    hintEdit:"Toca un dia per canviar-ne el pictograma. També pots ajustar les dates de vacances.",
+    choose:"Tria el pictograma per a aquest dia", vacLabel:"Vacances de Nadal:", from:"des del", to:"fins al", reset:"Restablir",
+    fullscreen:"Pantalla completa", exitFullscreen:"Sortir de la pantalla completa", today:"avui" },
+  eu:{ title:"Gabonetako egutegia", colegio:"eskola", casa:"etxea", vacaciones:"oporrak", fiesta:"jaia", festivo:"jaieguna", nochebuena:"Gabon gaua", navidad:"Eguberri", finano:"urte amaiera", anonuevo:"urte berria", reyes:"Erregeak", ninguno:"piktogramarik gabe",
+    year:"Urtea", edit:"Editatu", done:"Amaitu", settings:"Ezarpenak", language:"Hizkuntza", text:"Testua", normal:"Normala", upper:"MAIUSKULAK",
+    typography:"Tipografia", current:"Oraingoa", pictograms:"Piktogramak", originals:"Jatorrizkoak", downloadPdf:"PDFa deskargatu", generating:"Sortzen…",
+    pdfError:"Ezin izan da PDFa sortu. Egiaztatu konexioa eta saiatu berriro.", cancel:"Utzi", close:"Itxi",
+    hintView:"Ukitu egun bat entzuteko. Aktibatu «Editatu» bere piktograma aldatzeko.",
+    hintEdit:"Ukitu egun bat bere piktograma aldatzeko. Oporren datak ere doi ditzakezu.",
+    choose:"Aukeratu egun honetarako piktograma", vacLabel:"Gabonetako oporrak:", from:"hasiera", to:"amaiera", reset:"Berrezarri",
+    fullscreen:"Pantaila osoa", exitFullscreen:"Irten pantaila osotik", today:"gaur" },
+  pt:{ title:"Calendário de Natal", colegio:"escola", casa:"casa", vacaciones:"férias", fiesta:"festa", festivo:"feriado", nochebuena:"véspera de Natal", navidad:"Natal", finano:"passagem de ano", anonuevo:"ano novo", reyes:"Reis", ninguno:"sem pictograma",
+    year:"Ano", edit:"Editar", done:"Terminar", settings:"Configuração", language:"Idioma", text:"Texto", normal:"Normal", upper:"MAIÚSCULAS",
+    typography:"Tipografia", current:"Atual", pictograms:"Pictogramas", originals:"Originais", downloadPdf:"Descarregar PDF", generating:"A gerar…",
+    pdfError:"Não foi possível gerar o PDF. Verifica a ligação e tenta novamente.", cancel:"Cancelar", close:"Fechar",
+    hintView:"Toca num dia para o ouvires. Ativa «Editar» para mudares o pictograma.",
+    hintEdit:"Toca num dia para mudares o pictograma. Também podes ajustar as datas das férias.",
+    choose:"Escolhe o pictograma para este dia", vacLabel:"Férias de Natal:", from:"de", to:"até", reset:"Repor",
+    fullscreen:"Ecrã inteiro", exitFullscreen:"Sair do ecrã inteiro", today:"hoje" },
+  fr:{ title:"Calendrier de Noël", colegio:"école", casa:"maison", vacaciones:"vacances", fiesta:"fête", festivo:"jour férié", nochebuena:"réveillon de Noël", navidad:"Noël", finano:"réveillon du Nouvel An", anonuevo:"Nouvel An", reyes:"Rois mages", ninguno:"sans pictogramme",
+    year:"Année", edit:"Modifier", done:"Terminer", settings:"Réglages", language:"Langue", text:"Texte", normal:"Normal", upper:"MAJUSCULES",
+    typography:"Typographie", current:"Actuelle", pictograms:"Pictogrammes", originals:"Originaux", downloadPdf:"Télécharger le PDF", generating:"Génération…",
+    pdfError:"Le PDF n'a pas pu être généré. Vérifie ta connexion et réessaie.", cancel:"Annuler", close:"Fermer",
+    hintView:"Touche un jour pour l'entendre. Active « Modifier » pour changer son pictogramme.",
+    hintEdit:"Touche un jour pour changer son pictogramme. Tu peux aussi ajuster les dates des vacances.",
+    choose:"Choisis le pictogramme pour ce jour", vacLabel:"Vacances de Noël :", from:"du", to:"au", reset:"Réinitialiser",
+    fullscreen:"Plein écran", exitFullscreen:"Quitter le plein écran", today:"aujourd'hui" }
+};
+var PDF_STR = {
+  es:{ sub:"Diciembre y enero juntos en una sola página A4. Elige la orientación:", landscape:"Horizontal", portrait:"Vertical" },
+  gl:{ sub:"Decembro e xaneiro xuntos nunha soa páxina A4. Escolle a orientación:", landscape:"Horizontal", portrait:"Vertical" },
+  en:{ sub:"December and January together on a single A4 page. Choose the orientation:", landscape:"Landscape", portrait:"Portrait" },
+  ca:{ sub:"Desembre i gener junts en una sola pàgina A4. Tria l'orientació:", landscape:"Horitzontal", portrait:"Vertical" },
+  eu:{ sub:"Abendua eta urtarrila A4 orrialde bakarrean batera. Aukeratu orientazioa:", landscape:"Horizontala", portrait:"Bertikala" },
+  pt:{ sub:"Dezembro e janeiro juntos numa só página A4. Escolhe a orientação:", landscape:"Horizontal", portrait:"Vertical" },
+  fr:{ sub:"Décembre et janvier ensemble sur une seule page A4. Choisis l'orientation :", landscape:"Paysage", portrait:"Portrait" }
+};
+var TYPES = ["colegio","casa","vacaciones","festivo","nochebuena","navidad","finano","anonuevo","reyes","fiesta","ninguno"];
+var ARASAAC_WORD = { colegio:"colegio", casa:"casa", vacaciones:"vacaciones", fiesta:"fiesta", festivo:"festivo",
+  nochebuena:"nochebuena", navidad:"navidad", finano:"nochevieja", anonuevo:"año nuevo", reyes:"reyes magos" };
+
+/* ============================== ICONS (drawn SVG) ============================== */
+function iconSVG(type){
+  if (type === "casa") return '<svg viewBox="0 0 64 64" aria-hidden="true">'
+    + '<rect x="44" y="12" width="7" height="14" rx="1.5" fill="#c98a6b"/>'
+    + '<path d="M6 32 L32 10 L58 32 L52 32 L32 16 L12 32 Z" fill="#d97b5f"/>'
+    + '<rect x="13" y="31" width="38" height="25" rx="2" fill="#fff4e3" stroke="#e0b48c" stroke-width="2"/>'
+    + '<rect x="27" y="40" width="10" height="16" rx="4.5" fill="#b06a45"/>'
+    + '<circle cx="34.5" cy="48.5" r="1.4" fill="#ffd98a"/>'
+    + '<rect x="17" y="37" width="7" height="7" rx="1.5" fill="#bfe0ef"/><rect x="40" y="37" width="7" height="7" rx="1.5" fill="#bfe0ef"/></svg>';
+  if (type === "colegio") return '<svg viewBox="0 0 64 64" aria-hidden="true">'
+    + '<rect x="30.8" y="4" width="2.4" height="12" fill="#8a97a8"/><path d="M33 4 L45 7.5 L33 11 Z" fill="#c0534f"/>'
+    + '<path d="M8 26 L32 14 L56 26 Z" fill="#5b84b8"/>'
+    + '<rect x="12" y="25" width="40" height="31" rx="2" fill="#fdf6e9" stroke="#c9b48a" stroke-width="2"/>'
+    + '<circle cx="32" cy="32" r="5.5" fill="#fff" stroke="#5b84b8" stroke-width="2"/><path d="M32 28.5 V32 L35 34" stroke="#3c639e" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    + '<rect x="27" y="43" width="10" height="13" rx="4.5" fill="#5b84b8"/>'
+    + '<rect x="16" y="42" width="7" height="8" rx="1.5" fill="#bfe0ef"/><rect x="41" y="42" width="7" height="8" rx="1.5" fill="#bfe0ef"/></svg>';
+  if (type === "vacaciones") return '<svg viewBox="0 0 64 64" aria-hidden="true">'
+    + '<circle cx="50" cy="13" r="7" fill="#ffd166"/><g stroke="#f4b942" stroke-width="2.4" stroke-linecap="round">'
+    + '<path d="M50 1.5v3M50 21.5v3M38.5 13h3M58.5 13h3M42 5l2 2M56 19l2 2M58 5l-2 2M44 19l-2 2"/></g>'
+    + '<path d="M24 22v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" fill="none" stroke="#2f7a6d" stroke-width="3.4"/>'
+    + '<rect x="10" y="22" width="42" height="34" rx="6" fill="#4fae9b"/>'
+    + '<rect x="10" y="34" width="42" height="5" fill="#3c9382"/>'
+    + '<rect x="19" y="22" width="5" height="34" fill="#ffd98a"/><rect x="38" y="22" width="5" height="34" fill="#ffd98a"/>'
+    + '<circle cx="31" cy="46" r="4" fill="#fff" opacity=".85"/><path d="M28.6 46.4c1.6-2.2 3.2-2.2 4.8 0" stroke="#2f7a6d" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+  if (type === "festivo") return '<svg viewBox="0 0 64 64" aria-hidden="true">'
+    + '<rect x="16.5" y="8" width="3.6" height="50" rx="1.8" fill="#8a6a4f"/><circle cx="18.3" cy="7" r="3.2" fill="#f2c94c"/>'
+    + '<path d="M20 11 C31 6 42 15 55 10 V33 C42 38 31 29 20 34 Z" fill="#d95f57"/>'
+    + '<path d="M20 17.5 C31 12.5 42 21.5 55 16.5 V26.5 C42 31.5 31 22.5 20 27.5 Z" fill="#f7c948"/>'
+    + '<circle cx="10" cy="20" r="2" fill="#7fb3d5"/><circle cx="57" cy="44" r="2.2" fill="#d95f57"/>'
+    + '<circle cx="47" cy="52" r="2" fill="#4fae9b"/><circle cx="30" cy="47" r="2" fill="#f2c94c"/></svg>';
+  if (type === "nochebuena") return '<svg viewBox="0 0 64 64" aria-hidden="true">'
+    + '<path d="M52 6a9 9 0 1 0 6 15A11 11 0 0 1 52 6Z" fill="#f2c94c"/>'
+    + '<path d="M14 8l1.8 4.2L20 14l-4.2 1.8L14 20l-1.8-4.2L8 14l4.2-1.8Z" fill="#f7c948"/>'
+    + '<circle cx="17" cy="25" r="5" fill="#f2c49b"/><path d="M12 25a5 5 0 0 1 10 0Z" fill="#6b4a2f"/>'
+    + '<circle cx="47" cy="25" r="5" fill="#e8b088"/><path d="M42 25a5 5 0 0 1 10 0Z" fill="#3c3c3c"/>'
+    + '<path d="M11 40c0-6 2.5-9 6-9s6 3 6 9Z" fill="#5b84b8"/><path d="M41 40c0-6 2.5-9 6-9s6 3 6 9Z" fill="#c0534f"/>'
+    + '<ellipse cx="21" cy="37" rx="7.5" ry="3" fill="#ffffff" stroke="#c9cfd8" stroke-width="1.6"/>'
+    + '<ellipse cx="43" cy="37" rx="7.5" ry="3" fill="#ffffff" stroke="#c9cfd8" stroke-width="1.6"/>'
+    + '<circle cx="21" cy="36.6" r="2.4" fill="#e8a87c"/><circle cx="43" cy="36.6" r="2.4" fill="#9dc08b"/>'
+    + '<rect x="30" y="29" width="4" height="9" rx="1" fill="#fdf3d8" stroke="#e3cf9a"/>'
+    + '<ellipse cx="32" cy="24.5" rx="2.8" ry="4.6" fill="#f4a742"/><ellipse cx="32" cy="26" rx="1.3" ry="2.4" fill="#ffe29a"/>'
+    + '<rect x="9" y="40" width="46" height="4.5" rx="2" fill="#8a5a3b"/>'
+    + '<path d="M13 44.5h38l-3.5 11h-31Z" fill="#ffffff" stroke="#e0d6c2" stroke-width="1.6"/>'
+    + '<path d="M13 44.5h38l-.8 3H13.8Z" fill="#d95f57"/></svg>';
+  if (type === "navidad") return '<svg viewBox="0 0 64 64" aria-hidden="true">'
+    + '<path d="M32 3l2.2 5.3 5.8.5-4.4 3.8 1.4 5.6L32 15.4l-5 2.8 1.4-5.6-4.4-3.8 5.8-.5Z" fill="#f7c948" stroke="#e8a93d" stroke-width="1.4" stroke-linejoin="round"/>'
+    + '<path d="M32 15 L42 29 H22 Z" fill="#3e8e5a"/>'
+    + '<path d="M32 24 L47 40 H17 Z" fill="#357a4e"/>'
+    + '<path d="M32 34 L52 52 H12 Z" fill="#2f6b45"/>'
+    + '<rect x="28.5" y="52" width="7" height="6" rx="1" fill="#8a5a3b"/>'
+    + '<circle cx="32" cy="27" r="2.4" fill="#d95f57"/><circle cx="26" cy="36" r="2.4" fill="#f7c948"/>'
+    + '<circle cx="38" cy="36" r="2.4" fill="#7fb3d5"/><circle cx="22" cy="46" r="2.6" fill="#7fb3d5"/>'
+    + '<circle cx="32" cy="45" r="2.6" fill="#d95f57"/><circle cx="42" cy="46" r="2.6" fill="#f7c948"/>'
+    + '<rect x="8" y="52" width="11" height="9" rx="1.5" fill="#d95f57"/><path d="M13.5 52v9M8 56.5h11" stroke="#f7c948" stroke-width="2"/>'
+    + '<rect x="45" y="52" width="11" height="9" rx="1.5" fill="#5b84b8"/><path d="M50.5 52v9M45 56.5h11" stroke="#ffffff" stroke-width="2"/></svg>';
+  if (type === "finano") return '<svg viewBox="0 0 64 64" aria-hidden="true">'
+    + '<circle cx="21" cy="21" r="14" fill="#ffffff" stroke="#3f4a8a" stroke-width="3"/>'
+    + '<g stroke="#3f4a8a" stroke-width="2" stroke-linecap="round"><path d="M21 10v3M21 29v3M10 21h3M29 21h3"/></g>'
+    + '<path d="M21 21V12M21 21l.8-8" stroke="#c0534f" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<circle cx="21" cy="21" r="2" fill="#3f4a8a"/>'
+    + '<path d="M45 22c1-4 4-6 8-6-1 4-3.5 6.5-8 6Z" fill="#4a9e6b"/>'
+    + '<path d="M45 22c-.5-3 .5-5.5 3-7" stroke="#6b8f71" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    + '<g fill="#7d5ba6"><circle cx="38" cy="29" r="5.2"/><circle cx="48" cy="29" r="5.2"/><circle cx="43" cy="35" r="5.4"/>'
+    + '<circle cx="34" cy="37" r="5"/><circle cx="52" cy="37" r="5"/><circle cx="39" cy="44" r="5.2"/><circle cx="48" cy="44" r="5.2"/>'
+    + '<circle cx="43.5" cy="52" r="5"/></g>'
+    + '<g fill="#ffffff" opacity=".55"><circle cx="36.4" cy="27.2" r="1.5"/><circle cx="46.4" cy="27.2" r="1.5"/><circle cx="41.4" cy="33.2" r="1.5"/><circle cx="41.9" cy="50.2" r="1.5"/></g></svg>';
+  if (type === "anonuevo") return '<svg viewBox="0 0 64 64" aria-hidden="true">'
+    + '<g stroke-linecap="round" stroke-width="2.8">'
+    + '<path d="M32 30V12M32 30l12-13M32 30h17M32 30l13 12M32 30v17M32 30L19 42M32 30H15M32 30L20 17" stroke="#e8a93d"/>'
+    + '<path d="M12 14l-5-6M12 14H3M12 14l-6 6" stroke="#d95f57"/>'
+    + '<path d="M53 12l5-6M53 12h8M53 12l6 6" stroke="#5b84b8"/></g>'
+    + '<circle cx="32" cy="30" r="3.4" fill="#d95f57"/>'
+    + '<g fill="#4fae9b"><circle cx="32" cy="8" r="2.2"/><circle cx="53" cy="30" r="2.2"/><circle cx="11" cy="30" r="2.2"/><circle cx="32" cy="52" r="2.2"/></g>'
+    + '<g fill="#7d5ba6"><circle cx="47" cy="14" r="2.2"/><circle cx="17" cy="14" r="2.2"/><circle cx="47" cy="45" r="2.2"/><circle cx="17" cy="45" r="2.2"/></g>'
+    + '<rect x="8" y="50" width="7" height="3" rx="1.5" fill="#d95f57" transform="rotate(-24 11 51)"/>'
+    + '<rect x="49" y="52" width="7" height="3" rx="1.5" fill="#f2c94c" transform="rotate(24 52 53)"/></svg>';
+  if (type === "reyes") return '<svg viewBox="0 0 64 64" aria-hidden="true">'
+    + '<path d="M32 2l2 6.5L40.5 10 34 12l-2 6.5L30 12l-6.5-2L30 8.5Z" fill="#f7c948"/>'
+    + '<g transform="translate(0 20) scale(.58)"><path d="M14 34 L19 14 L29 26 L39 14 L44 34 L41.5 44 H16.5 Z" fill="#4fae9b" stroke="#357a6b" stroke-width="2.4" stroke-linejoin="round"/><circle cx="19" cy="12" r="3.4" fill="#4fae9b"/><circle cx="39" cy="12" r="3.4" fill="#4fae9b"/></g>'
+    + '<g transform="translate(30.5 20) scale(.58)"><path d="M14 34 L19 14 L29 26 L39 14 L44 34 L41.5 44 H16.5 Z" fill="#7d5ba6" stroke="#5d4180" stroke-width="2.4" stroke-linejoin="round"/><circle cx="19" cy="12" r="3.4" fill="#7d5ba6"/><circle cx="39" cy="12" r="3.4" fill="#7d5ba6"/></g>'
+    + '<path d="M17 44 L22.5 26 L32 38 L41.5 26 L47 44 L44.5 53 H19.5 Z" fill="#f7c948" stroke="#e8a93d" stroke-width="2.2" stroke-linejoin="round"/>'
+    + '<circle cx="22.5" cy="23.5" r="3.4" fill="#f7c948"/><circle cx="41.5" cy="23.5" r="3.4" fill="#f7c948"/><circle cx="32" cy="35" r="3.2" fill="#f7c948"/>'
+    + '<circle cx="26" cy="47.5" r="2.4" fill="#d95f57"/><circle cx="32" cy="47.5" r="2.4" fill="#5b84b8"/><circle cx="38" cy="47.5" r="2.4" fill="#4a9e6b"/>'
+    + '<rect x="26" y="55" width="12" height="7" rx="1.5" fill="#d95f57"/><path d="M32 55v7M26 58.5h12" stroke="#f7c948" stroke-width="2"/></svg>';
+  if (type === "fiesta") return '<svg viewBox="0 0 64 64" aria-hidden="true">'
+    + '<path d="M32 6l6.4 14.6L54 22.4l-11.7 10.4L45.8 48 32 40 18.2 48l3.5-15.2L10 22.4l15.6-1.8Z" fill="#ffd166" stroke="#e8a93d" stroke-width="2.4" stroke-linejoin="round"/>'
+    + '<circle cx="26" cy="29" r="2" fill="#8a5a2b"/><circle cx="38" cy="29" r="2" fill="#8a5a2b"/>'
+    + '<path d="M25 35c2.4 3 11.6 3 14 0" stroke="#8a5a2b" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+  return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="20" fill="none" stroke="#c9cfc9" stroke-width="3" stroke-dasharray="5 5"/><path d="M20 44 L44 20" stroke="#c9cfc9" stroke-width="3" stroke-linecap="round"/></svg>';
+}
+function mistletoeSVG(){
+  var leaf = function(x,y,r,s){ return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+(16*s)+'" ry="'+(7*s)+'" fill="#4a7d5e" transform="rotate('+r+' '+x+' '+y+')"/>'; };
+  return '<svg viewBox="0 0 120 92" aria-hidden="true">'
+    + '<path d="M60 4 C58 22 56 34 50 48 M60 4 C64 20 70 32 78 44 M60 4 C60 18 60 30 62 44" stroke="#6b8f71" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    + leaf(34,34,-38,1)+leaf(88,30,34,1)+leaf(26,56,-16,.92)+leaf(94,54,14,.92)+leaf(46,66,-52,.85)+leaf(78,68,50,.85)
+    + '<g fill="#fdfdf8" stroke="#b9c4b4" stroke-width="1.6"><circle cx="52" cy="50" r="7"/><circle cx="66" cy="46" r="7.5"/><circle cx="59" cy="60" r="7"/><circle cx="72" cy="60" r="6"/></g>'
+    + '<path d="M60 14 L44 6 q-4 10 4 14 Z M60 14 L76 6 q4 10 -4 14 Z" fill="#c0534f"/><circle cx="60" cy="14" r="4" fill="#a84440"/></svg>';
+}
+function snowflakeSVG(size, x, y, opacity){
+  var arm = '<path d="M0 0 V-16 M0 -10 L-4.5 -14.5 M0 -10 L4.5 -14.5 M0 -5.5 L-3.4 -9 M0 -5.5 L3.4 -9"/>';
+  var arms = "";
+  for (var i=0;i<6;i++) arms += '<g transform="rotate('+(i*60)+')">'+arm+'</g>';
+  return '<svg class="deco flake" style="width:'+size+'px;height:'+size+'px;left:'+x+';top:'+y+';opacity:'+opacity+'" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">'+arms+'</svg>';
+}
+
+/* ============================== STATE ============================== */
+var settings = { lang:"es", upper:false, font:"normal", images:"original" };
+var baseYear = 2026;
+var editMode = false;
+var overrides = {};   /* "2026-12-25" -> type */
+var ranges = {};      /* baseYear -> {start, end} ISO */
+var selectedISO = null;
+var arasaacUrl = {}, arasaacTried = {}, arasaacCache = {};
+
+function $(id){ return document.getElementById(id); }
+function L(){ return STR[settings.lang]; }
+function pad(n){ return (n<10?"0":"")+n; }
+function isoOf(y,m,d){ return y+"-"+pad(m+1)+"-"+pad(d); }
+function parseISO(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function rangeFor(year){
+  /* En 2026 el 21 de diciembre es día lectivo: las vacaciones empiezan el 22. */
+  if (!ranges[year]) ranges[year] = { start: year + (year === 2026 ? "-12-22" : "-12-21"), end: (year+1)+"-01-07" };
+  return ranges[year];
+}
+function defaultType(date){
+  var m = date.getMonth(), d = date.getDate();
+  if (m === 11 && (d === 7 || d === 8)) return "festivo";
+  if (m === 11 && d === 24) return "nochebuena";
+  if (m === 11 && d === 25) return "navidad";
+  if (m === 11 && d === 31) return "finano";
+  if (m === 0 && d === 1) return "anonuevo";
+  if (m === 0 && d === 6) return "reyes";
+  var dow = date.getDay();
+  if (dow === 0 || dow === 6) return "casa";
+  var r = rangeFor(baseYear), iso = isoOf(date.getFullYear(), date.getMonth(), date.getDate());
+  if (iso >= r.start && iso <= r.end) return "vacaciones";
+  return "colegio";
+}
+function typeOf(date){
+  var iso = isoOf(date.getFullYear(), date.getMonth(), date.getDate());
+  return overrides[iso] || defaultType(date);
+}
+function cap(s){ return s ? s.charAt(0).toLocaleUpperCase(LOCALES[settings.lang]) + s.slice(1) : s; }
+function monthName(y,m){ return cap(new Intl.DateTimeFormat(LOCALES[settings.lang],{month:"long"}).format(new Date(y,m,1))); }
+function weekdayNames(){
+  var fmt = new Intl.DateTimeFormat(LOCALES[settings.lang],{weekday:"narrow"});
+  var out = [];
+  for (var i=0;i<7;i++) out.push(cap(fmt.format(new Date(2024,0,1+i)))); /* 1 Jan 2024 = Monday */
+  return out;
+}
+function longDate(date){
+  return cap(new Intl.DateTimeFormat(LOCALES[settings.lang],{weekday:"long",day:"numeric",month:"long"}).format(date));
+}
+function maybeUpper(s){ return settings.upper ? s.toLocaleUpperCase(LOCALES[settings.lang]) : s; }
+
+/* ============================== ARASAAC ============================== */
+function loadArasaac(type){
+  if (arasaacCache[type]) return arasaacCache[type];
+  var word = ARASAAC_WORD[type];
+  if (!word){ arasaacCache[type] = Promise.resolve(null); return arasaacCache[type]; }
+  arasaacCache[type] = fetch("https://api.arasaac.org/api/pictograms/es/search/" + encodeURIComponent(word))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(data){
+      arasaacTried[type] = true;
+      if (data && data.length && data[0]._id){
+        arasaacUrl[type] = "https://static.arasaac.org/pictograms/" + data[0]._id + "/" + data[0]._id + "_500.png";
+        return arasaacUrl[type];
+      }
+      return null;
+    }).catch(function(){ arasaacTried[type] = true; return null; });
+  return arasaacCache[type];
+}
+function ensureArasaac(){
+  if (settings.images !== "arasaac") return;
+  var pending = TYPES.filter(function(t){ return ARASAAC_WORD[t] && !arasaacUrl[t] && !arasaacTried[t]; });
+  if (!pending.length) return;
+  Promise.all(pending.map(loadArasaac)).then(function(urls){
+    if (settings.images === "arasaac" && urls.some(function(u){ return !!u; })) renderAll();
+  });
+}
+function pictHTML(type){
+  if (settings.images === "arasaac" && arasaacUrl[type])
+    return '<img src="'+arasaacUrl[type]+'" alt="" loading="lazy">';
+  return iconSVG(type);
+}
+
+/* ============================== RENDER ============================== */
+function monthHTML(y, m, rows){
+  var t = L(), wd = weekdayNames();
+  var first = new Date(y,m,1);
+  var offset = (first.getDay() + 6) % 7; /* Monday first */
+  var daysInMonth = new Date(y,m+1,0).getDate();
+  var today = new Date(); var todayISO = isoOf(today.getFullYear(), today.getMonth(), today.getDate());
+  var html = '<section class="month"><h2>'+maybeUpper(monthName(y,m))+' '+y+'</h2><div class="weekdays">';
+  wd.forEach(function(name,i){ html += '<span class="'+(i>=5?"weekend":"")+'">'+maybeUpper(name)+'</span>'; });
+  html += '</div><div class="days">';
+  for (var cell=0; cell<rows*7; cell++){
+    var d = cell - offset + 1;
+    if (d < 1 || d > daysInMonth){ html += '<div class="day empty" aria-hidden="true"></div>'; continue; }
+    var date = new Date(y,m,d), iso = isoOf(y,m,d), type = typeOf(date);
+    var label = type === "ninguno" ? "" : '<span class="lbl">'+maybeUpper(t[type])+'</span>';
+    var aria = longDate(date) + (type!=="ninguno" ? ": "+t[type] : "") + (iso===todayISO ? " ("+t.today+")" : "");
+    html += '<button type="button" class="day '+type+(iso===todayISO?" today":"")+(overrides[iso]?" edited":"")+'" data-iso="'+iso+'" aria-label="'+aria.replace(/"/g,"&quot;")+'">'
+      + '<span class="num">'+d+'</span>'
+      + (type==="ninguno" ? "" : '<span class="pict">'+pictHTML(type)+'</span>')
+      + label + '</button>';
+  }
+  return html + '</div></section>';
+}
+function renderAll(){
+  var t = L();
+  document.documentElement.lang = settings.lang;
+  document.title = t.title;
+  document.body.classList.toggle("playwrite", settings.font === "playwrite");
+  document.body.classList.toggle("upper", settings.upper);
+  document.body.classList.toggle("editing", editMode);
+
+  $("yearLabel").textContent = t.year;
+  $("yearSelect").value = String(baseYear);
+  $("yearSelect").setAttribute("aria-label", t.year);
+  $("editBtn").setAttribute("aria-pressed", editMode ? "true" : "false");
+  $("editBtnText").textContent = editMode ? t.done : t.edit;
+  $("settingsBtn").setAttribute("aria-label", t.settings);
+  $("pdfBtnText").textContent = t.downloadPdf;
+  updateFsIcon();
+  $("hint").textContent = editMode ? t.hintEdit : t.hintView;
+  $("qLangLabel").textContent = t.language;
+  $("qFontLabel").textContent = t.typography;
+  $("qFontNormal").textContent = t.normal;
+  $("qCaseLabel").textContent = t.text;
+  $("qCaseNormal").textContent = t.normal;
+  $("qCaseUpper").textContent = t.upper;
+  syncSegmented("langQuick", settings.lang);
+  syncSegmented("fontQuick", settings.font);
+  syncSegmented("caseQuick", settings.upper ? "upper" : "normal");
+
+  var r = rangeFor(baseYear);
+  $("vacLabel").textContent = t.vacLabel;
+  $("vacFromLabel").textContent = t.from;
+  $("vacToLabel").textContent = t.to;
+  $("resetBtn").textContent = t.reset;
+  if (document.activeElement !== $("vacStart")) $("vacStart").value = r.start;
+  if (document.activeElement !== $("vacEnd")) $("vacEnd").value = r.end;
+
+  $("title").textContent = maybeUpper(t.title);
+  var rowsNeeded = Math.max(
+    Math.ceil((((new Date(baseYear,11,1).getDay()+6)%7) + 31) / 7),
+    Math.ceil((((new Date(baseYear+1,0,1).getDay()+6)%7) + 31) / 7));
+  $("months").innerHTML = monthHTML(baseYear, 11, rowsNeeded) + monthHTML(baseYear+1, 0, rowsNeeded);
+  $("legend").innerHTML = ["colegio","casa","vacaciones","festivo","nochebuena","navidad","finano","anonuevo","reyes"].map(function(type){
+    return '<span class="item"><span class="pict">'+pictHTML(type)+'</span>'+maybeUpper(t[type])+'</span>';
+  }).join("");
+
+  /* settings dialog */
+  $("settingsTitle").textContent = t.settings;
+  $("langLabel").textContent = t.language;
+  $("langSelect").value = settings.lang;
+  $("caseLabel").textContent = t.text;
+  $("fontLabel").textContent = t.typography;
+  $("fontNormalBtn").textContent = t.current;
+  $("imgLabel").textContent = t.pictograms;
+  $("imgOriginalBtn").textContent = t.originals;
+  $("settingsClose").textContent = t.close;
+  $("dayCancel").textContent = t.cancel;
+  $("pdfDialogTitle").textContent = t.downloadPdf;
+  $("pdfDialogSub").textContent = PDF_STR[settings.lang].sub;
+  $("pdfLandscapeName").textContent = PDF_STR[settings.lang].landscape;
+  $("pdfPortraitName").textContent = PDF_STR[settings.lang].portrait;
+  $("pdfCancel").textContent = t.cancel;
+  syncSegmented("caseSeg", settings.upper ? "upper" : "normal");
+  syncSegmented("fontSeg", settings.font);
+  syncSegmented("imgSeg", settings.images);
+  ensureArasaac();
+}
+function syncSegmented(id, val){
+  Array.prototype.forEach.call($(id).querySelectorAll("button"), function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-val") === val ? "true" : "false");
+  });
+}
+
+/* ============================== SPEECH ============================== */
+function speak(text){
+  if (!("speechSynthesis" in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = LOCALES[settings.lang]; u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ============================== DAY EDITOR ============================== */
+function openDayEditor(iso){
+  selectedISO = iso;
+  var t = L(), date = parseISO(iso), current = typeOf(date);
+  $("dayDialogTitle").textContent = longDate(date);
+  $("dayDialogSub").textContent = t.choose;
+  $("dayOptions").innerHTML = TYPES.map(function(type){
+    return '<button type="button" class="option" data-type="'+type+'" aria-pressed="'+(type===current)+'">'
+      + '<span class="pict">'+pictHTML(type)+'</span>'+maybeUpper(t[type])+'</button>';
+  }).join("");
+  $("dayOverlay").classList.add("open");
+  var first = $("dayOptions").querySelector('[aria-pressed="true"]') || $("dayOptions").querySelector("button");
+  if (first) first.focus();
+}
+function closeOverlay(id){ $(id).classList.remove("open"); }
+$("dayOptions").addEventListener("click", function(e){
+  var btn = e.target.closest(".option"); if (!btn || !selectedISO) return;
+  var type = btn.getAttribute("data-type");
+  if (type === defaultType(parseISO(selectedISO))) delete overrides[selectedISO];
+  else overrides[selectedISO] = type;
+  closeOverlay("dayOverlay");
+  renderAll();
+});
+$("dayCancel").addEventListener("click", function(){ closeOverlay("dayOverlay"); });
+
+/* ============================== EVENTS ============================== */
+$("months").addEventListener("click", function(e){
+  var btn = e.target.closest(".day[data-iso]"); if (!btn) return;
+  btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
+  var iso = btn.getAttribute("data-iso");
+  if (editMode){ openDayEditor(iso); return; }
+  var date = parseISO(iso), type = typeOf(date);
+  speak(longDate(date) + (type !== "ninguno" ? ": " + L()[type] : ""));
+});
+$("editBtn").addEventListener("click", function(){ editMode = !editMode; renderAll(); });
+
+var yearSelect = $("yearSelect");
+for (var y=2024; y<=2036; y++){
+  var opt = document.createElement("option"); opt.value = y; opt.textContent = y; yearSelect.appendChild(opt);
+}
+yearSelect.addEventListener("change", function(){ baseYear = +yearSelect.value; renderAll(); });
+$("yearPrev").addEventListener("click", function(){ if (baseYear>2024){ baseYear--; renderAll(); } });
+$("yearNext").addEventListener("click", function(){ if (baseYear<2036){ baseYear++; renderAll(); } });
+
+function onRangeChange(){
+  var s = $("vacStart").value, e = $("vacEnd").value;
+  if (!s || !e) return;
+  if (s > e){ var tmp=s; s=e; e=tmp; }
+  ranges[baseYear] = { start:s, end:e };
+  renderAll();
+}
+$("vacStart").addEventListener("change", onRangeChange);
+$("vacEnd").addEventListener("change", onRangeChange);
+$("resetBtn").addEventListener("click", function(){
+  delete ranges[baseYear];
+  [baseYear+"-12", (baseYear+1)+"-01"].forEach(function(prefix){
+    Object.keys(overrides).forEach(function(iso){ if (iso.indexOf(prefix)===0) delete overrides[iso]; });
+  });
+  renderAll();
+});
+
+/* settings */
+$("settingsBtn").addEventListener("click", function(){ $("settingsOverlay").classList.add("open"); $("settingsClose").focus(); });
+$("settingsClose").addEventListener("click", function(){ closeOverlay("settingsOverlay"); });
+$("langSelect").addEventListener("change", function(){ settings.lang = $("langSelect").value; renderAll(); });
+$("caseSeg").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  settings.upper = b.getAttribute("data-val") === "upper"; renderAll();
+});
+$("fontSeg").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  settings.font = b.getAttribute("data-val"); renderAll();
+});
+$("imgSeg").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  settings.images = b.getAttribute("data-val"); renderAll();
+});
+/* quick options in the main bar: Castellano/Galego, Normal/Playwrite, normal/uppercase */
+$("langQuick").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  settings.lang = b.getAttribute("data-val"); renderAll();
+});
+$("fontQuick").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  settings.font = b.getAttribute("data-val"); renderAll();
+});
+$("caseQuick").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  settings.upper = b.getAttribute("data-val") === "upper"; renderAll();
+});
+["dayOverlay","settingsOverlay","pdfOverlay"].forEach(function(id){
+  $(id).addEventListener("click", function(e){ if (e.target === $(id)) closeOverlay(id); });
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape"){ closeOverlay("dayOverlay"); closeOverlay("settingsOverlay"); closeOverlay("pdfOverlay"); }
+});
+
+/* fullscreen, top-right */
+function updateFsIcon(){
+  var inFs = !!document.fullscreenElement;
+  $("fsBtn").setAttribute("aria-label", inFs ? L().exitFullscreen : L().fullscreen);
+}
+$("fsBtn").addEventListener("click", function(){
+  if (document.fullscreenElement){ document.exitFullscreen(); }
+  else if (document.documentElement.requestFullscreen){
+    var p = document.documentElement.requestFullscreen();
+    if (p && p.catch) p.catch(function(){});
+  }
+});
+document.addEventListener("fullscreenchange", updateFsIcon);
+
+/* ============================== PDF (A4, one page, landscape or portrait) ============================== */
+function svgToImage(svg, w, h){
+  return new Promise(function(resolve){
+    var sized = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" ');
+    var url = URL.createObjectURL(new Blob([sized], {type:"image/svg+xml;charset=utf-8"}));
+    var img = new Image();
+    img.onload = function(){ URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = function(){ URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
+function urlToImage(url){
+  return fetch(url).then(function(r){ return r.blob(); }).then(function(blob){
+    return new Promise(function(resolve){
+      var img = new Image();
+      var url = URL.createObjectURL(blob);
+      img.onload = function(){ URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function(){ URL.revokeObjectURL(url); resolve(null); };
+      img.src = url;
+    });
+  }).catch(function(){ return null; });
+}
+function roundRectPath(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+var PDF_TINT = { colegio:["#e9f1fc","#c2d6f2","#3c639e"], casa:["#fdf0e4","#f2d3b9","#a05a2c"],
+  vacaciones:["#e5f4e9","#bfe0cb","#2f7a4d"], fiesta:["#f2ebfd","#dacdf6","#6b4fa1"], ninguno:["#f8f8f6","#e4e4de","#8a8a84"],
+  festivo:["#fdecec","#f0c2c0","#a13d3a"], nochebuena:["#e8eaf8","#c3c8ee","#3f4a8a"], navidad:["#e0efe4","#a9d3b8","#256b45"],
+  finano:["#fdf3d8","#ecd28f","#8a6414"], anonuevo:["#e6f3fb","#b7d9f0","#2f6b9a"], reyes:["#f3eafd","#d3bdf2","#6b3fa0"] };
+
+function generatePDF(orientation){
+  var portrait = orientation === "portrait";
+  var t = L(), btn = $("pdfBtn");
+  if (!window.jspdf || !window.jspdf.jsPDF){ $("msg").textContent = t.pdfError; return; }
+  btn.disabled = true; $("pdfBtnText").textContent = t.generating; $("msg").textContent = "";
+  var playwrite = settings.font === "playwrite";
+  var fontFamily = playwrite ? '"Playwrite ES", cursive' : '"Baloo 2", "Nunito", sans-serif';
+
+  var fontLoads = [];
+  if (document.fonts && document.fonts.load){
+    fontLoads.push(document.fonts.load((playwrite?"600 60px ":"800 60px ")+fontFamily).catch(function(){}));
+    fontLoads.push(document.fonts.load("700 40px "+fontFamily).catch(function(){}));
+  }
+  var iconP = Promise.all(TYPES.map(function(type){
+    if (settings.images === "arasaac" && ARASAAC_WORD[type]){
+      return loadArasaac(type).then(function(url){
+        if (!url) return svgToImage(iconSVG(type), 400, 400);
+        return urlToImage(url).then(function(img){ return img || svgToImage(iconSVG(type), 400, 400); });
+      });
+    }
+    return svgToImage(iconSVG(type), 400, 400);
+  }));
+  var decoP = svgToImage(mistletoeSVG(), 480, 368);
+
+  Promise.all([iconP, decoP].concat(fontLoads)).then(function(res){
+    var iconImg = {}; TYPES.forEach(function(type,i){ iconImg[type] = res[0][i]; });
+    var mistletoe = res[1];
+
+    /* Fixed A4 geometry, December + January on exactly one page in either
+       orientation: landscape 297 x 210 mm side by side, portrait 210 x 297 mm stacked. */
+    var S = 10, W = portrait ? 210 : 297, H = portrait ? 297 : 210;
+    var canvas = document.createElement("canvas");
+    canvas.width = W*S; canvas.height = H*S;
+    var ctx = canvas.getContext("2d");
+    function X(mm){ return mm*S; }
+    /* Constant physical type size in both orientations: canvas px per CSS px. */
+    var pxScale = S * 25.4 / 96;
+    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.textBaseline = "alphabetic";
+
+    /* a few pale snowflakes */
+    ctx.strokeStyle = "#cfe0ea"; ctx.lineWidth = X(0.45); ctx.lineCap = "round";
+    [[0.18,14,4.2],[0.82,13,3.4],[0.5,10,2.8],[0.07,H-14,3.6],[0.93,H-16,4.2],[0.5,H-10,2.6]].forEach(function(f){
+      ctx.save(); ctx.translate(X(W*f[0]), X(f[1]));
+      for (var i=0;i<6;i++){
+        ctx.save(); ctx.rotate(i*Math.PI/3);
+        ctx.beginPath();
+        ctx.moveTo(0,0); ctx.lineTo(0,-X(f[2]));
+        ctx.moveTo(0,-X(f[2]*0.62)); ctx.lineTo(-X(f[2]*0.3),-X(f[2]*0.9));
+        ctx.moveTo(0,-X(f[2]*0.62)); ctx.lineTo(X(f[2]*0.3),-X(f[2]*0.9));
+        ctx.stroke(); ctx.restore();
+      }
+      ctx.restore();
+    });
+    /* mistletoe in the top corners */
+    if (mistletoe){
+      var decoW = portrait ? 25 : 30, decoH = decoW * 23 / 30;
+      ctx.drawImage(mistletoe, X(4), X(2), X(decoW), X(decoH));
+      ctx.save(); ctx.translate(X(W-4), X(2)); ctx.scale(-1,1);
+      ctx.drawImage(mistletoe, 0, 0, X(decoW), X(decoH)); ctx.restore();
+    }
+
+    /* Title: 26px, or 20px with Playwrite (more space below), as agreed. */
+    var titlePx = (playwrite ? 20 : 26) * pxScale;
+    ctx.font = (playwrite ? "600 " : "800 ") + titlePx + "px " + fontFamily;
+    ctx.fillStyle = "#245544"; ctx.textAlign = "center";
+    var titleY = playwrite ? 15.5 : 14.5;
+    ctx.fillText(maybeUpper(t.title), X(W/2), X(titleY));
+
+    /* Legend rows are wrapped to the page width first, so long labels in any
+       language or orientation never run off the page; the grid then takes
+       whatever height is left above the legend. */
+    var legendItems = ["colegio","casa","vacaciones","festivo","nochebuena","navidad","finano","anonuevo","reyes"];
+    ctx.font = (playwrite ? "600 " : "800 ") + ((playwrite?10:11.5)*pxScale) + "px " + fontFamily;
+    var legendGap = 8, legendMaxW = W - 16;
+    var legendRows = [], row = [], rowW = 0;
+    legendItems.forEach(function(type){
+      var w = 10 + ctx.measureText(maybeUpper(t[type])).width / S;
+      if (row.length && rowW + legendGap + w > legendMaxW){ legendRows.push(row); row = []; rowW = 0; }
+      row.push({ type:type, w:w });
+      rowW += (row.length > 1 ? legendGap : 0) + w;
+    });
+    if (row.length) legendRows.push(row);
+    var legendRowH = 10.5;
+    var legendFirstY = H - 10 - (legendRows.length - 1) * legendRowH; /* first row centre */
+    var gridBottom = legendFirstY - 8.5;
+
+    var margin = portrait ? 9 : 10, gap = 9, cellGap = 1.4;
+    var monthW = portrait ? W - margin*2 : (W - margin*2 - gap) / 2;
+    var cellW = (monthW - 6*cellGap) / 7;
+    var headY = titleY + (playwrite ? 11 : 9.5);     /* first month heading baseline */
+    var wdY = headY + 6.5;                           /* weekday baseline */
+    var gridTop = wdY + 2.5;
+    /* Portrait: the second month heading + weekdays sit between the two grids. */
+    var between = portrait ? 19 : 0;
+    var gridH = portrait ? (gridBottom - gridTop - between) / 2 : gridBottom - gridTop;
+    var pdfRows = Math.max(
+      Math.ceil((((new Date(baseYear,11,1).getDay()+6)%7) + 31) / 7),
+      Math.ceil((((new Date(baseYear+1,0,1).getDay()+6)%7) + 31) / 7));
+    var cellH = (gridH - (pdfRows-1)*cellGap) / pdfRows;
+    if (cellH < 12) throw new Error("calendar overflow");
+
+    var wd = weekdayNames();
+    var today = new Date(), todayISO = isoOf(today.getFullYear(), today.getMonth(), today.getDate());
+
+    [[baseYear,11],[baseYear+1,0]].forEach(function(ym, mi){
+      var y = ym[0], m = ym[1];
+      var x0 = portrait ? margin : margin + mi*(monthW+gap);
+      var mHeadY = portrait && mi === 1 ? gridTop + gridH + 10.5 : headY;
+      var mWdY = mHeadY + 6.5;
+      var mGridTop = portrait && mi === 1 ? gridTop + gridH + between : gridTop;
+      ctx.font = (playwrite ? "600 " : "800 ") + ((playwrite?17:20)*pxScale) + "px " + fontFamily;
+      ctx.fillStyle = "#2e4a44"; ctx.textAlign = "center";
+      ctx.fillText(maybeUpper(monthName(y,m)) + " " + y, X(x0+monthW/2), X(mHeadY));
+
+      ctx.font = "800 " + (11*pxScale) + "px " + fontFamily;
+      wd.forEach(function(name,i){
+        ctx.fillStyle = i>=5 ? "#c0534f" : "#6d857e";
+        ctx.fillText(maybeUpper(name), X(x0 + i*(cellW+cellGap) + cellW/2), X(mWdY));
+      });
+
+      var offset = (new Date(y,m,1).getDay() + 6) % 7;
+      var daysInMonth = new Date(y,m+1,0).getDate();
+      for (var cell=0; cell<pdfRows*7; cell++){
+        var col = cell%7, r = Math.floor(cell/7);
+        var cx = x0 + col*(cellW+cellGap), cy = mGridTop + r*(cellH+cellGap);
+        var d = cell - offset + 1;
+        if (d < 1 || d > daysInMonth){
+          ctx.fillStyle = "#fbfcfc"; ctx.strokeStyle = "#eef2f0"; ctx.lineWidth = X(0.35);
+          roundRectPath(ctx, X(cx), X(cy), X(cellW), X(cellH), X(2.2)); ctx.fill(); ctx.stroke();
+          continue;
+        }
+        var date = new Date(y,m,d), iso = isoOf(y,m,d), type = typeOf(date), tint = PDF_TINT[type];
+        ctx.fillStyle = tint[0]; ctx.strokeStyle = tint[1]; ctx.lineWidth = X(0.45);
+        roundRectPath(ctx, X(cx), X(cy), X(cellW), X(cellH), X(2.2)); ctx.fill(); ctx.stroke();
+        if (iso === todayISO){
+          ctx.strokeStyle = "#c0534f"; ctx.lineWidth = X(0.8);
+          roundRectPath(ctx, X(cx+0.7), X(cy+0.7), X(cellW-1.4), X(cellH-1.4), X(1.8)); ctx.stroke();
+        }
+        ctx.font = "800 " + (11.5*pxScale) + "px " + fontFamily;
+        ctx.fillStyle = iso===todayISO ? "#c0534f" : "#54655f"; ctx.textAlign = "left";
+        ctx.fillText(String(d), X(cx+1.8), X(cy+4.6));
+        if (type !== "ninguno" && iconImg[type]){
+          /* Pictogram + label centred as a group inside the cell. */
+          var iconSize = Math.min(cellW*0.60, cellH*0.56);
+          var iconY = Math.min(Math.max(3.6, (cellH - iconSize - 4.0) / 2), cellH - iconSize - 4.8);
+          ctx.drawImage(iconImg[type], X(cx+(cellW-iconSize)/2), X(cy+iconY), X(iconSize), X(iconSize));
+          var labelPx = (playwrite ? 8.5 : 9.5) * pxScale;
+          ctx.font = (playwrite ? "600 " : "800 ") + labelPx + "px " + fontFamily;
+          while (ctx.measureText(maybeUpper(t[type])).width / S > cellW - 1.4 && labelPx > 6.5 * pxScale){
+            labelPx -= 0.5 * pxScale;
+            ctx.font = (playwrite ? "600 " : "800 ") + labelPx + "px " + fontFamily;
+          }
+          ctx.fillStyle = tint[2]; ctx.textAlign = "center";
+          ctx.fillText(maybeUpper(t[type]), X(cx+cellW/2), X(cy+iconY+iconSize+3.6));
+        }
+      }
+    });
+
+    /* legend: centred wrapped rows, all nine pictograms */
+    ctx.font = (playwrite ? "600 " : "800 ") + ((playwrite?10:11.5)*pxScale) + "px " + fontFamily;
+    legendRows.forEach(function(items, ri){
+      var rowY = legendFirstY + ri * legendRowH;
+      var totalW = items.reduce(function(a,it){ return a+it.w; }, 0) + legendGap*(items.length-1);
+      var lx = (W - totalW) / 2;
+      items.forEach(function(it){
+        if (iconImg[it.type]) ctx.drawImage(iconImg[it.type], X(lx), X(rowY-4.4), X(8.8), X(8.8));
+        ctx.fillStyle = "#2e4a44"; ctx.textAlign = "left";
+        ctx.fillText(maybeUpper(t[it.type]), X(lx+10), X(rowY+1.6));
+        lx += it.w + legendGap;
+      });
+    });
+
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ unit:"mm", format:"a4", orientation: portrait ? "portrait" : "landscape" });
+    doc.setProperties({ title: t.title + " " + baseYear + "-" + (baseYear+1) });
+    doc.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, W, H);
+    /* Exactly one page: no addPage anywhere. */
+    doc.save("calendario-navidad-" + baseYear + "-" + (baseYear+1) + "-" + (portrait ? "vertical" : "horizontal") + ".pdf");
+  }).catch(function(){
+    $("msg").textContent = L().pdfError;
+  }).then(function(){
+    btn.disabled = false; $("pdfBtnText").textContent = L().downloadPdf;
+  });
+}
+$("pdfBtn").addEventListener("click", function(){
+  $("msg").textContent = "";
+  $("pdfOverlay").classList.add("open");
+  $("pdfLandscape").focus();
+});
+$("pdfLandscape").addEventListener("click", function(){
+  closeOverlay("pdfOverlay"); generatePDF("landscape");
+});
+$("pdfPortrait").addEventListener("click", function(){
+  closeOverlay("pdfOverlay"); generatePDF("portrait");
+});
+$("pdfCancel").addEventListener("click", function(){ closeOverlay("pdfOverlay"); });
+
+/* ============================== INIT ============================== */
+$("mistletoeL").innerHTML = mistletoeSVG();
+$("mistletoeR").innerHTML = mistletoeSVG();
+var sheet = $("sheet");
+sheet.insertAdjacentHTML("beforeend",
+  snowflakeSVG(34,"16%","12px",.8) + snowflakeSVG(24,"82%","16px",.7) +
+  snowflakeSVG(20,"49%","8px",.55) + snowflakeSVG(28,"6%","88%",.5) + snowflakeSVG(30,"90%","86%",.5));
+renderAll();
+</script>
+</body>
+</html>

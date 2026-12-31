@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Discriminación de consonantes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Playwrite+ES:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#fdf3e3;--card:#fffdf7;--ink:#3d348b;--ok:#177245;--okdark:#0e4d2e;--sun:#ffd166}
+html,body{margin:0;min-height:100%}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow-x:hidden}
+body.playwrite{font-family:"Playwrite ES",cursive}
+body.playwrite .word{font-size:calc(clamp(1.9rem,7.5vw,3.2rem)*1.15)}
+body.playwrite .ans .letter{font-size:calc(clamp(2.6rem,11vw,4.6rem)*1.12)}
+body.playwrite .answers.n3 .letter,body.playwrite .answers.n4 .letter{font-size:calc(clamp(2rem,8.5vw,3.4rem)*1.12)}
+body.playwrite h1{font-size:calc(clamp(2.4rem,10vw,4.6rem)*1.08)}
+body.playwrite .sub{font-size:calc(clamp(1.05rem,4vw,1.4rem)*1.14);line-height:1.4}
+body.playwrite .note{font-size:1.12rem;line-height:1.55}
+body.playwrite .feedback{font-size:calc(clamp(1.2rem,5vw,1.65rem)*1.12);line-height:1.4}
+body.playwrite .levels button,body.playwrite .subchips button{font-size:1.22rem}
+body.playwrite .levels button small{font-size:.88rem}
+body.playwrite .bigplay{font-size:1.75rem}
+body.playwrite .err{font-size:1.32rem}
+body.playwrite .rowbtns button{font-size:1.26rem}
+body.playwrite #countdown{font-size:1.28rem}
+body.playwrite #seriesProg{font-size:1.02rem;text-align:center;max-width:94vw}
+body.playwrite .sheet h2{font-size:1.85rem}
+body.playwrite .sheet h3{font-size:1.1rem}
+body.playwrite .opts button{font-size:1.08rem}
+body.playwrite .sheet .close,body.playwrite .sheet .pdfbtn{font-size:1.26rem}
+body.playwrite #contrastSel{font-size:.95rem}
+body.playwrite .ans .cueword{font-size:clamp(.74rem,3.7vw,.98rem)}
+body.playwrite .ans .letter.long{font-size:calc(clamp(1.35rem,5.5vw,2.1rem)*1.1)}
+body.upper .ans .cueword{font-size:clamp(.58rem,2.9vw,.8rem)}
+body.upper.playwrite .ans .cueword{font-size:clamp(.62rem,3vw,.88rem)}
+body.upper.playwrite .answers.n4 .letter{font-size:calc(clamp(1.8rem,8.5vw,3.4rem)*1.12)}
+body.upper.playwrite .ans .letter.long{font-size:calc(clamp(1.2rem,5vw,2.1rem)*1.1)}
+button{font:inherit;cursor:pointer;border:0;color:inherit;min-height:44px}
+button:focus-visible,select:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+button:disabled{cursor:default}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;z-index:30;pointer-events:none}
+.top .grp{display:flex;align-items:center;gap:8px;min-width:0}
+.top .grp:first-child{flex:1 1 auto}
+.top .grp:last-child{flex:0 0 auto}
+.top button{pointer-events:auto;width:52px;height:52px;flex:0 0 auto;border-radius:50%;background:#fff;font-size:1.5rem;box-shadow:0 4px 14px rgba(61,52,139,.16);display:grid;place-items:center}
+.top button:active{transform:scale(.92)}
+#contrastSel{pointer-events:auto;height:52px;flex:1 1 auto;min-width:0;max-width:min(44vw,320px);border:0;border-radius:999px;background:#fff;box-shadow:0 4px 14px rgba(61,52,139,.16);font:inherit;font-weight:900;font-size:1rem;color:var(--ink);padding:0 34px 0 16px;cursor:pointer}
+main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:84px 16px 28px;gap:16px;max-width:920px;margin:0 auto}
+section{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+#seriesProg{font-weight:900;opacity:.55;font-size:.95rem;background:#fff;border-radius:999px;padding:5px 16px;box-shadow:0 3px 10px rgba(61,52,139,.10)}
+h1{margin:0;font-size:clamp(2.4rem,10vw,4.6rem);font-weight:900;letter-spacing:.02em;text-align:center;line-height:1.08;overflow-wrap:anywhere}
+h1 .c0{color:#d6336c}h1 .c1{color:#1278a0}h1 .c2{color:#177245}h1 .c3{color:#7b2d8b}
+.sub{font-size:clamp(1.05rem,4vw,1.4rem);font-weight:800;opacity:.8;text-align:center;margin:0;max-width:680px}
+.note{background:#fff;border-radius:20px;padding:12px 18px;font-weight:700;font-size:1rem;line-height:1.45;max-width:640px;text-align:center;box-shadow:0 4px 14px rgba(61,52,139,.10);margin:0}
+.levels,.subchips{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.levels button,.subchips button{background:#fff;border:4px solid transparent;border-radius:22px;padding:10px 16px;font-weight:900;font-size:1.1rem;box-shadow:0 4px 14px rgba(61,52,139,.12);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:100px}
+.levels button small{font-weight:800;opacity:.65;font-size:.8rem}
+.levels button.sel,.subchips button.sel{border-color:var(--sun);background:#fff7dd;transform:scale(1.05)}
+.subchips button{min-width:0;padding:9px 18px;border-radius:999px}
+.bigplay{background:var(--ok);color:#fff;font-size:1.6rem;font-weight:900;border-radius:999px;padding:16px 52px;box-shadow:0 8px 0 var(--okdark)}
+.bigplay:active{transform:translateY(4px);box-shadow:0 4px 0 var(--okdark)}
+@keyframes pulse{0%,100%{scale:1}50%{scale:1.045}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.progress{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:26px}
+.dot{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #e8ddc8;display:grid;place-items:center;font-size:.8rem}
+.dot.done{background:var(--sun);border-color:var(--sun)}
+.dot.check{background:#dcf5e3;border-color:#2fb872;color:var(--ok);font-weight:900;font-size:.75rem}
+.dot.now{border-color:var(--ink);transform:scale(1.2)}
+.stim{position:relative;background:var(--card);border-radius:34px;box-shadow:0 10px 30px rgba(61,52,139,.14);padding:22px 30px 18px;text-align:center;min-width:min(420px,88vw);max-width:92vw;touch-action:none;user-select:none;cursor:grab}
+.stim:active{cursor:grabbing}
+.stim .pic{font-size:clamp(5.5rem,24vw,9rem);line-height:1.15;display:block;min-height:1.15em}
+.stim .pic svg{width:clamp(150px,40vw,230px);height:auto;vertical-align:middle}
+.stim img.pic{width:clamp(140px,38vw,220px);height:clamp(140px,38vw,220px);object-fit:contain;margin:0 auto}
+.word{font-size:clamp(1.9rem,7.5vw,3.2rem);font-weight:900;line-height:1.3;overflow-wrap:anywhere}
+.word .init{color:var(--ink);text-decoration:underline;text-decoration-color:var(--sun);text-decoration-thickness:6px;text-underline-offset:6px}
+.word .art{opacity:.55;font-size:.62em;font-weight:800}
+.word .gap{display:inline-block;min-width:1.1em;border:4px dashed var(--sun);border-radius:12px;background:#fff7dd;color:transparent;padding:0 .12em;margin:0 .05em}
+.speaker{position:absolute;top:-18px;right:-14px;width:60px;height:60px;border-radius:50%;background:var(--sun);font-size:1.7rem;box-shadow:0 5px 14px rgba(61,52,139,.25);display:grid;place-items:center;z-index:2}
+.speaker:active{transform:scale(.9)}
+.speaker:disabled{opacity:.45}
+.qmark{font-size:clamp(5.5rem,24vw,9rem);line-height:1.15;font-weight:900;color:#cbb8e8}
+.answers{display:flex;flex-direction:row;gap:16px;justify-content:center;width:100%}
+.ans{flex:1 1 0;min-width:0;max-width:300px;border-radius:30px;padding:14px 8px 16px;text-align:center;box-shadow:0 8px 0 rgba(61,52,139,.18);transition:transform .15s,opacity .2s,box-shadow .15s}
+.ans:active{transform:translateY(4px)}
+.ans.c0{background:#ffe0e9;border:5px solid #ff8fab}.ans.c0 .letter{color:#d6336c}
+.ans.c1{background:#dff6fd;border:5px solid #4cc9f0}.ans.c1 .letter{color:#1278a0}
+.ans.c2{background:#dcf5e3;border:5px solid #2fb872}.ans.c2 .letter{color:#177245}
+.ans.c3{background:#f3e2fb;border:5px solid #c77dff}.ans.c3 .letter{color:#7b2d8b}
+.ans .letter{display:block;font-size:clamp(2.6rem,11vw,4.6rem);font-weight:900;line-height:1.12;white-space:nowrap}
+.answers.n3 .letter,.answers.n4 .letter{font-size:clamp(2rem,8.5vw,3.4rem)}
+.ans .letter.long{font-size:clamp(1.35rem,5.5vw,2.1rem);line-height:1.25;padding:.35em 0;white-space:normal}
+.ans .cue{display:block;font-size:1.55rem;line-height:1.25}
+.ans .cueword{display:block;font-size:clamp(.66rem,3.3vw,.85rem);font-weight:900;opacity:.65;white-space:nowrap;overflow-wrap:normal;word-break:normal;line-height:1.35;padding:0 2px}
+.answers.n4{gap:10px}
+.answers.n4 .ans{padding-left:4px;padding-right:4px}
+.ans.over{transform:scale(1.07);box-shadow:0 0 0 6px var(--sun)}
+.ans.good{background:#d9f6e6;border-color:var(--ok);animation:pop .5s}
+.ans.wrong{animation:shake .45s;opacity:.45;filter:grayscale(.6)}
+.ans.hintglow{box-shadow:0 0 0 7px var(--sun);animation:pulse 1s 6}
+@keyframes pop{40%{transform:scale(1.12)}}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.feedback{min-height:2.2em;font-size:clamp(1.2rem,5vw,1.65rem);font-weight:900;text-align:center}
+.feedback .init{text-decoration:underline;text-decoration-color:var(--sun);text-decoration-thickness:5px;text-underline-offset:5px}
+.stars{font-size:clamp(2.6rem,12vw,4.2rem);letter-spacing:.15em;text-align:center}
+.errlist{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:760px}
+.err{background:#fff;border-radius:20px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.2rem;box-shadow:0 4px 12px rgba(61,52,139,.12);min-height:64px}
+.err .e{font-size:2.1rem}.err .e svg{width:52px;height:auto;vertical-align:middle}.err img{width:52px;height:52px;object-fit:contain}
+.err .tag{border-radius:12px;padding:2px 12px;color:#fff;background:var(--ink)}
+.rowbtns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.rowbtns button{background:#fff;border-radius:999px;padding:13px 28px;font-weight:900;font-size:1.15rem;box-shadow:0 5px 0 rgba(61,52,139,.18)}
+.rowbtns .primary{background:var(--ok);color:#fff;box-shadow:0 5px 0 var(--okdark)}
+#countdown{font-weight:900;font-size:1.15rem;opacity:.75;min-height:1.5em;text-align:center;margin:0}
+.hidden{display:none!important}
+.panel{position:fixed;inset:0;background:rgba(61,52,139,.35);z-index:50;display:grid;place-items:center;padding:16px}
+.sheet{background:var(--card);border-radius:28px;max-width:560px;width:100%;max-height:92dvh;overflow:auto;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.sheet h2{margin:0 0 6px;font-size:1.7rem}
+.sheet h3{margin:18px 0 8px;font-size:1rem;opacity:.75}
+.opts{display:flex;flex-wrap:wrap;gap:9px}
+.opts button{background:#fff;border:3px solid #eadfc9;border-radius:16px;padding:9px 15px;font-weight:900;min-height:48px}
+.opts button.sel{border-color:var(--sun);background:#fff7dd}
+.sheet .close{width:100%;margin-top:22px;background:var(--ink);color:#fff;border-radius:999px;padding:14px;font-weight:900;font-size:1.15rem}
+.sheet .pdfbtn{width:100%;margin-top:12px;background:var(--ok);color:#fff;border-radius:999px;padding:14px;font-weight:900;font-size:1.15rem}
+.credit{font-size:.78rem;opacity:.7;text-align:center;margin:12px 0 0}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110dvh) rotate(720deg);opacity:.9}}
+@media(max-width:520px){.answers{gap:10px}.answers.n4{gap:6px}.answers.n3{gap:8px}.stim{padding:16px 14px 12px}.levels button{min-width:90px;padding:8px 10px}.top{padding:8px;gap:6px}.top .grp{gap:6px}.top button{width:44px;height:44px;font-size:1.3rem}#contrastSel{height:44px;font-size:.9rem;padding:0 26px 0 10px;max-width:none}main{padding-top:72px}}
+/* 320px: el desplegable ocupa su propia fila a todo el ancho para que su
+   etiqueta nunca se trunque en juego (con 🏠 visible), y las 4 tarjetas
+   ganan ancho útil para «Gu/Gü» y la cueword enteras. */
+@media(max-width:460px){
+.top{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:6px;padding:8px}
+.top .grp{display:contents}
+#gear{grid-column:1;grid-row:1}
+#homeBtn{grid-column:2;grid-row:1;justify-self:end}
+#fs{grid-column:3;grid-row:1}
+#contrastSel{grid-column:1/-1;grid-row:2;width:100%;max-width:none}
+main{padding:118px 6px 24px}
+.answers.n4{gap:4px}
+.answers.n4 .ans{border-width:3px;padding-left:2px;padding-right:2px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="grp">
+    <button id="gear" aria-label="Ajustes">⚙️</button>
+    <select id="contrastSel" aria-label="Contraste"></select>
+  </div>
+  <div class="grp">
+    <button id="homeBtn" class="hidden" aria-label="Inicio">🏠</button>
+    <button id="fs" aria-label="Pantalla completa">⛶</button>
+  </div>
+</div>
+
+<main>
+  <div id="seriesProg" aria-live="polite"></div>
+
+  <section id="scrStart">
+    <h1 id="startTitle"></h1>
+    <p class="sub" id="startSub"></p>
+    <p class="note hidden" id="startNote"></p>
+    <div class="subchips hidden" id="subChips"></div>
+    <div class="levels" id="startLevels"></div>
+    <button class="bigplay" id="playBtn" aria-label="Jugar">▶</button>
+  </section>
+
+  <section id="scrGame" class="hidden">
+    <div class="progress" id="progress" role="img"></div>
+    <div class="stim" id="stim">
+      <button class="speaker" id="speaker" aria-label="Escuchar la palabra">🔊</button>
+      <div id="stimPic"></div>
+      <div class="word" id="stimWord"></div>
+    </div>
+    <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+    <div class="answers" id="answers"></div>
+  </section>
+
+  <section id="scrEnd" class="hidden">
+    <h1 id="endTitle" style="font-size:clamp(2rem,9vw,3.4rem)"></h1>
+    <div class="stars" id="endStars" aria-hidden="true"></div>
+    <p class="sub" id="endSub" role="status" aria-live="polite"></p>
+    <div class="errlist" id="errList"></div>
+    <p id="countdown" aria-live="polite"></p>
+    <div class="rowbtns">
+      <button id="againBtn"></button>
+      <button id="nextBtn" class="primary"></button>
+      <button id="restartBtn" class="primary hidden"></button>
+      <button id="menuBtn"></button>
+    </div>
+  </section>
+</main>
+
+<div class="panel hidden" id="panel">
+  <div class="sheet" role="dialog" aria-modal="true" id="sheet">
+    <h2 aria-hidden="true">⚙️</h2>
+    <h3 id="hLang"></h3><div class="opts" id="optLang"></div>
+    <h3 id="hLevel"></h3><div class="opts" id="optLevel"></div>
+    <h3 id="hCase"></h3><div class="opts" id="optCase"></div>
+    <h3 id="hFont"></h3><div class="opts" id="optFont"></div>
+    <h3 id="hImg"></h3><div class="opts" id="optImg"></div>
+    <button class="pdfbtn" id="pdfBtn"></button>
+    <button class="close" id="closePanel"></button>
+    <p class="credit">Pictogramas: ARASAAC · Gobierno de Aragón · CC BY-NC-SA</p>
+  </div>
+</div>
+<div class="confetti hidden" id="confetti" aria-hidden="true"></div>
+
+<script>
+"use strict";
+/* Datos literales de las 23 apps discriminacion-* (palabra|emoji|arasaac-es|artículo),
+   castellano y galego. No perder palabras: verificado contra la fuente. */
+var DATA={"discriminacion-b-g": {"es": {"b": "barco|⛵|barco|el;boca|👄|boca|la;bota|👢|bota|la;burro|🫏|burro|el;balón|⚽|balón|el;bosque|🌲|bosque|el;brazo|💪|brazo|el;ballena|🐳|ballena|la;bebé|👶|bebé|el;bicicleta|🚲|bicicleta|la;botón|🔘|botón|el;bufanda|🧣|bufanda|la;bolso|👜|bolso|el;beso|💋|beso|el;bombero|👨‍🚒|bombero|el;bruja|🧙‍♀️|bruja|la;búho|🦉|búho|el;bañera|🛁|bañera|la;bandera|🚩|bandera|la;banana|🍌|banana|la", "g": "gato|🐱|gato|el;galleta|🍪|galleta|la;gafas|👓|gafas|las;gorra|🧢|gorra|la;globo|🎈|globo|el;gallo|🐓|gallo|el;gallina|🐔|gallina|la;gusano|🐛|gusano|el;guitarra|🎸|guitarra|la;guante|🧤|guante|el;gota|💧|gota|la;gorila|🦍|gorila|el;gol|🥅|gol|el;guisante|🫛|guisante|el;ganso|🪿|ganso|el;garbanzo|🫘|garbanzo|el;guinda|🍒|guinda|la;gofre|🧇|gofre|el;gominola|🍬|gominola|la;gancho|🪝|gancho|el"}, "gl": {"b": "barco|⛵|barco|o;boca|👄|boca|a;bota|👢|bota|a;burro|🫏|burro|o;balón|⚽|balón|o;bosque|🌲|bosque|o;brazo|💪|brazo|o;balea|🐳|ballena|a;bebé|👶|bebé|o;bicicleta|🚲|bicicleta|a;botón|🔘|botón|o;bufanda|🧣|bufanda|a;bolso|👜|bolso|o;bolboreta|🦋|mariposa|a;bombeiro|👨‍🚒|bombero|o;bruxa|🧙‍♀️|bruja|a;bufo|🦉|búho|o;bañeira|🛁|bañera|a;bandeira|🚩|bandera|a;boneca|🪆|muñeca|a", "g": "gato|🐱|gato|o;galleta|🍪|galleta|a;gafas|👓|gafas|as;gorra|🧢|gorra|a;globo|🎈|globo|o;galo|🐓|gallo|o;galiña|🐔|gallina|a;gorila|🦍|gorila|o;guitarra|🎸|guitarra|a;gota|💧|gota|a;gol|🥅|gol|o;ganso|🪿|ganso|o;garavanzo|🫘|garbanzo|o;guinda|🍒|guinda|a;gofre|🧇|gofre|o;gominola|🍬|gominola|a;gando|🐄|ganado|o;gaivota|🐦|gaviota|a;granxa|🏡|granja|a;garfo|🍴|tenedor|o"}}, "discriminacion-b-v-ortografico": {"es": {"b": "barco|⛵|barco|el;boca|👄|boca|la;biberón|🍼|biberón|el;burro|🫏|burro|el;balón|🏀|balón|el;bosque|🌲|bosque|el;brazo|💪|brazo|el;ballena|🐳|ballena|la;bebé|👶|bebé|el;bicicleta|🚲|bicicleta|la;botón|🔘|botón|el;bufanda|🧣|bufanda|la;bolso|👜|bolso|el;beso|💋|beso|el;bombero|👨‍🚒|bombero|el;bruja|🧙‍♀️|bruja|la;búho|🦉|búho|el;bañera|🛁|bañera|la;bandera|🚩|bandera|la;banana|🍌|banana|la", "v": "vaca|🐄|vaca|la;vaso|🥛|vaso|el;vela|🕯️|vela|la;ventana|🪟|ventana|la;vestido|👗|vestido|el;violín|🎻|violín|el;volcán|🌋|volcán|el;víbora|🐍|serpiente|la;vuelo|✈️|vuelo|el;verdura|🥦|verdura|la;vaquero|🤠|vaquero|el;viento|💨|viento|el;verano|🏖️|verano|el;vagón|🚃|vagón|el;vecino|🧑|vecino|el;vieja|👵|vieja|la;vasija|🏺|vasija|la;vampiro|🧛|vampiro|el;vino|🍷|vino|el;veterinaria|👩‍⚕️|veterinaria|la"}, "gl": {"b": "barco|⛵|barco|o;boca|👄|boca|a;bota|👢|bota|a;burro|🫏|burro|o;balón|🏀|balón|o;bosque|🌲|bosque|o;brazo|💪|brazo|o;balea|🐳|ballena|a;bebé|👶|bebé|o;bicicleta|🚲|bicicleta|a;botón|🔘|botón|o;bufanda|🧣|bufanda|a;bolso|👜|bolso|o;bolboreta|🦋|mariposa|a;bombeiro|👨‍🚒|bombero|o;bruxa|🧙‍♀️|bruja|a;bufo|🦉|búho|o;bañeira|🛁|bañera|a;bandeira|🚩|bandera|a;boneca|🪆|muñeca|a", "v": "vaca|🐄|vaca|a;vaso|🥛|vaso|o;vela|🕯️|vela|a;vento|💨|viento|o;verán|🏖️|verano|o;vaqueiro|🤠|vaquero|o;vestido|👗|vestido|o;violín|🎻|violín|o;volcán|🌋|volcán|o;víbora|🐍|serpiente|a;voo|✈️|vuelo|o;vasoira|🧹|escoba|a;ventá|🪟|ventana|a;viño|🍷|vino|o;vagón|🚃|vagón|o;veciño|🧑|vecino|o;vella|👵|vieja|a;vasilla|🏺|vasija|a;vampiro|🧛|vampiro|o;veleiro|⛵|velero|o"}}, "discriminacion-c-qu-k": {"es": {"c": "casa|🏠|casa|la;cama|🛏️|cama|la;caja|📦|caja|la;caballo|🐴|caballo|el;conejo|🐰|conejo|el;cuchara|🥄|cuchara|la;camiseta|👕|camiseta|la;corazón|❤️|corazón|el;cubo|🪣|cubo|el;caracol|🐌|caracol|el;corona|👑|corona|la;cuchillo|🔪|cuchillo|el;calcetín|🧦|calcetín|el;cometa|🪁|cometa|la;cuento|📖|cuento|el;cabra|🐐|cabra|la;canguro|🦘|canguro|el;cocodrilo|🐊|cocodrilo|el;codo|💪|codo|el;castillo|🏰|castillo|el", "qu": "queso|🧀|queso|el;quesito|🧀|quesito|el;quince|🔢|quince|el;quinientos|🧮|quinientos|el;quinto|5️⃣|quinto|el;quiosco|🏪|quiosco|el;quiosquero|🧑|quiosquero|el;quiche|🥧|quiche|la;queque|🧁|bizcocho|el;queja|😠|queja|la;quejido|😖|quejido|el;quemadura|🩹|quemadura|la;querubín|👼|querubín|el;quijada|🦷|mandíbula|la;quijote|⚔️|don quijote|el;quemar|🔥|quemar|;quitar|🧢|quitar|;querer|❤️|querer|;quebrar|🪵|quebrar|;quedarse|🏠|quedarse|", "k": "kiwi|🥝|kiwi|el;koala|🐨|koala|el;kárate|🥋|kárate|el;karateca|🥋|karateca|el;kétchup|🍅|kétchup|el;kayak|🛶|kayak|el;kilo|⚖️|kilo|el;kilogramo|🏋️|kilogramo|el;kilómetro|📏|kilómetro|el;kimono|👘|kimono|el;kaki|🍊|caqui|el;karaoke|🎤|karaoke|el;kung-fu|🥋|kung-fu|el;kart|🏎️|kart|el;kebab|🥙|kebab|el;kendo|🥋|kendo|el;kit|🧰|kit|el;kamikaze|✈️|kamikaze|el;kappa|🔡|kappa|la;Kenia|🦁|Kenia|"}, "gl": {"c": "casa|🏠|casa|a;cama|🛏️|cama|a;caixa|📦|caja|a;can|🐶|perro|o;cabalo|🐴|caballo|o;coello|🐰|conejo|o;culler|🥄|cuchara|a;camiseta|👕|camiseta|a;corazón|❤️|corazón|o;cubo|🪣|cubo|o;caracol|🐌|caracol|o;coroa|👑|corona|a;coitelo|🔪|cuchillo|o;calcetín|🧦|calcetín|o;cometa|🪁|cometa|a;conto|📖|cuento|o;cabra|🐐|cabra|a;canguro|🦘|canguro|o;cóbado|💪|codo|o;castelo|🏰|castillo|o", "qu": "queixo|🧀|queso|o;queixal|🦷|muela|o;queixada|🦷|mandíbula|a;queixa|😠|queja|a;queixume|😖|quejido|o;queimadura|🩹|quemadura|a;queimar|🔥|quemar|;quente|🌡️|caliente|;querer|❤️|querer|;quitar|🧢|quitar|;quebrar|🪵|quebrar|;quedar|🏠|quedarse|;quenda|🔄|turno|a;quiosco|🏪|quiosco|o;quiche|🥧|quiche|a;queique|🧁|bizcocho|o;quince|🔢|quince|o;quincentos|🧮|quinientos|o;quinto|5️⃣|quinto|o;quilo|⚖️|kilo|o", "k": "kiwi|🥝|kiwi|o;koala|🐨|koala|o;kárate|🥋|kárate|o;karateca|🥋|karateca|o;kétchup|🍅|kétchup|o;kayak|🛶|kayak|o;karaoke|🎤|karaoke|o;kung-fu|🥋|kung-fu|o;kart|🏎️|kart|o;kebab|🥙|kebab|o;kendo|🥋|kendo|o;kilt|👗|kilt|o;kit|🧰|kit|o;kimono|👘|kimono|o;kaki|🍊|caqui|o;kéfir|🥛|kéfir|o;kamikaze|✈️|kamikaze|o;Kenia|🦁|Kenia|;kurdo|🗣️|kurdo|o;káiser|👑|káiser|o"}}, "discriminacion-ch-j": {"es": {"a": "chocolate|🍫|chocolate|el;champiñón|🍄|champiñón|el;chaqueta|🧥|chaqueta|la;chaleco|🦺|chaleco|el;chancleta|🩴|chancleta|la;charco|💧|charco|el;chef|👨‍🍳|chef|el;chándal|👕|chándal|el;chica|👧|chica|la;chico|👦|chico|el;chicle|🫧|chicle|el;chimpancé|🐒|chimpancé|el;chistera|🎩|chistera|la;chiste|😂|chiste|el;choza|🛖|choza|la;chubasco|🌧️|lluvia|el;chuche|🍬|golosina|la;chuleta|🥩|chuleta|la;chupachús|🍭|piruleta|el;chapuzón|🏊|nadar|el", "b": "jirafa|🦒|jirafa|la;jabón|🧼|jabón|el;jabalí|🐗|jabalí|el;jacuzzi|🛁|jacuzzi|el;jaguar|🐆|jaguar|el;jamón|🍖|jamón|el;jardín|🪴|jardín|el;jarrón|🏺|jarrón|el;jefe|🧑‍💼|jefe|el;jeringuilla|💉|jeringuilla|la;jilguero|🐦|pájaro|el;jinete|🏇|jinete|el;joya|💎|joya|la;joven|🧑|joven|;judía|🫘|alubias|la;juego|🎲|juego|el;juguete|🧸|juguete|el;judo|🥋|judo|el;jungla|🌴|jungla|la;Júpiter|🪐|Júpiter|"}, "gl": {"a": "chave|🔑|llave|a;chinela|🩴|chancleta|a;chaleco|🦺|chaleco|o;champiñón|🍄|champiñón|o;chaqueta|🧥|chaqueta|a;charco|💧|charco|o;chatarra|🔩|chatarra|a;chef|👨‍🍳|chef|o;chourizo|🌭|chorizo|o;chibo|🐐|cabrito|o;chicharro|🐟|pez|o;chicle|🫧|chicle|o;chimpancé|🐒|chimpancé|o;chistera|🎩|chistera|a;chiste|😂|chiste|o;chocolate|🍫|chocolate|o;choupana|🛖|choza|a;chuleta|🥩|chuleta|a;chuvia|🌧️|lluvia|a;chándal|👕|chándal|o", "b": "xanela|🪟|ventana|a;xabón|🧼|jabón|o;xabarín|🐗|jabalí|o;xaguar|🐆|jaguar|o;xamón|🍖|jamón|o;xardín|🪴|jardín|o;xarra|🏺|jarra|a;xeado|🍦|helado|o;xeo|🧊|hielo|o;xefe|🧑‍💼|jefe|o;xente|👥|gente|a;xesto|👋|gesto|o;ximnasio|🏋️|gimnasio|o;xirafa|🦒|jirafa|a;xiringa|💉|jeringuilla|a;xoia|💎|joya|a;xogo|🎲|juego|o;xoguete|🧸|juguete|o;xornal|📰|periódico|o;Xúpiter|🪐|Júpiter|"}}, "discriminacion-f-v": {"es": {"f": "foca|🦭|foca|la;flor|🌸|flor|la;fresa|🍓|fresa|la;fuego|🔥|fuego|el;familia|👨‍👩‍👧|familia|la;fantasma|👻|fantasma|el;fiesta|🎉|fiesta|la;flauta|🪈|flauta|la;foto|📷|foto|la;fruta|🍇|fruta|la;fuente|⛲|fuente|la;fútbol|⚽|fútbol|el;flan|🍮|flan|el;furgoneta|🚐|furgoneta|la;fábrica|🏭|fábrica|la;fiebre|🌡️|fiebre|la;fideos|🍝|fideos|los;florero|🏺|florero|el;foco|💡|foco|el;flecha|🏹|flecha|la", "v": "vaca|🐄|vaca|la;vaso|🥛|vaso|el;vela|🕯️|vela|la;ventana|🪟|ventana|la;vestido|👗|vestido|el;violín|🎻|violín|el;volcán|🌋|volcán|el;vagón|🚃|vagón|el;vampiro|🧛|vampiro|el;vaquero|🤠|vaquero|el;varita|🪄|varita mágica|la;vía|🛤️|vía|la;verdura|🥦|verdura|la;verano|☀️|verano|el;viento|🌬️|viento|el;velero|⛵|velero|el;virus|🦠|virus|el;visera|🧢|visera|la;voto|🗳️|voto|el;volante|🛞|volante|el"}, "gl": {"f": "foca|🦭|foca|a;flor|🌸|flor|a;folla|🍃|hoja|a;fogo|🔥|fuego|o;familia|👨‍👩‍👧|familia|a;fantasma|👻|fantasma|o;festa|🎉|fiesta|a;frauta|🪈|flauta|a;foto|📷|foto|a;froita|🍇|fruta|a;fonte|⛲|fuente|a;fútbol|⚽|fútbol|o;furgoneta|🚐|furgoneta|a;fábrica|🏭|fábrica|a;febre|🌡️|fiebre|a;fideos|🍝|fideos|os;floreiro|🏺|florero|o;foco|💡|foco|o;frecha|🏹|flecha|a;formiga|🐜|hormiga|a", "v": "barco|⛵|barco|o;boca|👄|boca|a;bota|👢|bota|a;burro|🫏|burro|o;balón|🏀|balón|o;bosque|🌲|bosque|o;brazo|💪|brazo|o;balea|🐳|ballena|a;bebé|👶|bebé|o;bicicleta|🚲|bicicleta|a;botón|🔘|botón|o;bufanda|🧣|bufanda|a;bolso|👜|bolso|o;bolboreta|🦋|mariposa|a;bombeiro|👨‍🚒|bombero|o;bruxa|🧙‍♀️|bruja|a;bufo|🦉|búho|o;bañeira|🛁|bañera|a;bandeira|🚩|bandera|a;boneca|🪆|muñeca|a"}}, "discriminacion-g-gu-gu-y-g-j": {"es": {"note": "La G suena suave en «gato» y fuerte, como la J, en «gente»: ge/gi y je/ji suenan igual, así que en los niveles 2 y 3 es ortografía y hay que recordar cada palabra. Con GU y GÜ conserva el sonido suave delante de e/i (en GÜ se pronuncia la Ü).", "cats": [{"id": "g", "label": "G", "cue": "🐱", "cueWord": "gato", "words": "gato|🐱|gato|el;gallo|🐓|gallo|el;gallina|🐔|gallina|la;galleta|🍪|galleta|la;gafas|👓|gafas|las;globo|🎈|globo|el;gorila|🦍|gorila|el;gota|💧|gota|la;gusano|🐛|gusano|el;ganso|🪿|ganso|el;gol|⚽|gol|el;gente|👥|gente|la;girasol|🌻|girasol|el;gelatina|🍮|gelatina|la;gemelos|👯|gemelos|los;gimnasia|🤸|gimnasia|la;genio|🧞|genio|el;gema|💎|gema|la;gesto|👋|gesto|el;geranio|🌺|geranio|el"}, {"id": "gu", "label": "GU", "cue": "🎸", "cueWord": "guitarra", "words": "guitarra|🎸|guitarra|la;guerra|⚔️|guerra|la;guiso|🍲|guiso|el;guisante|🫛|guisante|el;guinda|🍒|guinda|la;guirnalda|🎊|guirnalda|la;guía|🧭|guía|la;guión|📄|guión|el;águila|🦅|águila|el;hoguera|🔥|hoguera|la;manguera|💦|manguera|la;hormiguero|🐜|hormiguero|el;merengue|🧁|merengue|el;espagueti|🍝|espagueti|el;higuera|🌳|higuera|la;anguila|🐟|anguila|la;aguijón|🐝|aguijón|el;guijarro|🪨|guijarro|el;guindilla|🌶️|guindilla|la;aguinaldo|🎁|aguinaldo|el"}, {"id": "guu", "label": "GÜ", "cue": "🐧", "cueWord": "pingüino", "words": "pingüino|🐧|pingüino|el;cigüeña|🐦|cigüeña|la;paragüero|☂️|paragüero|el;desagüe|🕳️|desagüe|el;piragüista|🛶|piragüista|el;ungüento|🧴|ungüento|el;lengüeta|👅|lengüeta|la;vergüenza|😳|vergüenza|la;bilingüe|🗨️|bilingüe|"}, {"id": "j", "label": "J", "cue": "🦒", "cueWord": "jirafa", "words": "jamón|🍖|jamón|el;jirafa|🦒|jirafa|la;jardín|🌷|jardín|el;jinete|🏇|jinete|el;jabón|🧼|jabón|el;jarrón|🏺|jarrón|el;jefe|👨‍💼|jefe|el;jilguero|🐦|jilguero|el;jersey|🧥|jersey|el;jengibre|🫚|jengibre|el;ojo|👁️|ojo|el;oreja|👂|oreja|la;abeja|🐝|abeja|la;oveja|🐑|oveja|la;conejo|🐰|conejo|el;espejo|🪞|espejo|el;rojo|🔴|rojo|el;pájaro|🐦|pájaro|el;naranja|🍊|naranja|la;caja|📦|caja|la"}]}, "gl": {"note": "En galego non se usa o J: ese son escríbese con X (xente, xirafa) e soa distinto do G. O GÜ case non aparece en palabras da infancia (pingüín), por iso trabállase G/GU/X.", "cats": [{"id": "g", "label": "G", "cue": "🐱", "cueWord": "gato", "words": "gato|🐱|gato|o;galo|🐓|gallo|o;galiña|🐔|gallina|a;galeta|🍪|galleta|a;ganso|🪿|ganso|o;globo|🎈|globo|o;gorila|🦍|gorila|o;gota|💧|gota|a;gol|⚽|gol|o;gaita|🎶|gaita|a;gancho|🪝|gancho|o;garfo|🍴|tenedor|o;gaivota|🕊️|gaviota|a;golfiño|🐬|delfín|o;golpe|👊|golpe|o;gominola|🍬|gominola|a;gorra|🧢|gorra|a;garganta|👄|garganta|a;gravata|👔|corbata|a;garda|💂|guardia|a"}, {"id": "gu", "label": "GU", "cue": "🎸", "cueWord": "guitarra", "words": "guitarra|🎸|guitarra|a;guerra|⚔️|guerra|a;guiso|🍲|guiso|o;guinda|🍒|guinda|a;aguia|🦅|águila|a;fogueira|🔥|hoguera|a;mangueira|💦|manguera|a;formigueiro|🐜|hormiguero|o;merengue|🧁|merengue|o;espaguete|🍝|espagueti|o;figueira|🌳|higuera|a;guía|🧭|guía|a;guión|📄|guión|o;seguinte|➡️|siguiente|o;anguía|🐟|anguila|a;aguillón|🐝|aguijón|o;aguinaldo|🎁|aguinaldo|o;guindastre|🏗️|grúa|o;guerreiro|⚔️|guerrero|o;guedella|💇|melena|a"}, {"id": "x", "label": "X", "cue": "👥", "cueWord": "xente", "words": "xente|👥|gente|a;xirafa|🦒|jirafa|a;xamón|🍖|jamón|o;xardín|🌷|jardín|o;xabón|🧼|jabón|o;xarrón|🏺|jarrón|o;xefe|👨‍💼|jefe|o;xoia|💎|joya|a;xuíz|👩‍⚖️|juez|o;xoves|📅|jueves|o;xanela|🪟|ventana|a;xaneiro|📅|enero|o;xeado|🍦|helado|o;xersei|🧥|jersey|o;xirasol|🌻|girasol|o;ximnasia|🤸|gimnasia|a;peixe|🐟|pez|o;queixo|🧀|queso|o;caixa|📦|caja|a;paxaro|🐦|pájaro|o"}]}}, "discriminacion-h-con-y-sin-h": {"es": {"h": "hielo|🧊|hielo|el;huevo|🥚|huevo|el;hoja|🍃|hoja|la;hueso|🦴|hueso|el;hormiga|🐜|hormiga|la;hipopótamo|🦛|hipopótamo|el;helicóptero|🚁|helicóptero|el;helado|🍦|helado|el;hospital|🏥|hospital|el;hámster|🐹|hámster|el;hilo|🧵|hilo|el;humo|💨|humo|el;hacha|🪓|hacha|el;hada|🧚|hada|el;hombre|👨|hombre|el;huerto|🌱|huerto|el;huella|👣|huella|la;huracán|🌀|huracán|el;hotel|🏨|hotel|el;hongo|🍄|seta|el", "n": "oso|🐻|oso|el;ojo|👁️|ojo|el;oreja|👂|oreja|la;avión|✈️|avión|el;árbol|🌳|árbol|el;araña|🕷️|araña|la;abeja|🐝|abeja|la;elefante|🐘|elefante|el;estrella|⭐|estrella|la;escalera|🪜|escalera|la;isla|🏝️|isla|la;imán|🧲|imán|el;oveja|🐑|oveja|la;uva|🍇|uva|la;unicornio|🦄|unicornio|el;anillo|💍|anillo|el;autobús|🚌|autobús|el;ardilla|🐿️|ardilla|la;erizo|🦔|erizo|el;arcoíris|🌈|arco iris|el"}, "gl": {"h": "herba|🌿|hierba|a;hospital|🏥|hospital|o;hotel|🏨|hotel|o;helicóptero|🚁|helicóptero|o;hipopótamo|🦛|hipopótamo|o;hámster|🐹|hámster|o;hamburguesa|🍔|hamburguesa|a;horta|🌱|huerto|a;hedra|🍃|hiedra|a;heroe|🦸|héroe|o;home|👨|hombre|o;hóspede|🧳|visita|o;hamaca|🛏️|hamaca|a;hockey|🏑|hockey|o;hiena|🐆|hiena|a;harmónica|🎵|armónica|a;hortensia|🌸|flor|a;hipódromo|🏇|hípica|o;hidroavión|🛩️|avioneta|o;hangar|🛖|hangar|o", "n": "ovo|🥚|huevo|o;óso|🦴|hueso|o;oso|🐻|oso|o;ollo|👁️|ojo|o;orella|👂|oreja|a;auga|💧|agua|a;avión|✈️|avión|o;árbore|🌳|árbol|a;araña|🕷️|araña|a;abella|🐝|abeja|a;elefante|🐘|elefante|o;estrela|⭐|estrella|a;escaleira|🪜|escalera|a;illa|🏝️|isla|a;ovella|🐑|oveja|a;uva|🍇|uva|a;unicornio|🦄|unicornio|o;anel|💍|anillo|o;esquío|🐿️|ardilla|o;ourizo|🦔|erizo|o"}}, "discriminacion-k-g": {"es": {"k": "casa|🏠|casa|la;cama|🛏️|cama|la;coche|🚗|coche|el;conejo|🐰|conejo|el;caballo|🐴|caballo|el;cuaderno|📓|cuaderno|el;cuchara|🥄|cuchara|la;cuchillo|🔪|cuchillo|el;corazón|❤️|corazón|el;cocina|🍳|cocina|la;queso|🧀|queso|el;canguro|🦘|canguro|el;caracol|🐌|caracol|el;castillo|🏰|castillo|el;cohete|🚀|cohete|el;cometa|☄️|cometa|el;quiosco|🏪|quiosco|el;cabra|🐐|cabra|la;camisa|👕|camisa|la;camión|🚚|camión|el", "g": "gato|🐱|gato|el;galleta|🍪|galleta|la;gallina|🐔|gallina|la;gorra|🧢|gorra|la;globo|🎈|globo|el;guitarra|🎸|guitarra|la;gusano|🐛|gusano|el;gominola|🍬|gominola|la;gorila|🦍|gorila|el;gafas|👓|gafas|las;guante|🧤|guante|el;guisante|🫛|guisantes|el;gota|💧|gota|la;gallo|🐓|gallo|el;grifo|🚰|grifo|el;gol|⚽|gol|el;guinda|🍒|cereza|la;gaviota|🐦|gaviota|la;gorrión|🐦|gorrión|el;guiso|🍲|guiso|el"}, "gl": {"k": "casa|🏠|casa|a;cama|🛏️|cama|a;coche|🚗|coche|o;coello|🐰|conejo|o;cabalo|🐴|caballo|o;caderno|📓|cuaderno|o;culler|🥄|cuchara|a;coitelo|🔪|cuchillo|o;corazón|❤️|corazón|o;cociña|🍳|cocina|a;queixo|🧀|queso|o;canguro|🦘|canguro|o;caracol|🐌|caracol|o;castelo|🏰|castillo|o;cometa|☄️|cometa|o;quiosco|🏪|quiosco|o;cabra|🐐|cabra|a;camisa|👕|camisa|a;camión|🚚|camión|o;can|🐕|perro|o", "g": "gato|🐱|gato|o;galeta|🍪|galleta|a;galiña|🐔|gallina|a;gorra|🧢|gorra|a;globo|🎈|globo|o;guitarra|🎸|guitarra|a;gaveta|🗄️|cajón|a;gorila|🦍|gorila|o;garrafa|🍾|botella|a;gota|💧|gota|a;galo|🐓|gallo|o;grilo|🦗|grillo|o;gol|⚽|gol|o;guinda|🍒|cereza|a;gaivota|🐦|gaviota|a;ganso|🪿|ganso|o;guiso|🍲|guiso|o;garfo|🍴|tenedor|o;gravata|👔|corbata|a;guindastre|🏗️|grúa|o"}}, "discriminacion-l-r": {"es": {"p": "luna|🌙|luna|la;león|🦁|león|el;libro|📖|libro|el;lápiz|✏️|lápiz|el;leche|🥛|leche|la;limón|🍋|limón|el;lobo|🐺|lobo|el;loro|🦜|loro|el;ladrillo|🧱|ladrillo|el;labios|👄|labios|los;linterna|🔦|linterna|la;lagarto|🦎|lagarto|el;lengua|👅|lengua|la;lana|🧶|lana|la;lechuga|🥬|lechuga|la;lupa|🔍|lupa|la;lazo|🎀|lazo|el;lata|🥫|lata|la;lámpara|💡|lámpara|la;lechuza|🦉|lechuza|la", "b": "ratón|🐭|ratón|el;rana|🐸|rana|la;rosa|🌹|rosa|la;reloj|⏰|reloj|el;rueda|🛞|rueda|la;río|🏞️|río|el;rey|👑|rey|el;reina|👸|reina|la;regalo|🎁|regalo|el;robot|🤖|robot|el;raqueta|🎾|raqueta|la;red|🥅|red|la;rombo|🔷|rombo|el;risa|😂|risa|la;roca|🪨|roca|la;rinoceronte|🦏|rinoceronte|el;reno|🦌|reno|el;rompecabezas|🧩|rompecabezas|el;radio|📻|radio|la;ramo|💐|ramo|el"}, "gl": {"p": "lúa|🌙|luna|a;león|🦁|león|o;libro|📖|libro|o;lapis|✏️|lápiz|o;leite|🥛|leche|o;limón|🍋|limón|o;lobo|🐺|lobo|o;loro|🦜|loro|o;lanterna|🔦|linterna|a;lagarto|🦎|lagarto|o;lingua|👅|lengua|a;lentes|👓|gafas|as;leituga|🥬|lechuga|a;lupa|🔍|lupa|a;lazo|🎀|lazo|o;lata|🥫|lata|a;lámpada|💡|lámpara|a;ladrillo|🧱|ladrillo|o;luvas|🧤|guantes|as;laranxa|🍊|naranja|a", "b": "rato|🐭|ratón|o;ra|🐸|rana|a;rosa|🌹|rosa|a;reloxo|⏰|reloj|o;roda|🛞|rueda|a;río|🏞️|río|o;rei|👑|rey|o;raíña|👸|reina|a;regalo|🎁|regalo|o;robot|🤖|robot|o;raqueta|🎾|raqueta|a;rede|🥅|red|a;rombo|🔷|rombo|o;riso|😂|risa|o;rocha|🪨|roca|a;rinoceronte|🦏|rinoceronte|o;reno|🦌|reno|o;radio|📻|radio|a;ramo|💐|ramo|o;raposo|🦊|zorro|o"}}, "discriminacion-ll-y": {"es": {"la": "LL", "lb": "Y", "cueA": "🔑", "cueB": "🍳", "a": "llave|🔑|llave|la;lluvia|🌧️|lluvia|la;gallina|🐔|gallina|la;caballo|🐴|caballo|el;estrella|⭐|estrella|la;medalla|🏅|medalla|la;silla|🪑|silla|la;calle|🏙️|calle|la;cebolla|🧅|cebolla|la;cuchillo|🔪|cuchillo|el;castillo|🏰|castillo|el;martillo|🔨|martillo|el;cepillo|🪥|cepillo de dientes|el;anillo|💍|anillo|el;ardilla|🐿️|ardilla|la;ballena|🐳|ballena|la;camello|🐫|camello|el;galleta|🍪|galleta|la;llanta|🛞|rueda|la;zapatilla|👟|zapatilla|la", "b": "yema|🍳|yema|la;yeso|🧱|yeso|el;yunque|⚒️|yunque|el;yodo|🧪|yodo|el;yate|⛵|yate|el;yoga|🧘|yoga|el;yogur|🥛|yogur|el;yoyó|🪀|yoyó|el;ley|⚖️|ley|la;mayonesa|🫙|mayonesa|la;yen|💴|yen|el;buey|🐂|buey|el;ayuda|🤝|ayudar|la;payaso|🤡|payaso|el;rayo|⚡|rayo|el;playa|🏖️|playa|la;joya|💎|joya|la;desayuno|🥐|desayuno|el;rey|👑|rey|el;mayo|📅|mayo|el"}, "gl": {"la": "L", "lb": "X", "cueA": "🌙", "cueB": "🦒", "a": "lúa|🌙|luna|a;lobo|🐺|lobo|o;libro|📖|libro|o;lapis|✏️|lápiz|o;leite|🥛|leche|o;limón|🍋|limón|o;lingua|👅|lengua|a;lámpada|💡|lámpara|a;luvas|🧤|guantes|as;león|🦁|león|o;lago|🏞️|lago|o;lancha|🚤|lancha|a;lata|🥫|lata|a;leña|🪵|leña|a;liña|🧵|hilo|a;lume|🔥|fuego|o;lazo|🎀|lazo|o;lenda|📚|leyenda|a;luns|📅|lunes|o;lentes|👓|gafas|as", "b": "xirafa|🦒|jirafa|a;xardín|🌻|jardín|o;xeo|🧊|hielo|o;xente|👥|gente|a;xogo|🎲|juego|o;xantar|🍽️|comida|o;xema|🍳|yema|a;xeso|🧱|yeso|o;xanela|🪟|ventana|a;xabón|🧼|jabón|o;xamón|🍖|jamón|o;xersei|🧥|jersey|o;ximnasio|🏋️|gimnasio|o;xastre|🪡|sastre|o;xefe|👔|jefe|o;xoguete|🧸|juguete|o;xilófono|🎶|xilófono|o;xerra|🏺|jarra|a;ximnasia|🤸|gimnasia|a;xustiza|⚖️|justicia|a"}}, "discriminacion-m-l": {"es": {"p": "mano|✋|mano|la;manzana|🍎|manzana|la;mariposa|🦋|mariposa|la;mono|🐒|mono|el;moto|🏍️|moto|la;mosca|🪰|mosca|la;maíz|🌽|maíz|el;melón|🍈|melón|el;miel|🍯|miel|la;mochila|🎒|mochila|la;martillo|🔨|martillo|el;mapa|🗺️|mapa|el;medalla|🏅|medalla|la;montaña|⛰️|montaña|la;maleta|🧳|maleta|la;murciélago|🦇|murciélago|el;mango|🥭|mango|el;médico|👨‍⚕️|médico|el;mago|🧙|mago|el;margarita|🌼|margarita|la", "b": "luna|🌙|luna|la;león|🦁|león|el;libro|📖|libro|el;lápiz|✏️|lápiz|el;leche|🥛|leche|la;limón|🍋|limón|el;lobo|🐺|lobo|el;loro|🦜|loro|el;linterna|🔦|linterna|la;lagarto|🦎|lagarto|el;lechuza|🦉|lechuza|la;lupa|🔍|lupa|la;lechuga|🥬|lechuga|la;lengua|👅|lengua|la;lata|🥫|lata|la;lancha|🚤|lancha|la;lazo|🎀|lazo|el;leopardo|🐆|leopardo|el;lámpara|💡|lámpara|la;lombriz|🪱|lombriz|la"}, "gl": {"p": "man|✋|mano|a;mazá|🍎|manzana|a;mono|🐒|mono|o;moto|🏍️|moto|a;mosca|🪰|mosca|a;millo|🌽|maíz|o;melón|🍈|melón|o;mel|🍯|miel|o;mochila|🎒|mochila|a;martelo|🔨|martillo|o;mapa|🗺️|mapa|o;medalla|🏅|medalla|a;montaña|⛰️|montaña|a;morcego|🦇|murciélago|o;mango|🥭|mango|o;médico|👨‍⚕️|médico|o;mago|🧙|mago|o;margarida|🌼|margarita|a;mexillón|🦪|mejillón|o;muller|👩|mujer|a", "b": "lúa|🌙|luna|a;león|🦁|león|o;libro|📖|libro|o;lapis|✏️|lápiz|o;leite|🥛|leche|o;limón|🍋|limón|o;lobo|🐺|lobo|o;lontra|🦦|nutria|a;lanterna|🔦|linterna|a;lagarto|🦎|lagarto|o;lupa|🔍|lupa|a;leituga|🥬|lechuga|a;lingua|👅|lengua|a;lata|🥫|lata|a;lancha|🚤|lancha|a;lazo|🎀|lazo|o;leopardo|🐆|leopardo|o;lámpada|💡|lámpara|a;luva|🧤|guante|a;lume|🔥|fuego|o"}}, "discriminacion-m-n": {"es": {"p": "mano|✋|mano|la;manzana|🍎|manzana|la;mapa|🗺️|mapa|el;mar|🌊|mar|el;mariposa|🦋|mariposa|la;martillo|🔨|martillo|el;mono|🐒|mono|el;moto|🏍️|moto|la;mosquito|🦟|mosquito|el;mochila|🎒|mochila|la;miel|🍯|miel|la;melón|🍈|melón|el;maíz|🌽|maíz|el;maleta|🧳|maleta|la;montaña|⛰️|montaña|la;moneda|🪙|moneda|la;murciélago|🦇|murciélago|el;muela|🦷|muela|la;maceta|🪴|maceta|la;música|🎵|música|la", "b": "nariz|👃|nariz|la;nube|☁️|nube|la;nieve|❄️|nieve|la;niño|👦|niño|el;niña|👧|niña|la;naranja|🍊|naranja|la;nido|🪺|nido|el;Navidad|🎄|navidad|la;noche|🌙|noche|la;número|🔢|número|el;navío|🚢|barco|el;nudo|🪢|nudo|el;nenúfar|🪷|loto|el;niebla|🌫️|niebla|la;novia|👰|novia|la;nutria|🦦|nutria|la;noria|🎡|noria|la;nuez|🌰|nuez|la;navaja|🪒|navaja|la;natillas|🍮|natillas|las"}, "gl": {"p": "man|✋|mano|a;mazá|🍎|manzana|a;mapa|🗺️|mapa|o;mar|🌊|mar|o;martelo|🔨|martillo|o;mono|🐒|mono|o;moto|🏍️|moto|a;mosquito|🦟|mosquito|o;mel|🍯|miel|o;melón|🍈|melón|o;millo|🌽|maíz|o;maleta|🧳|maleta|a;montaña|⛰️|montaña|a;moeda|🪙|moneda|a;morcego|🦇|murciélago|o;moa|🦷|muela|a;música|🎵|música|a;mago|🧙|mago|o;medalla|🏅|medalla|a;micrófono|🎤|micrófono|o", "b": "nariz|👃|nariz|o;nube|☁️|nube|a;neve|❄️|nieve|a;neno|👦|niño|o;nena|👧|niña|a;niño|🪺|nido|o;Nadal|🎄|navidad|o;noite|🌙|noche|a;número|🔢|número|o;navío|🚢|barco|o;nó|🪢|nudo|o;néboa|🌫️|niebla|a;noiva|👰|novia|a;noz|🌰|nuez|a;naranxa|🍊|naranja|a;narciso|🌼|narciso|o;noria|🎡|noria|a;nenúfar|🪷|loto|o;navalla|🪒|navaja|a;novelo|🧶|ovillo|o"}}, "discriminacion-n-n": {"es": {"p": "*n*ube|☁️|nube|la;*n*ariz|👃|nariz|la;*n*ieve|❄️|nieve|la;*n*ido|🪺|nido|el;*n*udo|🪢|nudo|el;*n*oria|🎡|noria|la;lu*n*a|🌙|luna|la;ma*n*o|✋|mano|la;mo*n*o|🐒|mono|el;ra*n*a|🐸|rana|la;elefa*n*te|🐘|elefante|el;die*n*te|🦷|diente|el;pue*n*te|🌉|puente|el;sa*n*día|🍉|sandía|la;rató*n*|🐭|ratón|el;tre*n*|🚂|tren|el;pa*n*|🍞|pan|el;baló*n*|⚽|balón|el;camió*n*|🚚|camión|el;avió*n*|✈️|avión|el", "b": "ara*ñ*a|🕷️|araña|la;casta*ñ*a|🌰|castaña|la;pi*ñ*a|🍍|piña|la;u*ñ*a|💅|uña|la;le*ñ*a|🪵|leña|la;caba*ñ*a|🛖|cabaña|la;ba*ñ*era|🛁|bañera|la;pi*ñ*ata|🪅|piñata|la;pu*ñ*o|✊|puño|el;ba*ñ*ador|🩱|bañador|el;oto*ñ*o|🍂|otoño|el;telara*ñ*a|🕸️|telaraña|la;gui*ñ*o|😉|guiño|el;ba*ñ*ista|🏊|bañista|el;Espa*ñ*a|🇪🇸|España|;reba*ñ*o|🐑🐑🐑|rebaño|el;ba*ñ*o|🛀|baño|el;pira*ñ*a|🐟🦷|piraña|la;pa*ñ*uelo|🤧🧻|pañuelo|el;se*ñ*al|🛑|señal|la"}, "gl": {"p": "*n*ube|☁️|nube|a;*n*ariz|👃|nariz|o;*n*eve|❄️|nieve|a;*n*ó|🪢|nudo|o;*n*oria|🎡|noria|a;lara*n*xa|🍊|naranja|a;ma*n*|✋|mano|a;ve*n*tá|🪟|ventana|a;elefa*n*te|🐘|elefante|o;de*n*te|🦷|diente|o;po*n*te|🌉|puente|a;sa*n*día|🍉|sandía|a;outo*n*o|🍂|otoño|o;tre*n*|🚂|tren|o;pa*n*|🍞|pan|o;baló*n*|⚽|balón|o;camió*n*|🚚|camión|o;avió*n*|✈️|avión|o;ca*n*|🐕|perro|o;leó*n*|🦁|león|o", "b": "ara*ñ*a|🕷️|araña|a;casta*ñ*a|🌰|castaña|a;u*ñ*a|💅|uña|a;le*ñ*a|🪵|leña|a;pi*ñ*eiro|🌲|pino|o;ba*ñ*eira|🛁|bañera|a;pu*ñ*o|✊|puño|o;pi*ñ*ata|🪅|piñata|a;ba*ñ*ista|🏊|bañista|o;ba*ñ*ador|🩱|bañador|o;ara*ñ*eira|🕸️|telaraña|a;gui*ñ*o|😉|guiño|o;casta*ñ*eiro|🌳🌰|castaño|o;Espa*ñ*a|🇪🇸|España|;touci*ñ*o|🥓|tocino|o;reba*ñ*o|🐑🐑🐑|rebaño|o;ba*ñ*o|🛀|baño|o;li*ñ*a|〰️|línea|a;ma*ñ*á|🌅|mañana|a;pira*ñ*a|🐟🦷|piraña|a"}}, "discriminacion-p-b": {"es": {"p": "pan|🍞|pan|el;pato|🦆|pato|el;pez|🐟|pez|el;pera|🍐|pera|la;perro|🐕|perro|el;puerta|🚪|puerta|la;pelo|💇|pelo|el;pie|🦶|pie|el;pala|⛏️|pala|la;pelota|⚽|pelota|la;patata|🥔|patata|la;piña|🍍|piña|la;plátano|🍌|plátano|el;pollo|🐔|pollo|el;puente|🌉|puente|el;pulpo|🐙|pulpo|el;paloma|🕊️|paloma|la;piano|🎹|piano|el;pincel|🖌️|pincel|el;pirata|🏴‍☠️|pirata|el", "b": "barco|⛵|barco|el;boca|👄|boca|la;bota|👢|bota|la;burro|🫏|burro|el;balón|🏀|balón|el;bosque|🌲|bosque|el;brazo|💪|brazo|el;ballena|🐳|ballena|la;bebé|👶|bebé|el;bicicleta|🚲|bicicleta|la;botón|🔘|botón|el;bufanda|🧣|bufanda|la;bolso|👜|bolso|el;beso|💋|beso|el;bombero|👨‍🚒|bombero|el;bruja|🧙‍♀️|bruja|la;búho|🦉|búho|el;bañera|🛁|bañera|la;bandera|🚩|bandera|la;biberón|🍼|biberón|el"}, "gl": {"p": "pan|🍞|pan|o;parrulo|🦆|pato|o;peixe|🐟|pez|o;pera|🍐|pera|a;porta|🚪|puerta|a;pelo|💇|pelo|o;pé|🦶|pie|o;pa|⛏️|pala|a;pelota|⚽|pelota|a;pataca|🥔|patata|a;pexego|🍑|melocotón|o;polo|🐔|pollo|o;ponte|🌉|puente|a;polbo|🐙|pulpo|o;pomba|🕊️|paloma|a;piano|🎹|piano|o;pincel|🖌️|pincel|o;pirata|🏴‍☠️|pirata|o;paxaro|🐦|pájaro|o;pingüín|🐧|pingüino|o", "b": "barco|⛵|barco|o;boca|👄|boca|a;bota|👢|bota|a;burro|🫏|burro|o;balón|🏀|balón|o;bosque|🌲|bosque|o;brazo|💪|brazo|o;balea|🐳|ballena|a;bebé|👶|bebé|o;bicicleta|🚲|bicicleta|a;botón|🔘|botón|o;bufanda|🧣|bufanda|a;bolso|👜|bolso|o;bolboreta|🦋|mariposa|a;bombeiro|👨‍🚒|bombero|o;bruxa|🧙‍♀️|bruja|a;bufo|🦉|búho|o;bañeira|🛁|bañera|a;bandeira|🚩|bandera|a;boneca|🪆|muñeca|a"}}, "discriminacion-p-l": {"es": {"p": "pan|🍞|pan|el;pato|🦆|pato|el;pez|🐟|pez|el;pera|🍐|pera|la;perro|🐕|perro|el;puerta|🚪|puerta|la;pelo|💇|pelo|el;pie|🦶|pie|el;pala|🪏|pala|la;pelota|⚽|pelota|la;patata|🥔|patata|la;piña|🍍|piña|la;plátano|🍌|plátano|el;pollo|🐔|pollo|el;puente|🌉|puente|el;pulpo|🐙|pulpo|el;paloma|🕊️|paloma|la;piano|🎹|piano|el;pincel|🖌️|pincel|el;pirata|🏴‍☠️|pirata|el", "l": "luna|🌙|luna|la;lápiz|✏️|lápiz|el;libro|📖|libro|el;león|🦁|león|el;leche|🥛|leche|la;limón|🍋|limón|el;lobo|🐺|lobo|el;lago|🏞️|lago|el;limonada|🥤|limonada|la;lana|🧶|lana|la;lagarto|🦎|lagarto|el;ladrillo|🧱|ladrillo|el;langosta|🦞|langosta|la;lata|🥫|lata|la;lechuga|🥬|lechuga|la;lengua|👅|lengua|la;linterna|🔦|linterna|la;loro|🦜|loro|el;lupa|🔍|lupa|la;lazo|🎀|lazo|el"}, "gl": {"p": "pan|🍞|pan|o;parrulo|🦆|pato|o;peixe|🐟|pez|o;pera|🍐|pera|a;porta|🚪|puerta|a;pelo|💇|pelo|o;pé|🦶|pie|o;pa|🪏|pala|a;pelota|⚽|pelota|a;pataca|🥔|patata|a;pexego|🍑|melocotón|o;polo|🐔|pollo|o;ponte|🌉|puente|a;polbo|🐙|pulpo|o;pomba|🕊️|paloma|a;piano|🎹|piano|o;pincel|🖌️|pincel|o;pirata|🏴‍☠️|pirata|o;paxaro|🐦|pájaro|o;pingüín|🐧|pingüino|o", "l": "lúa|🌙|luna|a;lapis|✏️|lápiz|o;libro|📖|libro|o;león|🦁|león|o;leite|🥛|leche|o;limón|🍋|limón|o;lobo|🐺|lobo|o;lume|🔥|fuego|o;lagarto|🦎|lagarto|o;ladrillo|🧱|ladrillo|o;lagosta|🦞|langosta|a;lata|🥫|lata|a;leituga|🥬|lechuga|a;lingua|👅|lengua|a;lanterna|🔦|linterna|a;lupa|🔍|lupa|a;lazo|🎀|lazo|o;laranxa|🍊|naranja|a;luva|🧤|guante|a;lebre|🐇|liebre|a"}}, "discriminacion-p-m": {"es": {"p": "pan|🍞|pan|el;pato|🦆|pato|el;pez|🐟|pez|el;pera|🍐|pera|la;perro|🐕|perro|el;puerta|🚪|puerta|la;peine|🪮|peine|el;pie|🦶|pie|el;pala|🪏|pala|la;pelota|⚽|pelota|la;patata|🥔|patata|la;piña|🍍|piña|la;plátano|🍌|plátano|el;pollo|🐔|pollo|el;puente|🌉|puente|el;pulpo|🐙|pulpo|el;paloma|🕊️|paloma|la;piano|🎹|piano|el;pincel|🖌️|pincel|el;pirata|🏴‍☠️|pirata|el", "m": "mano|✋|mano|la;manzana|🍎|manzana|la;melocotón|🍑|melocotón|el;mono|🐒|mono|el;moto|🏍️|moto|la;miel|🍯|miel|la;mochila|🎒|mochila|la;mariposa|🦋|mariposa|la;medalla|🏅|medalla|la;melón|🍈|melón|el;maíz|🌽|maíz|el;mapa|🗺️|mapa|el;martillo|🔨|martillo|el;máscara|🎭|máscara|la;medusa|🪼|medusa|la;micrófono|🎤|micrófono|el;montaña|⛰️|montaña|la;mosquito|🦟|mosquito|el;murciélago|🦇|murciélago|el;moneda|🪙|moneda|la"}, "gl": {"p": "pan|🍞|pan|o;parrulo|🦆|pato|o;peixe|🐟|pez|o;pera|🍐|pera|a;porta|🚪|puerta|a;peite|🪮|peine|o;pé|🦶|pie|o;pa|🪏|pala|a;pelota|⚽|pelota|a;pataca|🥔|patata|a;pexego|🍑|melocotón|o;polo|🐔|pollo|o;ponte|🌉|puente|a;polbo|🐙|pulpo|o;pomba|🕊️|paloma|a;piano|🎹|piano|o;pincel|🖌️|pincel|o;pirata|🏴‍☠️|pirata|o;paxaro|🐦|pájaro|o;pingüín|🐧|pingüino|o", "m": "man|✋|mano|a;mazá|🍎|manzana|a;medalla|🏅|medalla|a;mono|🐒|mono|o;moto|🏍️|moto|a;mel|🍯|miel|o;mochila|🎒|mochila|a;moeda|🪙|moneda|a;mapa|🗺️|mapa|o;martelo|🔨|martillo|o;máscara|🎭|máscara|a;medusa|🪼|medusa|a;micrófono|🎤|micrófono|o;montaña|⛰️|montaña|a;mosquito|🦟|mosquito|o;morcego|🦇|murciélago|o;millo|🌽|maíz|o;melón|🍈|melón|o;margarida|🌼|margarita|a;moucho|🦉|búho|o"}}, "discriminacion-p-t": {"es": {"p": "pan|🍞|pan|el;pato|🦆|pato|el;pez|🐟|pez|el;pera|🍐|pera|la;perro|🐕|perro|el;puerta|🚪|puerta|la;pelo|💇|pelo|el;pie|🦶|pie|el;pala|🪏|pala|la;pelota|⚽|pelota|la;patata|🥔|patata|la;piña|🍍|piña|la;plátano|🍌|plátano|el;pollo|🐔|pollo|el;puente|🌉|puente|el;pulpo|🐙|pulpo|el;paloma|🕊️|paloma|la;piano|🎹|piano|el;pincel|🖌️|pincel|el;pirata|🏴‍☠️|pirata|el", "t": "taza|☕|taza|la;tomate|🍅|tomate|el;tortuga|🐢|tortuga|la;tigre|🐯|tigre|el;tren|🚂|tren|el;tijeras|✂️|tijeras|las;tambor|🥁|tambor|el;teléfono|📱|teléfono|el;tenedor|🍴|tenedor|el;tarta|🎂|tarta|la;tiburón|🦈|tiburón|el;tornillo|🔩|tornillo|el;torre|🗼|torre|la;tulipán|🌷|tulipán|el;toro|🐂|toro|el;tetera|🫖|tetera|la;termómetro|🌡️|termómetro|el;trompeta|🎺|trompeta|la;telaraña|🕸️|telaraña|la;tortilla|🍳|tortilla|la"}, "gl": {"p": "pan|🍞|pan|o;parrulo|🦆|pato|o;peixe|🐟|pez|o;pera|🍐|pera|a;porta|🚪|puerta|a;pelo|💇|pelo|o;pé|🦶|pie|o;pa|🪏|pala|a;pelota|⚽|pelota|a;pataca|🥔|patata|a;pexego|🍑|melocotón|o;polo|🐔|pollo|o;ponte|🌉|puente|a;polbo|🐙|pulpo|o;pomba|🕊️|paloma|a;piano|🎹|piano|o;pincel|🖌️|pincel|o;pirata|🏴‍☠️|pirata|o;paxaro|🐦|pájaro|o;pingüín|🐧|pingüino|o", "t": "tixela|🍳|sartén|a;tomate|🍅|tomate|o;tartaruga|🐢|tortuga|a;tigre|🐯|tigre|o;tren|🚂|tren|o;tesoiras|✂️|tijeras|as;tambor|🥁|tambor|o;teléfono|📱|teléfono|o;torta|🎂|tarta|a;torre|🗼|torre|a;tulipán|🌷|tulipán|o;touro|🐂|toro|o;torrada|🍞|tostada|a;termómetro|🌡️|termómetro|o;trompeta|🎺|trompeta|a;tinta|🖋️|tinta|a;teteira|🫖|tetera|a;tenda|🏪|tienda|a;táboa|🪵|tabla|a;teixugo|🦡|tejón|o"}}, "discriminacion-posicion-y-grupos": {"es": {"pos": {"a": "luna|🌙|luna|la;lápiz|✏️|lápiz|el;libro|📖|libro|el;leche|🥛|leche|la;león|🦁|león|el;lazo|🎀|lazo|el;lámpara|💡|lámpara|la;lana|🧶|lana|la;langosta|🦞|langosta|la;limón|🍋|limón|el;loro|🦜|loro|el;lobo|🐺|lobo|el;lagarto|🦎|lagarto|el;lupa|🔎|lupa|la;linterna|🔦|linterna|la;lechuga|🥬|lechuga|la;lengua|👅|lengua|la;lata|🥫|lata|la;lavabo|🚰|lavabo|el;lombriz|🪱|lombriz|la", "b": "sol|☀️|sol|el;papel|📄|papel|el;árbol|🌳|árbol|el;hotel|🏨|hotel|el;caracol|🐌|caracol|el;farol|🏮|farol|el;pincel|🖌️|pincel|el;pastel|🎂|pastel|el;miel|🍯|miel|la;hospital|🏥|hospital|el;girasol|🌻|girasol|el;sal|🧂|sal|la;cascabel|🔔|cascabel|el;coral|🪸|coral|el;barril|🛢️|barril|el;ángel|👼|ángel|el;móvil|📱|móvil|el;señal|🚸|señal|la;festival|🎉|festival|el;piel|✋|piel|la"}, "plpr": {"a": "plato|🍽️|plato|el;planta|🪴|planta|la;plátano|🍌|plátano|el;pluma|🪶|pluma|la;playa|🏖️|playa|la;planeta|🪐|planeta|el;plaza|⛲|plaza|la;plastilina|🎨|plastilina|la;cumpleaños|🎂|cumpleaños|el;aplauso|👏|aplauso|el;diplodocus|🦕|diplodocus|el;plenilunio|🌕|luna llena|el;plataforma|🚉|plataforma|la;templo|⛪|templo|el;explorador|🕵️|explorador|el;platillo|🛸|platillo volante|el;soplar|🕯️|soplar|;aplicación|📱|aplicación|la;triplete|👶👶👶|trillizos|el;plegar|👕|plegar|", "b": "príncipe|🤴|príncipe|el;princesa|👸|princesa|la;premio|🏆|premio|el;primavera|🌸|primavera|la;prado|🌿|campo|el;profesor|👨‍🏫|profesor|el;primo|👦|primo|el;prima|👧|prima|la;impresora|🖨️|impresora|la;prisión|🔒|prisión|la;aprender|📚|aprender|;comprar|🛒|comprar|;sorpresa|🎁|sorpresa|la;exprimir|🍋|exprimir|;preparar|🍳|preparar|;probar|👅|probar|;prisa|🏃|prisa|la;precio|🏷️|precio|el;promesa|🤞|promesa|la;expresión|😀|expresión|la"}, "blbr": {"a": "bloque|🧱|bloque|el;blusa|👚|blusa|la;pueblo|🏘️|pueblo|el;mueble|🛋️|mueble|el;cable|🔌|cable|el;tabla|🪵|tabla|la;sable|⚔️|sable|el;roble|🌳|roble|el;niebla|🌫️|niebla|la;diablo|😈|diablo|el;establo|🛖|establo|el;biblioteca|📚|biblioteca|la;tableta|🍫|tableta de chocolate|la;blanco|⚪|blanco|el;blando|🧸|blando|;doble|👯|doble|el;temblar|🥶|temblar|;bloc|📓|bloc|el;ensamblar|🧩|ensamblar|;hablar|🗣️|hablar|", "b": "brazo|💪|brazo|el;bruja|🧙‍♀️|bruja|la;brujo|🧙‍♂️|brujo|el;brújula|🧭|brújula|la;libro|📖|libro|el;cabra|🐐|cabra|la;sombrero|🎩|sombrero|el;sobre|✉️|sobre|el;brasa|🔥|brasa|la;brillo|✨|brillo|el;brocha|🖌️|brocha|la;cebra|🦓|cebra|la;labrador|👨‍🌾|labrador|el;sombra|👤|sombra|la;broche|🧷|broche|el;brote|🌱|brote|el;abrazo|🤗|abrazo|el;abrir|🚪|abrir|;hombre|👨|hombre|el;octubre|🎃|octubre|el"}, "clcr": {"a": "clase|🏫|clase|la;clavo|📌|clavo|el;clima|🌦️|clima|el;clínica|🏥|clínica|la;claxon|📯|claxon|el;clic|🖱️|clic|el;eclipse|🌑|eclipse|el;teclado|⌨️|teclado|el;bicicleta|🚲|bicicleta|la;chicle|🍬|chicle|el;ancla|⚓|ancla|la;tecla|🎹|tecla de piano|la;reciclar|♻️|reciclar|;mezclar|🥣|mezclar|;clasificar|🗂️|clasificar|;club|🏟️|club|el;clon|👯|clon|el;claro|☀️|claro|;inclinar|🙇|inclinar|;reclamar|🙋|reclamar|", "b": "cruz|✝️|cruz|la;crema|🧴|crema|la;cresta|🐓|cresta|la;microscopio|🔬|microscopio|el;recreo|⚽|recreo|el;cráneo|💀|cráneo|el;cría|🐣|cría|la;croqueta|🧆|croqueta|la;cruce|🚸|cruce|el;crucero|🚢|crucero|el;micrófono|🎤|micrófono|el;escritorio|🖥️|escritorio|el;acróbata|🤸|acróbata|el;cremallera|🤐|cremallera|la;cruasán|🥐|cruasán|el;crep|🥞|crepe|la;escribir|✍️|escribir|;crecer|🌱|crecer|;crucigrama|🔠|crucigrama|el;increíble|🤯|increíble|"}, "flfr": {"a": "flor|🌸|flor|la;flauta|🪈|flauta|la;flecha|🏹|flecha|la;flan|🍮|flan|el;flotador|🛟|flotador|el;flamenco|🦩|flamenco|el;fleco|💇|fleco|el;flexo|💡|flexo|el;inflable|🎈|inflable|el;florete|🤺|florete|el;flama|🔥|llama|la;afluente|🏞️|afluente|el;reflejo|🪞|reflejo|el;afligido|😢|triste|;pantufla|🥿|pantufla|la;camuflaje|🦓|camuflaje|el;muflón|🐏|muflón|el;fluvial|🌊|río|;chiflado|🤪|loco|;flotar|🏊|flotar|", "b": "fruta|🍎|fruta|la;fresa|🍓|fresa|la;frío|🥶|frío|el;frito|🍳|frito|el;frasco|🫙|frasco|el;cofre|🧰|cofre|el;frente|🧑|frente|la;francés|🇫🇷|francés|el;frase|💬|frase|la;freno|🛑|freno|el;disfraz|🎭|disfraz|el;fregona|🧹|fregona|la;refresco|🥤|refresco|el;cifra|🔢|cifra|la;África|🌍|África|;ofrecer|🎁|ofrecer|;frotar|🧽|frotar|;franja|〰️|franja|la;fragata|🚢|fragata|la;fresno|🌳|fresno|el"}, "trdr": {"a": "tren|🚂|tren|el;trompeta|🎺|trompeta|la;tronco|🪵|tronco|el;estrella|⭐|estrella|la;cuatro|4️⃣|cuatro|;tractor|🚜|tractor|el;trigo|🌾|trigo|el;trueno|⛈️|trueno|el;trineo|🛷|trineo|el;traje|🤵|traje|el;trampolín|🤸|trampolín|el;triángulo|🔺|triángulo|el;triciclo|🚲|triciclo|el;trampa|🪤|trampa|la;trapo|🧽|trapo|el;trébol|☘️|trébol|el;trenza|💇‍♀️|trenza|la;trono|👑|trono|el;trucha|🐟|trucha|la;trompa|🐘|trompa|la", "b": "dragón|🐉|dragón|el;piedra|🪨|piedra|la;madre|👩|madre|la;padre|👨|padre|el;cuadro|🖼️|cuadro|el;ladrillo|🧱|ladrillo|el;cocodrilo|🐊|cocodrilo|el;ladrón|🦹|ladrón|el;dromedario|🐪|dromedario|el;cuadrado|🟦|cuadrado|el;androide|🤖|androide|el;cedro|🌲|cedro|el;edredón|🛏️|edredón|el;escuadra|📐|escuadra|la;madriguera|🕳️|madriguera|la;taladro|🛠️|taladro|el;almendra|🥜|almendra|la;vidrio|🪟|vidrio|el;cilindro|🛢️|cilindro|el;cuadra|🐎|establo|la"}}, "gl": {"pos": {"a": "lúa|🌙|luna|a;lapis|✏️|lápiz|o;libro|📖|libro|o;leite|🥛|leche|o;león|🦁|león|o;lámpada|💡|lámpara|a;lume|🔥|fuego|o;lagosta|🦞|langosta|a;limón|🍋|limón|o;lobo|🐺|lobo|o;lagarto|🦎|lagarto|o;lupa|🔎|lupa|a;lanterna|🔦|linterna|a;leituga|🥬|lechuga|a;lingua|👅|lengua|a;lazo|🎀|lazo|o;luva|🧤|guante|a;laranxa|🍊|naranja|a;lata|🥫|lata|a;lavabo|🚰|lavabo|o", "b": "sol|☀️|sol|o;papel|📄|papel|o;hotel|🏨|hotel|o;caracol|🐌|caracol|o;farol|🏮|farola|o;pincel|🖌️|pincel|o;pastel|🎂|pastel|o;mel|🍯|miel|o;hospital|🏥|hospital|o;xirasol|🌻|girasol|o;pel|✋|piel|a;cascabel|🔔|cascabel|o;coral|🪸|coral|o;barril|🛢️|barril|o;sal|🧂|sal|o;anel|💍|anillo|o;portal|🚪|portal|o;móbil|📱|móvil|o;sinal|🚸|señal|o;festival|🎉|festival|o"}, "plpr": {"a": "planta|🪴|planta|a;plátano|🍌|plátano|o;pluma|🪶|pluma|a;plataforma|🚉|plataforma|a;planeta|🪐|planeta|o;plastilina|🎨|plastilina|a;templo|⛪|templo|o;plantilla|👣|plantilla|a;aplauso|👏|aplauso|o;diplodoco|🦕|diplodocus|o;explorador|🕵️|explorador|o;aplicación|📱|aplicación|a;plenilunio|🌕|luna llena|o;aplique|💡|aplique|o;completar|🧩|completar|;contemplar|🌅|contemplar|;aplicar|🧴|aplicar|;duplicado|👯|duplicado|o;triplete|👶👶👶|trillizos|o;suplente|👩‍🏫|suplente|a", "b": "prato|🍽️|plato|o;praza|⛲|plaza|a;praia|🏖️|playa|a;prego|📌|clavo|o;príncipe|🤴|príncipe|o;princesa|👸|princesa|a;premio|🏆|premio|o;primavera|🌸|primavera|a;prado|🌿|campo|o;profesor|👨‍🏫|profesor|o;primo|👦|primo|o;prima|👧|prima|a;impresora|🖨️|impresora|a;prancha|👔|plancha|a;soprar|🕯️|soplar|;aprender|📚|aprender|;comprar|🛒|comprar|;sorpresa|🎁|sorpresa|a;espremer|🍋|exprimir|;preparar|🍳|preparar|"}, "blbr": {"a": "bloque|🧱|bloque|o;blusa|👚|blusa|a;biblioteca|📚|biblioteca|a;moble|🛋️|mueble|o;cable|🔌|cable|o;sable|⚔️|sable|o;tableta|🍫|tableta de chocolate|a;asemblea|👥|asamblea|a;problema|❓|problema|o;bloc|📓|bloc|o;ensamblar|🧩|ensamblar|;desbloquear|🔓|desbloquear|;impermeable|☔|impermeable|o;reciclable|♻️|reciclable|;saudable|🥗|saludable|;amable|😊|amable|;visible|👀|visible|;terrible|😱|terrible|;incrible|🤯|increíble|;agradable|😌|agradable|", "b": "brazo|💪|brazo|o;bruxa|🧙‍♀️|bruja|a;bruxo|🧙‍♂️|brujo|o;brúxula|🧭|brújula|a;libro|📖|libro|o;cabra|🐐|cabra|a;sombreiro|🎩|sombrero|o;sobre|✉️|sobre|o;brasa|🔥|brasa|a;brilo|✨|brillo|o;brocha|🖌️|brocha|a;cebra|🦓|cebra|a;sombra|👤|sombra|a;brinquedo|🪀|juguete|o;broa|🍞|pan|a;brétema|🌫️|niebla|a;labrego|👨‍🌾|labriego|o;branco|⚪|blanco|o;abrazo|🤗|abrazo|o;brando|🧸|blando|"}, "clcr": {"a": "clase|🏫|clase|a;clima|🌦️|clima|o;clínica|🏥|clínica|a;club|🏟️|club|o;claxon|📯|claxon|o;clic|🖱️|clic|o;eclipse|🌑|eclipse|o;teclado|⌨️|teclado|o;bicicleta|🚲|bicicleta|a;chicle|🍬|chicle|o;tecla|🎹|tecla de piano|a;reciclar|♻️|reciclar|;clasificar|🗂️|clasificar|;inclinar|🙇|inclinar|;reclamar|🙋|reclamar|;claro|☀️|claro|;clon|👯|clon|o;clarinete|🎵|clarinete|o;incluír|➕|incluir|;excluír|🚫|excluir|", "b": "cruz|✝️|cruz|a;crema|🧴|crema|a;crista|🐓|cresta|a;microscopio|🔬|microscopio|o;recreo|⚽|recreo|o;cranio|💀|cráneo|o;cría|🐣|cría|a;croqueta|🧆|croqueta|a;cruce|🚸|cruce|o;crucigrama|🔠|crucigrama|o;micrófono|🎤|micrófono|o;escritorio|🖥️|escritorio|o;cravo|📌|clavo|o;acróbata|🤸|acróbata|o;cremalleira|🤐|cremallera|a;croissant|🥐|cruasán|o;crepe|🥞|crepe|o;escribir|✍️|escribir|;crecer|🌱|crecer|;incrible|🤯|increíble|"}, "flfr": {"a": "flor|🌸|flor|a;flan|🍮|flan|o;flotador|🛟|flotador|o;flamenco|🦩|flamenco|o;floco|❄️|copo de nieve|o;reflexo|🪞|reflejo|o;inflable|🎈|inflable|o;afluente|🏞️|afluente|o;flexo|💡|flexo|o;florete|🤺|florete|o;flama|🔥|llama|a;pantufla|🥿|pantufla|a;camuflaxe|🦓|camuflaje|a;muflón|🐏|muflón|o;fluvial|🚣|río|;aflixido|😢|triste|;flotar|🏊|flotar|;florecer|🌷|florecer|;floreiro|🏺|florero|o;refluxo|🌊|reflujo|o", "b": "froita|🍎|fruta|a;frío|🥶|frío|o;frito|🍳|frito|o;frasco|🫙|frasco|o;cofre|🧰|cofre|o;fronte|🧑|frente|a;francés|🇫🇷|francés|o;frase|💬|frase|a;freo|🛑|freno|o;disfrace|🎭|disfraz|o;frauta|🪈|flauta|a;frecha|🏹|flecha|a;franxa|〰️|raya|a;frango|🐔|pollo|o;refresco|🥤|refresco|o;cifra|🔢|cifra|a;África|🌍|África|;ofrecer|🎁|ofrecer|;frotar|🧽|frotar|;fragata|🚢|fragata|a"}, "trdr": {"a": "tren|🚂|tren|o;trompeta|🎺|trompeta|a;tronco|🪵|tronco|o;estrela|⭐|estrella|a;catro|4️⃣|cuatro|;tractor|🚜|tractor|o;trigo|🌾|trigo|o;trono|👑|trono|o;trineo|🛷|trineo|o;traxe|🤵|traje|o;trampolín|🤸|trampolín|o;triángulo|🔺|triángulo|o;triciclo|🚲|triciclo|o;trampa|🪤|trampa|a;trapo|🧽|trapo|o;trevo|☘️|trébol|o;trenza|💇‍♀️|trenza|a;treboada|⛈️|tormenta|a;troita|🐟|trucha|a;trompa|🐘|trompa|a", "b": "dragón|🐉|dragón|o;pedra|🪨|piedra|a;cadro|🖼️|cuadro|o;ladrillo|🧱|ladrillo|o;cocodrilo|🐊|cocodrilo|o;ladrón|🦹|ladrón|o;madriña|👩|madrina|a;padriño|👨|padrino|o;dromedario|🐪|dromedario|o;cadrado|🟦|cuadrado|o;androide|🤖|androide|o;cedro|🌲|cedro|o;edredón|🛏️|edredón|o;escuadra|📐|escuadra|a;madrigueira|🕳️|madriguera|a;taladro|🛠️|taladro|o;vidro|🪟|vidrio|o;cilindro|🛢️|cilindro|o;sidra|🍾|sidra|a;hidra|🐍|hidra|a"}}}, "discriminacion-r-rr": {"es": {"r": "pera|🍐|pera|la;toro|🐂|toro|el;cara|🙂|cara|la;mariposa|🦋|mariposa|la;pirata|🏴‍☠️|pirata|el;corona|👑|corona|la;tijeras|✂️|tijeras|las;zanahoria|🥕|zanahoria|la;naranja|🍊|naranja|la;jirafa|🦒|jirafa|la;canguro|🦘|canguro|el;loro|🦜|loro|el;araña|🕷️|araña|la;cereza|🍒|cereza|la;oreja|👂|oreja|la;caracol|🐌|caracol|el;paraguas|☂️|paraguas|el;cámara|📷|cámara|la;sirena|🧜‍♀️|sirena|la;arena|🏖️|arena|la", "rr": "perro|🐕|perro|el;carro|🛒|carro|el;gorra|🧢|gorra|la;torre|🗼|torre|la;tierra|🌍|tierra|la;sierra|🪚|sierra|la;zorro|🦊|zorro|el;burro|🫏|burro|el;guitarra|🎸|guitarra|la;arroz|🍚|arroz|el;correo|✉️|correo|el;jarra|🏺|jarra|la;macarrones|🍝|macarrones|los;barril|🛢️|barril|el;tarro|🫙|tarro|el;cerro|⛰️|cerro|el;gorrión|🐦|gorrión|el;herramienta|🔧|herramienta|la;marrón|🟤|marrón|el;chorro|💦|chorro|el"}, "gl": {"r": "pera|🍐|pera|a;touro|🐂|toro|o;cara|🙂|cara|a;paxaro|🐦|pájaro|o;bolboreta|🦋|mariposa|a;pirata|🏴‍☠️|pirata|o;coroa|👑|corona|a;tesoiras|✂️|tijeras|as;cenoria|🥕|zanahoria|a;laranxa|🍊|naranja|a;xirafa|🦒|jirafa|a;canguro|🦘|canguro|o;corazón|❤️|corazón|o;araña|🕷️|araña|a;cereixa|🍒|cereza|a;orella|👂|oreja|a;caracol|🐌|caracol|o;paraugas|☂️|paraguas|o;cámara|📷|cámara|a;serea|🧜‍♀️|sirena|a", "rr": "carro|🛒|carro|o;gorra|🧢|gorra|a;torre|🗼|torre|a;terra|🌍|tierra|a;serra|🪚|sierra|a;burro|🫏|burro|o;guitarra|🎸|guitarra|a;arroz|🍚|arroz|o;correo|✉️|correo|o;xarra|🏺|jarra|a;macarróns|🍝|macarrones|os;barril|🛢️|barril|o;tarro|🫙|tarro|o;ferramenta|🔧|herramienta|a;marrón|🟤|marrón|o;chorro|💦|chorro|o;parra|🍇|parra|a;barro|🟫|barro|o;morro|🐽|morro|o;torrente|🌊|torrente|o"}}, "discriminacion-s-c-z": {"es": {"s": "sol|☀️|sol|el;sapo|🐸|sapo|el;sopa|🍲|sopa|la;sal|🧂|sal|la;silla|🪑|silla|la;serpiente|🐍|serpiente|la;sandía|🍉|sandía|la;semáforo|🚦|semáforo|el;seta|🍄|seta|la;sobre|✉️|sobre|el;sombrero|🎩|sombrero|el;salchicha|🌭|salchicha|la;sardina|🐟|sardina|la;sandalia|🩴|sandalia|la;salsa|🥫|salsa|la;semilla|🌱|semilla|la;sábana|🛏️|sábana|la;sofá|🛋️|sofá|el;sudadera|👕|sudadera|la;serrucho|🪚|serrucho|el", "c": "cebolla|🧅|cebolla|la;cena|🍽️|cena|la;cereza|🍒|cereza|la;cesta|🧺|cesta|la;cepillo|🪥|cepillo de dientes|el;cerdo|🐷|cerdo|el;cebra|🦓|cebra|la;ceja|👁️|ceja|la;cera|🕯️|vela|la;ciudad|🏙️|ciudad|la;cielo|☁️|cielo|el;cine|🎬|cine|el;circo|🎪|circo|el;cisne|🦢|cisne|el;ciervo|🦌|ciervo|el;cigarra|🦗|cigarra|la;cima|⛰️|montaña|la;cinta|🎀|cinta|la;cerámica|🏺|cerámica|la;cinco|5️⃣|cinco|el", "z": "zapato|👞|zapato|el;zapatilla|👟|zapatilla|la;zorro|🦊|zorro|el;zanahoria|🥕|zanahoria|la;zoo|🦁|zoológico|el;zumo|🧃|zumo|el;zombi|🧟|zombi|el;zapatero|🧑‍🔧|zapatero|el;zapato de tacón|👠|zapato de tacón|el;zambomba|🥁|zambomba|la;zigzag|〰️|zigzag|el;zeta|🔤|zeta|la;zurdo|✋|zurdo|el;zancadilla|🦵|zancadilla|la;zángano|🐝|zángano|el;zumbido|🔊|ruido|el;zarpa|🐾|garra|la;zanja|🕳️|zanja|la;zapatería|🏪|zapatería|la;zambullida|🏊|nadar|la"}, "gl": {"s": "sol|☀️|sol|o;sapo|🐸|sapo|o;sopa|🍲|sopa|a;sal|🧂|sal|o;serpe|🐍|serpiente|a;sandía|🍉|sandía|a;semáforo|🚦|semáforo|o;seta|🍄|seta|a;sobre|✉️|sobre|o;sombreiro|🎩|sombrero|o;salchicha|🌭|salchicha|a;sardiña|🐟|sardina|a;sandalia|🩴|sandalia|a;salsa|🥫|salsa|a;semente|🌱|semilla|a;saba|🛏️|sábana|a;sofá|🛋️|sofá|o;suadoiro|👕|sudadera|o;serrón|🪚|serrucho|o;serea|🧜‍♀️|sirena|a", "c": "cebola|🧅|cebolla|a;cea|🍽️|cena|a;cereixa|🍒|cereza|a;cesta|🧺|cesta|a;cepillo|🪥|cepillo de dientes|o;cebra|🦓|cebra|a;cella|👁️|ceja|a;cera|🕯️|vela|a;cidade|🏙️|ciudad|a;ceo|☁️|cielo|o;cine|🎬|cine|o;circo|🎪|circo|o;cisne|🦢|cisne|o;cervo|🦌|ciervo|o;cigarra|🦗|cigarra|a;cima|⛰️|montaña|a;cinta|🎀|cinta|a;cerámica|🏺|cerámica|a;cinco|5️⃣|cinco|o;cenoura|🥕|zanahoria|a", "z": "zapato|👞|zapato|o;zapatilla|👟|zapatilla|a;zorro|🦊|zorro|o;zume|🧃|zumo|o;zoo|🦁|zoológico|o;zombi|🧟|zombi|o;zapateiro|🧑‍🔧|zapatero|o;zapato de tacón|👠|zapato de tacón|o;zambomba|🥁|zambomba|a;zigzag|〰️|zigzag|o;zeta|🔤|zeta|a;zurdo|✋|zurdo|o;zunido|🐝|abeja|o;zanxa|🕳️|zanja|a;zapataría|🏪|zapatería|a;zoco|🥿|zueco|o;zume de laranxa|🧃|zumo de naranja|o;zurrón|🎒|mochila|o;zancada|👣|paso|a;zarpa|🐾|garra|a"}}, "discriminacion-s-z": {"es": {"s": "sol|☀️|sol|el;sapo|🐸|sapo|el;silla|🪑|silla|la;sopa|🍲|sopa|la;serpiente|🐍|serpiente|la;sandía|🍉|sandía|la;seta|🍄|seta|la;sobre|✉️|sobre|el;sombrero|🎩|sombrero|el;semáforo|🚦|semáforo|el;sal|🧂|sal|la;sardina|svg:sardina|sardina|la;salchicha|🌭|salchicha|la;sirena|🧜‍♀️|sirena|la;sofá|🛋️|sofá|el;semilla|🌱|semilla|la;serrucho|🪚|serrucho|el;sandalia|🩴|sandalia|la;sombrilla|⛱️|sombrilla|la;sartén|🍳|sartén|la", "z": "zapato|👞|zapato|el;zapatilla|👟|zapatilla|la;zorro|🦊|zorro|el;zumo|🧃|zumo|el;zanahoria|🥕|zanahoria|la;zueco|🥿|zueco|el;zombi|🧟|zombi|el;zepelín|svg:zepelin|zepelín|el;zambomba|svg:zambomba|zambomba|la;zurrón|svg:zurron|zurrón|el;zapatería|svg:zapateria|zapatería|la;zapatero|svg:zapatero|zapatero|el;zoológico|svg:zoo|zoológico|el;zafiro|svg:zafiro|zafiro|el;zanja|svg:zanja|zanja|la;zarzamora|svg:zarzamora|zarzamora|la;zorzal|svg:zorzal|zorzal|el;zarpa|svg:zarpa|zarpa|la;zancos|svg:zancos|zancos|los;zócalo|svg:zocolo|zócalo|el"}, "gl": {"s": "sol|☀️|sol|o;sapo|🐸|sapo|o;sopa|🍲|sopa|a;serpe|🐍|serpiente|a;sandía|🍉|sandía|a;sella|🪣|cubo|a;sombreiro|🎩|sombrero|o;semáforo|🚦|semáforo|o;sal|🧂|sal|o;sardiña|svg:sardina|sardina|a;salchicha|🌭|salchicha|a;serea|🧜‍♀️|sirena|a;sofá|🛋️|sofá|o;semente|🌱|semilla|a;serra|🪚|sierra|a;sandalia|🩴|sandalia|a;saco|svg:saco|saco|o;salgueiro|svg:salgueiro|sauce|o;salmón|svg:salmon|salmón|o;seixo|🪨|piedra|o", "z": "zapato|👞|zapato|o;zapatilla|👟|zapatilla|a;zume|🧃|zumo|o;zoca|🥿|zueco|a;zombi|🧟|zombi|o;zamburiña|svg:zamburina|zamburiña|a;zapateiro|svg:zapatero|zapatero|o;zapataría|svg:zapateria|zapatería|a;zoolóxico|svg:zoo|zoológico|o;zafiro|svg:zafiro|zafiro|o;zepelín|svg:zepelin|zepelín|o;zambomba|svg:zambomba|zambomba|a;zanfona|svg:zanfona|zanfona|a;zócolo|svg:zocolo|zócalo|o;zagal|svg:zagal|zagal|o;zamarra|svg:zamarra|zamarra|a;zaranda|svg:zaranda|zaranda|a;zurrón|svg:zurron|zurrón|o;zancos|svg:zancos|zancos|os;zampoña|svg:zampona|zampoña|a"}}, "discriminacion-t-b": {"es": {"t": "tomate|🍅|tomate|el;taza|☕|taza|la;tigre|🐅|tigre|el;tijeras|✂️|tijeras|las;tortuga|🐢|tortuga|la;teléfono|📱|teléfono|el;tren|🚂|tren|el;tarta|🎂|tarta|la;toro|🐂|toro|el;tiburón|🦈|tiburón|el;tambor|🥁|tambor|el;trompeta|🎺|trompeta|la;tornillo|🔩|tornillo|el;tierra|🌍|tierra|la;tulipán|🌷|tulipán|el;tetera|🫖|tetera|la;televisión|📺|televisión|la;teclado|⌨️|teclado|el;tienda|🏪|tienda|la;termómetro|🌡️|termómetro|el", "b": "barco|⛵|barco|el;boca|👄|boca|la;bota|👢|bota|la;burro|🫏|burro|el;balón|🏀|balón|el;bosque|🌲|bosque|el;brazo|💪|brazo|el;ballena|🐳|ballena|la;bebé|👶|bebé|el;bicicleta|🚲|bicicleta|la;botón|🔘|botón|el;bufanda|🧣|bufanda|la;bolso|👜|bolso|el;beso|💋|beso|el;bombero|👨‍🚒|bombero|el;bruja|🧙‍♀️|bruja|la;búho|🦉|búho|el;bañera|🛁|bañera|la;bandera|🚩|bandera|la;banana|🍌|banana|la"}, "gl": {"t": "tomate|🍅|tomate|o;tixola|🍳|sartén|a;tigre|🐅|tigre|o;tesoiras|✂️|tijeras|as;tartaruga|🐢|tortuga|a;teléfono|📱|teléfono|o;tren|🚂|tren|o;torta|🎂|tarta|a;touro|🐂|toro|o;tiburón|🦈|tiburón|o;tambor|🥁|tambor|o;trompeta|🎺|trompeta|a;terra|🌍|tierra|a;tulipán|🌷|tulipán|o;teteira|🫖|tetera|a;televisión|📺|televisión|a;teclado|⌨️|teclado|o;tenda|🏪|tienda|a;termómetro|🌡️|termómetro|o;tobogán|🛝|tobogán|o", "b": "barco|⛵|barco|o;boca|👄|boca|a;bota|👢|bota|a;burro|🫏|burro|o;balón|🏀|balón|o;bosque|🌲|bosque|o;brazo|💪|brazo|o;balea|🐳|ballena|a;bebé|👶|bebé|o;bicicleta|🚲|bicicleta|a;botón|🔘|botón|o;bufanda|🧣|bufanda|a;bolso|👜|bolso|o;bolboreta|🦋|mariposa|a;bombeiro|👨‍🚒|bombero|o;bruxa|🧙‍♀️|bruja|a;bufo|🦉|búho|o;bañeira|🛁|bañera|a;bandeira|🚩|bandera|a;boneca|🪆|muñeca|a"}}, "discriminacion-t-d": {"es": {"t": "tomate|🍅|tomate|el;taza|☕|taza|la;tigre|🐅|tigre|el;tortuga|🐢|tortuga|la;tren|🚂|tren|el;tijeras|✂️|tijeras|las;teléfono|📞|teléfono|el;tambor|🥁|tambor|el;tarta|🎂|tarta|la;toro|🐂|toro|el;tiburón|🦈|tiburón|el;tenedor|🍴|tenedor|el;termómetro|🌡️|termómetro|el;tetera|🫖|tetera|la;trompeta|🎺|trompeta|la;tulipán|🌷|tulipán|el;taxi|🚕|taxi|el;televisión|📺|televisión|la;tractor|🚜|tractor|el;trineo|🛷|trineo|el", "d": "dado|🎲|dado|el;diente|🦷|diente|el;dedo|☝️|dedo|el;dinosaurio|🦖|dinosaurio|el;delfín|🐬|delfín|el;dragón|🐉|dragón|el;ducha|🚿|ducha|la;dinero|💶|dinero|el;doctor|👨‍⚕️|doctor|el;dónut|🍩|dónut|el;diamante|💎|diamante|el;disco|💿|disco|el;diana|🎯|diana|la;duende|🧝|duende|el;dulce|🍬|dulce|el;diario|📰|diario|el;dólar|💵|dólar|el;diccionario|📕|diccionario|el;duna|🏜️|duna|la;dibujo|🖼️|dibujo|el"}, "gl": {"t": "tomate|🍅|tomate|o;tixola|🍳|sartén|a;tigre|🐅|tigre|o;tartaruga|🐢|tortuga|a;tren|🚂|tren|o;tesoiras|✂️|tijeras|as;teléfono|📞|teléfono|o;tambor|🥁|tambor|o;torta|🎂|tarta|a;touro|🐂|toro|o;tiburón|🦈|tiburón|o;tenedor|🍴|tenedor|o;termómetro|🌡️|termómetro|o;teteira|🫖|tetera|a;trompeta|🎺|trompeta|a;tulipán|🌷|tulipán|o;taxi|🚕|taxi|o;televisión|📺|televisión|a;tractor|🚜|tractor|o;trineo|🛷|trineo|o", "d": "dado|🎲|dado|o;dente|🦷|diente|o;dedo|☝️|dedo|o;dinosauro|🦖|dinosaurio|o;delfín|🐬|delfín|o;dragón|🐉|dragón|o;ducha|🚿|ducha|a;diñeiro|💶|dinero|o;doutor|👨‍⚕️|doctor|o;dónut|🍩|dónut|o;diamante|💎|diamante|o;disco|💿|disco|o;diana|🎯|diana|a;debuxo|🖼️|dibujo|o;diario|📰|diario|o;dólar|💵|dólar|o;dicionario|📕|diccionario|o;duna|🏜️|duna|a;danza|💃|danza|a;deporte|🏃|deporte|o"}}};
+var ICONS={
+saco:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><path d="M48 16 Q60 4 72 16 L68 26 H52 Z" fill="#c9a86a" stroke="#8a6a35" stroke-width="3" stroke-linejoin="round"/><path d="M52 26 H68 L82 44 Q90 70 76 84 Q60 92 44 84 Q30 70 38 44 Z" fill="#e3c88f" stroke="#8a6a35" stroke-width="3" stroke-linejoin="round"/><path d="M50 28 Q60 34 70 28" fill="none" stroke="#8a6a35" stroke-width="4"/><rect x="50" y="56" width="20" height="16" rx="3" fill="#f2e2b8" stroke="#8a6a35" stroke-width="2.5" transform="rotate(-6 60 64)"/><path d="M44 44 Q60 50 76 44" fill="none" stroke="#c9a86a" stroke-width="3"/></svg>',
+sardina:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><g><polygon points="22,30 6,18 10,34 6,48 24,40" fill="#7fa8c9"/><path d="M20 34 Q52 16 92 30 Q104 34 92 40 Q52 54 20 38 Z" fill="#b9d2e8" stroke="#5b84a8" stroke-width="2.5"/><circle cx="86" cy="33" r="3" fill="#223"/><path d="M34 28 Q44 34 34 42" fill="none" stroke="#5b84a8" stroke-width="2.5"/></g><g><polygon points="30,62 14,50 18,66 14,80 32,72" fill="#7fa8c9"/><path d="M28 66 Q60 48 100 62 Q112 66 100 72 Q60 86 28 70 Z" fill="#a8c6e0" stroke="#5b84a8" stroke-width="2.5"/><circle cx="94" cy="65" r="3" fill="#223"/><path d="M42 60 Q52 66 42 74" fill="none" stroke="#5b84a8" stroke-width="2.5"/></g></svg>',
+salmon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><path d="M8 82 Q30 72 52 82 Q74 92 96 82 Q108 77 116 82" fill="none" stroke="#6fb1f5" stroke-width="5" stroke-linecap="round"/><polygon points="26,52 6,34 12,56 4,74 28,64" fill="#e8875a"/><path d="M24 58 Q44 24 84 28 Q106 32 108 44 Q104 62 76 68 Q44 72 24 58 Z" fill="#f5a26b" stroke="#c96a3b" stroke-width="3"/><path d="M30 56 Q58 44 104 46 Q96 62 72 66 Q44 68 30 56 Z" fill="#ffd9b8"/><g fill="#c96a3b"><circle cx="52" cy="40" r="2.6"/><circle cx="66" cy="36" r="2.6"/><circle cx="80" cy="40" r="2.6"/><circle cx="60" cy="46" r="2.6"/></g><circle cx="96" cy="40" r="3.6" fill="#223"/><path d="M84 34 Q90 44 84 54" fill="none" stroke="#c96a3b" stroke-width="3"/><polygon points="56,66 66,78 74,64" fill="#e8875a"/></svg>',
+salgueiro:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><ellipse cx="60" cy="84" rx="46" ry="7" fill="#b8d8f0"/><path d="M54 84 Q56 58 50 40 M66 84 Q64 58 70 40" fill="none" stroke="#7a5230" stroke-width="7" stroke-linecap="round"/><path d="M60 42 Q34 18 14 34 M60 40 Q60 12 44 8 M60 40 Q84 14 104 30 M60 42 Q40 26 30 44 M60 42 Q82 26 92 44" fill="none" stroke="#5da244" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#7ac74f" stroke-width="3.4" stroke-linecap="round"><path d="M16 34 Q12 56 18 76"/><path d="M30 26 Q24 52 30 78"/><path d="M46 16 Q42 48 46 76"/><path d="M60 12 Q58 46 60 74"/><path d="M76 16 Q80 48 76 76"/><path d="M92 26 Q98 52 92 78"/><path d="M104 34 Q108 56 102 74"/></g></svg>',
+zepelin:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><ellipse cx="60" cy="34" rx="53" ry="25" fill="#b8d8f0" stroke="#5b8db8" stroke-width="3"/><path d="M18 22 Q60 40 102 22 M14 40 Q60 54 106 40" fill="none" stroke="#5b8db8" stroke-width="2.5"/><polygon points="12,34 2,20 20,26" fill="#ef6f6c"/><polygon points="12,38 2,52 20,44" fill="#ef6f6c"/><path d="M46 56 L50 66 M74 56 L70 66" stroke="#7a4a21" stroke-width="3"/><rect x="44" y="66" width="32" height="14" rx="6" fill="#a9713f"/><circle cx="53" cy="73" r="3.4" fill="#ffe9a8"/><circle cx="63" cy="73" r="3.4" fill="#ffe9a8"/><circle cx="72" cy="73" r="3.4" fill="#ffe9a8"/></svg>',
+zambomba:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><rect x="57" y="6" width="6" height="44" rx="3" fill="#7a4a21"/><circle cx="60" cy="8" r="6" fill="#a9713f"/><path d="M34 44 L86 44 L80 86 L40 86 Z" fill="#c96f3b" stroke="#8a4a21" stroke-width="3"/><ellipse cx="60" cy="44" rx="27" ry="8" fill="#f2d5a0" stroke="#8a4a21" stroke-width="3"/><path d="M38 62 H82 M40 74 H80" stroke="#8a4a21" stroke-width="3"/></svg>',
+zurron:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><path d="M28 34 Q60 10 92 34" fill="none" stroke="#7a4a21" stroke-width="6"/><path d="M26 36 Q26 24 40 24 H80 Q94 24 94 36 L90 78 Q89 88 78 88 H42 Q31 88 30 78 Z" fill="#a9713f" stroke="#7a4a21" stroke-width="3"/><path d="M26 40 H94 L92 56 Q60 68 28 56 Z" fill="#8a5a2b"/><rect x="53" y="52" width="14" height="12" rx="3" fill="#ffd166" stroke="#7a4a21" stroke-width="2.5"/></svg>',
+zapateria:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><rect x="16" y="30" width="88" height="58" fill="#ffe3ae" stroke="#c98a3b" stroke-width="3"/><rect x="34" y="6" width="52" height="22" rx="6" fill="#fff" stroke="#9b5de5" stroke-width="3"/><path d="M42 22 v-7 q10 1 14 5 l12 3 v4 H42 Z" fill="#9b5de5"/><path d="M14 42 h92 l-6 12 H20 Z" fill="#ef6f6c"/><path d="M32 42 l4 12 M52 42 l2 12 M72 42 l-2 12 M90 42 l-4 12" stroke="#fff" stroke-width="5"/><rect x="26" y="60" width="30" height="28" fill="#b8d8f0"/><rect x="66" y="60" width="28" height="28" fill="#8a5a2b"/><path d="M30 80 v-8 q9 1 12 4 l10 3 v5 H30 Z" fill="#2ec4a6"/></svg>',
+zapatero:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><circle cx="38" cy="20" r="12" fill="#f2c49b"/><path d="M26 18 a12 12 0 0 1 24 0 Z" fill="#5b4a8a"/><path d="M24 88 V48 q0-14 14-14 q14 0 14 14 V88 H42 V64 H34 V88 Z" fill="#2ec4a6"/><path d="M48 44 L72 56" stroke="#f2c49b" stroke-width="9" stroke-linecap="round"/><rect x="58" y="66" width="52" height="8" fill="#8a5a2b"/><path d="M64 74 v14 M104 74 v14" stroke="#8a5a2b" stroke-width="6"/><path d="M66 66 v-12 q14 1 20 7 l16 4 v6 H66 Z" fill="#9b5de5"/><path d="M88 34 l14 12 M98 30 l8 8" stroke="#7a4a21" stroke-width="6" stroke-linecap="round"/></svg>',
+zoo:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><circle cx="98" cy="26" r="16" fill="#7ac74f"/><rect x="95" y="38" width="6" height="26" fill="#8a5a2b"/><path d="M14 88 V38 Q60 8 106 38 V88" fill="none" stroke="#5b4a8a" stroke-width="7"/><path d="M30 88 V34 M48 88 V26 M72 88 V26 M90 88 V34" stroke="#9b8fd4" stroke-width="4"/><path d="M50 88 V60 q0-9 9-9 l3-18 q1-7 9-6 l13 4 -5 9 -10 1 -2 13 q11 3 11 14 V88 Z" fill="#f2b544"/><circle cx="66" cy="62" r="3.4" fill="#c97b2d"/><circle cx="60" cy="74" r="3.4" fill="#c97b2d"/><path d="M70 30 l2-8 M78 32 l5-7" stroke="#c97b2d" stroke-width="3.4" stroke-linecap="round"/></svg>',
+zafiro:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><polygon points="34,14 86,14 104,38 60,86 16,38" fill="#2f6fd6" stroke="#1d4e9e" stroke-width="3" stroke-linejoin="round"/><polygon points="34,14 86,14 96,38 24,38" fill="#6fb1f5"/><path d="M24 38 H96 M44 14 L52 38 L60 86 M76 14 L68 38 L60 86 M16 38 L52 38 M104 38 L68 38" fill="none" stroke="#dcefff" stroke-width="2.5"/></svg>',
+zanja:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><path d="M4 42 H40 L50 80 H72 L82 42 H116 V90 H4 Z" fill="#9a6a3f" stroke="#7a4a21" stroke-width="3"/><path d="M4 42 H40 L43 50 H4 Z M82 42 H116 V50 H79 Z" fill="#7ac74f"/><circle cx="24" cy="66" r="4" fill="#7a4a21"/><circle cx="98" cy="70" r="5" fill="#7a4a21"/><circle cx="90" cy="58" r="3" fill="#c99a63"/><path d="M14 42 q2-10 6-12 M28 42 q0-10 5-13 M96 42 q2-10 6-12" stroke="#4e9b3a" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg>',
+zarzamora:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><path d="M60 26 Q58 12 70 6" fill="none" stroke="#4e7a35" stroke-width="4"/><path d="M62 22 Q40 6 26 18 Q40 34 62 26 M64 20 Q86 4 98 16 Q86 32 64 24" fill="#5da244"/><g fill="#2c2340"><circle cx="44" cy="44" r="11"/><circle cx="62" cy="38" r="12"/><circle cx="78" cy="46" r="11"/><circle cx="50" cy="62" r="12"/><circle cx="70" cy="64" r="12"/><circle cx="60" cy="52" r="12"/></g><g fill="#8f7fd6"><circle cx="40" cy="40" r="3"/><circle cx="58" cy="34" r="3"/><circle cx="74" cy="42" r="3"/><circle cx="56" cy="48" r="3"/><circle cx="46" cy="58" r="3"/><circle cx="66" cy="60" r="3"/></g></svg>',
+zorzal:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><polygon points="18,58 2,78 26,76" fill="#7a5230"/><ellipse cx="56" cy="52" rx="34" ry="24" fill="#9a6a3f" transform="rotate(-14 56 52)"/><ellipse cx="72" cy="60" rx="20" ry="15" fill="#f5e6c8" transform="rotate(-14 72 60)"/><g fill="#7a5230"><circle cx="66" cy="56" r="2.4"/><circle cx="76" cy="62" r="2.4"/><circle cx="84" cy="55" r="2.4"/><circle cx="70" cy="67" r="2.4"/></g><circle cx="88" cy="32" r="15" fill="#9a6a3f"/><polygon points="101,30 116,35 101,40" fill="#e8a13a"/><circle cx="92" cy="30" r="3" fill="#222"/><ellipse cx="48" cy="48" rx="18" ry="10" fill="#7a5230" transform="rotate(-24 48 48)"/><path d="M58 74 v12 M72 74 v12 M52 88 h12 M66 88 h12" stroke="#c97b2d" stroke-width="3.4" stroke-linecap="round"/></svg>',
+zarpa:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><g fill="#f5f0e6" stroke="#b9a888" stroke-width="2"><polygon points="24,26 30,8 38,24"/><polygon points="46,18 52,2 60,16"/><polygon points="68,16 76,2 82,18"/><polygon points="90,24 99,9 104,27"/></g><g fill="#a9713f"><ellipse cx="31" cy="36" rx="11" ry="14"/><ellipse cx="53" cy="28" rx="11" ry="15"/><ellipse cx="75" cy="28" rx="11" ry="15"/><ellipse cx="97" cy="37" rx="11" ry="14"/><ellipse cx="64" cy="66" rx="30" ry="22"/></g><ellipse cx="64" cy="68" rx="16" ry="11" fill="#c98a5a"/></svg>',
+zancos:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><path d="M38 6 V90 M82 6 V90" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><rect x="24" y="56" width="30" height="7" rx="3" fill="#5b4a8a"/><rect x="68" y="56" width="30" height="7" rx="3" fill="#5b4a8a"/><path d="M28 56 v-10 q10 1 14 5 l10 3 v5 H28 Z" fill="#ef6f6c"/><path d="M72 56 v-10 q10 1 14 5 l10 3 v5 H72 Z" fill="#2ec4a6"/><circle cx="38" cy="8" r="6" fill="#a9713f"/><circle cx="82" cy="8" r="6" fill="#a9713f"/></svg>',
+zamburina:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><polygon points="32,80 12,66 28,54" fill="#e8875a"/><polygon points="88,80 108,66 92,54" fill="#e8875a"/><path d="M26 82 Q22 36 60 30 Q98 36 94 82 Q60 92 26 82 Z" fill="#f5a26b" stroke="#c96a3b" stroke-width="3"/><path d="M60 84 L32 58 M60 84 L40 44 M60 84 L52 36 M60 84 L68 36 M60 84 L80 44 M60 84 L88 58" stroke="#c96a3b" stroke-width="3"/><path d="M34 66 Q60 54 86 66 M42 50 Q60 42 78 50" fill="none" stroke="#ffd9b8" stroke-width="4"/></svg>',
+zanfona:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><path d="M22 62 Q14 34 42 26 L78 34 Q96 40 92 58 Q88 80 58 82 Q30 84 22 62 Z" fill="#c98a4b" stroke="#8a5a2b" stroke-width="3"/><rect x="30" y="38" width="44" height="12" rx="5" fill="#8a5a2b"/><g fill="#f5e6c8"><rect x="36" y="41" width="5" height="6"/><rect x="46" y="41" width="5" height="6"/><rect x="56" y="41" width="5" height="6"/><rect x="66" y="41" width="5" height="6"/></g><circle cx="52" cy="66" r="8" fill="#5b3a1e"/><path d="M92 52 h12 M104 52 v12" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round"/><circle cx="104" cy="68" r="6" fill="#a9713f"/></svg>',
+zocolo:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><rect x="14" y="8" width="92" height="76" fill="#f7e8c9" stroke="#c9a86a" stroke-width="3"/><rect x="42" y="18" width="36" height="28" fill="#b8d8f0" stroke="#8a5a2b" stroke-width="4"/><circle cx="54" cy="28" r="5" fill="#ffd166"/><path d="M42 46 L58 34 L68 42 L74 38 V46 Z" fill="#7ac74f"/><rect x="14" y="68" width="92" height="16" fill="#9b5de5" stroke="#6d3fc0" stroke-width="3"/><path d="M14 72 H106" stroke="#d9c8ff" stroke-width="3"/></svg>',
+zagal:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><path d="M92 14 V88" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M92 14 q14 2 10 14" fill="none" stroke="#8a5a2b" stroke-width="5"/><circle cx="52" cy="20" r="12" fill="#f2c49b"/><path d="M40 18 a12 12 0 0 1 24 0 Z" fill="#ef6f6c"/><rect x="58" y="14" width="16" height="5" rx="2" fill="#ef6f6c"/><path d="M38 62 V40 q0-8 14-8 q14 0 14 8 V62 Z" fill="#2ec4a6"/><path d="M64 42 L88 34" stroke="#f2c49b" stroke-width="8" stroke-linecap="round"/><path d="M40 62 h10 V84 H40 Z M54 62 h10 V84 H54 Z" fill="#5b4a8a"/><path d="M36 88 h16 M52 88 h16" stroke="#333" stroke-width="6" stroke-linecap="round"/></svg>',
+zamarra:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><path d="M42 18 L24 30 L14 66 L30 70 L34 54 V86 H86 V54 L90 70 L106 66 L96 30 L78 18 Q60 30 42 18 Z" fill="#a9713f" stroke="#7a4a21" stroke-width="3" stroke-linejoin="round"/><path d="M42 18 Q60 30 78 18 L72 30 Q60 38 48 30 Z" fill="#f5e6c8"/><path d="M60 34 V86" stroke="#7a4a21" stroke-width="3.4"/><rect x="40" y="64" width="14" height="12" fill="#8a5a2b"/><rect x="66" y="64" width="14" height="12" fill="#8a5a2b"/></svg>',
+zaranda:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><rect x="2" y="40" width="16" height="10" rx="4" fill="#8a5a2b"/><rect x="102" y="40" width="16" height="10" rx="4" fill="#8a5a2b"/><circle cx="60" cy="46" r="38" fill="#e8dcc0" stroke="#8a5a2b" stroke-width="8"/><path d="M34 24 V68 M48 14 V78 M62 10 V82 M76 14 V78 M90 26 V66 M26 36 H94 M24 50 H96 M30 64 H90" stroke="#b9a888" stroke-width="2.4"/><g fill="#e8a13a"><circle cx="46" cy="40" r="3.4"/><circle cx="64" cy="34" r="3.4"/><circle cx="74" cy="54" r="3.4"/><circle cx="52" cy="60" r="3.4"/></g></svg>',
+zampona:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92"><g stroke="#8a5a2b" stroke-width="2.5"><rect x="22" y="16" width="12" height="64" rx="4" fill="#e0aa5e"/><rect x="37" y="16" width="12" height="56" rx="4" fill="#d69a45"/><rect x="52" y="16" width="12" height="48" rx="4" fill="#e0aa5e"/><rect x="67" y="16" width="12" height="40" rx="4" fill="#d69a45"/><rect x="82" y="16" width="12" height="32" rx="4" fill="#e0aa5e"/></g><rect x="18" y="26" width="80" height="9" fill="#9b5de5"/><g fill="#7a4a21"><ellipse cx="28" cy="20" rx="4" ry="2.4"/><ellipse cx="43" cy="20" rx="4" ry="2.4"/><ellipse cx="58" cy="20" rx="4" ry="2.4"/><ellipse cx="73" cy="20" rx="4" ry="2.4"/><ellipse cx="88" cy="20" rx="4" ry="2.4"/></g></svg>'
+};
+
+/* ---------- serie de 23 contrastes (orden de avance) ---------- */
+function C(id,slug,label,sub,opts){var o=opts||{};o.id=id;o.slug=slug;o.label=label;o.sub=sub;return o}
+function cats2(a,la,ca,b,lb,cb){return{es:[{id:a,label:la,cue:ca,src:a},{id:b,label:lb,cue:cb,src:b}],gl:[{id:a,label:la,cue:ca,src:a},{id:b,label:lb,cue:cb,src:b}]}}
+var CONTRASTS=[
+C("pb","discriminacion-p-b",{es:"P/B",gl:"P/B"},{es:"Escucha… ¿empieza por P o por B?",gl:"Escoita… empeza por P ou por B?"},{cats:cats2("p","P","🍐","b","B","⛵")}),
+C("td","discriminacion-t-d",{es:"T/D",gl:"T/D"},{es:"Escucha… ¿empieza por T o por D?",gl:"Escoita… empeza por T ou por D?"},{cats:cats2("t","T","☕","d","D","🎲")}),
+C("kg","discriminacion-k-g",{es:"K/G",gl:"K/G"},{es:"Escucha… ¿suena K o G?",gl:"Escoita… soa K ou G?"},{cats:cats2("k","K","🏠","g","G","🐱"),
+  note:{es:"ℹ️ La K se escribe C o QU (casa, queso) y la G, G o GU (gato, guitarra).",gl:"ℹ️ A K escríbese C ou QU (casa, queixo) e a G, G ou GU (gato, guitarra)."}}),
+C("fv","discriminacion-f-v",{es:"F/V",gl:"F/B"},{es:"Escucha… ¿empieza por F o por V?",gl:"Escoita… empeza por F ou por B?"},
+  {cats:{es:[{id:"f",label:"F",cue:"🦭",src:"f"},{id:"v",label:"V",cue:"🐄",src:"v"}],
+         gl:[{id:"f",label:"F",cue:"🦭",src:"f"},{id:"v",label:"B",cue:"⛵",src:"v"}]},
+   note:{es:"ℹ️ La V suena como B: discriminamos el sonido /f/ frente a /b/ y su letra.",gl:"ℹ️ En galego non hai son /v/: o contraste é F/B."}}),
+C("mn","discriminacion-m-n",{es:"M/N",gl:"M/N"},{es:"Escucha… ¿empieza por M o por N?",gl:"Escoita… empeza por M ou por N?"},
+  {cats:{es:[{id:"p",label:"M",cue:"✋",src:"p"},{id:"b",label:"N",cue:"👃",src:"b"}],gl:[{id:"p",label:"M",cue:"✋",src:"p"},{id:"b",label:"N",cue:"👃",src:"b"}]}}),
+C("nn","discriminacion-n-n",{es:"N/Ñ",gl:"N/Ñ"},{es:"Escucha… ¿lleva N o Ñ?",gl:"Escoita… leva N ou Ñ?"},
+  {phrase:"carry",cats:{es:[{id:"p",label:"N",cue:"☁️",src:"p"},{id:"b",label:"Ñ",cue:"🕷️",src:"b"}],gl:[{id:"p",label:"N",cue:"☁️",src:"p"},{id:"b",label:"Ñ",cue:"🕷️",src:"b"}]}}),
+C("lr","discriminacion-l-r",{es:"L/R",gl:"L/R"},{es:"Escucha… ¿empieza por L o por R?",gl:"Escoita… empeza por L ou por R?"},
+  {cats:{es:[{id:"p",label:"L",cue:"🌙",src:"p"},{id:"b",label:"R",cue:"🐭",src:"b"}],gl:[{id:"p",label:"L",cue:"🌙",src:"p"},{id:"b",label:"R",cue:"🐭",src:"b"}]}}),
+C("rrr","discriminacion-r-rr",{es:"R/RR",gl:"R/RR"},{es:"Escucha… ¿suena R o RR?",gl:"Escoita… soa R ou RR?"},{phrase:"rrr",cats:cats2("r","R","🍐","rr","RR","🐕")}),
+C("sz","discriminacion-s-z",{es:"S/Z",gl:"S/Z"},{es:"Escucha… ¿empieza por S o por Z?",gl:"Escoita… empeza por S ou por Z?"},{cats:cats2("s","S","☀️","z","Z","👞")}),
+C("chj","discriminacion-ch-j",{es:"CH/J",gl:"CH/X"},{es:"Escucha… ¿empieza por CH o por J?",gl:"Escoita… empeza por CH ou por X?"},
+  {cats:{es:[{id:"a",label:"CH",cue:"🍫",src:"a"},{id:"b",label:"J",cue:"🦒",src:"b"}],
+         gl:[{id:"a",label:"CH",cue:"🔑",src:"a"},{id:"b",label:"X",cue:"🪟",src:"b"}]},
+   note:{gl:"ℹ️ En galego non existe a letra J: o seu lugar ocúpao o X (xanela, xogo, xirafa). Por iso aquí comparamos CH e X."}}),
+C("scz","discriminacion-s-c-z",{es:"S/C/Z",gl:"S/C/Z"},{es:"Escucha… ¿empieza por S, C o Z?",gl:"Escoita… empeza por S, C ou Z?"},
+  {cats:{es:[{id:"s",label:"S",cue:"☀️",src:"s"},{id:"c",label:"C",cue:"🧅",src:"c"},{id:"z",label:"Z",cue:"👞",src:"z"}],
+         gl:[{id:"s",label:"S",cue:"☀️",src:"s"},{id:"c",label:"C",cue:"🧅",src:"c"},{id:"z",label:"Z",cue:"👞",src:"z"}]},
+   note:{es:"ℹ️ S suena /s/. C (ce, ci) y Z (za, zo, zu) suenan /θ/.",gl:"ℹ️ S soa /s/. C (ce, ci) e Z (za, zo, zu) soan /θ/ (nas zonas de seseo, /s/)."}}),
+C("bv","discriminacion-b-v-ortografico",{es:"B/V ortográfico",gl:"B/V ortográfico"},{es:"¿Se escribe con B o con V?",gl:"Escríbese con B ou con V?"},
+  {phrase:"write",gap:true,cats:cats2("b","B","⛵","v","V","🐄"),
+   note:{es:"ℹ️ En castellano la B y la V suenan igual: es ortografía. Hay que recordar cómo se escribe cada palabra.",gl:"ℹ️ En galego a B e a V soan igual: é ortografía. Hai que lembrar como se escribe cada palabra."}}),
+C("h","discriminacion-h-con-y-sin-h",{es:"H con y sin h",gl:"H con e sen h"},{es:"La h no suena 🤫 ¿Se escribe con h o sin h?",gl:"O h non soa 🤫 Escríbese con h ou sen h?"},
+  {phrase:"h",gap:true,cats:{es:[{id:"h",label:"con h",cue:"🧊",src:"h"},{id:"n",label:"sin h",cue:"🐻",src:"n"}],
+                             gl:[{id:"h",label:"con h",cue:"🌿",src:"h"},{id:"n",label:"sen h",cue:"🥚",src:"n"}]},
+   note:{es:"ℹ️ La h no suena: hay que recordar qué palabras se escriben con h y cuáles sin h (hielo, oso).",gl:"ℹ️ O h non soa: hai que lembrar que palabras se escriben con h e cales sen h (herba, ovo)."}}),
+C("cquk","discriminacion-c-qu-k",{es:"C/QU/K",gl:"C/QU/K"},{es:"Escucha… ¿C, QU o K?",gl:"Escoita… C, QU ou K?"},
+  {cats:{es:[{id:"c",label:"C",cue:"🏠",src:"c"},{id:"qu",label:"QU",cue:"🧀",src:"qu"},{id:"k",label:"K",cue:"🥝",src:"k"}],
+         gl:[{id:"c",label:"C",cue:"🏠",src:"c"},{id:"qu",label:"QU",cue:"🧀",src:"qu"},{id:"k",label:"K",cue:"🥝",src:"k"}]},
+   note:{es:"ℹ️ C ante a/o/u, QU ante e/i y K en préstamos: el mismo sonido.",gl:"ℹ️ C ante a/o/u, QU ante e/i e K en préstamos: o mesmo son."}}),
+C("g","discriminacion-g-gu-gu-y-g-j",{es:"G/GU/GÜ y G/J",gl:"G/GU/X"},{es:"Escucha… ¿con qué letra se escribe?",gl:"Escoita… con que letra se escribe?"},
+  {phrase:"write",gap:true,catsFromData:true}),
+C("lly","discriminacion-ll-y",{es:"LL/Y",gl:"L/X"},{es:"Mira y escucha… ¿se escribe con LL o con Y?",gl:"Escoita… empeza por L ou por X?"},
+  {gap:true,cats:{es:[{id:"a",label:"LL",cue:"🔑",src:"a"},{id:"b",label:"Y",cue:"🍳",src:"b"}],
+                  gl:[{id:"a",label:"L",cue:"🌙",src:"a"},{id:"b",label:"X",cue:"🦒",src:"b"}]},
+   note:{es:"ℹ️ Con yeísmo, LL e Y suenan igual: aquí se discrimina la grafía.",gl:"ℹ️ En galego non hai LL nin Y: trabállase L fronte a X (xema, xeso, xogo…)."}}),
+C("pos","discriminacion-posicion-y-grupos",{es:"Posición y grupos",gl:"Posición e grupos"},{es:"",gl:""},
+  {subs:[
+    {id:"pos",label:{es:"L inicial / L final",gl:"L inicial / L final"},sub:{es:"Escucha… ¿la L va al principio o al final?",gl:"Escoita… o L vai ao principio ou ao final?"},
+     cats:{es:[{id:"a",label:"L inicial",cue:"🌙",src:["pos","a"]},{id:"b",label:"L final",cue:"☀️",src:["pos","b"]}],
+           gl:[{id:"a",label:"L inicial",cue:"🌙",src:["pos","a"]},{id:"b",label:"L final",cue:"☀️",src:["pos","b"]}]}},
+    {id:"plpr",label:{es:"PL / PR",gl:"PL / PR"},sub:{es:"Escucha… ¿PL o PR?",gl:"Escoita… PL ou PR?"},cats:clusterCats("plpr","PL","🍽️","PR","👸")},
+    {id:"blbr",label:{es:"BL / BR",gl:"BL / BR"},sub:{es:"Escucha… ¿BL o BR?",gl:"Escoita… BL ou BR?"},cats:clusterCats("blbr","BL","🧱","BR","💪")},
+    {id:"clcr",label:{es:"CL / CR",gl:"CL / CR"},sub:{es:"Escucha… ¿CL o CR?",gl:"Escoita… CL ou CR?"},cats:clusterCats("clcr","CL","🏫","CR","✝️")},
+    {id:"flfr",label:{es:"FL / FR",gl:"FL / FR"},sub:{es:"Escucha… ¿FL o FR?",gl:"Escoita… FL ou FR?"},cats:clusterCats("flfr","FL","🌸","FR","🍎")},
+    {id:"trdr",label:{es:"TR / DR",gl:"TR / DR"},sub:{es:"Escucha… ¿TR o DR?",gl:"Escoita… TR ou DR?"},cats:clusterCats("trdr","TR","🚂","DR","🐉")}
+  ],
+   note:{es:"ℹ️ El grupo trabado puede sonar al principio o dentro de la palabra; en N1 va subrayado.",gl:"ℹ️ O grupo trabado pode soar ao principio ou dentro da palabra; en N1 vai subliñado. En galego prato, praza e praia levan PR, e planta, pluma e planeta levan PL."}}),
+C("pm","discriminacion-p-m",{es:"P/M",gl:"P/M"},{es:"Escucha… ¿empieza por P o por M?",gl:"Escoita… empeza por P ou por M?"},{cats:cats2("p","P","🍞","m","M","✋")}),
+C("pt","discriminacion-p-t",{es:"P/T",gl:"P/T"},{es:"Escucha… ¿empieza por P o por T?",gl:"Escoita… empeza por P ou por T?"},{cats:cats2("p","P","🍞","t","T","☕")}),
+C("ml","discriminacion-m-l",{es:"M/L",gl:"M/L"},{es:"Escucha… ¿empieza por M o por L?",gl:"Escoita… empeza por M ou por L?"},
+  {cats:{es:[{id:"p",label:"M",cue:"✋",src:"p"},{id:"b",label:"L",cue:"🌙",src:"b"}],gl:[{id:"p",label:"M",cue:"✋",src:"p"},{id:"b",label:"L",cue:"🌙",src:"b"}]}}),
+C("bg","discriminacion-b-g",{es:"B/G",gl:"B/G"},{es:"Escucha… ¿empieza por B o por G?",gl:"Escoita… empeza por B ou por G?"},{cats:cats2("b","B","⛵","g","G","🐱")}),
+C("pl","discriminacion-p-l",{es:"P/L",gl:"P/L"},{es:"Escucha… ¿empieza por P o por L?",gl:"Escoita… empeza por P ou por L?"},{cats:cats2("p","P","🍞","l","L","🌙")}),
+C("tb","discriminacion-t-b",{es:"T/B",gl:"T/B"},{es:"Escucha… ¿empieza por T o por B?",gl:"Escoita… empeza por T ou por B?"},{cats:cats2("t","T","☕","b","B","⛵")})
+];
+function clusterCats(sub,la,ca,lb,cb){
+  return{es:[{id:"a",label:la,cue:ca,src:[sub,"a"]},{id:"b",label:lb,cue:cb,src:[sub,"b"]}],
+         gl:[{id:"a",label:la,cue:ca,src:[sub,"a"]},{id:"b",label:lb,cue:cb,src:[sub,"b"]}]};
+}
+
+var I18N={
+es:{name:"Castellano",voice:"es-ES",levels:["Imagen y palabra","Solo imagen","Solo audio"],
+praise:["¡Muy bien!","¡Genial!","¡Perfecto!","¡Estupendo!"],
+end:"¡Has terminado!",score:function(s,t){return "⭐ "+s+" de "+t+" a la primera"},
+scoreSpoken:function(s,t){return s+" de "+t+" a la primera"},review:"Repasa estas:",
+again:"▶ Otra vez",next:"Siguiente ▶",menu:"🏠 Inicio",restart:"↺ Empezar la serie",
+lang:"Idioma",level:"Nivel",caseT:"Letras",caseN:"Normal",caseU:"MAYÚSCULAS",
+font:"Tipografía",fontN:"Normal",fontP:"Playwrite",img:"Imágenes",imgE:"Dibujos",imgA:"ARASAAC",
+pdf:"📄 Ficha A4 (PDF)",close:"Cerrar",nameLbl:"Nombre:",
+settings:"Ajustes",fs:"Pantalla completa",home:"Inicio",listen:"Escuchar la palabra",play:"Jugar",
+contrast:"Contraste",round:function(i,t){return "Ronda "+i+" de "+t},
+pdfIns:"Escucha la palabra. Recorta y pega en el hueco.",
+pdfInsOrtho:"Mira el dibujo. Recorta la letra y pégala en el hueco.",
+nowNext:function(x){return "Ahora: "+x},seriesEnd:"¡Has terminado toda la serie!",
+seriesScore:function(c,t,s){return "Contrastes completados: "+c+" de "+t+" · ⭐ "+s},
+seriesScoreSpoken:function(c,t,s){return "Contrastes completados: "+c+" de "+t+". Estrellas: "+s},
+pdfInsH:function(l){return "Recorta «"+l+"» o la ficha vacía ∅ y pégala en el hueco."},
+pdfInsPos:function(l){return "Escucha la palabra. Recorta la «"+l+"» y pégala en el hueco: al principio o al final."},
+countdown:function(n,x){return "▶ "+x+" en "+n+"…"},tapCancel:"Toca «Siguiente» cuando quieras ▶"},
+gl:{name:"Galego",voice:"gl-ES",levels:["Imaxe e palabra","Só imaxe","Só audio"],
+praise:["Parabéns!","Ben feito!","Perfecto!","Xenial!"],
+end:"Remataches!",score:function(s,t){return "⭐ "+s+" de "+t+" á primeira"},
+scoreSpoken:function(s,t){return s+" de "+t+" á primeira"},review:"Repasa estas:",
+again:"▶ Outra vez",next:"Seguinte ▶",menu:"🏠 Inicio",restart:"↺ Comezar a serie",
+lang:"Idioma",level:"Nivel",caseT:"Letras",caseN:"Normal",caseU:"MAIÚSCULAS",
+font:"Tipografía",fontN:"Normal",fontP:"Playwrite",img:"Imaxes",imgE:"Debuxos",imgA:"ARASAAC",
+pdf:"📄 Ficha A4 (PDF)",close:"Pechar",nameLbl:"Nome:",
+settings:"Axustes",fs:"Pantalla completa",home:"Inicio",listen:"Escoitar a palabra",play:"Xogar",
+contrast:"Contraste",round:function(i,t){return "Rolda "+i+" de "+t},
+pdfIns:"Escoita a palabra. Recorta e pega no oco.",
+pdfInsOrtho:"Mira o debuxo. Recorta a letra e pégaa no oco.",
+nowNext:function(x){return "Agora: "+x},seriesEnd:"Remataches toda a serie!",
+seriesScore:function(c,t,s){return "Contrastes completados: "+c+" de "+t+" · ⭐ "+s},
+seriesScoreSpoken:function(c,t,s){return "Contrastes completados: "+c+" de "+t+". Estrelas: "+s},
+pdfInsH:function(l){return "Recorta «"+l+"» ou a ficha baleira ∅ e pégaa no oco."},
+pdfInsPos:function(l){return "Escoita a palabra. Recorta a «"+l+"» e pégaa no oco: ao principio ou ao final."},
+countdown:function(n,x){return "▶ "+x+" en "+n+"…"},tapCancel:"Toca «Seguinte» cando queiras ▶"}
+};
+
+/* Nombres completos de letra para la voz: nunca se pasa la letra suelta a TTS.
+   Grafía con acento tónico solo para TTS/aria (nunca visual ni PDF): sin él
+   la voz lee «be» como inglés «bi». */
+var LETTER_NAMES={
+es:{a:"á",b:"bé",c:"cé",d:"dé",e:"é",f:"éfe",g:"gé",h:"háche",i:"í",j:"jóta",k:"ká",l:"éle",m:"éme",n:"éne","ñ":"éñe",o:"ó",p:"pé",q:"cú",r:"érre",s:"ése",t:"té",u:"ú",v:"úve",w:"úve dóble",x:"équis",y:"yé",z:"zéta"},
+gl:{a:"á",b:"bé",c:"cé",d:"dé",e:"é",f:"éfe",g:"gué",h:"háche",i:"í",j:"ióta",k:"ká",l:"éle",m:"éme",n:"éne","ñ":"éñe",o:"ó",p:"pé",q:"qué",r:"érre",s:"ése",t:"té",u:"ú",v:"úve",w:"úve dóbre",x:"xé",y:"í grégo",z:"zéta"}
+};
+function graphemeName(gr,lang){
+  gr=(gr||"").toLowerCase();
+  if(gr==="ch")return lang==="gl"?"cé háche":"ché";
+  if(gr==="ll")return lang==="gl"?"éle dóbre":"élle";
+  if(gr==="qu")return lang==="gl"?"qué ú":"cú ú";
+  if(gr==="gu")return lang==="gl"?"gué ú":"gé ú";
+  if(gr==="gü")return lang==="gl"?"gué ú con diérese":"gé ú con diéresis";
+  if(gr.length===2)return (LETTER_NAMES[lang][gr[0]]||gr[0])+" "+(LETTER_NAMES[lang][gr[1]]||gr[1]);
+  return LETTER_NAMES[lang][gr]||gr;
+}
+
+var S={lang:"es",level:1,upper:false,playwrite:false,arasaac:false,cur:0,sub:0};
+var completed={}; /* id -> mejores estrellas */
+var G=null,screen="start",gameGen=0;
+var $=function(id){return document.getElementById(id)};
+function t(){return I18N[S.lang]}
+/* Normal: palabra tal como está guardada (España, Kenia, Navidad) y grafía
+   tipo «Pa» (Ch, Qu, Pl); MAYÚSCULAS: todo en mayúsculas (PA, ESPAÑA). */
+function cased(s){
+  s=String(s);
+  if(S.upper)return s.toUpperCase();
+  /* Grafías de 2-3 letras en mayúsculas -> tipo «Pa» (Gu, Gü, Ll, Pl, Ch,
+     Qu), también pegadas con barras (G/Gu/Gü, Ll/Y); las palabras de las
+     etiquetas (Posición, con y sin h) quedan como están. */
+  return s.replace(/[A-ZÁÉÍÓÚÜÑ]{2,3}(?![A-ZÁÉÍÓÚÜÑa-záéíóúüñ])/g,function(tok){
+    return tok.charAt(0)+tok.slice(1).toLowerCase();
+  });
+}
+function casedWord(s){return S.upper?String(s).toUpperCase():String(s)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+
+/* ---------- persistencia: ajustes y progreso de la serie ---------- */
+var LS_KEY="discriminacion-consonantes";
+function saveAll(){try{localStorage.setItem(LS_KEY,JSON.stringify({s:S,completed:completed}))}catch(e){}}
+function loadAll(){
+  try{var o=JSON.parse(localStorage.getItem(LS_KEY)||"null");if(!o)return;
+    if(o.s){if(I18N[o.s.lang])S.lang=o.s.lang;if([1,2,3].indexOf(o.s.level)>=0)S.level=o.s.level;
+      S.upper=!!o.s.upper;S.playwrite=!!o.s.playwrite;S.arasaac=!!o.s.arasaac;
+      if(o.s.cur>=0&&o.s.cur<CONTRASTS.length)S.cur=o.s.cur;
+      if(o.s.sub>=0&&o.s.sub<6)S.sub=o.s.sub;}
+    if(o.completed&&typeof o.completed==="object")completed=o.completed;
+  }catch(e){}
+}
+
+/* ---------- resolución de categorías y palabras ---------- */
+function catsFor(ci,lang,sub){
+  var con=CONTRASTS[ci];
+  if(con.catsFromData){
+    return DATA[con.slug][lang].cats.map(function(c){
+      return{id:c.id,label:c.label,cue:c.cue,cueWord:c.cueWord,words:c.words};});
+  }
+  if(con.subs)return con.subs[sub||0].cats[lang];
+  return con.cats[lang];
+}
+function wordsString(ci,lang,cat){
+  if(cat.words)return cat.words;
+  var node=DATA[CONTRASTS[ci].slug][lang];
+  var path=Array.isArray(cat.src)?cat.src:[cat.src];
+  for(var i=0;i<path.length;i++)node=node[path[i]];
+  return node;
+}
+function spanFor(ci,sub,cat,raw,clean){
+  var con=CONTRASTS[ci],low=clean.toLowerCase();
+  var a=raw.indexOf("*");
+  if(a>=0){var b=raw.indexOf("*",a+1);return[a,b-a-1]} /* n/ñ: letra entre asteriscos */
+  if(con.id==="pos"){
+    if(sub===0)return cat.id==="a"?[0,1]:[clean.length-1,1];
+    var ci2=low.indexOf(cat.label.toLowerCase());return[ci2<0?0:ci2,2];
+  }
+  if(con.id==="rrr"){var ri=low.indexOf(cat.id==="rr"?"rr":"r");return[ri<0?0:ri,cat.id==="rr"?2:1]}
+  if(con.id==="h")return cat.id==="h"?[0,1]:[0,0];
+  if(con.id==="kg"){
+    var gr=low.indexOf("qu")===0?"qu":low.indexOf("c")===0?"c":/^gu[eiéí]/.test(low)?"gu":"g";
+    return[0,gr.length];
+  }
+  var pat=cat.label.toLowerCase();
+  var idx=low.indexOf(pat);
+  if(idx<0)return[0,1];
+  return[idx,pat.length];
+}
+function itemsFor(ci,lang,sub,cat){
+  return wordsString(ci,lang,cat).split(";").filter(Boolean).map(function(s){
+    var p=s.split("|"),raw=p[0],clean=raw.replace(/\*/g,"");
+    return{w:clean,e:p[1],q:p[2],art:p[3]||"",catId:cat.id,span:spanFor(ci,sub,cat,raw,clean)};
+  });
+}
+function graphemeOf(it){return it.w.slice(it.span[0],it.span[0]+it.span[1]).toLowerCase()}
+
+/* Frase hablada completa (nombre de letra, nunca la letra suelta). */
+function spokenFeedback(ci,sub,cat,it,lang){
+  var con=CONTRASTS[ci],w=it.w,name=graphemeName(graphemeOf(it),lang),gl=lang==="gl";
+  if(con.id==="h"){
+    if(cat.id==="h")return gl?w+" escríbese con háche":w+" se escribe con háche";
+    return gl?w+" escríbese sen háche":w+" se escribe sin háche";
+  }
+  if(con.id==="rrr"){
+    if(cat.id==="rr")return gl?w+" escríbese con dous érres":w+" se escribe con dos érres";
+    return gl?w+" escríbese cun érre":w+" se escribe con una érre";
+  }
+  if(con.id==="pos"){
+    if(sub===0)return cat.id==="a"
+      ?(gl?w+" empeza pola letra éle":w+" empieza por la letra éle")
+      :(gl?w+" remata na letra éle":w+" termina en la letra éle");
+    return gl?w+" leva o grupo "+name:w+" lleva el grupo "+name;
+  }
+  if(con.phrase==="carry")return gl?w+" leva a letra "+name:w+" lleva la letra "+name;
+  if(con.phrase==="write"||(con.id==="lly"&&lang==="es"))
+    return gl?w+" escríbese coa letra "+name:w+" se escribe con la letra "+name;
+  return gl?w+" empeza pola letra "+name:w+" empieza por la letra "+name;
+}
+function spokenCatName(ci,sub,cat,lang){
+  var con=CONTRASTS[ci],gl=lang==="gl";
+  if(con.id==="h")return cat.id==="h"?(gl?"con háche":"con háche"):(gl?"sen háche":"sin háche");
+  if(con.id==="rrr")return cat.id==="rr"?(gl?"dous érres":"dos érres"):(gl?"un érre":"una érre");
+  if(con.id==="pos"&&sub===0)return cat.id==="a"?(gl?"éle ao principio":"éle al principio"):(gl?"éle ao final":"éle al final");
+  if(con.id==="pos")return graphemeName(cat.label.toLowerCase(),lang);
+  return (gl?"a letra ":"la letra ")+graphemeName(cat.label.toLowerCase(),lang);
+}
+function spokenContrast(ci,sub,lang){
+  var cats=catsFor(ci,lang,sub),names=cats.map(function(c){return spokenCatName(ci,sub,c,lang)});
+  var joiner=lang==="gl"?" e ":" y ";
+  if(names.length<=2)return names.join(joiner);
+  return names.slice(0,-1).join(", ")+joiner+names[names.length-1];
+}
+function ariaAnswer(ci,sub,cat,lang){
+  var con=CONTRASTS[ci],gl=lang==="gl",name=spokenCatName(ci,sub,cat,lang);
+  if(con.id==="rrr")return cat.id==="rr"
+    ?(gl?"Escríbese con dous érres":"Se escribe con dos érres")
+    :(gl?"Escríbese cun érre":"Se escribe con una érre");
+  if(con.id==="h")return (gl?"Escríbese ":"Se escribe ")+name;
+  if(con.id==="pos")return name;
+  if(con.phrase==="carry")return (gl?"Leva ":"Lleva ")+name;
+  if(con.phrase==="write"||(con.id==="lly"&&lang==="es"))return gl?"Escríbese coa letra "+graphemeName(cat.label.toLowerCase(),lang):"Se escribe con la letra "+graphemeName(cat.label.toLowerCase(),lang);
+  return (gl?"Empeza por ":"Empieza por ")+name;
+}
+
+/* ---------- voz: cola secuencial, nunca se corta para avanzar ---------- */
+var speechQueue=[],speaking=false,currentJob=null,watchdog=null;
+function speechBusy(){return speaking||speechQueue.length>0}
+function speak(text,lang){
+  return new Promise(function(resolve){
+    if(!("speechSynthesis" in window)){setTimeout(resolve,600);return}
+    speechQueue.push({text:text,lang:lang||S.lang,resolve:resolve,done:false});
+    pumpSpeech();
+  });
+}
+function finishJob(job){
+  if(!job||job.done)return;
+  job.done=true;
+  if(currentJob===job){
+    currentJob=null;speaking=false;
+    if(watchdog){clearInterval(watchdog);watchdog=null}
+  }
+  job.resolve();
+  pumpSpeech();
+  if(!speechBusy()&&typeof checkPendingNext==="function")checkPendingNext();
+}
+function pumpSpeech(){
+  if(speaking||!speechQueue.length)return;
+  var job=speechQueue.shift();speaking=true;currentJob=job;
+  var u=new SpeechSynthesisUtterance(job.text);
+  u.lang=I18N[job.lang].voice;u.rate=.88;u.pitch=1.05;
+  var vs=speechSynthesis.getVoices();
+  var exact=vs.filter(function(v){return v.lang&&v.lang.toLowerCase().replace("_","-")===I18N[job.lang].voice.toLowerCase()});
+  var pref=vs.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(job.lang)===0});
+  var pick=exact[0]||pref[0];
+  if(!pick&&job.lang==="gl"){pick=vs.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf("es")===0})[0];if(pick)u.lang=pick.lang}
+  if(pick)u.voice=pick;
+  u.onend=function(){finishJob(job)};
+  u.onerror=function(){finishJob(job)};
+  speechSynthesis.speak(u);
+  /* Watchdog: resume() periódico contra la pausa de Chrome en locuciones
+     largas. Nunca corta ni da por terminada la locución: avanzar sigue
+     esperando a onend/onerror. */
+  if(watchdog)clearInterval(watchdog);
+  watchdog=setInterval(function(){
+    if(currentJob===job&&!job.done&&"speechSynthesis" in window)speechSynthesis.resume();
+  },4000);
+}
+function cancelSpeech(){ /* solo por acción expresa del usuario */
+  /* Marcar done ANTES de cancel(): el onend/onerror tardío de la locución
+     cancelada no toca speaking ni solapa la siguiente voz. */
+  var cur=currentJob,queued=speechQueue;
+  currentJob=null;speaking=false;speechQueue=[];
+  if(watchdog){clearInterval(watchdog);watchdog=null}
+  if(cur)cur.done=true;
+  queued.forEach(function(j){j.done=true});
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  if(cur)cur.resolve();
+  queued.forEach(function(j){j.resolve()});
+}
+if("speechSynthesis" in window){speechSynthesis.getVoices();
+  if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",function(){speechSynthesis.getVoices()});}
+
+/* ---------- ARASAAC (búsqueda siempre en castellano) ---------- */
+var picCache={};
+function arasaacUrl(term){
+  if(picCache[term])return Promise.resolve(picCache[term]);
+  return fetch("https://api.arasaac.org/v1/pictograms/es/search/"+encodeURIComponent(term))
+    .then(function(r){return r.json()})
+    .then(function(j){
+      if(j&&j.length){var url="https://static.arasaac.org/pictograms/"+j[0]._id+"/"+j[0]._id+"_500.png";picCache[term]=url;return url}
+      return null;
+    }).catch(function(){return null});
+}
+function defaultPicHTML(it,cls){
+  if(it.e&&it.e.indexOf("svg:")===0&&ICONS[it.e.slice(4)])
+    return '<span class="'+cls+'" role="img" aria-label="'+esc(it.w)+'">'+ICONS[it.e.slice(4)]+"</span>";
+  return '<span class="'+cls+'" role="img" aria-label="'+esc(it.w)+'">'+it.e+"</span>";
+}
+function picHTML(it,cls){
+  cls=cls||"pic";
+  if(S.arasaac){
+    var id="pic"+Math.random().toString(36).slice(2,9);
+    arasaacUrl(it.q).then(function(url){
+      var el=document.getElementById(id);if(!el||!url)return;
+      var img=document.createElement("img");img.src=url;img.alt=it.w;img.className=cls;img.id=id;
+      img.onerror=function(){var s=document.createElement("span");s.innerHTML=defaultPicHTML(it,cls);img.replaceWith(s.firstChild)};
+      el.replaceWith(img);
+    });
+    return '<span class="'+cls+'" id="'+id+'" role="img" aria-label="'+esc(it.w)+'">'+
+      (it.e&&it.e.indexOf("svg:")===0&&ICONS[it.e.slice(4)]?ICONS[it.e.slice(4)]:it.e)+"</span>";
+  }
+  return defaultPicHTML(it,cls);
+}
+
+/* ---------- pantallas ---------- */
+function show(id){
+  screen=id==="scrStart"?"start":id==="scrGame"?"game":"end";
+  ["scrStart","scrGame","scrEnd"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)});
+  $("homeBtn").classList.toggle("hidden",id!=="scrGame");
+}
+function contrastTitle(ci,lang,sub){
+  var con=CONTRASTS[ci];
+  if(con.subs)return con.subs[sub||0].label[lang];
+  return con.label[lang];
+}
+function contrastStars(con){
+  if(con.subs){
+    var sum=0;
+    for(var i=0;i<con.subs.length;i++){
+      if(completed[con.id+"-"+i]==null)return null;
+      sum+=completed[con.id+"-"+i];
+    }
+    return Math.round(sum/con.subs.length);
+  }
+  return completed[con.id]!=null?completed[con.id]:null;
+}
+function seriesCounts(){
+  var done=0,stars=0;
+  CONTRASTS.forEach(function(c){
+    var st=contrastStars(c);
+    if(st!=null){done++;stars+=st}
+  });
+  return{done:done,stars:stars};
+}
+function noteFor(ci,lang){
+  var con=CONTRASTS[ci],note=con.note&&con.note[lang];
+  if(con.catsFromData&&DATA[con.slug][lang].note)note="ℹ️ "+DATA[con.slug][lang].note;
+  return note||"";
+}
+function renderSeriesProg(){
+  var ci=G?G.ci:S.cur,sub=G?G.sub:S.sub;
+  var txt=(ci+1)+" / "+CONTRASTS.length+" · "+cased(contrastTitle(ci,S.lang,sub));
+  if(CONTRASTS[ci].subs)txt+=" · "+(sub+1)+"/6";
+  $("seriesProg").textContent=txt;
+}
+function buildSelect(){
+  var sel=$("contrastSel");sel.innerHTML="";
+  CONTRASTS.forEach(function(con,i){
+    var o=document.createElement("option");o.value=i;
+    o.textContent=(i+1)+" · "+cased(con.label[S.lang])+(contrastStars(con)!=null?" ✓":"");
+    sel.appendChild(o);
+  });
+  sel.value=String(G?G.ci:S.cur);
+  sel.setAttribute("aria-label",t().contrast);
+}
+function renderStart(){
+  var ci=S.cur,sub=S.sub,con=CONTRASTS[ci],lang=S.lang;
+  var cats=catsFor(ci,lang,sub);
+  $("startTitle").innerHTML=cats.map(function(c,i){
+    return '<span class="c'+(i%4)+'">'+esc(cased(c.label))+"</span>";}).join(" / ");
+  $("startSub").textContent=con.subs?con.subs[sub].sub[lang]:con.sub[lang];
+  var note=noteFor(ci,lang);
+  $("startNote").textContent=note||"";
+  $("startNote").classList.toggle("hidden",!note);
+  var chips=$("subChips");chips.innerHTML="";
+  chips.classList.toggle("hidden",!con.subs);
+  if(con.subs)con.subs.forEach(function(s,i){
+    var b=document.createElement("button");
+    b.textContent=cased(s.label[lang])+(completed[con.id+"-"+i]!=null?" ✓":"");
+    b.className=i===sub?"sel":"";b.setAttribute("aria-pressed",i===sub?"true":"false");
+    b.onclick=function(){cancelAuto();S.sub=i;saveAll();renderStart();renderSeriesProg()};
+    chips.appendChild(b);
+  });
+  var box=$("startLevels");box.innerHTML="";
+  [1,2,3].forEach(function(n){
+    var b=document.createElement("button");
+    b.className=S.level===n?"sel":"";b.setAttribute("aria-pressed",S.level===n?"true":"false");
+    b.innerHTML="N"+n+"<small>"+t().levels[n-1]+"</small>";
+    b.onclick=function(){cancelAuto();S.level=n;saveAll();renderStart();syncSettings()};
+    box.appendChild(b);
+  });
+  renderSeriesProg();
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+function balancedRounds(ci,lang,sub,total){
+  var cats=catsFor(ci,lang,sub),rounds=[];
+  var base=Math.floor(total/cats.length),extra=total%cats.length;
+  var extraIdx=shuffle(cats.map(function(_,i){return i})).slice(0,extra);
+  cats.forEach(function(cat,i){
+    var n=base+(extraIdx.indexOf(i)>=0?1:0);
+    shuffle(itemsFor(ci,lang,sub,cat).slice()).slice(0,n).forEach(function(it){
+      rounds.push({cat:cat,it:it});});
+  });
+  return shuffle(rounds);
+}
+function startGame(ci,sub){
+  cancelAuto();autoHold=false;
+  S.cur=ci;S.sub=sub||0;saveAll();
+  gameGen++;
+  G={ci:ci,sub:sub||0,lang:S.lang,cats:catsFor(ci,S.lang,sub||0),
+     rounds:balancedRounds(ci,S.lang,sub||0,10),i:0,stars:0,errors:[],
+     tries:0,locked:false,disabled:{},wrongId:null,goodId:null,revealed:false,fb:null,gen:gameGen,results:[]};
+  buildSelect();
+  show("scrGame");
+  nextRound(true);
+}
+function goHome(){
+  cancelAuto();cancelSpeech();
+  gameGen++;G=null;
+  show("scrStart");buildSelect();renderStart();
+}
+function curRound(){return G.rounds[G.i]}
+function renderProgress(){
+  var box=$("progress");box.innerHTML="";
+  box.setAttribute("aria-label",I18N[G.lang].round(Math.min(G.i+1,G.rounds.length),G.rounds.length));
+  G.rounds.forEach(function(r,i){
+    var first=G.results&&G.results[i];
+    var d=document.createElement("span");
+    d.className="dot"+(i<G.i?(first?" done":" check"):i===G.i?" now":"");
+    d.setAttribute("aria-hidden","true");
+    d.textContent=i<G.i?(first?"⭐":"✓"):"";box.appendChild(d);
+  });
+}
+function wordHTML(it,gapMode){
+  var dw=casedWord(it.w),s=it.span[0],len=it.span[1];
+  var art=it.art?'<span class="art">'+esc(casedWord(it.art))+"</span> ":"";
+  if(gapMode){
+    return art+esc(dw.slice(0,s))+'<span class="gap" aria-hidden="true">'+esc(dw.slice(s,s+len)||"·")+"</span>"+esc(dw.slice(s+len));
+  }
+  return art+esc(dw.slice(0,s))+'<span class="init">'+esc(dw.slice(s,s+len))+"</span>"+esc(dw.slice(s+len));
+}
+function feedbackHTML(){
+  if(!G||!G.fb)return "";
+  var r=curRound();
+  if(G.fb.kind==="hint")
+    return "💡 "+wordHTML(r.it,false)+' → <span class="init">'+esc(cased(r.cat.label))+"</span>";
+  if(G.fb.kind==="praise")return (G.fb.star?"⭐ ":"")+esc(G.fb.text);
+  return "";
+}
+function renderGame(){
+  var r=curRound(),con=CONTRASTS[G.ci];
+  renderProgress();renderSeriesProg();
+  $("feedback").innerHTML=feedbackHTML();
+  var box=$("answers");box.innerHTML="";
+  box.className="answers n"+G.cats.length;
+  G.cats.forEach(function(cat,i){
+    var b=document.createElement("button");
+    b.className="ans c"+(i%4)+
+      (G.goodId===cat.id?" good":"")+(G.wrongId===cat.id?" wrong":"")+
+      (G.tries>=1&&!G.locked&&r.cat.id===cat.id?" hintglow":"");
+    b.dataset.cat=cat.id;
+    b.disabled=G.locked||!!G.disabled[cat.id];
+    b.setAttribute("aria-label",ariaAnswer(G.ci,G.sub,cat,G.lang));
+    b.innerHTML='<span class="letter'+(cat.label.length>3?" long":"")+'">'+esc(cased(cat.label))+"</span>"+
+      '<span class="cue" aria-hidden="true">'+cat.cue+"</span>"+
+      (cat.cueWord?'<span class="cueword">'+esc(casedWord(cat.cueWord))+"</span>":"");
+    b.onclick=function(){answer(cat.id)};
+    box.appendChild(b);
+  });
+  $("speaker").disabled=G.locked;
+  $("speaker").setAttribute("aria-label",I18N[G.lang].listen);
+  var pic=$("stimPic"),w=$("stimWord");
+  if(S.level===3&&!G.revealed){
+    pic.innerHTML='<span class="qmark" aria-hidden="true">?</span>';w.innerHTML="";
+  }else{
+    pic.innerHTML=picHTML(r.it);
+    w.className="word";
+    w.innerHTML=(S.level===1||G.revealed)?wordHTML(r.it,!!con.gap&&S.level===1&&!G.revealed):"";
+  }
+  var stim=$("stim");stim.style.transform="";stim.style.zIndex="";
+}
+function nextRound(first){
+  G.tries=0;G.locked=false;G.disabled={};G.wrongId=null;G.goodId=null;G.revealed=false;G.fb=null;
+  renderGame();
+  var gen=G.gen,idx=G.i,it=curRound().it;
+  setTimeout(function(){
+    if(G&&G.gen===gen&&G.i===idx&&!G.locked&&screen==="game")speak(it.w,G.lang);
+  },first?350:150);
+}
+function answer(catId){
+  if(!G||G.locked||G.disabled[catId])return;
+  var r=curRound();
+  if(catId===r.cat.id){
+    G.locked=true;G.goodId=catId;G.revealed=true;
+    var first=G.tries===0;
+    G.results[G.i]=first;
+    if(first)G.stars++;
+    var praise=I18N[G.lang].praise[Math.floor(Math.random()*I18N[G.lang].praise.length)];
+    G.fb={kind:"praise",text:praise,star:first};
+    renderGame();confetti();
+    var gen=G.gen,idx=G.i;
+    speak(praise+" "+spokenFeedback(G.ci,G.sub,r.cat,r.it,G.lang),G.lang).then(function(){
+      if(!G||G.gen!==gen||G.i!==idx)return;
+      G.i++;
+      if(G.i>=G.rounds.length)endGame();else nextRound(false);
+    });
+  }else{
+    G.tries++;G.disabled[catId]=true;G.wrongId=catId;
+    if(G.errors.indexOf(r)<0)G.errors.push(r);
+    G.fb={kind:"hint"};
+    renderGame();
+    if(G.tries===1)speak((G.lang==="gl"?"Escoita: ":"Escucha: ")+spokenFeedback(G.ci,G.sub,r.cat,r.it,G.lang),G.lang);
+  }
+}
+
+/* ---------- resumen y avance automático ---------- */
+var autoTimer=null,transitionTimer=null,autoGen=0,pendingNext=false;
+/* Latch de interacción expresa: tocar ⚙️/⛶/el fondo durante el elogio de
+   la última ronda (antes de que exista resumen ni cuenta atrás) o ya en
+   el resumen impide que endGame cree la cuenta atrás. Solo lo limpia
+   empezar a jugar o avanzar a mano («Siguiente ▶»). */
+var autoHold=false,autoLeft=null,autoTarget=null;
+function panelOpen(){return !$("panel").classList.contains("hidden")}
+function cancelAuto(){
+  autoGen++;pendingNext=false;autoLeft=null;autoTarget=null;
+  if(autoTimer){clearTimeout(autoTimer);autoTimer=null}
+  if(transitionTimer){clearTimeout(transitionTimer);transitionTimer=null}
+  var cd=$("countdown");if(cd)cd.textContent="";
+}
+/* Acción expresa (⚙️, fondo, pantalla completa): cancela la cuenta atrás
+   o la transición pendiente y deja el avance en manos del usuario. */
+function stopAuto(){
+  var imminent=screen==="end"||!!transitionTimer||
+    !!(G&&G.locked&&G.i>=G.rounds.length-1);
+  if(imminent)autoHold=true;
+  var wasPending=!!(autoTimer||transitionTimer||pendingNext||speechBusy());
+  cancelAuto();
+  if((wasPending||autoHold)&&screen==="end"&&G&&nextTarget())
+    $("countdown").textContent=t().tapCancel;
+}
+/* «Siguiente ▶» tocado mientras suena una locución (resumen o repaso):
+   avanza en cuanto la cola de voz se vacía, nunca queda muerto. */
+function checkPendingNext(){
+  if(pendingNext&&screen==="end"&&!speechBusy()){
+    pendingNext=false;
+    if(panelOpen()||autoHold){ /* nunca avanzar con el panel abierto */
+      autoHold=true;
+      if(G&&nextTarget())$("countdown").textContent=t().tapCancel;
+      return;
+    }
+    advanceNext();
+  }
+}
+function nextTarget(){
+  var con=CONTRASTS[G.ci];
+  if(con.subs&&G.sub<con.subs.length-1)return{ci:G.ci,sub:G.sub+1};
+  if(G.ci<CONTRASTS.length-1)return{ci:G.ci+1,sub:0};
+  return null;
+}
+function renderEndUI(){
+  var lang=S.lang,nxt=nextTarget();
+  $("endTitle").textContent="🎉 "+(nxt?I18N[lang].end:I18N[lang].seriesEnd);
+  var n=Math.round(G.stars/G.rounds.length*3);
+  $("endStars").textContent="⭐".repeat(n)+"☆".repeat(3-n);
+  var counts=seriesCounts(),doneCount=counts.done,totalStars=counts.stars;
+  $("endSub").textContent=I18N[lang].score(G.stars,G.rounds.length)+
+    (nxt?"":" · "+I18N[lang].seriesScore(doneCount,CONTRASTS.length,totalStars))+
+    (G.errors.length?" · "+I18N[lang].review:"");
+  var box=$("errList");box.innerHTML="";
+  G.errors.forEach(function(r){
+    var b=document.createElement("button");b.className="err";
+    b.innerHTML=picHTML(r.it,"e")+"<span>"+esc((r.it.art?casedWord(r.it.art)+" ":"")+casedWord(r.it.w))+
+      '</span><span class="tag">'+esc(cased(r.cat.label))+"</span>";
+    b.setAttribute("aria-label",spokenFeedback(G.ci,G.sub,r.cat,r.it,G.lang));
+    b.onclick=function(){
+      cancelAuto(); /* tocar algo cancela el avance automático */
+      $("countdown").textContent=I18N[S.lang].tapCancel;
+      speak(spokenFeedback(G.ci,G.sub,r.cat,r.it,G.lang),G.lang);
+    };
+    box.appendChild(b);
+  });
+  $("againBtn").textContent=I18N[lang].again;
+  $("menuBtn").textContent=I18N[lang].menu;
+  $("nextBtn").textContent=I18N[lang].next;
+  $("nextBtn").classList.toggle("hidden",!nxt);
+  $("restartBtn").textContent=I18N[lang].restart;
+  $("restartBtn").classList.toggle("hidden",!!nxt);
+  renderSeriesProg();
+}
+function endGame(){
+  var con=CONTRASTS[G.ci];
+  var key=con.subs?con.id+"-"+G.sub:con.id;
+  if(completed[key]==null||G.stars>completed[key])completed[key]=G.stars;
+  /* Posición y grupos: completado cuando las 6 subactividades estén hechas,
+     en cualquier orden; si falta alguna, no cuenta todavía. */
+  var cStars=contrastStars(con);
+  if(cStars!=null)completed[con.id]=cStars; else delete completed[con.id];
+  saveAll();buildSelect();
+  show("scrEnd");
+  renderEndUI();
+  confetti();
+  var lang=S.lang,nxt=nextTarget(),gen=++autoGen;
+  /* Locución sin emoji y sin duplicar «¡Has terminado!» en el último. */
+  var summary;
+  if(nxt)summary=I18N[lang].end+" "+I18N[lang].scoreSpoken(G.stars,G.rounds.length)+". "+
+    I18N[lang].nowNext(spokenContrast(nxt.ci,nxt.sub,lang))+".";
+  else{var counts=seriesCounts();
+    summary=I18N[lang].seriesEnd+" "+I18N[lang].scoreSpoken(G.stars,G.rounds.length)+". "+
+      I18N[lang].seriesScoreSpoken(counts.done,CONTRASTS.length,counts.stars)+".";}
+  if((autoHold||panelOpen())&&nxt)$("countdown").textContent=t().tapCancel;
+  speak(summary,lang).then(function(){
+    if(gen!==autoGen||screen!=="end")return; /* cancelado por acción expresa */
+    if(autoHold||panelOpen()){ /* latch o panel abierto: sin cuenta atrás */
+      autoHold=true;
+      if(nxt)$("countdown").textContent=t().tapCancel;
+      return;
+    }
+    if(pendingNext){pendingNext=false;advanceNext();return}
+    if(!nxt)return; /* último contraste: sin bucle */
+    var left=3;
+    var tick=function(){
+      if(gen!==autoGen||screen!=="end")return;
+      if(autoHold||panelOpen()){ /* nunca avanzar con el panel abierto */
+        autoHold=true;autoTimer=null;autoLeft=null;autoTarget=null;
+        $("countdown").textContent=t().tapCancel;return;
+      }
+      if(speechBusy()){autoTimer=setTimeout(tick,400);return}
+      if(left<=0){advanceNext();return}
+      autoLeft=left;autoTarget=nxt;
+      $("countdown").textContent=I18N[S.lang].countdown(left,cased(contrastTitle(nxt.ci,S.lang,nxt.sub)));
+      left--;autoTimer=setTimeout(tick,1000);
+    };
+    tick();
+  });
+}
+function advanceNext(){
+  if(panelOpen()){autoHold=true;return} /* nunca con el panel abierto */
+  var nxt=nextTarget();if(!nxt)return;
+  var fromCi=G?G.ci:-1;
+  cancelAuto();autoHold=false; /* avance expreso o cuenta atrás cumplida */
+  /* Al llegar a un contraste con nota ℹ️ (ortográficos) se muestra su
+     pantalla de inicio un momento para leerla antes de jugar. Tocar
+     ⚙️, el fondo, un nivel o ▶ cancela/adelanta la transición. */
+  if(nxt.ci!==fromCi&&noteFor(nxt.ci,S.lang)){
+    S.cur=nxt.ci;S.sub=nxt.sub;saveAll();
+    gameGen++;G=null;
+    buildSelect();show("scrStart");renderStart();
+    var gen=++autoGen;
+    transitionTimer=setTimeout(function(){
+      transitionTimer=null;
+      if(gen===autoGen&&screen==="start"&&!autoHold&&!panelOpen())startGame(nxt.ci,nxt.sub);
+    },2600);
+    return;
+  }
+  startGame(nxt.ci,nxt.sub); /* directo a jugar, mismo nivel e idioma */
+}
+function confetti(){
+  var c=$("confetti");c.innerHTML="";c.classList.remove("hidden");
+  var cols=["#ff8fab","#4cc9f0","#ffd166","#2fb872","#c77dff"];
+  for(var i=0;i<36;i++){
+    var s=document.createElement("i");
+    s.style.left=Math.random()*100+"%";s.style.background=cols[i%cols.length];
+    s.style.animationDelay=(Math.random()*.5)+"s";c.appendChild(s);
+  }
+  setTimeout(function(){c.classList.add("hidden")},2400);
+}
+
+/* ---------- controles ---------- */
+$("contrastSel").addEventListener("change",function(e){
+  cancelAuto();cancelSpeech();gameGen++;G=null;
+  S.cur=parseInt(e.target.value,10);S.sub=0;saveAll();
+  show("scrStart");renderStart();
+});
+$("playBtn").onclick=function(){startGame(S.cur,S.sub)};
+$("againBtn").onclick=function(){var ci=G.ci,sub=G.sub;cancelAuto();cancelSpeech();startGame(ci,sub)};
+$("nextBtn").onclick=function(){
+  if(speechBusy()){pendingNext=true;$("countdown").textContent="⏳ "+t().next;
+    /* por si la voz termina entre el toque y el registro */
+    setTimeout(checkPendingNext,50);return}
+  advanceNext();
+};
+$("restartBtn").onclick=function(){cancelAuto();cancelSpeech();startGame(0,0)};
+$("menuBtn").onclick=goHome;
+$("homeBtn").onclick=goHome;
+$("speaker").onclick=function(e){
+  e.stopPropagation();
+  if(!G||G.locked||speechBusy())return;
+  speak(curRound().it.w,G.lang);
+};
+$("fs").onclick=function(){
+  stopAuto();
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+};
+/* Tocar el fondo en resumen/inicio cancela el avance automático; durante
+   el elogio de la última ronda activa el latch para que endGame no cree
+   la cuenta atrás. */
+document.querySelector("main").addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("button,select"))return;
+  if(screen==="end"||screen==="start"){stopAuto();return}
+  if(screen==="game"&&G&&G.locked&&G.i>=G.rounds.length-1)stopAuto();
+});
+/* arrastrar la tarjeta-estímulo hasta la respuesta */
+(function(){
+  var stim=$("stim"),drag=null;
+  function ansBtns(){return Array.prototype.slice.call(document.querySelectorAll("#answers .ans"))}
+  stim.addEventListener("pointerdown",function(e){
+    if(e.target.id==="speaker"||!G||G.locked||screen!=="game")return;
+    drag={x:e.clientX,y:e.clientY,moved:false};
+    try{stim.setPointerCapture(e.pointerId)}catch(err){}
+  });
+  stim.addEventListener("pointermove",function(e){
+    if(!drag)return;
+    var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.abs(dx)+Math.abs(dy)>8)drag.moved=true;
+    if(drag.moved){
+      stim.style.transform="translate("+dx+"px,"+dy+"px) scale(1.04)";stim.style.zIndex=20;
+      ansBtns().forEach(function(b){
+        var r=b.getBoundingClientRect();
+        b.classList.toggle("over",e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom);
+      });
+    }
+  });
+  function end(e){
+    if(!drag)return;
+    var wasDrag=drag.moved;drag=null;
+    stim.style.transform="";stim.style.zIndex="";
+    var hit=null;
+    ansBtns().forEach(function(b){
+      var r=b.getBoundingClientRect();b.classList.remove("over");
+      if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)hit=b;
+    });
+    if(wasDrag&&hit)answer(hit.dataset.cat);
+  }
+  stim.addEventListener("pointerup",end);
+  stim.addEventListener("pointercancel",end);
+})();
+
+/* ---------- ajustes (no borran progreso ni la ronda en curso) ---------- */
+function optRow(id,items,get,set){
+  var box=$(id);box.innerHTML="";
+  items.forEach(function(it){
+    var b=document.createElement("button");
+    b.textContent=it.label;b.className=get()===it.value?"sel":"";
+    b.setAttribute("aria-pressed",get()===it.value?"true":"false");
+    b.onclick=function(){set(it.value);applySettings();syncSettings()};
+    box.appendChild(b);
+  });
+}
+function syncSettings(){
+  optRow("optLang",Object.keys(I18N).map(function(k){return{label:I18N[k].name,value:k}}),
+    function(){return S.lang},function(v){S.lang=v});
+  optRow("optLevel",[1,2,3].map(function(n){return{label:"N"+n+" · "+t().levels[n-1],value:n}}),
+    function(){return S.level},function(v){S.level=v});
+  optRow("optCase",[{label:t().caseN,value:false},{label:t().caseU,value:true}],
+    function(){return S.upper},function(v){S.upper=v});
+  optRow("optFont",[{label:t().fontN,value:false},{label:t().fontP,value:true}],
+    function(){return S.playwrite},function(v){S.playwrite=v});
+  optRow("optImg",[{label:"😀 "+t().imgE,value:false},{label:t().imgA,value:true}],
+    function(){return S.arasaac},function(v){S.arasaac=v});
+  $("hLang").textContent=t().lang;$("hLevel").textContent=t().level;
+  $("hCase").textContent=t().caseT;$("hFont").textContent=t().font;$("hImg").textContent=t().img;
+  $("pdfBtn").textContent=t().pdf;$("closePanel").textContent=t().close;
+  $("gear").setAttribute("aria-label",t().settings);
+  $("fs").setAttribute("aria-label",t().fs);
+  $("homeBtn").setAttribute("aria-label",t().home);
+  $("playBtn").setAttribute("aria-label",t().play);
+  $("sheet").setAttribute("aria-label",t().settings);
+  document.documentElement.lang=S.lang;
+}
+function applySettings(){
+  saveAll();
+  document.body.classList.toggle("playwrite",S.playwrite);
+  document.body.classList.toggle("upper",S.upper);
+  buildSelect();
+  if(screen==="start")renderStart();
+  if(screen==="game"&&G)renderGame(); /* la ronda conserva su idioma e intentos */
+  if(screen==="end"&&G){renderEndUI();
+    if(autoTimer&&autoTarget&&autoLeft!=null)
+      $("countdown").textContent=t().countdown(autoLeft,cased(contrastTitle(autoTarget.ci,S.lang,autoTarget.sub)));
+    else if($("countdown").textContent&&!autoTimer&&!pendingNext)
+      $("countdown").textContent=t().tapCancel;}
+  renderSeriesProg();
+}
+$("gear").onclick=function(){stopAuto();syncSettings();$("panel").classList.remove("hidden")};
+$("closePanel").onclick=function(){stopAuto();$("panel").classList.add("hidden")};
+$("panel").addEventListener("click",function(e){if(e.target===$("panel")){stopAuto();$("panel").classList.add("hidden")}});
+
+/* ---------- PDF A4 de la actividad actual: lienzo directo, descarga directa ---------- */
+function loadImg(url){
+  return new Promise(function(res){
+    var img=new Image();img.crossOrigin="anonymous";
+    img.onload=function(){res(img)};img.onerror=function(){res(null)};
+    img.src=url;
+  });
+}
+function trimImg(img){
+  try{
+    var c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;
+    var x=c.getContext("2d");x.drawImage(img,0,0);
+    var d=x.getImageData(0,0,c.width,c.height).data;
+    var minX=c.width,minY=c.height,maxX=-1,maxY=-1;
+    for(var yy=0;yy<c.height;yy+=2)for(var xx=0;xx<c.width;xx+=2){
+      if(d[(yy*c.width+xx)*4+3]>10){
+        if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(yy<minY)minY=yy;if(yy>maxY)maxY=yy;
+      }
+    }
+    if(maxX<0)return img;
+    var out=document.createElement("canvas");
+    out.width=Math.max(1,maxX-minX+1);out.height=Math.max(1,maxY-minY+1);
+    out.getContext("2d").drawImage(c,minX,minY,out.width,out.height,0,0,out.width,out.height);
+    return out;
+  }catch(e){return img}
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+async function makePDF(){
+  var btn=$("pdfBtn");btn.disabled=true;btn.textContent="⏳";
+  try{
+    await document.fonts.ready;
+    if(S.playwrite)await document.fonts.load('700 60px "Playwrite ES"');
+    await document.fonts.load('900 60px Nunito');
+    var ci=G?G.ci:S.cur,sub=G?G.sub:S.sub,lang=S.lang,con=CONTRASTS[ci];
+    var cats=catsFor(ci,lang,sub);
+    var rounds=balancedRounds(ci,lang,sub,8);
+    var imgs=[];
+    for(var k=0;k<rounds.length;k++){
+      var im=null,it=rounds[k].it;
+      if(S.arasaac){var url=await arasaacUrl(it.q);if(url){im=await loadImg(url);if(im)im=trimImg(im)}}
+      if(!im&&it.e&&it.e.indexOf("svg:")===0&&ICONS[it.e.slice(4)]){
+        im=await loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(ICONS[it.e.slice(4)]));
+      }
+      imgs.push(im);
+    }
+    var W=1240,H=1754,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    var x=cv.getContext("2d");
+    x.fillStyle="#fdf3e3";x.fillRect(0,0,W,H);
+    var fam=S.playwrite?'"Playwrite ES",cursive':"Nunito,sans-serif";
+    var scale=S.playwrite?1.18:1;
+    x.fillStyle="#3d348b";x.textAlign="center";
+    var title=cats.map(function(c){return cased(c.label)}).join(casedWord(lang==="gl"?" ou ":" o "));
+    if(lang==="es")title="¿"+title+"?";
+    else title=title+"?";
+    var tfs=Math.round(60*Math.min(scale,1.05));
+    x.font="900 "+tfs+"px "+fam;
+    while(x.measureText(title).width>W-140&&tfs>30){tfs-=4;x.font="900 "+tfs+"px "+fam}
+    x.fillText(title,W/2,92);
+    var ins;
+    if(con.id==="h")ins=I18N[lang].pdfInsH(S.upper?"H":"h");
+    else if(con.id==="pos"&&sub===0)ins=I18N[lang].pdfInsPos(S.upper?"L":"l");
+    else ins=con.gap?I18N[lang].pdfInsOrtho:I18N[lang].pdfIns;
+    var ifs=Math.round(33*(S.playwrite?1.08:1));
+    x.font="800 "+ifs+"px "+fam;
+    while(x.measureText(ins).width>W-120&&ifs>22){ifs-=2;x.font="800 "+ifs+"px "+fam}
+    x.globalAlpha=.8;x.fillText(ins,W/2,146);x.globalAlpha=1;
+    x.textAlign="left";x.font="800 33px "+fam;
+    x.fillText(I18N[lang].nameLbl,70,210);
+    x.strokeStyle="#cbb8e8";x.lineWidth=3;x.setLineDash([2,8]);
+    x.beginPath();x.moveTo(70+x.measureText(I18N[lang].nameLbl).width+24,210);x.lineTo(W-70,210);x.stroke();
+    x.setLineDash([]);
+    var gx=60,gy=246,gw=(W-120-30)/2,gh=300,gap=30;
+    rounds.forEach(function(r,i){
+      var cx=gx+(i%2)*(gw+gap),cy=gy+Math.floor(i/2)*(gh+22);
+      x.fillStyle="#fffdf7";roundRect(x,cx,cy,gw,gh,30);x.fill();
+      x.strokeStyle="#e3d5b8";x.lineWidth=5;roundRect(x,cx,cy,gw,gh,30);x.stroke();
+      var im=imgs[i];
+      if(im){
+        var iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
+        var s=Math.min(140/iw,140/ih); /* imagen un 20% más pequeña */
+        x.drawImage(im,cx+gw/2-iw*s/2,cy+16+(140-ih*s)/2,iw*s,ih*s);
+      }else{
+        x.font="112px serif";x.textAlign="center";x.fillText(r.it.e,cx+gw/2,cy+140);
+      }
+      var dw=casedWord(r.it.w),sp=r.it.span;
+      var before=dw.slice(0,sp[0]),after=dw.slice(sp[0]+sp[1]);
+      var fs=Math.round(56*scale),box=76;
+      x.font="900 "+fs+"px "+fam;
+      while(box+16+x.measureText(before+after).width>gw-44&&fs>26){fs-=3;x.font="900 "+fs+"px "+fam}
+      var bw=x.measureText(before).width,aw=x.measureText(after).width;
+      var total=bw+box+16+aw,sx=cx+gw/2-total/2,by=cy+gh-104;
+      x.fillStyle="#3d348b";x.textAlign="left";
+      if(before)x.fillText(before,sx,by+62);
+      x.fillStyle="#fff7dd";roundRect(x,sx+bw+8,by,box,84,16);x.fill();
+      x.strokeStyle="#ffd166";x.lineWidth=4;x.setLineDash([9,7]);
+      roundRect(x,sx+bw+8,by,box,84,16);x.stroke();x.setLineDash([]);
+      x.fillStyle="#3d348b";
+      if(after)x.fillText(after,sx+bw+box+16,by+62);
+      if(r.it.art){
+        x.font="800 "+Math.round(30*scale)+"px "+fam;x.globalAlpha=.6;x.textAlign="center";
+        x.fillText(casedWord(r.it.art),cx+gw/2,by-14);x.globalAlpha=1;
+      }
+    });
+    var cutY=gy+4*gh+3*22+32;
+    x.strokeStyle="#3d348b";x.lineWidth=3;x.setLineDash([14,10]);
+    x.beginPath();x.moveTo(50,cutY);x.lineTo(W-50,cutY);x.stroke();x.setLineDash([]);
+    x.font="42px serif";x.textAlign="left";x.fillText("✂️",44,cutY-10);
+    /* Recortables con sentido al pegarlos en el hueco:
+       H: «h» y ficha vacía ∅ (no «con h»/«sin h»).
+       L inicial/final: ficha «l»; el hueco ya marca la posición. */
+    function tileFor(c){
+      if(con.id==="h")return c.id==="h"?(S.upper?"H":"h"):"∅";
+      if(con.id==="pos"&&sub===0)return S.upper?"L":"l";
+      return cased(c.label);
+    }
+    var tiles=[],per=Math.floor(12/cats.length);
+    cats.forEach(function(c){for(var i=0;i<per;i++)tiles.push(tileFor(c))});
+    while(tiles.length<12)tiles.push(tileFor(cats[tiles.length%cats.length]));
+    shuffle(tiles);
+    var tw=76,th=84,tgap=(W-120-tiles.length*tw)/(tiles.length-1);
+    tiles.forEach(function(L,i){
+      var tx=60+i*(tw+tgap),ty=cutY+24;
+      x.fillStyle="#fff7dd";roundRect(x,tx,ty,tw,th,14);x.fill();
+      x.strokeStyle="#3d348b";x.lineWidth=3;x.setLineDash([8,6]);
+      roundRect(x,tx,ty,tw,th,14);x.stroke();x.setLineDash([]);
+      x.fillStyle="#3d348b";x.textAlign="center";
+      var lab=L,lfs=Math.round(52*scale);
+      x.font="900 "+lfs+"px "+(lab==="∅"?"sans-serif":fam);
+      while(x.measureText(lab).width>tw-10&&lfs>16){lfs-=3;x.font="900 "+lfs+"px "+(lab==="∅"?"sans-serif":fam)}
+      x.fillText(lab,tx+tw/2,ty+58);
+    });
+    if(S.arasaac){
+      x.font="600 22px Nunito,sans-serif";x.globalAlpha=.65;x.textAlign="center";
+      x.fillText("Pictogramas: ARASAAC · Gobierno de Aragón · CC BY-NC-SA",W/2,H-26);x.globalAlpha=1;
+    }
+    var px=x.getImageData(0,0,W,H).data,ink=0;
+    for(var p=0;p<px.length;p+=4000){if(px[p]<200||px[p+1]<200)ink++}
+    if(ink<50)throw new Error("blank");
+    var jpeg=cv.toDataURL("image/jpeg",0.92);
+    var pdf=jpegToPDF(jpeg,W,H);
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([pdf],{type:"application/pdf"}));
+    a.download="discriminacion-"+con.id+(con.subs?"-"+con.subs[sub].id:"")+"-"+lang+".pdf";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  }catch(err){
+    btn.textContent="⚠️ PDF";
+    setTimeout(syncSettings,2000);
+  }
+  btn.disabled=false;syncSettings();
+}
+function jpegToPDF(dataUrl,w,h){
+  var bin=atob(dataUrl.split(",")[1]);
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  var enc=new TextEncoder(),parts=[],offsets=[],pos=0;
+  function push(b){if(typeof b==="string")b=enc.encode(b);parts.push(b);pos+=b.length}
+  push("%PDF-1.4\n");
+  var content="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+  var objs=["<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>",
+    null,"<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream"];
+  for(var n=0;n<5;n++){
+    offsets[n]=pos;push((n+1)+" 0 obj\n");
+    if(n===3){
+      push("<< /Type /XObject /Subtype /Image /Width "+w+" /Height "+h+
+        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bytes.length+" >>\nstream\n");
+      push(bytes);push("\nendstream");
+    }else push(objs[n]);
+    push("\nendobj\n");
+  }
+  var xref=pos,tail="xref\n0 6\n0000000000 65535 f \n";
+  offsets.forEach(function(o){tail+=String(o).padStart(10,"0")+" 00000 n \n"});
+  tail+="trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  push(tail);
+  var total=parts.reduce(function(s,b){return s+b.length},0);
+  var out=new Uint8Array(total),o=0;
+  parts.forEach(function(b){out.set(b,o);o+=b.length});
+  return out;
+}
+$("pdfBtn").onclick=makePDF;
+
+loadAll();
+syncSettings();
+document.body.classList.toggle("playwrite",S.playwrite);
+document.body.classList.toggle("upper",S.upper);
+buildSelect();
+show("scrStart");
+renderStart();
+</script>
+</body>
+</html>

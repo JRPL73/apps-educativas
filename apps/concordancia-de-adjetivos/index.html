@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- Always a clear pastel background, even if the device is in dark mode. -->
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Concordancia de Adjetivos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&family=Playwrite+ES:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --bg1:#fff8ec; --bg2:#eaf5fe; --bg3:#fdf0f6;
+    --ink:#3d4a5c; --ink-soft:#6b7a8d;
+    --card:#ffffff; --card-border:#e6edf5;
+    --blank:#ffe3ef; --blank-deep:#f28bb4;
+    --accent:#f28bb4; --good:#57b878; --bad:#f2a65a;
+    --blue:#b8e0f7; --blue-deep:#4a9fd8;
+    --shadow:0 10px 24px rgba(90,120,160,.16);
+    --overlay:rgba(61,74,92,.45);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Fredoka","Nunito",system-ui,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  body.uppercase, body.uppercase *{text-transform:uppercase !important;}
+  body.playwrite, body.playwrite *{font-family:"Playwrite ES","Fredoka",cursive !important;}
+  button{font-family:inherit; cursor:pointer; color:inherit;}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue-deep); outline-offset:2px;}
+
+  .wrap{max-width:920px;margin:0 auto;padding:10px 16px 28px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .icon-btn{
+    width:52px;height:52px;min-height:52px;border-radius:50%;border:3px solid var(--card-border);
+    background:var(--card);font-size:26px;line-height:1;display:grid;place-items:center;
+    box-shadow:var(--shadow);transition:transform .15s ease;flex:0 0 auto;
+  }
+  .icon-btn:active{transform:scale(.9);}
+  .icon-btn svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+  .progress{display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .progress .stars{font-size:22px;letter-spacing:3px;line-height:1;}
+  .progress .stars .st{color:#d7e2ee;transition:color .3s,transform .3s;display:inline-block;}
+  .progress .stars .st.done{color:#f6c453;transform:scale(1.15);}
+  .progress .stars .st.now{color:var(--accent);animation:bob 1.2s ease-in-out infinite;}
+  .progress .round-label{font-size:15px;font-weight:600;color:var(--ink-soft);}
+  @keyframes bob{0%,100%{transform:translateY(0) scale(1.1);}50%{transform:translateY(-3px) scale(1.25);}}
+
+  h1{font-size:clamp(28px,6vw,44px);font-weight:700;text-align:center;margin:8px 0 2px;letter-spacing:.5px;}
+  .prompt-row{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 4px;min-height:56px;}
+  .prompt{font-size:clamp(20px,4.6vw,30px);font-weight:600;text-align:center;margin:0;}
+  .speaker-btn{
+    flex:0 0 auto;width:52px;height:52px;min-height:52px;border-radius:50%;border:none;
+    background:var(--accent);display:grid;place-items:center;box-shadow:var(--shadow);
+    transition:transform .15s ease;
+  }
+  .speaker-btn:active{transform:scale(.88);}
+  .speaker-btn svg{width:27px;height:27px;fill:#fff;}
+  .speaker-btn.ringing{animation:ring .5s ease-in-out infinite;}
+  @keyframes ring{0%,100%{transform:scale(1) rotate(0);}50%{transform:scale(1.12) rotate(-6deg);}}
+
+  /* Sentence card */
+  .sentence-card{
+    background:var(--card);border:4px solid var(--card-border);border-radius:30px;
+    box-shadow:var(--shadow);max-width:760px;margin:12px auto 0;
+    padding:18px 18px 22px;text-align:center;
+  }
+  .visual{min-height:96px;display:flex;align-items:center;justify-content:center;gap:10px;}
+  .visual .emoji{font-size:84px;line-height:1.15;display:inline-block;animation:floaty 2.6s ease-in-out infinite;}
+  .visual .emoji.small{font-size:56px;}
+  .visual .emoji.small:nth-child(2){animation-delay:.25s;}
+  .visual .emoji.small:nth-child(3){animation-delay:.5s;}
+  .visual img.picto{width:96px;height:96px;object-fit:contain;animation:floaty 2.6s ease-in-out infinite;}
+  .visual img.picto.small{width:64px;height:64px;}
+  .visual img.picto.small:nth-child(2){animation-delay:.25s;}
+  .visual img.picto.small:nth-child(3){animation-delay:.5s;}
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  .sentence{
+    font-size:clamp(30px,7vw,48px);font-weight:600;line-height:1.5;margin-top:6px;
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.28em;
+  }
+  .article-chip{
+    background:var(--blue);border:3px solid var(--blue-deep);border-radius:14px;
+    padding:0 .32em;text-transform:uppercase;font-weight:700;line-height:1.35;
+  }
+  .blank{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:3.4em;min-height:1.45em;padding:0 .35em;
+    background:var(--blank);border:4px dashed var(--blank-deep);border-radius:18px;
+    color:var(--ink-soft);transition:transform .18s ease,background .18s,border-color .18s;
+  }
+  .blank .dots{letter-spacing:.12em;opacity:.75;animation:bob 1.6s ease-in-out infinite;display:inline-block;}
+  .blank.drop-hover{transform:scale(1.1);background:#ffd3e6;border-style:solid;box-shadow:0 0 0 6px rgba(242,139,180,.35);}
+  .blank.filled{background:#dff5e6;border:4px solid var(--good);color:var(--ink);}
+  .blank.pop{animation:pop .55s ease;}
+  @keyframes pop{0%{transform:scale(.85);}45%{transform:scale(1.14);}70%{transform:scale(.97);}100%{transform:scale(1);}}
+  .blank.shake,.card.shake{animation:shake .45s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(7px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
+
+  .feedback{min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:clamp(19px,4.4vw,26px);font-weight:600;margin:10px 0 2px;padding:0 8px;}
+  .feedback.good{color:var(--good);}
+  .feedback.bad{color:var(--bad);}
+
+  /* Answer cards */
+  .options{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,2.5vw,18px);max-width:820px;margin:8px auto 0;}
+  @media (max-width:640px){ .options{grid-template-columns:1fr;} }
+  .card{
+    background:var(--card);border:4px solid var(--card-border);border-radius:24px;box-shadow:var(--shadow);
+    min-height:104px;padding:12px 10px;display:flex;align-items:center;justify-content:center;
+    cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;
+    transition:transform .15s ease,border-color .2s,opacity .25s;
+  }
+  @media (max-width:640px){ .card{min-height:78px;} }
+  .card:hover{transform:translateY(-3px);border-color:var(--blue);}
+  .card:active{cursor:grabbing;}
+  .card .word{font-size:clamp(26px,5.6vw,38px);font-weight:700;line-height:1.2;text-align:center;overflow-wrap:anywhere;}
+  .card.c1{border-color:#ffd9a8;} .card.c2{border-color:#b8e0f7;} .card.c3{border-color:#c9ecd2;}
+  .card.drag-src{opacity:.35;}
+  .card.pulse-click{animation:pop .45s ease;}
+  .drag-clone{position:fixed;z-index:80;pointer-events:none;margin:0;box-shadow:0 18px 34px rgba(60,90,130,.35);transform:rotate(-3deg) scale(1.05);}
+
+  .burst-star{position:fixed;z-index:70;pointer-events:none;font-size:24px;animation:burst .85s ease-out forwards;}
+  @keyframes burst{
+    0%{transform:translate(0,0) scale(.6) rotate(0);opacity:1;}
+    100%{transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(160deg);opacity:0;}
+  }
+
+  /* Celebration */
+  .celebration{display:none;text-align:center;padding:34px 16px 20px;}
+  .celebration.show{display:block;}
+  .celebration .big-stars{font-size:clamp(44px,11vw,72px);letter-spacing:10px;color:#f6c453;line-height:1.1;}
+  .celebration .big-stars span{display:inline-block;animation:bob 1.1s ease-in-out infinite;}
+  .celebration .big-stars span:nth-child(2){animation-delay:.15s;}
+  .celebration .big-stars span:nth-child(3){animation-delay:.3s;}
+  .celebration h2{font-size:clamp(30px,7vw,46px);margin:14px 0 6px;}
+  .celebration p{font-size:clamp(18px,4.4vw,24px);color:var(--ink-soft);font-weight:600;margin:0 0 24px;}
+  .big-btn{
+    border:none;border-radius:999px;background:var(--good);color:#fff;
+    font-size:clamp(20px,5vw,26px);font-weight:700;padding:16px 38px;min-height:60px;
+    box-shadow:var(--shadow);transition:transform .15s ease;
+  }
+  .big-btn:active{transform:scale(.93);}
+
+  /* Settings */
+  .overlay{position:fixed;inset:0;background:var(--overlay);z-index:90;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:18px 12px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  .overlay.show{display:flex;}
+  .panel{background:var(--card);border-radius:26px;box-shadow:var(--shadow);width:100%;max-width:560px;padding:20px 20px 24px;margin:auto 0;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .panel h2{margin:0;font-size:26px;}
+  .close-btn{width:46px;height:46px;min-height:46px;border-radius:50%;border:3px solid var(--card-border);background:transparent;font-size:20px;font-weight:700;display:grid;place-items:center;}
+  .group{margin-top:16px;}
+  .group-label{font-size:17px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;}
+  .seg{display:flex;flex-wrap:wrap;gap:8px;}
+  .seg button{
+    border:3px solid var(--card-border);background:transparent;border-radius:999px;
+    padding:10px 16px;min-height:48px;font-size:17px;font-weight:600;transition:all .15s ease;
+  }
+  .seg button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue-deep);transform:scale(1.04);}
+  .seg button:active{transform:scale(.93);}
+  .pdf-btn{
+    width:100%;border:none;border-radius:18px;background:var(--accent);color:#fff;
+    font-size:20px;font-weight:700;padding:16px;min-height:60px;margin-top:22px;
+    box-shadow:var(--shadow);transition:transform .15s ease;
+  }
+  .pdf-btn:active{transform:scale(.96);}
+  .pdf-btn[disabled]{opacity:.6;}
+  .pdf-msg{text-align:center;font-size:15px;font-weight:600;color:var(--ink-soft);min-height:20px;margin-top:8px;}
+
+  /* Playwrite reads much smaller than Fredoka at the same nominal size, so
+     every text grows when it is selected: the handwriting must occupy more. */
+  body.playwrite h1{font-size:clamp(34px,7vw,54px);line-height:1.4;}
+  body.playwrite .prompt{font-size:clamp(23px,5.2vw,35px);line-height:1.5;}
+  body.playwrite .progress .round-label{font-size:17px;line-height:1.4;}
+  body.playwrite .sentence{font-size:clamp(34px,7.8vw,56px);line-height:1.65;}
+  body.playwrite .feedback{font-size:clamp(22px,5vw,31px);line-height:1.45;}
+  body.playwrite .card{min-height:118px;}
+  @media (max-width:640px){ body.playwrite .card{min-height:88px;} }
+  body.playwrite .card .word{font-size:clamp(30px,6.4vw,45px);line-height:1.35;}
+  body.playwrite .celebration h2{font-size:clamp(36px,8vw,54px);line-height:1.4;}
+  body.playwrite .celebration p{font-size:clamp(21px,5vw,28px);line-height:1.5;}
+  body.playwrite .big-btn{font-size:clamp(23px,5.5vw,30px);line-height:1.4;}
+  body.playwrite .panel h2{font-size:30px;line-height:1.45;}
+  body.playwrite .group-label{font-size:19px;line-height:1.45;}
+  body.playwrite .seg button{font-size:19px;line-height:1.4;padding:8px 16px;}
+  body.playwrite .group{margin-top:12px;}
+  body.playwrite .pdf-btn{font-size:22px;line-height:1.4;}
+  body.playwrite .pdf-msg{font-size:16px;line-height:1.45;}
+
+  @media (prefers-reduced-motion: reduce){
+    .progress .stars .st.now,.blank .dots,.celebration .big-stars span,
+    .speaker-btn.ringing,.visual .emoji,.visual img.picto{animation:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="icon-btn" id="settingsBtn" aria-label="Ajustes">⚙️</button>
+    <div class="progress" aria-live="polite">
+      <div class="stars" id="progressStars"></div>
+      <div class="round-label" id="roundLabel"></div>
+    </div>
+    <button class="icon-btn" id="fullscreenBtn" aria-label="Pantalla completa">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </div>
+
+  <main id="gameArea">
+    <h1 id="appTitle">Concordancia de Adjetivos</h1>
+    <div class="prompt-row">
+      <p class="prompt" id="promptText"></p>
+      <button class="speaker-btn" id="speakerBtn" aria-label="Escuchar la frase">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="sentence-card">
+      <div class="visual" id="visual" aria-hidden="true"></div>
+      <div class="sentence" id="sentence"></div>
+    </div>
+
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="options" id="options"></div>
+  </main>
+
+  <section class="celebration" id="celebration">
+    <div class="big-stars"><span>★</span><span>★</span><span>★</span></div>
+    <h2 id="celebTitle"></h2>
+    <p id="celebSub"></p>
+    <button class="big-btn" id="playAgainBtn"></button>
+  </section>
+</div>
+
+<!-- Settings -->
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="settingsTitle">⚙️ <span id="settingsTitleText"></span></h2>
+      <button class="close-btn" id="closeSettingsBtn" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="group">
+      <div class="group-label" id="lblLanguage"></div>
+      <div class="seg" id="segLanguage"></div>
+    </div>
+    <div class="group">
+      <div class="group-label" id="lblCase"></div>
+      <div class="seg" id="segCase"></div>
+    </div>
+    <div class="group">
+      <div class="group-label" id="lblFont"></div>
+      <div class="seg" id="segFont"></div>
+    </div>
+    <div class="group">
+      <div class="group-label" id="lblImages"></div>
+      <div class="seg" id="segImages"></div>
+    </div>
+
+    <button class="pdf-btn" id="pdfBtn"></button>
+    <div class="pdf-msg" id="pdfMsg"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ===================== i18n ===================== */
+var VOICES = { es:"es-ES", gl:"gl-ES", en:"en-GB", ca:"ca-ES", eu:"eu-ES", pt:"pt-PT", fr:"fr-FR" };
+var STR = {
+  es:{ title:"Concordancia de Adjetivos", prompt:"Elige la palabra que completa la frase",
+    good:"¡Muy bien!", tryAgain:"Casi… ¡Inténtalo otra vez! Tú puedes.",
+    round:"Ronda {i} de {t}", celeb:"¡Lo has conseguido!", celebSub:"Has completado todas las frases.",
+    playAgain:"Jugar otra vez", settings:"Ajustes", language:"Idioma", textCase:"Texto",
+    normal:"Normal", uppercase:"MAYÚSCULAS", font:"Tipografía", fontCurrent:"Actual", fontPlaywrite:"Playwrite",
+    images:"Imágenes", imgDefault:"Dibujos", imgArasaac:"Pictogramas ARASAAC",
+    pdf:"Descargar ficha PDF", pdfMaking:"Preparando la ficha…", pdfError:"No se pudo crear el PDF. Inténtalo otra vez.",
+    close:"Cerrar", listen:"Escuchar la frase", fullscreen:"Pantalla completa",
+    sheetInstr:"Completa cada frase con la palabra adecuada.",
+    cutInstr:"Recorta las palabras y pégalas en los huecos.",
+    name:"Nombre", date:"Fecha" },
+  gl:{ title:"Concordancia de Adxectivos", prompt:"Escolle a palabra que completa a frase",
+    good:"Parabéns!", tryAgain:"Case… Inténtao outra vez! Ti podes.",
+    round:"Rolda {i} de {t}", celeb:"Conseguíchelo!", celebSub:"Completaches todas as frases.",
+    playAgain:"Xogar outra vez", settings:"Axustes", language:"Idioma", textCase:"Texto",
+    normal:"Normal", uppercase:"MAIÚSCULAS", font:"Tipografía", fontCurrent:"Actual", fontPlaywrite:"Playwrite",
+    images:"Imaxes", imgDefault:"Debuxos", imgArasaac:"Pictogramas ARASAAC",
+    pdf:"Descargar ficha PDF", pdfMaking:"Preparando a ficha…", pdfError:"Non se puido crear o PDF. Inténtao outra vez.",
+    close:"Pechar", listen:"Escoitar a frase", fullscreen:"Pantalla completa",
+    sheetInstr:"Completa cada frase coa palabra axeitada.",
+    cutInstr:"Recorta as palabras e pégaas nos ocos.",
+    name:"Nome", date:"Data" },
+  en:{ title:"Adjective Agreement", prompt:"Choose the word that completes the sentence",
+    good:"Well done!", tryAgain:"Nearly… Try again! You can do it.",
+    round:"Round {i} of {t}", celeb:"You did it!", celebSub:"You completed all the sentences.",
+    playAgain:"Play again", settings:"Settings", language:"Language", textCase:"Text",
+    normal:"Normal", uppercase:"UPPERCASE", font:"Typography", fontCurrent:"Current", fontPlaywrite:"Playwrite",
+    images:"Images", imgDefault:"Pictures", imgArasaac:"ARASAAC pictograms",
+    pdf:"Download PDF worksheet", pdfMaking:"Preparing the worksheet…", pdfError:"The PDF could not be created. Please try again.",
+    close:"Close", listen:"Listen to the sentence", fullscreen:"Full screen",
+    sheetInstr:"Complete each sentence with the right word.",
+    cutInstr:"Cut out the words and stick them in the gaps.",
+    name:"Name", date:"Date" },
+  ca:{ title:"Concordança d'Adjectius", prompt:"Tria la paraula que completa la frase",
+    good:"Molt bé!", tryAgain:"Gairebé… Torna-ho a provar! Tu pots.",
+    round:"Ronda {i} de {t}", celeb:"Ho has aconseguit!", celebSub:"Has completat totes les frases.",
+    playAgain:"Jugar una altra vegada", settings:"Ajustos", language:"Idioma", textCase:"Text",
+    normal:"Normal", uppercase:"MAJÚSCULES", font:"Tipografia", fontCurrent:"Actual", fontPlaywrite:"Playwrite",
+    images:"Imatges", imgDefault:"Dibuixos", imgArasaac:"Pictogrames ARASAAC",
+    pdf:"Descarregar fitxa PDF", pdfMaking:"Preparant la fitxa…", pdfError:"No s'ha pogut crear el PDF. Torna-ho a provar.",
+    close:"Tancar", listen:"Escoltar la frase", fullscreen:"Pantalla completa",
+    sheetInstr:"Completa cada frase amb la paraula adequada.",
+    cutInstr:"Retalla les paraules i enganxa-les als buits.",
+    name:"Nom", date:"Data" },
+  eu:{ title:"Adjektiboen Konkordantzia", prompt:"Aukeratu esaldia osatzen duen hitza",
+    good:"Oso ondo!", tryAgain:"Ia… Saiatu berriro! Zuk ahal duzu.",
+    round:"{i}. txanda {t}tik", celeb:"Lortu duzu!", celebSub:"Esaldi guztiak osatu dituzu.",
+    playAgain:"Jolastu berriro", settings:"Ezarpenak", language:"Hizkuntza", textCase:"Testua",
+    normal:"Normala", uppercase:"MAIUSKULAK", font:"Tipografia", fontCurrent:"Oraingoa", fontPlaywrite:"Playwrite",
+    images:"Irudiak", imgDefault:"Marrazkiak", imgArasaac:"ARASAAC piktogramak",
+    pdf:"Deskargatu PDF fitxa", pdfMaking:"Fitxa prestatzen…", pdfError:"Ezin izan da PDFa sortu. Saiatu berriro.",
+    close:"Itxi", listen:"Entzun esaldia", fullscreen:"Pantaila osoa",
+    sheetInstr:"Osatu esaldi bakoitza hitz egokiarekin.",
+    cutInstr:"Moztu hitzak eta itsatsi hutsuneetan.",
+    name:"Izena", date:"Data" },
+  pt:{ title:"Concordância de Adjetivos", prompt:"Escolhe a palavra que completa a frase",
+    good:"Muito bem!", tryAgain:"Quase… Tenta outra vez! Tu consegues.",
+    round:"Ronda {i} de {t}", celeb:"Conseguiste!", celebSub:"Completaste todas as frases.",
+    playAgain:"Jogar outra vez", settings:"Definições", language:"Idioma", textCase:"Texto",
+    normal:"Normal", uppercase:"MAIÚSCULAS", font:"Tipografia", fontCurrent:"Atual", fontPlaywrite:"Playwrite",
+    images:"Imagens", imgDefault:"Desenhos", imgArasaac:"Pictogramas ARASAAC",
+    pdf:"Descarregar ficha PDF", pdfMaking:"A preparar a ficha…", pdfError:"Não foi possível criar o PDF. Tenta outra vez.",
+    close:"Fechar", listen:"Ouvir a frase", fullscreen:"Ecrã inteiro",
+    sheetInstr:"Completa cada frase com a palavra adequada.",
+    cutInstr:"Recorta as palavras e cola-as nos espaços.",
+    name:"Nome", date:"Data" },
+  fr:{ title:"Accord des Adjectifs", prompt:"Choisis le mot qui complète la phrase",
+    good:"Très bien !", tryAgain:"Presque… Essaie encore ! Tu peux le faire.",
+    round:"Tour {i} sur {t}", celeb:"Tu as réussi !", celebSub:"Tu as complété toutes les phrases.",
+    playAgain:"Rejouer", settings:"Réglages", language:"Langue", textCase:"Texte",
+    normal:"Normal", uppercase:"MAJUSCULES", font:"Typographie", fontCurrent:"Actuelle", fontPlaywrite:"Playwrite",
+    images:"Images", imgDefault:"Dessins", imgArasaac:"Pictogrammes ARASAAC",
+    pdf:"Télécharger la fiche PDF", pdfMaking:"Préparation de la fiche…", pdfError:"Le PDF n'a pas pu être créé. Essaie encore.",
+    close:"Fermer", listen:"Écouter la phrase", fullscreen:"Plein écran",
+    sheetInstr:"Complète chaque phrase avec le bon mot.",
+    cutInstr:"Découpe les mots et colle-les dans les cases vides.",
+    name:"Nom", date:"Date" }
+};
+var LANG_LABELS = { es:"Castellano", gl:"Galego", en:"English", ca:"Català", eu:"Euskara", pt:"Português", fr:"Français" };
+var ARTICLES_ES = ["el","la","los","las","un","una","unos","unas"];
+var CARD_COLORS = ["#f28bb4","#4a9fd8","#57b878"];
+
+/* ===================== Sentences =====================
+   opts[0] is always the form that agrees; the other two are concordance
+   distractors (wrong number and/or wrong gender). "arasaac" is the noun
+   looked up ALWAYS in Spanish. Basque puts the adjective before the verb,
+   so it carries a suffix ("suf") after the blank. */
+var ITEMS = [
+  { emoji:"🐶", plural:false, arasaac:"perro",
+    es:{pre:"El perro es", opts:["grande","grandes","enormes"]},
+    gl:{pre:"O can é", opts:["grande","grandes","enormes"]},
+    en:{pre:"The dog is", opts:["big","bigs","bigger"]},
+    ca:{pre:"El gos és", opts:["gran","grans","enormes"]},
+    eu:{pre:"Txakurra", suf:"da", opts:["handia","handiak","erraldoiak"]},
+    pt:{pre:"O cão é", opts:["grande","grandes","enormes"]},
+    fr:{pre:"Le chien est", opts:["grand","grands","énormes"]} },
+  { emoji:"🏠", plural:true, arasaac:"casa",
+    es:{pre:"Las casas son", opts:["bonitas","bonita","bonitos"]},
+    gl:{pre:"As casas son", opts:["bonitas","bonita","bonitos"]},
+    en:{pre:"The houses are", opts:["beautiful","beautifuls","more beautiful"]},
+    ca:{pre:"Les cases són", opts:["boniques","bonica","bonics"]},
+    eu:{pre:"Etxeak", suf:"dira", opts:["politak","polita","ederra"]},
+    pt:{pre:"As casas são", opts:["bonitas","bonita","bonitos"]},
+    fr:{pre:"Les maisons sont", opts:["jolies","jolie","jolis"]} },
+  { emoji:"👧", plural:false, arasaac:"niña",
+    es:{pre:"La niña está", opts:["feliz","felices","contentas"]},
+    gl:{pre:"A nena está", opts:["feliz","felices","contentas"]},
+    en:{pre:"The girl is", opts:["happy","happys","happier"]},
+    ca:{pre:"La nena està", opts:["feliç","feliços","contentes"]},
+    eu:{pre:"Neska", suf:"da", opts:["zoriontsua","zoriontsuak","alaiak"]},
+    pt:{pre:"A menina está", opts:["feliz","felizes","contentes"]},
+    fr:{pre:"La fille est", opts:["heureuse","heureux","heureuses"]} },
+  { emoji:"🐱", plural:true, arasaac:"gato",
+    es:{pre:"Los gatos son", opts:["negros","negro","negras"]},
+    gl:{pre:"Os gatos son", opts:["negros","negro","negras"]},
+    en:{pre:"The cats are", opts:["black","blacks","blacker"]},
+    ca:{pre:"Els gats són", opts:["negres","negre","negra"]},
+    eu:{pre:"Katuak", suf:"dira", opts:["beltzak","beltza","zuria"]},
+    pt:{pre:"Os gatos são", opts:["pretos","preto","pretas"]},
+    fr:{pre:"Les chats sont", opts:["noirs","noir","noires"]} },
+  { emoji:"🚗", plural:false, arasaac:"coche",
+    es:{pre:"El coche es", opts:["rápido","rápida","rápidos"]},
+    gl:{pre:"O coche é", opts:["rápido","rápida","rápidos"]},
+    en:{pre:"The car is", opts:["fast","fasts","faster"]},
+    ca:{pre:"El cotxe és", opts:["ràpid","ràpida","ràpids"]},
+    eu:{pre:"Autoa", suf:"da", opts:["azkarra","azkarrak","geldoak"]},
+    pt:{pre:"O carro é", opts:["rápido","rápida","rápidos"]},
+    fr:{pre:"La voiture est", opts:["rapide","rapides","lentes"]} },
+  { emoji:"🌸", plural:true, arasaac:"flor",
+    es:{pre:"Las flores son", opts:["hermosas","hermosa","hermosos"]},
+    gl:{pre:"As flores son", opts:["fermosas","fermosa","fermosos"]},
+    en:{pre:"The flowers are", opts:["lovely","lovelys","lovelier"]},
+    ca:{pre:"Les flors són", opts:["precioses","preciosa","preciosos"]},
+    eu:{pre:"Loreak", suf:"dira", opts:["ederrak","ederra","polita"]},
+    pt:{pre:"As flores são", opts:["lindas","linda","lindos"]},
+    fr:{pre:"Les fleurs sont", opts:["belles","belle","beaux"]} },
+  { emoji:"📖", plural:false, arasaac:"libro",
+    es:{pre:"El libro es", opts:["interesante","interesantes","divertidos"]},
+    gl:{pre:"O libro é", opts:["interesante","interesantes","divertidos"]},
+    en:{pre:"The book is", opts:["interesting","interestings","more interesting"]},
+    ca:{pre:"El llibre és", opts:["interessant","interessants","divertits"]},
+    eu:{pre:"Liburua", suf:"da", opts:["interesgarria","interesgarriak","dibertigarriak"]},
+    pt:{pre:"O livro é", opts:["interessante","interessantes","divertidos"]},
+    fr:{pre:"Le livre est", opts:["intéressant","intéressants","amusants"]} },
+  { emoji:"🧒", plural:true, arasaac:"niño",
+    es:{pre:"Los niños están", opts:["contentos","contento","contentas"]},
+    gl:{pre:"Os nenos están", opts:["contentos","contento","contentas"]},
+    en:{pre:"The children are", opts:["happy","happys","happier"]},
+    ca:{pre:"Els nens estan", opts:["contents","content","contentes"]},
+    eu:{pre:"Umeak", suf:"daude", opts:["zoriontsuak","zoriontsua","alaia"]},
+    pt:{pre:"Os meninos estão", opts:["felizes","feliz","contente"]},
+    fr:{pre:"Les enfants sont", opts:["contents","content","contentes"]} },
+  { emoji:"🪑", plural:false, arasaac:"silla",
+    es:{pre:"La silla es", opts:["cómoda","cómodo","cómodas"]},
+    gl:{pre:"A cadeira é", opts:["cómoda","cómodo","cómodas"]},
+    en:{pre:"The chair is", opts:["comfortable","comfortables","more comfortable"]},
+    ca:{pre:"La cadira és", opts:["còmoda","còmode","còmodes"]},
+    eu:{pre:"Aulkia", suf:"da", opts:["erosoa","erosoak","bigunak"]},
+    pt:{pre:"A cadeira é", opts:["confortável","confortáveis","macias"]},
+    fr:{pre:"La chaise est", opts:["confortable","confortables","douces"]} },
+  { emoji:"⭐", plural:true, arasaac:"estrella",
+    es:{pre:"Las estrellas son", opts:["brillantes","brillante","luminosa"]},
+    gl:{pre:"As estrelas son", opts:["brillantes","brillante","luminosa"]},
+    en:{pre:"The stars are", opts:["bright","brights","brighter"]},
+    ca:{pre:"Les estrelles són", opts:["brillants","brillant","lluminosa"]},
+    eu:{pre:"Izarrak", suf:"dira", opts:["distiratsuak","distiratsua","argitsua"]},
+    pt:{pre:"As estrelas são", opts:["brilhantes","brilhante","luminosa"]},
+    fr:{pre:"Les étoiles sont", opts:["brillantes","brillante","lumineuse"]} }
+];
+
+/* ===================== State ===================== */
+var settings = { lang:"es", uppercase:false, playwrite:false, images:"default" };
+var TOTAL = 8;
+var rounds = [0,1,2,3,4,5,6,7]; // item indices, alternating singular / plural (reshuffled in startGame)
+var roundIdx = 0;
+var optionOrder = [0,1,2]; // shuffled option indices; 0 is the agreeing form
+var solved = false;
+var locked = false;
+var advanceToken = 0;
+
+function t(key){ return STR[settings.lang][key]; }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=a[i];a[i]=a[j];a[j]=tmp; } return a; }
+function $(id){ return document.getElementById(id); }
+function item(){ return ITEMS[rounds[roundIdx]]; }
+function loc(it){ return it[settings.lang]; }
+function fullSentence(it){
+  var l = loc(it);
+  return l.pre + " " + l.opts[0] + (l.suf ? " " + l.suf : "") + ".";
+}
+function spokenGap(it){
+  var l = loc(it);
+  return l.pre + "…" + (l.suf ? " " + l.suf + "." : "");
+}
+
+/* ===================== Speech (sequential queue, never cut off) ===================== */
+var speechQueue = Promise.resolve();
+var voicesCache = [];
+function refreshVoices(){ try{ voicesCache = window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){ voicesCache=[]; } }
+if ("speechSynthesis" in window){ refreshVoices(); speechSynthesis.onvoiceschanged = refreshVoices; }
+
+function pickVoice(langCode){
+  if(!voicesCache.length) refreshVoices();
+  var exact=null, prefix=null, i, v;
+  for(i=0;i<voicesCache.length;i++){
+    v=voicesCache[i];
+    var vl=(v.lang||"").replace("_","-").toLowerCase();
+    if(vl===langCode.toLowerCase()){ exact=v; break; }
+    if(!prefix && vl.indexOf(langCode.slice(0,2).toLowerCase())===0) prefix=v;
+  }
+  return exact||prefix||null;
+}
+
+function doSpeak(text){
+  return new Promise(function(resolve){
+    if(!("speechSynthesis" in window) || !text){ setTimeout(resolve, 500); return; }
+    var langCode = VOICES[settings.lang];
+    var u;
+    try{ u = new SpeechSynthesisUtterance(text); }
+    catch(e){ setTimeout(resolve, 500); return; }
+    u.lang = langCode; u.rate = 0.92; u.pitch = 1.05;
+    var v = pickVoice(langCode); if(v) u.voice = v;
+    /* Minimum estimated duration so an early onend never cuts the voice off. */
+    var minMs = Math.max(1000, text.length * 78);
+    var start = Date.now();
+    var ended = false, finished = false;
+    function maybeFinish(){
+      if(finished) return;
+      var elapsed = Date.now() - start;
+      var stillSpeaking = false;
+      try{ stillSpeaking = speechSynthesis.speaking || speechSynthesis.pending; }catch(e){}
+      /* Hard cap well beyond the estimated duration: only reached if the
+         browser's speech engine hangs, so the game never blocks forever. */
+      if((ended && elapsed >= minMs && !stillSpeaking) || elapsed >= minMs + 3500){
+        finished = true;
+        setTimeout(resolve, 220); /* small breath after the voice ends */
+      } else {
+        setTimeout(maybeFinish, 130);
+      }
+    }
+    u.onend = function(){ ended = true; };
+    u.onerror = function(){ ended = true; };
+    try{ speechSynthesis.speak(u); }catch(e){ ended = true; }
+    setTimeout(maybeFinish, 160);
+  });
+}
+/* Queue utterances one after another; never cancel() an ongoing voice.
+   The chain always resolves, so a speech-engine failure can never block
+   the advance to the next round. */
+function speak(text){
+  speechQueue = speechQueue.then(function(){ return doSpeak(text); }).catch(function(){});
+  return speechQueue;
+}
+
+/* ===================== ARASAAC ===================== */
+var arasaacCache = {};   // Spanish term -> url | null
+var arasaacPending = {}; // Spanish term -> Promise
+function arasaacUrl(term){
+  if(term in arasaacCache) return Promise.resolve(arasaacCache[term]);
+  if(arasaacPending[term]) return arasaacPending[term];
+  /* Lookup is ALWAYS in Spanish (verbs would go in the infinitive),
+     whatever the interface language is. */
+  var p = fetch("https://api.arasaac.org/v1/pictograms/es/search/" + encodeURIComponent(term))
+    .then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); })
+    .then(function(data){
+      var url = null;
+      if(Array.isArray(data) && data.length && data[0]._id){
+        url = "https://static.arasaac.org/pictograms/" + data[0]._id + "/" + data[0]._id + "_300.png";
+      }
+      arasaacCache[term] = url;
+      return url;
+    })
+    .catch(function(){ arasaacCache[term] = null; return null; });
+  arasaacPending[term] = p;
+  return p;
+}
+function preloadArasaac(){
+  var jobs = ITEMS.map(function(it){ return arasaacUrl(it.arasaac); });
+  return Promise.all(jobs);
+}
+function ensureVisualsThenRender(){
+  if(settings.images === "arasaac"){
+    preloadArasaac().then(function(){ renderSentence(); });
+  }
+}
+
+/* ===================== Rendering ===================== */
+function visualHTML(it){
+  var count = it.plural ? 3 : 1;
+  var cls = it.plural ? " small" : "";
+  var s = "", i;
+  if(settings.images === "arasaac" && arasaacCache[it.arasaac]){
+    for(i=0;i<count;i++) s += '<img class="picto' + cls + '" src="' + arasaacCache[it.arasaac] + '" alt="" crossorigin="anonymous">';
+    return s;
+  }
+  for(i=0;i<count;i++) s += '<span class="emoji' + cls + '">' + it.emoji + '</span>';
+  return s;
+}
+function prefixHTML(it){
+  var l = loc(it);
+  /* In the Spanish ARASAAC adaptation the article is NOT a pictogram:
+     it stays as uppercase text. */
+  if(settings.images === "arasaac" && settings.lang === "es"){
+    var parts = l.pre.split(" ");
+    if(ARTICLES_ES.indexOf(parts[0].toLowerCase()) !== -1){
+      return '<span class="article-chip">' + parts[0].toUpperCase() + '</span><span>' +
+             parts.slice(1).join(" ") + '</span>';
+    }
+  }
+  return '<span>' + l.pre + '</span>';
+}
+function renderSentence(){
+  var it = item(), l = loc(it);
+  $("visual").innerHTML = visualHTML(it);
+  var blankInner = solved
+    ? '<span>' + l.opts[0] + '</span>'
+    : '<span class="dots">···</span>';
+  $("sentence").innerHTML = prefixHTML(it) +
+    '<span class="blank' + (solved ? " filled" : "") + '" id="blank">' + blankInner + '</span>' +
+    '<span>' + (l.suf ? l.suf + "." : ".") + '</span>';
+}
+function renderProgress(){
+  var stars = "";
+  for(var i=0;i<TOTAL;i++){
+    var cls = i < roundIdx ? "done" : (i === roundIdx ? "now" : "");
+    stars += '<span class="st ' + cls + '">★</span>';
+  }
+  $("progressStars").innerHTML = stars;
+  $("roundLabel").textContent = t("round").replace("{i}", Math.min(roundIdx+1,TOTAL)).replace("{t}", TOTAL);
+}
+function renderOptions(){
+  var box = $("options"); box.innerHTML = "";
+  var l = loc(item());
+  optionOrder.forEach(function(optIdx, pos){
+    var card = document.createElement("div");
+    card.className = "card c" + (pos+1);
+    card.setAttribute("role","button");
+    card.setAttribute("tabindex","0");
+    card.setAttribute("aria-label", l.opts[optIdx]);
+    card.innerHTML = '<span class="word" style="color:' + CARD_COLORS[pos] + '">' + l.opts[optIdx] + '</span>';
+    attachCardHandlers(card, optIdx);
+    box.appendChild(card);
+  });
+}
+function renderRound(clearFeedback){
+  renderProgress(); renderSentence(); renderOptions();
+  $("promptText").textContent = t("prompt");
+  if(clearFeedback !== false) setFeedback("", "");
+}
+function setFeedback(text, cls){
+  var f = $("feedback"); f.textContent = text; f.className = "feedback" + (cls ? " " + cls : "");
+}
+function renderTexts(){
+  document.documentElement.lang = settings.lang;
+  $("appTitle").textContent = t("title");
+  document.title = t("title");
+  $("settingsTitleText").textContent = t("settings");
+  $("lblLanguage").textContent = t("language");
+  $("lblCase").textContent = t("textCase");
+  $("lblFont").textContent = t("font");
+  $("lblImages").textContent = t("images");
+  $("pdfBtn").textContent = "📄 " + t("pdf");
+  $("closeSettingsBtn").setAttribute("aria-label", t("close"));
+  $("settingsBtn").setAttribute("aria-label", t("settings"));
+  $("speakerBtn").setAttribute("aria-label", t("listen"));
+  $("fullscreenBtn").setAttribute("aria-label", t("fullscreen"));
+  $("celebTitle").textContent = t("celeb");
+  $("celebSub").textContent = t("celebSub");
+  $("playAgainBtn").textContent = "↻ " + t("playAgain");
+  buildSettingsSegs();
+  renderRound(false);
+}
+
+/* ===================== Game flow ===================== */
+function startGame(){
+  var sg = shuffle(ITEMS.map(function(it,i){ return i; }).filter(function(i){ return !ITEMS[i].plural; })).slice(0,4);
+  var pl = shuffle(ITEMS.map(function(it,i){ return i; }).filter(function(i){ return ITEMS[i].plural; })).slice(0,4);
+  rounds = [];
+  for(var i=0;i<4;i++){ rounds.push(sg[i]); rounds.push(pl[i]); } /* alternate singular / plural */
+  roundIdx = 0; locked = false; advanceToken++;
+  $("celebration").classList.remove("show");
+  $("gameArea").style.display = "";
+  startRound(true);
+}
+function startRound(speakIt){
+  solved = false; locked = false;
+  optionOrder = shuffle([0,1,2]);
+  renderRound(true);
+  ensureVisualsThenRender();
+  if(speakIt) speak(spokenGap(item()));
+}
+function burst(el){
+  var r = el.getBoundingClientRect();
+  var cx = r.left + r.width/2, cy = r.top + r.height/2;
+  for(var i=0;i<10;i++){
+    var s = document.createElement("span");
+    s.className = "burst-star"; s.textContent = "★";
+    s.style.left = cx + "px"; s.style.top = cy + "px";
+    s.style.color = CARD_COLORS[i % 3];
+    var ang = (Math.PI*2*i)/10 + Math.random()*0.5;
+    var dist = 70 + Math.random()*60;
+    s.style.setProperty("--dx", Math.cos(ang)*dist + "px");
+    s.style.setProperty("--dy", Math.sin(ang)*dist - 30 + "px");
+    document.body.appendChild(s);
+    (function(node){ setTimeout(function(){ node.remove(); }, 900); })(s);
+  }
+}
+function attempt(optIdx, cardEl){
+  if(locked || solved) return;
+  var blank = $("blank");
+  if(optIdx === 0){
+    solved = true; locked = true;
+    renderSentence();
+    blank = $("blank");
+    blank.classList.remove("pop"); void blank.offsetWidth; blank.classList.add("pop");
+    burst(blank);
+    var phrase = t("good") + " " + fullSentence(item());
+    setFeedback(phrase, "good");
+    var token = ++advanceToken;
+    /* Advance ONLY after the congratulation voice has finished completely. */
+    speak(phrase).then(function(){
+      if(token !== advanceToken) return;
+      setTimeout(function(){ if(token === advanceToken) nextRound(); }, 450);
+    });
+  } else {
+    /* Gentle feedback, no punishment, no advance, answer not revealed. */
+    setFeedback(t("tryAgain"), "bad");
+    [cardEl, blank].forEach(function(el){
+      if(!el) return;
+      el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    });
+    speak(t("tryAgain"));
+  }
+}
+function nextRound(){
+  roundIdx++;
+  if(roundIdx >= TOTAL){
+    locked = true;
+    renderProgress();
+    $("gameArea").style.display = "none";
+    $("celebration").classList.add("show");
+    speak(t("celeb") + " " + t("celebSub"));
+  } else {
+    startRound(true);
+  }
+}
+
+/* ===================== Tap + drag (Pointer Events) ===================== */
+function overBlank(x, y){
+  var blank = $("blank");
+  if(!blank || solved) return false;
+  var r = blank.getBoundingClientRect(), pad = 16;
+  return x >= r.left-pad && x <= r.right+pad && y >= r.top-pad && y <= r.bottom+pad;
+}
+function attachCardHandlers(card, optIdx){
+  var startX=0, startY=0, dragging=false, clone=null, pointerId=null;
+  card.addEventListener("pointerdown", function(e){
+    if(locked || solved) return;
+    pointerId = e.pointerId; startX = e.clientX; startY = e.clientY; dragging = false;
+    try{ card.setPointerCapture(pointerId); }catch(err){}
+  });
+  card.addEventListener("pointermove", function(e){
+    if(pointerId === null || e.pointerId !== pointerId) return;
+    var dx = e.clientX - startX, dy = e.clientY - startY;
+    if(!dragging && Math.hypot(dx,dy) > 9){
+      dragging = true;
+      var r = card.getBoundingClientRect();
+      clone = card.cloneNode(true);
+      clone.className = "card drag-clone";
+      clone.style.width = r.width + "px";
+      clone.style.height = r.height + "px";
+      clone.style.left = (e.clientX - r.width/2) + "px";
+      clone.style.top = (e.clientY - r.height/2) + "px";
+      document.body.appendChild(clone);
+      card.classList.add("drag-src");
+    }
+    if(dragging && clone){
+      var w = clone.offsetWidth, h = clone.offsetHeight;
+      clone.style.left = (e.clientX - w/2) + "px";
+      clone.style.top = (e.clientY - h/2) + "px";
+      var blank = $("blank");
+      if(blank) blank.classList.toggle("drop-hover", overBlank(e.clientX, e.clientY));
+    }
+  });
+  function finish(e, cancelled){
+    if(pointerId === null || (e && e.pointerId !== pointerId)) return;
+    var wasDragging = dragging;
+    pointerId = null; dragging = false;
+    var blank = $("blank");
+    if(blank) blank.classList.remove("drop-hover");
+    card.classList.remove("drag-src");
+    if(clone){ clone.remove(); clone = null; }
+    if(cancelled || locked || solved) return;
+    if(wasDragging){
+      if(overBlank(e.clientX, e.clientY)) attempt(optIdx, card);
+    } else {
+      card.classList.remove("pulse-click"); void card.offsetWidth; card.classList.add("pulse-click");
+      attempt(optIdx, card);
+    }
+  }
+  card.addEventListener("pointerup", function(e){ finish(e,false); });
+  card.addEventListener("pointercancel", function(e){ finish(e,true); });
+  card.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); attempt(optIdx, card); }
+  });
+}
+
+/* ===================== Settings ===================== */
+function buildSeg(containerId, items, current, onPick){
+  var box = $(containerId); box.innerHTML = "";
+  items.forEach(function(it){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = it.label;
+    b.setAttribute("aria-pressed", it.value === current ? "true" : "false");
+    b.addEventListener("click", function(){ onPick(it.value); });
+    box.appendChild(b);
+  });
+}
+function buildSettingsSegs(){
+  buildSeg("segLanguage",
+    Object.keys(LANG_LABELS).map(function(k){ return { value:k, label:LANG_LABELS[k] }; }),
+    settings.lang,
+    function(v){ settings.lang = v; renderTexts(); });
+  buildSeg("segCase",
+    [{value:"normal",label:t("normal")},{value:"upper",label:t("uppercase")}],
+    settings.uppercase ? "upper" : "normal",
+    function(v){ settings.uppercase = (v==="upper"); document.body.classList.toggle("uppercase", settings.uppercase); buildSettingsSegs(); });
+  buildSeg("segFont",
+    [{value:"current",label:t("fontCurrent")},{value:"playwrite",label:t("fontPlaywrite")}],
+    settings.playwrite ? "playwrite" : "current",
+    function(v){ settings.playwrite = (v==="playwrite"); document.body.classList.toggle("playwrite", settings.playwrite); buildSettingsSegs(); });
+  buildSeg("segImages",
+    [{value:"default",label:"🐶 " + t("imgDefault")},{value:"arasaac",label:t("imgArasaac")}],
+    settings.images,
+    function(v){
+      settings.images = v; buildSettingsSegs(); renderSentence();
+      if(v === "arasaac") ensureVisualsThenRender();
+    });
+}
+$("settingsBtn").addEventListener("click", function(){ $("settingsOverlay").classList.add("show"); });
+$("closeSettingsBtn").addEventListener("click", function(){ $("settingsOverlay").classList.remove("show"); });
+$("settingsOverlay").addEventListener("click", function(e){
+  if(e.target === $("settingsOverlay")) $("settingsOverlay").classList.remove("show");
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape") $("settingsOverlay").classList.remove("show");
+});
+
+/* ===================== Fullscreen / speaker / play again ===================== */
+$("fullscreenBtn").addEventListener("click", function(){
+  try{
+    if(document.fullscreenElement){ document.exitFullscreen(); }
+    else if(document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); }
+  }catch(e){}
+});
+$("speakerBtn").addEventListener("click", function(){
+  var btn = $("speakerBtn");
+  btn.classList.add("ringing");
+  var text = solved ? fullSentence(item()) : spokenGap(item());
+  speak(text).then(function(){ btn.classList.remove("ringing"); });
+});
+
+/* ===================== PDF worksheet (one single A4 page) =====================
+   The sheet is DRAWN directly on a 2100x2970 canvas (10px per mm) and
+   embedded full-page in the PDF — never captured from a hidden HTML sheet,
+   which rasterises blank on some devices. Fixed millimetre geometry keeps
+   every word inside its frame and the cut-out section inside the page. */
+function pdfRoundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function pdfWrap(ctx, text, maxWidth){
+  var words = text.split(/\s+/), lines = [], line = "";
+  words.forEach(function(w){
+    var test = line ? line + " " + w : w;
+    if(ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = w; }
+    else line = test;
+  });
+  if(line) lines.push(line);
+  return lines;
+}
+function pdfUpper(s){
+  return settings.uppercase ? s.toLocaleUpperCase(settings.lang) : s;
+}
+function pdfUrlToImage(url){
+  var load = fetch(url).then(function(r){
+    if(!r.ok) throw new Error("http");
+    return r.blob();
+  }).then(function(blob){
+    return new Promise(function(resolve){
+      var u = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function(){ resolve(img); };
+      img.onerror = function(){ resolve(null); };
+      img.src = u;
+    });
+  }).catch(function(){ return null; });
+  /* Never let a slow pictogram hold the worksheet hostage. */
+  var timeout = new Promise(function(resolve){ setTimeout(function(){ resolve(null); }, 6000); });
+  return Promise.race([load, timeout]);
+}
+function pdfLoadImages(){
+  if(settings.images !== "arasaac") return Promise.resolve({});
+  var timeout = new Promise(function(resolve){ setTimeout(resolve, 8000); });
+  return Promise.race([preloadArasaac(), timeout]).then(function(){
+    var jobs = ITEMS.map(function(it){
+      return arasaacCache[it.arasaac]
+        ? pdfUrlToImage(arasaacCache[it.arasaac]).then(function(img){ return [it.arasaac, img]; })
+        : Promise.resolve([it.arasaac, null]);
+    });
+    return Promise.all(jobs);
+  }).then(function(pairs){
+    var map = {};
+    pairs.forEach(function(p){ map[p[0]] = p[1]; });
+    return map;
+  });
+}
+
+$("pdfBtn").addEventListener("click", function(){
+  var btn = $("pdfBtn"), msg = $("pdfMsg");
+  if(!window.jspdf || !window.jspdf.jsPDF){
+    msg.textContent = t("pdfError"); return;
+  }
+  btn.disabled = true; msg.textContent = t("pdfMaking");
+
+  var pw = settings.playwrite;
+  var family = pw ? '"Playwrite ES", cursive' : '"Fredoka", "Nunito", sans-serif';
+  /* Wait for the real fonts before drawing, never a substitute. */
+  var fontsReady = Promise.resolve();
+  if(document.fonts && document.fonts.load){
+    var face = pw ? '"Playwrite ES"' : '"Fredoka"';
+    fontsReady = Promise.all([
+      document.fonts.load('400 20px ' + face),
+      document.fonts.load('600 20px ' + face),
+      document.fonts.load('700 20px ' + face)
+    ]).then(function(){ return document.fonts.ready; }).catch(function(){});
+    fontsReady = Promise.race([fontsReady,
+      new Promise(function(resolve){ setTimeout(resolve, 4000); })]);
+  }
+
+  Promise.all([fontsReady, pdfLoadImages()]).then(function(res){
+    var imgs = res[1];
+    var sheetItems = (rounds.length === TOTAL ? rounds : [0,1,2,3,4,5,6,7])
+      .map(function(i){ return ITEMS[i]; });
+    var cutWords = shuffle(sheetItems.map(function(it){ return loc(it).opts[0]; }));
+
+    var S = 10; /* canvas px per mm -> 2100 x 2970 */
+    var canvas = document.createElement("canvas");
+    canvas.width = 210 * S; canvas.height = 297 * S;
+    var ctx = canvas.getContext("2d");
+    function X(mm){ return mm * S; }
+    /* Nominal sheet px (at 794px wide) -> canvas font px. Playwrite sizes
+       are larger than the normal ones everywhere, as asked. */
+    function F(px){ return px * (2100 / 794); }
+    function setFont(weight, px){ ctx.font = weight + " " + F(px) + "px " + family; }
+    function fitPx(weight, px, text, maxWmm){
+      setFont(weight, px);
+      while(px > 9 && ctx.measureText(text).width > X(maxWmm)){
+        px -= 0.5; setFont(weight, px);
+      }
+      return px;
+    }
+    function textWmm(text){ return ctx.measureText(text).width / S; }
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.textBaseline = "middle";
+
+    var margin = 12, contentW = 210 - margin * 2; /* 186mm */
+
+    /* Title: Playwrite larger than normal, with clear space below it so it
+       never overlaps the instructions. */
+    var title = pdfUpper(t("title"));
+    var titlePx = fitPx(700, pw ? 30 : 26, title, contentW);
+    setFont(700, titlePx);
+    ctx.fillStyle = "#3d4a5c"; ctx.textAlign = "center";
+    var titleCy = 15;
+    ctx.fillText(title, X(105), X(titleCy));
+
+    var instr = pdfUpper(t("sheetInstr"));
+    var instrPx = pw ? 19 : 17, instrLines;
+    do {
+      setFont(600, instrPx);
+      instrLines = pdfWrap(ctx, instr, X(contentW - 8));
+      if(instrLines.length <= 2) break;
+      instrPx -= 0.5;
+    } while(instrPx >= 13);
+    instrLines = instrLines.slice(0, 2);
+    var instrLh = pw ? 7.4 : 6.2;
+    var instrCy = titleCy + (pw ? 10 : 8.5);
+    ctx.fillStyle = "#6b7a8d";
+    instrLines.forEach(function(line, i){
+      ctx.fillText(line, X(105), X(instrCy + i * instrLh));
+    });
+    var instrBottom = instrCy + (instrLines.length - 1) * instrLh + 3.2;
+
+    /* Name / date */
+    var nameCy = instrBottom + 6.5;
+    setFont(600, pw ? 18 : 16);
+    ctx.fillStyle = "#3d4a5c"; ctx.textAlign = "left";
+    var nameLabel = pdfUpper(t("name")) + ":";
+    var dateLabel = pdfUpper(t("date")) + ":";
+    ctx.fillText(nameLabel, X(margin), X(nameCy));
+    var nameW = textWmm(nameLabel);
+    ctx.fillText(dateLabel, X(134), X(nameCy));
+    var dateW = textWmm(dateLabel);
+    ctx.strokeStyle = "#b9c6d6"; ctx.lineWidth = X(0.45);
+    ctx.setLineDash([X(0.1), X(1.1)]); ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(X(margin + nameW + 2), X(nameCy + 2.4)); ctx.lineTo(X(128), X(nameCy + 2.4));
+    ctx.moveTo(X(134 + dateW + 2), X(nameCy + 2.4)); ctx.lineTo(X(210 - margin), X(nameCy + 2.4));
+    ctx.stroke();
+    ctx.setLineDash([]); ctx.lineCap = "butt";
+
+    /* Vertical budget: reserve the cut-out zone first, share the rest
+       between the 8 sentence rows, so nothing spills off the bottom. */
+    var exTop = nameCy + 8;
+    var cutH = 20, cutRowGap = 3.5;
+    var cutZoneH = 6 + 10.2 + 2 * cutH + cutRowGap;
+    var footH = settings.images === "arasaac" ? 6 : 0;
+    var exAvailH = 297 - 10 - footH - cutZoneH - exTop;
+    var rowGap = 3;
+    var rowH = (exAvailH - 7 * rowGap) / 8;
+    if(rowH > 21) rowH = 21;
+    var exUsedH = 8 * rowH + 7 * rowGap;
+    if(exUsedH < exAvailH) rowGap += (exAvailH - exUsedH) / 7;
+    exUsedH = 8 * rowH + 7 * rowGap;
+
+    /* Images in the PDF are 20% smaller than the app's: the app shows the
+       noun at ~96px, the sheet at the equivalent of ~77px (picto 13.6mm,
+       emoji 12.8mm tall), plural copies in the same proportion. */
+    sheetItems.forEach(function(it, i){
+      var l = loc(it);
+      var y = exTop + i * (rowH + rowGap);
+      var cy = y + rowH / 2;
+
+      /* Row frame */
+      ctx.fillStyle = i % 2 ? "#fbf7ff" : "#f7fbff";
+      ctx.strokeStyle = "#e0eaf4"; ctx.lineWidth = X(0.5);
+      pdfRoundRect(ctx, X(margin), X(y), X(contentW), X(rowH), X(4));
+      ctx.fill(); ctx.stroke();
+
+      /* Number badge */
+      ctx.fillStyle = CARD_COLORS[i % 3];
+      ctx.beginPath(); ctx.arc(X(margin + 7), X(cy), X(4.6), 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 ' + X(5.2) + 'px "Fredoka", "Nunito", sans-serif';
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
+      ctx.fillText(String(i + 1), X(margin + 7), X(cy + 0.2));
+
+      /* Noun picture: ARASAAC pictogram or emoji, x3 when plural */
+      var img = imgs[it.arasaac] || null;
+      var count = it.plural ? 3 : 1;
+      var picMm = it.plural ? 9.6 : 13.6;
+      var picGap = 1.2;
+      var picTotalW = count * picMm + (count - 1) * picGap;
+      var picX = margin + 14;
+      for(var k = 0; k < count; k++){
+        var px = picX + k * (picMm + picGap);
+        if(img){
+          ctx.drawImage(img, X(px), X(cy - picMm / 2), X(picMm), X(picMm));
+        } else {
+          ctx.font = X(it.plural ? 9 : 12.8) + 'px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+          ctx.textAlign = "center";
+          ctx.fillText(it.emoji, X(px + picMm / 2), X(cy + 0.4));
+        }
+      }
+
+      /* Sentence with a blank frame. In the Spanish ARASAAC sheet the
+         article is uppercase text, never a pictogram. */
+      var pre = l.pre;
+      if(settings.images === "arasaac" && settings.lang === "es"){
+        var parts = pre.split(" ");
+        if(ARTICLES_ES.indexOf(parts[0].toLowerCase()) !== -1){
+          parts[0] = parts[0].toUpperCase();
+          pre = parts.join(" ");
+        }
+      }
+      pre = pdfUpper(pre);
+      var suffix = pdfUpper(l.suf ? l.suf + "." : ".");
+      var correct = pdfUpper(l.opts[0]);
+
+      var textX = picX + picTotalW + 5;
+      var availW = (210 - margin - 4) - textX;
+      var sentPx = pw ? 21 : 19;
+      var blankW, preW, sufW;
+      /* Shrink the sentence (never below 13px) until prefix + blank frame
+         + suffix fit with the correct word padded inside its frame. */
+      while(true){
+        setFont(600, sentPx);
+        preW = textWmm(pre);
+        sufW = textWmm(" " + suffix);
+        setFont(700, sentPx);
+        blankW = Math.max(30, textWmm(correct) + 10);
+        if(preW + 3 + blankW + sufW <= availW || sentPx <= 13) break;
+        sentPx -= 0.5;
+      }
+      var blankH = Math.min(rowH - 4, pw ? 13 : 11.5);
+
+      setFont(600, sentPx);
+      ctx.fillStyle = "#3d4a5c"; ctx.textAlign = "left";
+      ctx.fillText(pre, X(textX), X(cy));
+
+      var blankX = textX + preW + 3;
+      ctx.fillStyle = "#fff5f9";
+      ctx.strokeStyle = "#f28bb4"; ctx.lineWidth = X(0.6);
+      ctx.setLineDash([X(2), X(1.6)]);
+      pdfRoundRect(ctx, X(blankX), X(cy - blankH / 2), X(blankW), X(blankH), X(3));
+      ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+
+      setFont(600, sentPx);
+      ctx.fillStyle = "#3d4a5c"; ctx.textAlign = "left";
+      ctx.fillText(" " + suffix, X(blankX + blankW), X(cy));
+    });
+    var exBottom = exTop + exUsedH;
+
+    /* Cut-out zone at the bottom */
+    var cutLineY = exBottom + 6;
+    ctx.strokeStyle = "#9fb2c8"; ctx.lineWidth = X(0.6);
+    ctx.setLineDash([X(3), X(2.2)]);
+    ctx.beginPath();
+    ctx.moveTo(X(margin), X(cutLineY)); ctx.lineTo(X(210 - margin), X(cutLineY));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(X(margin + 1), X(cutLineY - 3), X(8), X(6));
+    ctx.font = "400 " + X(5.5) + 'px "Fredoka", "Nunito", sans-serif';
+    ctx.fillStyle = "#6b7a8d"; ctx.textAlign = "center";
+    ctx.fillText("✂", X(margin + 5), X(cutLineY));
+
+    var cutTitle = pdfUpper(t("cutInstr"));
+    var cutTitlePx = fitPx(700, pw ? 19 : 17, cutTitle, contentW - 8);
+    setFont(700, cutTitlePx);
+    ctx.fillStyle = "#6b7a8d";
+    ctx.fillText(cutTitle, X(105), X(cutLineY + 5.9));
+
+    var cutTop = cutLineY + 10.2;
+    var cutGap = 4, cutW = (contentW - 3 * cutGap) / 4;  /* 43.5mm */
+    cutWords.forEach(function(word, i){
+      var col = i % 4, row = Math.floor(i / 4);
+      var x = margin + col * (cutW + cutGap);
+      var y = cutTop + row * (cutH + cutRowGap);
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#9fb2c8"; ctx.lineWidth = X(0.6);
+      ctx.setLineDash([X(2), X(1.6)]);
+      pdfRoundRect(ctx, X(x), X(y), X(cutW), X(cutH), X(3.5));
+      ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+      var w = pdfUpper(word);
+      var wordPx = fitPx(700, pw ? 21 : 19, w, cutW - 7);
+      setFont(700, wordPx);
+      ctx.fillStyle = CARD_COLORS[i % 3]; ctx.textAlign = "center";
+      ctx.fillText(w, X(x + cutW / 2), X(y + cutH / 2));
+    });
+    var cutBottom = cutTop + 2 * cutH + cutRowGap;
+    if(cutBottom > 297 - 8 - footH){
+      throw new Error("worksheet overflow: " + cutBottom + "mm");
+    }
+    if(settings.images === "arasaac"){
+      setFont(600, pw ? 12.5 : 11.5);
+      ctx.fillStyle = "#93a5ba"; ctx.textAlign = "center";
+      ctx.fillText(pdfUpper("Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA"),
+        X(105), X(cutBottom + 4));
+    }
+
+    /* Safety net: never hand over a white PDF. */
+    var probe = document.createElement("canvas");
+    probe.width = 105; probe.height = 148;
+    var pctx = probe.getContext("2d");
+    pctx.drawImage(canvas, 0, 0, probe.width, probe.height);
+    var data = pctx.getImageData(0, 0, probe.width, probe.height).data;
+    var nonWhite = 0;
+    for(var p = 0; p < data.length; p += 4){
+      if(data[p] < 245 || data[p + 1] < 245 || data[p + 2] < 245) nonWhite++;
+    }
+    if(nonWhite / (probe.width * probe.height) < 0.01){
+      throw new Error("worksheet rendered blank");
+    }
+
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ unit:"mm", format:"a4", orientation:"portrait" });
+    doc.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297);
+    /* Exactly one page: no addPage anywhere, margins are in the drawing. */
+    doc.save("concordancia-de-adjetivos.pdf");
+    msg.textContent = "";
+  }).catch(function(){
+    msg.textContent = t("pdfError");
+  }).then(function(){
+    btn.disabled = false;
+  });
+});
+
+/* ===================== Init ===================== */
+renderTexts();
+startGame();
+</script>
+</body>
+</html>

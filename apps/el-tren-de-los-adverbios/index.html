@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>El tren de los adverbios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Playwrite+ES:wght@400&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#3d405b;
+    --ink-soft:#6b6f8d;
+    --mint:#3ec6a7;
+    --mint-light:#d9f6ec;
+    --mint-dark:#1f8a6d;
+    --peach:#ff9d6c;
+    --peach-light:#ffe9d9;
+    --peach-dark:#c95f1e;
+    --lav:#b8a9e8;
+    --coral:#ff8f7d;
+    --card:#ffffff;
+    --shadow:0 6px 18px rgba(61,64,91,.14);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Baloo 2","Comic Sans MS",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#dff3ff 0%,#eaf7ff 34%,#fff6e3 78%,#ffeeda 100%);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  body.playwrite, body.playwrite button, body.playwrite input, body.playwrite select{
+    font-family:"Playwrite ES","Comic Sans MS",cursive;
+  }
+  button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none}
+  button:focus-visible,[role="button"]:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+
+  #app{display:flex;flex-direction:column;min-height:100dvh;max-width:1060px;margin:0 auto;padding:10px 14px 0}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;gap:10px;min-height:54px}
+  #stars{
+    display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);
+    border-radius:999px;padding:6px 16px;font-size:24px;font-weight:800;box-shadow:var(--shadow);
+    min-height:46px;
+  }
+  #stars .of{color:var(--ink-soft);font-size:18px;font-weight:700}
+  body.playwrite #stars{font-size:20px}
+  #dots{display:flex;gap:5px;flex:1;justify-content:center;flex-wrap:wrap}
+  #dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.9);border:2px solid #cfd8ec;display:block}
+  #dots i.done{background:#ffd166;border-color:#f2b63c}
+  .topBtns{display:flex;gap:10px;margin-left:auto}
+  .roundBtn{
+    width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92);
+    font-size:25px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);
+    transition:transform .15s ease;
+  }
+  .roundBtn:active{transform:scale(.92)}
+
+  /* ---------- stations ---------- */
+  #stations{display:flex;flex-direction:row;gap:14px;margin-top:8px}
+  .station{
+    flex:1 1 0;min-width:0;border-radius:24px;padding:12px 12px 14px;position:relative;
+    box-shadow:var(--shadow);cursor:pointer;user-select:none;-webkit-user-select:none;
+    transition:transform .18s ease, box-shadow .18s ease;
+    border:4px solid transparent;
+  }
+  .station.place{background:linear-gradient(180deg,#eafff6,#d9f6ec);border-color:#a9e8d2}
+  .station.time{background:linear-gradient(180deg,#fff4e8,#ffe9d9);border-color:#ffd3ae}
+  .station .roof{
+    position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+    width:0;height:0;border-left:34px solid transparent;border-right:34px solid transparent;
+  }
+  .station.place .roof{border-bottom:18px solid var(--mint)}
+  .station.time .roof{border-bottom:18px solid var(--peach)}
+  .stationHead{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px}
+  .stationIcon{
+    width:58px;height:58px;flex:0 0 auto;border-radius:50%;background:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 3px 8px rgba(61,64,91,.15);
+    overflow:hidden;
+  }
+  .stationIcon img{width:50px;height:50px;object-fit:contain}
+  .stationLabel{font-size:clamp(24px,5.4vw,38px);font-weight:800;letter-spacing:.02em;line-height:1.1;text-align:center;white-space:nowrap;flex:1 1 auto;min-width:0}
+  body.playwrite .stationLabel{font-size:clamp(20px,4.6vw,31px);font-weight:400}
+  .station.place .stationLabel{color:var(--mint-dark)}
+  .station.time .stationLabel{color:var(--peach-dark)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:flex-start;min-height:66px;margin-top:10px}
+  .chip{
+    background:#fff;border-radius:999px;padding:3px 12px;font-size:16px;font-weight:700;line-height:1.35;
+    box-shadow:0 2px 5px rgba(61,64,91,.12);max-width:100%;overflow-wrap:anywhere;text-align:center;
+  }
+  body.playwrite .chip{font-size:14px}
+  .station.place .chip{border:2px solid #a9e8d2}
+  .station.time .chip{border:2px solid #ffd3ae}
+  .station.hover{transform:scale(1.035)}
+  .station.place.hover{box-shadow:0 0 0 5px var(--mint),var(--shadow)}
+  .station.time.hover{box-shadow:0 0 0 5px var(--peach),var(--shadow)}
+
+  /* ---------- feedback ---------- */
+  #feedback{min-height:52px;display:flex;align-items:center;justify-content:center;padding:4px 8px}
+  #feedbackText{
+    font-size:clamp(22px,4.6vw,30px);font-weight:800;text-align:center;line-height:1.2;
+    background:rgba(255,255,255,.88);border-radius:999px;padding:4px 22px;box-shadow:var(--shadow);
+    opacity:0;transform:scale(.85);transition:opacity .2s ease,transform .2s ease;max-width:100%;
+  }
+  body.playwrite #feedbackText{font-size:clamp(18px,4vw,25px);font-weight:400}
+  #feedbackText.show{opacity:1;transform:scale(1)}
+
+  /* ---------- scene / train ---------- */
+  #scene{position:relative;flex:1;min-height:270px}
+  .sceneBg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .sun{position:absolute;top:2px;right:4%;width:56px;height:56px;border-radius:50%;
+    background:radial-gradient(circle at 40% 40%,#fff3b0,#ffd166);box-shadow:0 0 34px 10px rgba(255,209,102,.55)}
+  .cloud{position:absolute;background:rgba(255,255,255,.92);border-radius:999px;height:26px;width:92px}
+  .cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+  .cloud::before{width:40px;height:40px;top:-20px;left:14px}
+  .cloud::after{width:30px;height:30px;top:-14px;right:14px}
+  .cloud.c1{top:16px;left:5%;animation:drift 26s ease-in-out infinite alternate}
+  .cloud.c2{top:52px;left:58%;transform:scale(.75);animation:drift 32s ease-in-out infinite alternate-reverse}
+  @keyframes drift{from{margin-left:0}to{margin-left:34px}}
+  .hills{position:absolute;left:-6%;right:-6%;bottom:34px;height:110px;pointer-events:none}
+  .hills i{position:absolute;border-radius:50%;display:block}
+  .hills i:nth-child(1){width:62%;height:170px;left:-8%;bottom:-96px;background:#cdeecf}
+  .hills i:nth-child(2){width:58%;height:150px;right:-6%;bottom:-88px;background:#b9e6c3}
+  #track{position:absolute;left:-14px;right:-14px;bottom:14px;height:30px}
+  #track .sleepers{position:absolute;left:0;right:0;top:12px;height:12px;
+    background:repeating-linear-gradient(90deg,#b08968 0 16px,transparent 16px 44px);border-radius:4px;opacity:.85}
+  #track .rail{position:absolute;left:0;right:0;height:5px;border-radius:3px;background:#8d99ae}
+  #track .rail.r1{top:4px}
+  #track .rail.r2{top:20px}
+  #ground{position:absolute;left:-14px;right:-14px;bottom:0;height:16px;background:#a8ddb5}
+
+  #trainWrap{
+    position:absolute;bottom:36px;left:50%;width:min(580px,96vw);
+    transform:translateX(-50%);
+    transition:transform 1.15s cubic-bezier(.45,.05,.35,1);
+  }
+  /* correct answer: the train leaves the scene to the right, then a new
+     train (new colours, new adverb) rolls in from the left to the centre */
+  #trainWrap.exitRight{
+    transform:translateX(calc(-50% + 110vw));
+    transition-duration:1.05s;
+    transition-timing-function:cubic-bezier(.55,.06,.68,.19); /* accelerates away */
+  }
+  #trainWrap.offLeft{
+    transform:translateX(calc(-50% - 110vw));
+    transition:none; /* teleport while off-screen, never seen */
+  }
+  #trainWrap.entering{
+    transition-duration:1.25s;
+    transition-timing-function:cubic-bezier(.22,.61,.36,1); /* eases into the station */
+  }
+  #trainFlip{transform-origin:50% 80%}
+  #trainSvg{display:block;width:100%;height:auto;overflow:visible}
+  .wheel{transform-box:fill-box;transform-origin:center}
+  #trainWrap.moving .wheel{animation:spin .65s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #trainWrap.moving #trainSvg{animation:bob .32s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+  .smoke{position:absolute;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.95);
+    opacity:0;pointer-events:none;box-shadow:0 2px 6px rgba(61,64,91,.12)}
+  #trainWrap.moving .smoke{animation:puff 1.15s ease-out infinite}
+  #trainWrap.moving .smoke.s2{animation-delay:.38s}
+  #trainWrap.moving .smoke.s3{animation-delay:.76s}
+  @keyframes puff{
+    0%{opacity:0;transform:translate(0,0) scale(.5)}
+    25%{opacity:.95}
+    100%{opacity:0;transform:translate(-46px,-64px) scale(1.9)}
+  }
+
+  /* word card + buttons */
+  #cardRow{
+    position:absolute;left:50%;bottom:64%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:10px;max-width:97vw;z-index:5;
+    transition:opacity .22s ease,transform .22s ease,visibility .22s;
+  }
+  /* answered: the adverb has flown to its station, so the card (and its
+     listen/hint buttons) leaves the train — the train departs empty and
+     only shows a card again when the next train rolls in from the left */
+  #trainWrap.empty #cardRow{
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translateX(-50%) translateY(-16px) scale(.82);
+  }
+  #wordCard{
+    background:#fff;border:4px solid var(--lav);border-radius:22px;box-shadow:0 10px 22px rgba(61,64,91,.2);
+    padding:10px 22px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-width:170px;max-width:min(330px,64vw);min-height:96px;cursor:grab;user-select:none;-webkit-user-select:none;
+    touch-action:none;position:relative;
+  }
+  #wordCard:active{cursor:grabbing}
+  #wordCard.dragging{box-shadow:0 18px 34px rgba(61,64,91,.3);z-index:20}
+  #wordIcon{font-size:36px;line-height:1.1;height:44px;display:flex;align-items:center;justify-content:center}
+  #wordIcon img{width:52px;height:52px;object-fit:contain}
+  #wordText{font-size:clamp(28px,6.4vw,42px);font-weight:800;line-height:1.15;text-align:center;white-space:nowrap;max-width:100%}
+  body.playwrite #wordText{font-size:clamp(23px,5.4vw,35px);font-weight:400}
+  #cardBtns{display:flex;flex-direction:column;gap:10px}
+  .bigBtn{
+    width:56px;height:56px;border-radius:50%;font-size:27px;background:#fff;box-shadow:var(--shadow);
+    display:flex;align-items:center;justify-content:center;transition:transform .15s ease;flex:0 0 auto;
+  }
+  .bigBtn:active{transform:scale(.9)}
+  #listenBtn{border:3px solid #a9d8f5}
+  #hintBtn{border:3px solid #ffe29a}
+
+  .pulse{animation:pulse .45s ease}
+  @keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.09)}100%{transform:scale(1)}}
+  .station.pulse{animation:pulseStation .45s ease}
+  @keyframes pulseStation{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}
+  .shake{animation:shake .5s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+  .flyChip{
+    position:fixed;z-index:60;background:#fff;border:3px solid var(--lav);border-radius:999px;
+    padding:4px 16px;font-size:20px;font-weight:800;box-shadow:var(--shadow);pointer-events:none;
+    transform:translate(-50%,-50%);white-space:nowrap;
+  }
+  body.playwrite .flyChip{font-size:17px;font-weight:400}
+
+  /* ---------- summary ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:80;background:rgba(61,64,91,.38);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+    padding-bottom:max(16px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .overlay[hidden]{display:none}
+  .panel{
+    background:linear-gradient(180deg,#ffffff,#fff9ef);border-radius:28px;box-shadow:0 22px 50px rgba(61,64,91,.35);
+    width:min(640px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;padding:22px 22px 26px;position:relative;
+  }
+  #summaryTitle{font-size:clamp(28px,6vw,40px);font-weight:800;text-align:center;margin:2px 0 0;line-height:1.2}
+  body.playwrite #summaryTitle{font-size:clamp(23px,5vw,33px);font-weight:400}
+  #summaryStars{text-align:center;font-size:30px;font-weight:800;margin:6px 0 14px}
+  body.playwrite #summaryStars{font-size:25px}
+  #summaryCols{display:flex;flex-direction:row;gap:14px}
+  .summaryCol{flex:1 1 0;min-width:0;border-radius:20px;padding:12px 10px 14px}
+  .summaryCol.place{background:var(--mint-light)}
+  .summaryCol.time{background:var(--peach-light)}
+  .summaryCol h3{margin:0 0 10px;text-align:center;font-size:clamp(19px,4.4vw,26px);line-height:1.25;overflow-wrap:anywhere}
+  body.playwrite .summaryCol h3{font-size:clamp(16px,3.8vw,21px);font-weight:400}
+  .summaryCol .chips{min-height:0;margin-top:0}
+  .primaryBtn{
+    display:block;margin:20px auto 0;background:linear-gradient(180deg,#5fd3b3,#3ec6a7);color:#fff;
+    font-size:clamp(22px,5vw,28px);font-weight:800;border-radius:999px;padding:14px 38px;min-height:60px;
+    box-shadow:0 8px 20px rgba(62,198,167,.45);transition:transform .15s ease;max-width:100%;
+  }
+  body.playwrite .primaryBtn{font-size:clamp(19px,4.4vw,24px);font-weight:400}
+  .primaryBtn:active{transform:scale(.95)}
+  .panel .cornerBtn{position:absolute;top:12px;right:12px;width:48px;height:48px;font-size:22px}
+  .confetti{position:fixed;top:-40px;z-index:90;font-size:26px;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110dvh) rotate(340deg);opacity:.15}}
+
+  /* ---------- settings ---------- */
+  #settingsPanel{width:min(480px,100%)}
+  #settingsTitle{font-size:30px;font-weight:800;margin:0 44px 14px 0;line-height:1.2}
+  body.playwrite #settingsTitle{font-size:25px;font-weight:400}
+  .setRow{margin:0 0 16px}
+  .setLabel{font-size:19px;font-weight:800;color:var(--ink-soft);margin:0 0 8px}
+  body.playwrite .setLabel{font-size:16px}
+  .seg{display:flex;flex-direction:row;gap:8px;flex-wrap:wrap}
+  .seg button{
+    flex:1 1 0;min-width:0;min-height:50px;border-radius:16px;background:#eef2fb;border:3px solid #d7def2;
+    font-size:18px;font-weight:700;padding:8px 10px;line-height:1.25;transition:transform .12s ease;overflow-wrap:anywhere;
+  }
+  body.playwrite .seg button{font-size:15px}
+  .seg button:active{transform:scale(.96)}
+  .seg button[aria-pressed="true"]{background:#d9f6ec;border-color:var(--mint);color:var(--mint-dark)}
+  #langSeg button{flex:1 1 30%}
+  #pdfBtn{
+    width:100%;min-height:60px;border-radius:18px;background:linear-gradient(180deg,#ffb38a,#ff9d6c);color:#fff;
+    font-size:21px;font-weight:800;box-shadow:0 8px 20px rgba(255,157,108,.45);padding:12px 16px;line-height:1.3;
+    transition:transform .12s ease;
+  }
+  body.playwrite #pdfBtn{font-size:17px;font-weight:400}
+  #pdfBtn:active{transform:scale(.97)}
+  #pdfBtn:disabled{opacity:.6}
+  #toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%);z-index:120;background:#3d405b;color:#fff;border-radius:16px;
+    padding:12px 20px;font-size:17px;font-weight:700;box-shadow:var(--shadow);max-width:92vw;text-align:center;
+  }
+  #toast[hidden]{display:none}
+
+  @media (max-width:560px){
+    #app{padding:8px 10px 0}
+    #dots{display:none}
+    .stationHead{flex-direction:column;gap:4px}
+    .stationIcon{width:46px;height:46px;font-size:27px}
+    .stationIcon img{width:40px;height:40px}
+    .stationLabel{font-size:26px}
+    body.playwrite .stationLabel{font-size:21px}
+    .chips{min-height:54px;margin-top:8px}
+    .chip{font-size:14px;padding:2px 9px}
+    body.playwrite .chip{font-size:12.5px}
+    #wordCard{min-width:138px;min-height:88px;padding:8px 14px 10px}
+    .bigBtn{width:52px;height:52px;font-size:24px}
+    #scene{min-height:250px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .cloud,#trainWrap.moving #trainSvg{animation:none}
+    #trainWrap,#cardRow{transition-duration:.01s}
+    .pulse,.station.pulse,.shake,.pop{animation:none}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div id="stars" aria-label="Estrellas">⭐ <span id="starCount">0</span><span class="of">/12</span></div>
+    <div id="dots" aria-hidden="true"></div>
+    <div class="topBtns">
+      <button class="roundBtn" id="settingsBtn" aria-label="Ajustes">⚙️</button>
+      <button class="roundBtn" id="fsBtn" aria-label="Pantalla completa">⛶</button>
+    </div>
+  </header>
+
+  <section id="stations">
+    <div class="station place" id="stationPlace" role="button" tabindex="0" aria-label="Lugar">
+      <div class="roof" aria-hidden="true"></div>
+      <div class="stationHead">
+        <div class="stationIcon" id="iconPlace" aria-hidden="true">📍</div>
+        <div class="stationLabel" id="labelPlace">Lugar</div>
+      </div>
+      <div class="chips" id="chipsPlace"></div>
+    </div>
+    <div class="station time" id="stationTime" role="button" tabindex="0" aria-label="Tiempo">
+      <div class="roof" aria-hidden="true"></div>
+      <div class="stationHead">
+        <div class="stationIcon" id="iconTime" aria-hidden="true">🕐</div>
+        <div class="stationLabel" id="labelTime">Tiempo</div>
+      </div>
+      <div class="chips" id="chipsTime"></div>
+    </div>
+  </section>
+
+  <div id="feedback" aria-live="polite"><span id="feedbackText"></span></div>
+
+  <section id="scene">
+    <div class="sceneBg" aria-hidden="true">
+      <div class="sun"></div>
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <div class="hills"><i></i><i></i></div>
+      <div id="track">
+        <div class="sleepers"></div>
+        <div class="rail r1"></div>
+        <div class="rail r2"></div>
+      </div>
+      <div id="ground"></div>
+    </div>
+
+    <div id="trainWrap">
+      <div id="cardRow">
+        <div id="wordCard" role="button" aria-label="">
+          <div id="wordIcon" aria-hidden="true">📍</div>
+          <div id="wordText">Aquí</div>
+        </div>
+        <div id="cardBtns">
+          <button class="bigBtn" id="listenBtn" aria-label="Escuchar">🔊</button>
+          <button class="bigBtn" id="hintBtn" aria-label="Pista">💡</button>
+        </div>
+      </div>
+      <div id="trainFlip">
+        <span class="smoke s1" style="right:11%;top:6%" aria-hidden="true"></span>
+        <span class="smoke s2" style="right:11%;top:6%" aria-hidden="true"></span>
+        <span class="smoke s3" style="right:11%;top:6%" aria-hidden="true"></span>
+        <svg id="trainSvg" viewBox="0 0 560 205" role="img" aria-label="Tren">
+          <!-- caboose -->
+          <rect x="58" y="86" width="104" height="56" rx="14" fill="#ffc98a" data-part="caboose"/>
+          <rect x="48" y="74" width="124" height="18" rx="9" fill="#ff9d6c" data-part="cabooseRoof"/>
+          <rect x="82" y="100" width="26" height="24" rx="6" fill="#eaf7ff"/>
+          <rect x="118" y="100" width="26" height="24" rx="6" fill="#eaf7ff"/>
+          <!-- wagon -->
+          <rect x="196" y="80" width="168" height="62" rx="16" fill="#b8a9e8" data-part="wagon"/>
+          <rect x="184" y="66" width="192" height="20" rx="10" fill="#9a86dd" data-part="wagonRoof"/>
+          <rect x="216" y="96" width="34" height="30" rx="7" fill="#efeaff"/>
+          <rect x="262" y="96" width="34" height="30" rx="7" fill="#efeaff"/>
+          <rect x="308" y="96" width="34" height="30" rx="7" fill="#efeaff"/>
+          <!-- couplers -->
+          <rect x="162" y="122" width="34" height="8" rx="4" fill="#8d99ae"/>
+          <rect x="364" y="122" width="30" height="8" rx="4" fill="#8d99ae"/>
+          <!-- locomotive cabin -->
+          <rect x="388" y="52" width="66" height="90" rx="14" fill="#3ec6a7" data-part="cabin"/>
+          <rect x="378" y="38" width="86" height="20" rx="10" fill="#1f8a6d" data-part="cabinRoof"/>
+          <rect x="402" y="66" width="38" height="36" rx="9" fill="#eaf7ff"/>
+          <!-- boiler -->
+          <rect x="448" y="88" width="86" height="54" rx="26" fill="#ff8f7d" data-part="boiler"/>
+          <circle cx="470" cy="84" r="13" fill="#ffd166"/>
+          <!-- chimney -->
+          <rect x="496" y="52" width="20" height="42" rx="6" fill="#3d405b"/>
+          <rect x="488" y="42" width="36" height="16" rx="8" fill="#3d405b"/>
+          <!-- front -->
+          <circle cx="528" cy="104" r="10" fill="#fff3b0" stroke="#f2b63c" stroke-width="3"/>
+          <path d="M534 142 L556 168 L512 168 Z" fill="#ffd166"/>
+          <!-- wheels: round discs on the track, spokes show the spin -->
+          <g class="wheel"><circle cx="92" cy="162" r="19" fill="#3d405b"/><circle cx="92" cy="162" r="13" fill="#6b6f8d"/><path d="M92 149 V175 M79 162 H105" stroke="#eaf7ff" stroke-width="4" stroke-linecap="round"/><circle cx="92" cy="162" r="4.5" fill="#ffd166"/></g>
+          <g class="wheel"><circle cx="136" cy="162" r="19" fill="#3d405b"/><circle cx="136" cy="162" r="13" fill="#6b6f8d"/><path d="M136 149 V175 M123 162 H149" stroke="#eaf7ff" stroke-width="4" stroke-linecap="round"/><circle cx="136" cy="162" r="4.5" fill="#ffd166"/></g>
+          <g class="wheel"><circle cx="238" cy="162" r="20" fill="#3d405b"/><circle cx="238" cy="162" r="14" fill="#6b6f8d"/><path d="M238 148 V176 M224 162 H252" stroke="#eaf7ff" stroke-width="4" stroke-linecap="round"/><circle cx="238" cy="162" r="4.5" fill="#ffd166"/></g>
+          <g class="wheel"><circle cx="322" cy="162" r="20" fill="#3d405b"/><circle cx="322" cy="162" r="14" fill="#6b6f8d"/><path d="M322 148 V176 M308 162 H336" stroke="#eaf7ff" stroke-width="4" stroke-linecap="round"/><circle cx="322" cy="162" r="4.5" fill="#ffd166"/></g>
+          <g class="wheel"><circle cx="420" cy="158" r="24" fill="#3d405b"/><circle cx="420" cy="158" r="17" fill="#6b6f8d"/><path d="M420 141 V175 M403 158 H437" stroke="#eaf7ff" stroke-width="4" stroke-linecap="round"/><circle cx="420" cy="158" r="5" fill="#ffd166"/></g>
+          <g class="wheel"><circle cx="492" cy="162" r="20" fill="#3d405b"/><circle cx="492" cy="162" r="14" fill="#6b6f8d"/><path d="M492 148 V176 M478 162 H506" stroke="#eaf7ff" stroke-width="4" stroke-linecap="round"/><circle cx="492" cy="162" r="4.5" fill="#ffd166"/></g>
+        </svg>
+      </div>
+    </div>
+
+  </section>
+</div>
+
+<div class="overlay" id="summary" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+    <button class="roundBtn cornerBtn" id="summarySettingsBtn" aria-label="Ajustes">⚙️</button>
+    <div style="text-align:center;font-size:52px;line-height:1.1" aria-hidden="true">🚂🎉</div>
+    <h2 id="summaryTitle">¡Viaje terminado!</h2>
+    <div id="summaryStars">⭐ 12/12</div>
+    <div id="summaryCols">
+      <div class="summaryCol place">
+        <h3 id="summaryPlaceTitle">📍 Lugar</h3>
+        <div class="chips" id="summaryPlace"></div>
+      </div>
+      <div class="summaryCol time">
+        <h3 id="summaryTimeTitle">🕐 Tiempo</h3>
+        <div class="chips" id="summaryTime"></div>
+      </div>
+    </div>
+    <button class="primaryBtn" id="playAgainBtn">▶ Jugar otra vez</button>
+  </div>
+</div>
+
+<div class="overlay" id="settingsModal" hidden>
+  <div class="panel" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <button class="roundBtn cornerBtn" id="settingsCloseBtn" aria-label="Cerrar">✖</button>
+    <h2 id="settingsTitle">⚙️ Ajustes</h2>
+    <div class="setRow">
+      <p class="setLabel" id="labelLanguage">Idioma</p>
+      <div class="seg" id="langSeg"></div>
+    </div>
+    <div class="setRow">
+      <p class="setLabel" id="labelText">Texto</p>
+      <div class="seg" id="caseSeg">
+        <button data-case="normal" aria-pressed="true">Normal</button>
+        <button data-case="upper" aria-pressed="false">MAYÚSCULAS</button>
+      </div>
+    </div>
+    <div class="setRow">
+      <p class="setLabel" id="labelFont">Tipografía</p>
+      <div class="seg" id="fontSeg">
+        <button data-font="default" aria-pressed="true">Actual</button>
+        <button data-font="playwrite" aria-pressed="false">Playwrite</button>
+      </div>
+    </div>
+    <div class="setRow">
+      <p class="setLabel" id="labelImages">Imágenes</p>
+      <div class="seg" id="imagesSeg">
+        <button data-images="icons" aria-pressed="true">😀 Iconos</button>
+        <button data-images="arasaac" aria-pressed="false">🖼 ARASAAC</button>
+      </div>
+    </div>
+    <button id="pdfBtn">📄 Ficha imprimible (PDF)</button>
+  </div>
+</div>
+
+<div id="toast" role="alert" hidden></div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+var PLACE_EMOJI = ["📍","👉","🤏","🔭","📦","🚪","⬆️","⬇️","🚶","🎒"];
+var TIME_EMOJI  = ["📅","⏪","⏩","⏰","◀️","▶️","♾️","🚫","🐇","🐢"];
+
+var LANGS = {
+  es:{ name:"Castellano", voice:"es-ES",
+    place:["aquí","allí","cerca","lejos","dentro","fuera","arriba","abajo","delante","detrás"],
+    time:["hoy","ayer","mañana","ahora","antes","después","siempre","nunca","pronto","tarde"],
+    stationPlace:"Lugar", stationTime:"Tiempo", hintPlace:"¿Dónde?", hintTime:"¿Cuándo?",
+    title:"El tren de los adverbios",
+    praise:["¡Muy bien!","¡Genial!","¡Perfecto!","¡Estupendo!"],
+    encourage:["¡Casi! Inténtalo otra vez.","Tú puedes. Prueba otra vez."],
+    ui:{settings:"Ajustes",language:"Idioma",text:"Texto",normal:"Normal",upper:"MAYÚSCULAS",
+      font:"Tipografía",fontDefault:"Actual",images:"Imágenes",icons:"Iconos",pictograms:"ARASAAC",
+      worksheet:"Ficha imprimible (PDF)",close:"Cerrar",listen:"Escuchar",hint:"Pista",
+      fullscreen:"Pantalla completa",stars:"Estrellas",playAgain:"Jugar otra vez",
+      finished:"¡Viaje terminado!",cut:"Recorta por aquí",
+      instruction:"Recorta las palabras y pega cada una en su estación.",
+      pdfError:"No se pudo crear la ficha. Inténtalo de nuevo."} },
+  gl:{ name:"Galego", voice:"gl-ES",
+    place:["aquí","alí","preto","lonxe","dentro","fóra","arriba","abaixo","diante","detrás"],
+    time:["hoxe","onte","mañá","agora","antes","despois","sempre","nunca","cedo","tarde"],
+    stationPlace:"Lugar", stationTime:"Tempo", hintPlace:"Onde?", hintTime:"Cando?",
+    title:"O tren dos adverbios",
+    praise:["Parabéns!","Xenial!","Perfecto!","Estupendo!"],
+    encourage:["Case! Inténtao outra vez.","Ti podes. Proba outra vez."],
+    ui:{settings:"Axustes",language:"Idioma",text:"Texto",normal:"Normal",upper:"MAIÚSCULAS",
+      font:"Tipografía",fontDefault:"Actual",images:"Imaxes",icons:"Iconas",pictograms:"ARASAAC",
+      worksheet:"Ficha imprimible (PDF)",close:"Pechar",listen:"Escoitar",hint:"Pista",
+      fullscreen:"Pantalla completa",stars:"Estrelas",playAgain:"Xogar outra vez",
+      finished:"Viaxe rematada!",cut:"Recorta por aquí",
+      instruction:"Recorta as palabras e pega cada unha na súa estación.",
+      pdfError:"Non se puido crear a ficha. Inténtao de novo."} },
+  en:{ name:"English", voice:"en-GB",
+    place:["here","there","near","far","inside","outside","up","down","in front","behind"],
+    time:["today","yesterday","tomorrow","now","before","after","always","never","early","late"],
+    stationPlace:"Place", stationTime:"Time", hintPlace:"Where?", hintTime:"When?",
+    title:"The Adverb Train",
+    praise:["Well done!","Great!","Perfect!","Super!"],
+    encourage:["Almost! Try again.","You can do it. Try again."],
+    ui:{settings:"Settings",language:"Language",text:"Text",normal:"Normal",upper:"UPPERCASE",
+      font:"Font",fontDefault:"Current",images:"Pictures",icons:"Icons",pictograms:"ARASAAC",
+      worksheet:"Printable worksheet (PDF)",close:"Close",listen:"Listen",hint:"Hint",
+      fullscreen:"Full screen",stars:"Stars",playAgain:"Play again",
+      finished:"Journey finished!",cut:"Cut here",
+      instruction:"Cut out the words and stick each one in its station.",
+      pdfError:"The worksheet could not be created. Please try again."} },
+  ca:{ name:"Català", voice:"ca-ES",
+    place:["aquí","allà","a prop","lluny","dins","fora","amunt","avall","davant","darrere"],
+    time:["avui","ahir","demà","ara","abans","després","sempre","mai","d'hora","tard"],
+    stationPlace:"Lloc", stationTime:"Temps", hintPlace:"On?", hintTime:"Quan?",
+    title:"El tren dels adverbis",
+    praise:["Molt bé!","Genial!","Perfecte!","Estupend!"],
+    encourage:["Gairebé! Torna-ho a provar.","Tu pots. Torna-ho a provar."],
+    ui:{settings:"Ajustos",language:"Idioma",text:"Text",normal:"Normal",upper:"MAJÚSCULES",
+      font:"Tipografia",fontDefault:"Actual",images:"Imatges",icons:"Icones",pictograms:"ARASAAC",
+      worksheet:"Fitxa imprimible (PDF)",close:"Tanca",listen:"Escolta",hint:"Pista",
+      fullscreen:"Pantalla completa",stars:"Estrelles",playAgain:"Torna a jugar",
+      finished:"Viatge acabat!",cut:"Retalla per aquí",
+      instruction:"Retalla les paraules i enganxa cadascuna a la seva estació.",
+      pdfError:"No s'ha pogut crear la fitxa. Torna-ho a provar."} },
+  eu:{ name:"Euskara", voice:"eu-ES",
+    place:["hemen","han","gertu","urrun","barruan","kanpoan","goian","behean","aurrean","atzean"],
+    time:["gaur","atzo","bihar","orain","lehen","gero","beti","inoiz ez","goiz","berandu"],
+    stationPlace:"Lekua", stationTime:"Denbora", hintPlace:"Non?", hintTime:"Noiz?",
+    title:"Adberbioen trena",
+    praise:["Oso ondo!","Bikain!","Perfektua!","Primeran!"],
+    encourage:["Ia! Saiatu berriro.","Zu gai zara. Saiatu berriro."],
+    ui:{settings:"Ezarpenak",language:"Hizkuntza",text:"Testua",normal:"Normala",upper:"MAIUSKULAK",
+      font:"Tipografia",fontDefault:"Oraingoa",images:"Irudiak",icons:"Ikonoak",pictograms:"ARASAAC",
+      worksheet:"Fitxa inprimagarria (PDF)",close:"Itxi",listen:"Entzun",hint:"Pista",
+      fullscreen:"Pantaila osoa",stars:"Izarrak",playAgain:"Berriro jokatu",
+      finished:"Bidaia amaitu da!",cut:"Moztu hemendik",
+      instruction:"Moztu hitzak eta itsatsi bakoitza bere geltokian.",
+      pdfError:"Ezin izan da fitxa sortu. Saiatu berriro."} },
+  pt:{ name:"Português", voice:"pt-PT",
+    place:["aqui","ali","perto","longe","dentro","fora","acima","abaixo","à frente","atrás"],
+    time:["hoje","ontem","amanhã","agora","antes","depois","sempre","nunca","cedo","tarde"],
+    stationPlace:"Lugar", stationTime:"Tempo", hintPlace:"Onde?", hintTime:"Quando?",
+    title:"O comboio dos advérbios",
+    praise:["Muito bem!","Ótimo!","Perfeito!","Excelente!"],
+    encourage:["Quase! Tenta outra vez.","Tu consegues. Tenta outra vez."],
+    ui:{settings:"Definições",language:"Idioma",text:"Texto",normal:"Normal",upper:"MAIÚSCULAS",
+      font:"Tipografia",fontDefault:"Atual",images:"Imagens",icons:"Ícones",pictograms:"ARASAAC",
+      worksheet:"Ficha para imprimir (PDF)",close:"Fechar",listen:"Ouvir",hint:"Dica",
+      fullscreen:"Ecrã inteiro",stars:"Estrelas",playAgain:"Jogar outra vez",
+      finished:"Viagem terminada!",cut:"Recorta por aqui",
+      instruction:"Recorta as palavras e cola cada uma na sua estação.",
+      pdfError:"Não foi possível criar a ficha. Tenta outra vez."} },
+  fr:{ name:"Français", voice:"fr-FR",
+    place:["ici","là","près","loin","dedans","dehors","en haut","en bas","devant","derrière"],
+    time:["aujourd'hui","hier","demain","maintenant","avant","après","toujours","jamais","tôt","tard"],
+    stationPlace:"Lieu", stationTime:"Temps", hintPlace:"Où ?", hintTime:"Quand ?",
+    title:"Le train des adverbes",
+    praise:["Très bien !","Génial !","Parfait !","Super !"],
+    encourage:["Presque ! Essaie encore.","Tu peux le faire. Essaie encore."],
+    ui:{settings:"Réglages",language:"Langue",text:"Texte",normal:"Normal",upper:"MAJUSCULES",
+      font:"Typographie",fontDefault:"Actuelle",images:"Images",icons:"Icônes",pictograms:"ARASAAC",
+      worksheet:"Fiche à imprimer (PDF)",close:"Fermer",listen:"Écouter",hint:"Indice",
+      fullscreen:"Plein écran",stars:"Étoiles",playAgain:"Rejouer",
+      finished:"Voyage terminé !",cut:"Découpe ici",
+      instruction:"Découpe les mots et colle chacun dans sa gare.",
+      pdfError:"Impossible de créer la fiche. Réessaie."} }
+};
+var LANG_ORDER = ["es","gl","en","ca","eu","pt","fr"];
+
+/* ================= state ================= */
+var S = {
+  lang:"es", upper:false, playwrite:false, images:"icons",
+  rounds:[], idx:0, correct:[], locked:false, finished:false
+};
+var $ = function(id){ return document.getElementById(id); };
+var els = {};
+["stars","starCount","dots","settingsBtn","fsBtn","stationPlace","stationTime",
+ "iconPlace","iconTime","labelPlace","labelTime","chipsPlace","chipsTime",
+ "feedbackText","trainWrap","trainFlip","wordCard","wordIcon","wordText",
+ "listenBtn","hintBtn","summary","summaryTitle","summaryStars",
+ "summaryPlaceTitle","summaryTimeTitle","summaryPlace","summaryTime",
+ "playAgainBtn","summarySettingsBtn","settingsModal","settingsTitle",
+ "settingsCloseBtn","langSeg","caseSeg","fontSeg","imagesSeg","pdfBtn","toast",
+ "labelLanguage","labelText","labelFont","labelImages"
+].forEach(function(id){ els[id] = $(id); });
+
+function L(){ return LANGS[S.lang]; }
+function current(){ return S.rounds[S.idx] || null; }
+function wordOf(round){ return L()[round.type][round.i]; }
+function spanishOf(round){ return LANGS.es[round.type][round.i]; }
+function emojiOf(round){ return (round.type === "place" ? PLACE_EMOJI : TIME_EMOJI)[round.i]; }
+function fmt(text){
+  if(!text) return text;
+  if(S.upper) return text.toLocaleUpperCase(L().voice);
+  return text.charAt(0).toLocaleUpperCase(L().voice) + text.slice(1);
+}
+function shuffle(a){
+  a = a.slice();
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function pulse(el){
+  el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse");
+}
+
+/* ================= speech (sequential queue, never cut off) ================= */
+var speechQueue = [], speechBusy = false, voiceList = [];
+function refreshVoices(){
+  try{ voiceList = window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){ voiceList = []; }
+}
+if(window.speechSynthesis){
+  refreshVoices();
+  if(speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+}
+function pickVoice(langCode){
+  var base = langCode.split("-")[0].toLowerCase(), i, v;
+  for(i = 0; i < voiceList.length; i++){
+    v = voiceList[i];
+    if(v.lang && v.lang.toLowerCase().replace("_","-") === langCode.toLowerCase()) return v;
+  }
+  for(i = 0; i < voiceList.length; i++){
+    v = voiceList[i];
+    if(v.lang && v.lang.toLowerCase().indexOf(base) === 0) return v;
+  }
+  if(base === "gl" || base === "eu" || base === "ca"){
+    for(i = 0; i < voiceList.length; i++){
+      v = voiceList[i];
+      if(v.lang && v.lang.toLowerCase().indexOf("es") === 0) return v;
+    }
+  }
+  return null;
+}
+function speak(text){
+  return new Promise(function(resolve){
+    speechQueue.push({ text:text, lang:L().voice, resolve:resolve });
+    pumpSpeech();
+  });
+}
+function pumpSpeech(){
+  if(speechBusy || !speechQueue.length) return;
+  var job = speechQueue.shift();
+  speechBusy = true;
+  var done = false;
+  function finish(){
+    if(done) return;
+    var elapsed = Date.now() - start;
+    var rest = Math.max(0, minMs - elapsed);
+    setTimeout(function(){
+      (function check(){
+        var sounding = false;
+        try{ sounding = !!(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)); }catch(e){}
+        if(sounding){ setTimeout(check, 130); return; }
+        if(done) return;
+        done = true; speechBusy = false; job.resolve(); pumpSpeech();
+      })();
+    }, rest);
+  }
+  var start = Date.now();
+  var minMs = Math.max(1000, job.text.length * 85);
+  if(!window.speechSynthesis || !window.SpeechSynthesisUtterance){
+    setTimeout(finish, 250);
+    return;
+  }
+  try{
+    var u = new SpeechSynthesisUtterance(job.text);
+    u.lang = job.lang;
+    var v = pickVoice(job.lang);
+    if(v) u.voice = v;
+    u.rate = 0.95; u.pitch = 1.05;
+    u.onend = finish;
+    u.onerror = finish;
+    speechSynthesis.speak(u); /* no cancel(): utterances queue and finish fully */
+    setTimeout(finish, minMs + 7000); /* safety net only */
+  }catch(e){
+    setTimeout(finish, 250);
+  }
+}
+
+/* ================= ARASAAC pictograms (search always in Spanish) ================= */
+var picCache = {};
+function fetchPic(term){
+  if(picCache[term]) return picCache[term];
+  var url = "https://api.arasaac.org/v1/pictograms/es/search/" + encodeURIComponent(term);
+  picCache[term] = fetch(url).then(function(r){
+    return r.ok ? r.json() : [];
+  }).then(function(a){
+    if(a && a.length && a[0] && a[0]._id){
+      return "https://static.arasaac.org/pictograms/" + a[0]._id + "/" + a[0]._id + "_500.png";
+    }
+    return null;
+  }).catch(function(){ return null; });
+  return picCache[term];
+}
+function setIcon(el, emoji, spanishTerm){
+  el.dataset.term = spanishTerm;
+  el.textContent = emoji;
+  if(S.images !== "arasaac") return;
+  fetchPic(spanishTerm).then(function(url){
+    if(!url || S.images !== "arasaac" || el.dataset.term !== spanishTerm) return;
+    var img = new Image();
+    img.alt = "";
+    img.onload = function(){
+      if(S.images === "arasaac" && el.dataset.term === spanishTerm){
+        el.textContent = ""; el.appendChild(img);
+      }
+    };
+    img.src = url; /* on error the emoji simply stays */
+  });
+}
+
+/* ================= rendering ================= */
+function renderDots(){
+  els.dots.innerHTML = "";
+  for(var i = 0; i < 12; i++){
+    var d = document.createElement("i");
+    if(i < S.correct.length) d.className = "done";
+    els.dots.appendChild(d);
+  }
+}
+function chipEl(round){
+  var c = document.createElement("span");
+  c.className = "chip pop";
+  c.textContent = fmt(wordOf(round));
+  return c;
+}
+function renderChips(){
+  els.chipsPlace.innerHTML = "";
+  els.chipsTime.innerHTML = "";
+  S.correct.forEach(function(r){
+    (r.type === "place" ? els.chipsPlace : els.chipsTime).appendChild(chipEl(r));
+  });
+}
+function fitText(el, minSize){
+  el.style.fontSize = "";
+  var size = parseFloat(getComputedStyle(el).fontSize);
+  var guard = 0;
+  while(el.scrollWidth > el.clientWidth + 1 && size > minSize && guard++ < 40){
+    size -= 1;
+    el.style.fontSize = size + "px";
+  }
+}
+function renderCard(popIt){
+  var cur = current();
+  if(!cur) return;
+  els.wordText.textContent = fmt(wordOf(cur));
+  els.wordCard.setAttribute("aria-label", fmt(wordOf(cur)));
+  setIcon(els.wordIcon, emojiOf(cur), spanishOf(cur));
+  fitText(els.wordText, 16);
+  if(popIt){ els.wordCard.classList.remove("pop"); void els.wordCard.offsetWidth; els.wordCard.classList.add("pop"); }
+}
+function showFeedback(text){
+  if(!text){ els.feedbackText.classList.remove("show"); els.feedbackText.textContent = ""; return; }
+  els.feedbackText.textContent = fmt(text);
+  els.feedbackText.classList.remove("show"); void els.feedbackText.offsetWidth;
+  els.feedbackText.classList.add("show");
+}
+function renderStations(){
+  els.labelPlace.textContent = fmt(L().stationPlace);
+  els.labelTime.textContent = fmt(L().stationTime);
+  els.stationPlace.setAttribute("aria-label", fmt(L().stationPlace));
+  els.stationTime.setAttribute("aria-label", fmt(L().stationTime));
+  setIcon(els.iconPlace, "📍", "mapa");
+  setIcon(els.iconTime, "🕐", "reloj");
+  fitText(els.labelPlace, 15);
+  fitText(els.labelTime, 15);
+}
+window.addEventListener("resize", function(){
+  fitText(els.labelPlace, 15);
+  fitText(els.labelTime, 15);
+  fitText(els.wordText, 16);
+});
+function renderSummary(){
+  els.summaryTitle.textContent = fmt(L().ui.finished);
+  els.summaryStars.textContent = "⭐ " + S.correct.length + "/12";
+  els.summaryPlaceTitle.textContent = "📍 " + fmt(L().stationPlace);
+  els.summaryTimeTitle.textContent = "🕐 " + fmt(L().stationTime);
+  els.summaryPlace.innerHTML = "";
+  els.summaryTime.innerHTML = "";
+  S.correct.forEach(function(r){
+    (r.type === "place" ? els.summaryPlace : els.summaryTime).appendChild(chipEl(r));
+  });
+  els.playAgainBtn.textContent = "▶ " + fmt(L().ui.playAgain);
+}
+function renderSettingsLabels(){
+  var ui = L().ui;
+  els.settingsTitle.textContent = "⚙️ " + ui.settings;
+  els.labelLanguage.textContent = ui.language;
+  els.labelText.textContent = ui.text;
+  els.labelFont.textContent = ui.font;
+  els.labelImages.textContent = ui.images;
+  els.caseSeg.querySelector('[data-case="normal"]').textContent = ui.normal;
+  els.caseSeg.querySelector('[data-case="upper"]').textContent = ui.upper;
+  els.fontSeg.querySelector('[data-font="default"]').textContent = ui.fontDefault;
+  els.imagesSeg.querySelector('[data-images="icons"]').textContent = "😀 " + ui.icons;
+  els.imagesSeg.querySelector('[data-images="arasaac"]').textContent = "🖼 " + ui.pictograms;
+  els.pdfBtn.textContent = "📄 " + ui.worksheet;
+  els.settingsBtn.setAttribute("aria-label", ui.settings);
+  els.summarySettingsBtn.setAttribute("aria-label", ui.settings);
+  els.settingsCloseBtn.setAttribute("aria-label", ui.close);
+  els.listenBtn.setAttribute("aria-label", ui.listen);
+  els.hintBtn.setAttribute("aria-label", ui.hint);
+  els.fsBtn.setAttribute("aria-label", ui.fullscreen);
+  els.stars.setAttribute("aria-label", ui.stars);
+  Array.prototype.forEach.call(els.langSeg.children, function(b){
+    b.setAttribute("aria-pressed", b.dataset.lang === S.lang ? "true" : "false");
+  });
+  Array.prototype.forEach.call(els.caseSeg.children, function(b){
+    b.setAttribute("aria-pressed", (b.dataset.case === "upper") === S.upper ? "true" : "false");
+  });
+  Array.prototype.forEach.call(els.fontSeg.children, function(b){
+    b.setAttribute("aria-pressed", (b.dataset.font === "playwrite") === S.playwrite ? "true" : "false");
+  });
+  Array.prototype.forEach.call(els.imagesSeg.children, function(b){
+    b.setAttribute("aria-pressed", b.dataset.images === S.images ? "true" : "false");
+  });
+}
+function renderAll(){
+  document.documentElement.lang = S.lang;
+  document.title = L().title;
+  document.body.classList.toggle("playwrite", S.playwrite);
+  els.starCount.textContent = S.correct.length;
+  renderDots();
+  renderStations();
+  renderChips();
+  renderCard(false);
+  renderSettingsLabels();
+  if(!els.summary.hidden) renderSummary();
+}
+
+/* ================= train colours: each arriving train is a new one ================= */
+var TRAIN_PALETTES = [
+  {caboose:"#ffc98a",cabooseRoof:"#ff9d6c",wagon:"#b8a9e8",wagonRoof:"#9a86dd",cabin:"#3ec6a7",cabinRoof:"#1f8a6d",boiler:"#ff8f7d"},
+  {caboose:"#a9d8f5",cabooseRoof:"#5aa9e6",wagon:"#ffd6e8",wagonRoof:"#f49ac1",cabin:"#ffb35c",cabinRoof:"#e07b2a",boiler:"#5fc9b8"},
+  {caboose:"#cdeecf",cabooseRoof:"#6fbf73",wagon:"#ffe29a",wagonRoof:"#f2b63c",cabin:"#ff8f7d",cabinRoof:"#e05d4d",boiler:"#8ecae6"},
+  {caboose:"#e5d4f5",cabooseRoof:"#b388eb",wagon:"#b9e6c3",wagonRoof:"#4caf7d",cabin:"#5aa9e6",cabinRoof:"#2f6fb2",boiler:"#ffb35c"}
+];
+function paintTrain(roundIdx){
+  var palette = TRAIN_PALETTES[roundIdx % TRAIN_PALETTES.length];
+  Array.prototype.forEach.call(document.querySelectorAll("[data-part]"), function(el){
+    el.setAttribute("fill", palette[el.dataset.part]);
+  });
+}
+function reducedMotion(){
+  return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+/* The train is waiting off-screen left: roll it in to the centre.
+   Resolves once it has arrived. */
+function enterTrain(){
+  els.trainFlip.className = "";
+  els.trainWrap.className = "offLeft";
+  void els.trainWrap.offsetWidth; /* commit the off-screen position, no transition */
+  els.trainWrap.className = "moving entering";
+  return wait(reducedMotion() ? 60 : 1300).then(function(){
+    els.trainWrap.className = "";
+    els.trainFlip.className = "";
+  });
+}
+
+/* ================= game flow ================= */
+function newGame(enterFromLeft){
+  var placeIdx = shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,6);
+  var timeIdx  = shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,6);
+  S.rounds = shuffle(
+    placeIdx.map(function(i){ return {type:"place", i:i}; })
+      .concat(timeIdx.map(function(i){ return {type:"time", i:i}; }))
+  );
+  S.idx = 0; S.correct = []; S.locked = false; S.finished = false;
+  els.summary.hidden = true;
+  els.trainWrap.className = "";
+  els.trainFlip.className = "";
+  paintTrain(0);
+  showFeedback("");
+  renderAll();
+  if(enterFromLeft){
+    /* a fresh train rolls in from the left with the first adverb */
+    S.locked = true;
+    enterTrain().then(function(){ S.locked = false; });
+  }else{
+    renderCard(true);
+  }
+}
+function flyWordToStation(round, type){
+  return new Promise(function(resolve){
+    var target = (type === "place" ? els.chipsPlace : els.chipsTime);
+    var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(reduced || !els.wordCard.animate){ resolve(); return; }
+    var from = els.wordCard.getBoundingClientRect();
+    var to = target.getBoundingClientRect();
+    var fly = document.createElement("div");
+    fly.className = "flyChip";
+    fly.textContent = fmt(wordOf(round));
+    fly.style.left = (from.left + from.width / 2) + "px";
+    fly.style.top = (from.top + from.height / 2) + "px";
+    document.body.appendChild(fly);
+    var dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    var dy = (to.top + Math.min(to.height / 2, 30)) - (from.top + from.height / 2);
+    var anim = fly.animate([
+      { transform:"translate(-50%,-50%) scale(1)", opacity:1 },
+      { transform:"translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(.8)", opacity:.95 }
+    ], { duration:620, easing:"cubic-bezier(.3,.7,.4,1)" });
+    var done = false;
+    function end(){ if(!done){ done = true; fly.remove(); resolve(); } }
+    anim.onfinish = end;
+    setTimeout(end, 900);
+  });
+}
+function answer(type){
+  if(S.locked || S.finished) return;
+  var cur = current();
+  if(!cur) return;
+  var station = type === "place" ? els.stationPlace : els.stationTime;
+  pulse(station);
+  if(type !== cur.type){
+    S.locked = true;
+    els.wordCard.classList.remove("shake"); void els.wordCard.offsetWidth;
+    els.wordCard.classList.add("shake");
+    station.classList.remove("shake"); void station.offsetWidth;
+    station.classList.add("shake");
+    var msg = L().encourage[Math.floor(Math.random() * L().encourage.length)];
+    showFeedback(msg);
+    speak(msg).then(function(){ S.locked = false; });
+    return;
+  }
+  S.locked = true;
+  S.correct.push(cur);
+  els.starCount.textContent = S.correct.length;
+  renderDots();
+  var praise = L().praise[Math.floor(Math.random() * L().praise.length)];
+  showFeedback(praise);
+  var speechDone = speak(praise);
+  /* The adverb flies from the train to its station and disappears from
+     the train as it goes (the card and its buttons hide, see .empty);
+     only then does the now-empty train leave the scene to the right,
+     wheels spinning and smoke puffing. It never mirrors: a scaleX flip
+     would squash the wheels vertical mid-turn. flyWordToStation reads
+     the card position synchronously, so it runs before the card hides. */
+  var flying = flyWordToStation(cur, type);
+  els.trainFlip.className = "";
+  els.trainWrap.className = "empty";
+  var departed = flying.then(function(){
+    renderChips();
+    els.trainWrap.className = "moving exitRight empty";
+    return wait(reducedMotion() ? 60 : 1120);
+  });
+  /* Wait for the empty train to be fully out AND the praise to finish
+     speaking before the next adverb appears. enterTrain() drops the
+     .empty class off-screen, so the new train rolls in with its card. */
+  Promise.all([departed, speechDone]).then(function(){
+    S.idx++;
+    if(S.idx >= S.rounds.length){
+      /* last adverb answered: the train has left, the journey is over */
+      S.finished = true;
+      renderSummary();
+      els.summary.hidden = false;
+      confetti();
+      S.locked = false;
+      return;
+    }
+    /* Off-screen, swap in the new adverb and repaint: a new train rolls
+       in from the left and stops in the centre of the scene. */
+    paintTrain(S.idx);
+    renderCard(false);
+    showFeedback("");
+    enterTrain().then(function(){ S.locked = false; });
+  });
+}
+function confetti(){
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var glyphs = ["⭐","🎉","✨","🌟"];
+  for(var i = 0; i < 26; i++){
+    var s = document.createElement("span");
+    s.className = "confetti";
+    s.textContent = glyphs[i % glyphs.length];
+    s.style.left = (Math.random() * 96) + "vw";
+    s.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+    s.style.animationDelay = (Math.random() * 0.7) + "s";
+    document.body.appendChild(s);
+    (function(el){ setTimeout(function(){ el.remove(); }, 5200); })(s);
+  }
+}
+
+/* ================= drag the card to a station ================= */
+var drag = null;
+els.wordCard.addEventListener("pointerdown", function(e){
+  if(S.locked || S.finished) return;
+  drag = { id:e.pointerId, x0:e.clientX, y0:e.clientY, dx:0, dy:0, moved:false };
+  try{ els.wordCard.setPointerCapture(e.pointerId); }catch(err){}
+  els.wordCard.style.transition = "none";
+});
+els.wordCard.addEventListener("pointermove", function(e){
+  if(!drag || e.pointerId !== drag.id) return;
+  drag.dx = e.clientX - drag.x0;
+  drag.dy = e.clientY - drag.y0;
+  if(Math.abs(drag.dx) + Math.abs(drag.dy) > 6) drag.moved = true;
+  if(drag.moved){
+    els.wordCard.classList.add("dragging");
+    els.wordCard.style.transform = "translate(" + drag.dx + "px," + drag.dy + "px) scale(1.05)";
+    var over = stationAt(e.clientX, e.clientY);
+    els.stationPlace.classList.toggle("hover", over === "place");
+    els.stationTime.classList.toggle("hover", over === "time");
+  }
+});
+function endDrag(e){
+  if(!drag || e.pointerId !== drag.id) return;
+  var wasDrag = drag.moved;
+  var over = wasDrag ? stationAt(e.clientX, e.clientY) : null;
+  drag = null;
+  els.stationPlace.classList.remove("hover");
+  els.stationTime.classList.remove("hover");
+  els.wordCard.classList.remove("dragging");
+  els.wordCard.style.transition = "transform .35s cubic-bezier(.3,1.4,.5,1)";
+  els.wordCard.style.transform = "";
+  setTimeout(function(){ els.wordCard.style.transition = ""; }, 380);
+  if(over) answer(over);
+  else if(!wasDrag) pulse(els.wordCard);
+}
+els.wordCard.addEventListener("pointerup", endDrag);
+els.wordCard.addEventListener("pointercancel", endDrag);
+function stationAt(x, y){
+  var types = ["place","time"];
+  for(var k = 0; k < 2; k++){
+    var r = (types[k] === "place" ? els.stationPlace : els.stationTime).getBoundingClientRect();
+    if(x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8) return types[k];
+  }
+  return null;
+}
+["place","time"].forEach(function(type){
+  var st = type === "place" ? els.stationPlace : els.stationTime;
+  st.addEventListener("click", function(){ answer(type); });
+  st.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); answer(type); }
+  });
+});
+
+/* ================= listen & hint ================= */
+els.listenBtn.addEventListener("click", function(){
+  pulse(els.listenBtn); pulse(els.wordCard);
+  var cur = current();
+  if(cur && !S.finished) speak(wordOf(cur));
+});
+els.hintBtn.addEventListener("click", function(){
+  pulse(els.hintBtn);
+  var cur = current();
+  if(!cur || S.finished) return;
+  var q = cur.type === "place" ? L().hintPlace : L().hintTime;
+  showFeedback(q);
+  speak(q);
+});
+
+/* ================= fullscreen ================= */
+els.fsBtn.addEventListener("click", function(){
+  pulse(els.fsBtn);
+  try{
+    if(document.fullscreenElement){
+      document.exitFullscreen();
+    }else if(document.documentElement.requestFullscreen){
+      var p = document.documentElement.requestFullscreen();
+      if(p && p.catch) p.catch(function(){});
+    }
+  }catch(e){}
+});
+document.addEventListener("fullscreenchange", function(){
+  els.fsBtn.textContent = document.fullscreenElement ? "🗗" : "⛶";
+});
+
+/* ================= settings ================= */
+LANG_ORDER.forEach(function(code){
+  var b = document.createElement("button");
+  b.dataset.lang = code;
+  b.textContent = LANGS[code].name;
+  b.setAttribute("aria-pressed", code === S.lang ? "true" : "false");
+  b.addEventListener("click", function(){
+    if(S.lang === code) return;
+    S.lang = code;               /* rounds are indices: progress is kept */
+    showFeedback("");
+    renderAll();
+  });
+  els.langSeg.appendChild(b);
+});
+Array.prototype.forEach.call(els.caseSeg.children, function(b){
+  b.addEventListener("click", function(){
+    S.upper = b.dataset.case === "upper";
+    renderAll();
+  });
+});
+Array.prototype.forEach.call(els.fontSeg.children, function(b){
+  b.addEventListener("click", function(){
+    S.playwrite = b.dataset.font === "playwrite";
+    renderAll();
+  });
+});
+Array.prototype.forEach.call(els.imagesSeg.children, function(b){
+  b.addEventListener("click", function(){
+    S.images = b.dataset.images;
+    renderAll();
+  });
+});
+function openSettings(){ els.settingsModal.hidden = false; }
+function closeSettings(){ els.settingsModal.hidden = true; }
+els.settingsBtn.addEventListener("click", function(){ pulse(els.settingsBtn); openSettings(); });
+els.summarySettingsBtn.addEventListener("click", function(){ pulse(els.summarySettingsBtn); openSettings(); });
+els.settingsCloseBtn.addEventListener("click", closeSettings);
+els.settingsModal.addEventListener("click", function(e){
+  if(e.target === els.settingsModal) closeSettings();
+});
+els.playAgainBtn.addEventListener("click", function(){ pulse(els.playAgainBtn); newGame(true); });
+
+var toastTimer = null;
+function toast(msg){
+  els.toast.textContent = msg;
+  els.toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ els.toast.hidden = true; }, 4200);
+}
+
+/* ================= printable A4 worksheet (drawn on canvas, direct download) ================= */
+function roundRectPath(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function fitFont(ctx, text, maxWidth, startSize, weight, family){
+  var size = startSize;
+  while(size > 10){
+    ctx.font = weight + " " + size + "px " + family;
+    if(ctx.measureText(text).width <= maxWidth) break;
+    size -= 1;
+  }
+  return size;
+}
+function drawWorksheet(){
+  var W = 794, H = 1123;               /* A4 at 96 dpi, logical px */
+  var scale = 2;
+  var canvas = document.createElement("canvas");
+  canvas.width = W * scale; canvas.height = H * scale;
+  var ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  var pw = S.playwrite;
+  var family = pw ? '"Playwrite ES", cursive' : '"Baloo 2", system-ui, sans-serif';
+  var weight = pw ? "400" : "800";
+  var ink = "#3d405b", soft = "#6b6f8d";
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  /* header band */
+  var bandH = pw ? 122 : 106;
+  ctx.fillStyle = "#eaf6ff";
+  roundRectPath(ctx, 36, 28, W - 72, bandH, 22); ctx.fill();
+  ctx.strokeStyle = "#bcd9f2"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = ink;
+  var title = "🚂 " + fmt(L().title);
+  fitFont(ctx, title, W - 150, pw ? 20 : 26, weight, family);
+  ctx.fillText(title, W / 2, 28 + (pw ? 38 : 36));
+  ctx.fillStyle = soft;
+  var instr = fmt(L().ui.instruction);
+  fitFont(ctx, instr, W - 130, pw ? 14.5 : 16, pw ? "400" : "700", family);
+  ctx.fillText(instr, W / 2, 28 + (pw ? 82 : 74));
+
+  /* two station columns with 6 empty boxes each */
+  var margin = 48, gap = 28;
+  var colW = (W - margin * 2 - gap) / 2;
+  var contentTop = 28 + bandH + (pw ? 30 : 22);
+  var cols = [
+    { type:"place", icon:"📍", label:fmt(L().stationPlace), head:"#d9f6ec", edge:"#3ec6a7", text:"#1f8a6d" },
+    { type:"time",  icon:"🕐", label:fmt(L().stationTime),  head:"#ffe9d9", edge:"#ff9d6c", text:"#c95f1e" }
+  ];
+  var headH = 54, boxH = 62, boxGap = 11;
+  cols.forEach(function(col, ci){
+    var x = margin + ci * (colW + gap);
+    ctx.fillStyle = col.head;
+    roundRectPath(ctx, x, contentTop, colW, headH, 16); ctx.fill();
+    ctx.strokeStyle = col.edge; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.font = "36px sans-serif";           /* icon 20% smaller than on screen (45 -> 36) */
+    ctx.textAlign = "left";
+    ctx.fillText(col.icon, x + 18, contentTop + headH / 2 + 1);
+    ctx.fillStyle = col.text;
+    ctx.textAlign = "center";
+    fitFont(ctx, col.label, colW - 96, pw ? 21 : 25, weight, family);
+    ctx.fillText(col.label, x + colW / 2 + 22, contentTop + headH / 2 + 1);
+    for(var r = 0; r < 6; r++){
+      var y = contentTop + headH + 14 + r * (boxH + boxGap);
+      ctx.fillStyle = "#fdfdff";
+      roundRectPath(ctx, x, y, colW, boxH, 14); ctx.fill();
+      ctx.strokeStyle = "#b9c4de"; ctx.lineWidth = 2;
+      ctx.setLineDash([7, 6]); ctx.stroke(); ctx.setLineDash([]);
+    }
+  });
+  var colsBottom = contentTop + headH + 14 + 6 * boxH + 5 * boxGap;
+
+  /* cut-out section */
+  var cutY = colsBottom + (pw ? 34 : 28);
+  ctx.strokeStyle = "#8d99ae"; ctx.lineWidth = 2; ctx.setLineDash([9, 7]);
+  ctx.beginPath(); ctx.moveTo(margin, cutY); ctx.lineTo(W - margin, cutY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = soft; ctx.textAlign = "left";
+  ctx.font = "22px sans-serif";
+  ctx.fillText("✂️", margin, cutY - 14);
+  fitFont(ctx, fmt(L().ui.cut), 300, pw ? 14 : 15, pw ? "400" : "700", family);
+  ctx.fillText(fmt(L().ui.cut), margin + 34, cutY - 13);
+
+  var words = shuffle(S.rounds.length === 12 ? S.rounds : []);
+  var gridTop = cutY + 18;
+  var cardGap = 12, cardCols = 3;
+  var cardW = (W - margin * 2 - cardGap * (cardCols - 1)) / cardCols;
+  var cardH = 74;
+  words.forEach(function(round, i){
+    var cx = margin + (i % cardCols) * (cardW + cardGap);
+    var cy = gridTop + Math.floor(i / cardCols) * (cardH + 10);
+    ctx.fillStyle = "#ffffff";
+    roundRectPath(ctx, cx, cy, cardW, cardH, 14); ctx.fill();
+    ctx.strokeStyle = "#b8a9e8"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.font = "32px sans-serif";           /* icon 20% smaller than on screen (40 -> 32) */
+    ctx.textAlign = "left";
+    ctx.fillText(emojiOf(round), cx + 12, cy + cardH / 2 + 1);
+    ctx.fillStyle = ink; ctx.textAlign = "center";
+    var w = fmt(wordOf(round));
+    fitFont(ctx, w, cardW - 74, pw ? 19 : 22, weight, family);
+    ctx.fillText(w, cx + cardW / 2 + 20, cy + cardH / 2 + 1);
+  });
+  return canvas;
+}
+function canvasIsBlank(canvas){
+  try{
+    var ctx = canvas.getContext("2d");
+    var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    var nonWhite = 0, total = 0;
+    for(var i = 0; i < data.length; i += 4 * 37){
+      total++;
+      if(data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245) nonWhite++;
+    }
+    return total === 0 || nonWhite / total < 0.004;
+  }catch(e){
+    return false;
+  }
+}
+function canvasToPdfBlob(canvas){
+  var dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+  var b64 = dataUrl.split(",")[1];
+  var bin = atob(b64);
+  var pageW = 595.28, pageH = 841.89;       /* A4 in points */
+  var content = "q " + pageW + " 0 0 " + pageH + " 0 0 cm /Im1 Do Q";
+  var objects = [];
+  objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  objects[2] = "<< /Type /Pages /Kids [3 0 R] /Count 1 >>";
+  objects[3] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageW + " " + pageH + "] " +
+    "/Resources << /XObject << /Im1 5 0 R >> >> /Contents 4 0 R >>";
+  objects[4] = "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream";
+  objects[5] = "<< /Type /XObject /Subtype /Image /Width " + canvas.width +
+    " /Height " + canvas.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 " +
+    "/Filter /DCTDecode /Length " + bin.length + " >>\nstream\n" + bin + "\nendstream";
+  var pdf = "%PDF-1.4\n";
+  var offsets = [0];
+  for(var n = 1; n <= 5; n++){
+    offsets[n] = pdf.length;
+    pdf += n + " 0 obj\n" + objects[n] + "\nendobj\n";
+  }
+  var xref = pdf.length;
+  pdf += "xref\n0 6\n0000000000 65535 f \n";
+  for(var m = 1; m <= 5; m++){
+    var off = String(offsets[m]);
+    while(off.length < 10) off = "0" + off;
+    pdf += off + " 00000 n \n";
+  }
+  pdf += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+  var bytes = new Uint8Array(pdf.length);
+  for(var i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+  return new Blob([bytes], { type:"application/pdf" });
+}
+els.pdfBtn.addEventListener("click", function(){
+  pulse(els.pdfBtn);
+  els.pdfBtn.disabled = true;
+  var ready = Promise.resolve();
+  try{
+    if(document.fonts && document.fonts.load){
+      ready = Promise.all([
+        document.fonts.load('800 26px "Baloo 2"'),
+        document.fonts.load('400 20px "Playwrite ES"')
+      ]).then(function(){ return document.fonts.ready; });
+    }
+  }catch(e){}
+  ready.catch(function(){}).then(function(){
+    try{
+      var canvas = drawWorksheet();
+      if(canvasIsBlank(canvas)){
+        toast(L().ui.pdfError);
+        return;
+      }
+      var blob = canvasToPdfBlob(canvas);
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "el-tren-de-los-adverbios.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    }catch(e){
+      toast(L().ui.pdfError);
+    }finally{
+      els.pdfBtn.disabled = false;
+    }
+  });
+});
+
+/* ================= init ================= */
+newGame();
+window.TREN = { state:S, answer:answer, newGame:newGame, drawWorksheet:drawWorksheet };
+</script>
+</body>
+</html>
