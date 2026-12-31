@@ -1,0 +1,1817 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Bolas de neve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Playwrite+ES:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef6ff; --ink:#3d348b; --ink2:#5a5480; --card:#ffffff;
+  --pink:#ffd6e8; --pink-d:#d94f7e; --mint:#c9f2dd; --mint-d:#178a5b;
+  --sky:#cdeafe; --sky-d:#2470a8; --sun:#ffe9a8; --sun-d:#b97e04;
+  --lilac:#e4dcff; --peach:#ffe0cc; --radius:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light}
+body{
+  margin:0; min-height:100dvh; background:var(--bg); color:var(--ink);
+  font-family:"Fredoka","Comic Sans MS",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  overflow-x:hidden;
+}
+body.playwrite{font-family:"Playwrite ES","Fredoka",cursive}
+body.upper .uc{text-transform:uppercase}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;min-height:44px}
+button:active{transform:scale(.96)}
+.wrap{max-width:980px;margin:0 auto;padding:10px 14px 26px}
+.topbar{display:flex;align-items:center;gap:10px;padding:6px 2px}
+.topbar .spacer{flex:1;min-width:4px}
+.icon-btn{width:52px;height:52px;border-radius:16px;background:var(--card);font-size:26px;
+  box-shadow:0 3px 0 rgba(61,52,139,.18);display:flex;align-items:center;justify-content:center;flex:none}
+.icon-btn:active{transform:scale(.92)}
+.best-pill{background:var(--sun);color:#7a5200;border-radius:999px;padding:8px 16px;font-weight:600;
+  font-size:clamp(14px,4vw,17px);white-space:nowrap;line-height:1.3;
+  min-width:0;overflow:hidden;text-overflow:ellipsis}
+body.playwrite .best-pill{font-size:calc(clamp(13px,3.7vw,16px)*1.14);line-height:1.5}
+h1{font-size:clamp(30px,6.4vw,50px);margin:4px 0 2px;text-align:center;line-height:1.15}
+body.playwrite h1{font-size:calc(clamp(28px,5.8vw,46px)*1.14);line-height:1.45}
+.mission{text-align:center;font-size:clamp(17px,3.6vw,22px);color:var(--ink2);margin:4px auto 14px;max-width:640px;line-height:1.35}
+body.playwrite .mission{font-size:calc(clamp(16px,3.4vw,21px)*1.14);line-height:1.6}
+.section-label{text-align:center;font-weight:600;font-size:clamp(17px,3.6vw,21px);margin:16px 0 8px}
+body.playwrite .section-label{font-size:calc(clamp(16px,3.4vw,20px)*1.14);line-height:1.55}
+.char-row{display:flex;justify-content:center;gap:14px}
+.char-btn{width:92px;height:92px;border-radius:26px;background:var(--card);font-size:54px;
+  box-shadow:0 4px 0 rgba(61,52,139,.15);border:4px solid transparent;transition:transform .15s}
+.char-btn.sel{border-color:var(--pink-d);background:var(--pink);transform:scale(1.06)}
+.level-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.level-btn{flex:1 1 150px;max-width:280px;background:var(--card);border-radius:20px;padding:12px 10px;
+  border:4px solid transparent;box-shadow:0 4px 0 rgba(61,52,139,.15);text-align:center}
+.level-btn.sel{border-color:var(--sky-d);background:var(--sky)}
+.level-btn .lv-name{font-weight:700;font-size:clamp(18px,4vw,23px);display:block;line-height:1.25}
+.level-btn .lv-desc{font-size:clamp(14px,3.2vw,17px);color:var(--ink2);display:block;margin-top:3px;line-height:1.3}
+body.playwrite .level-btn .lv-name{font-size:calc(clamp(17px,3.8vw,22px)*1.12);line-height:1.5}
+body.playwrite .level-btn .lv-desc{font-size:calc(clamp(13px,3vw,16px)*1.12);line-height:1.55}
+.lang-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chip{background:var(--card);border-radius:999px;padding:9px 15px;font-size:16px;font-weight:500;
+  box-shadow:0 3px 0 rgba(61,52,139,.15);border:3px solid transparent;min-height:44px}
+.chip.sel{border-color:var(--mint-d);background:var(--mint)}
+body.playwrite .chip{font-size:18px;padding:10px 16px;line-height:1.5}
+.big-btn{display:block;margin:22px auto 8px;background:var(--mint-d);color:#fff;font-weight:700;
+  font-size:clamp(23px,5vw,32px);padding:16px 46px;border-radius:999px;box-shadow:0 6px 0 #0f6440;line-height:1.25}
+body.playwrite .big-btn{font-size:calc(clamp(21px,4.6vw,30px)*1.14);line-height:1.55;padding:18px 44px}
+.pdf-btn{display:block;margin:12px auto 0;background:var(--card);color:var(--ink);font-weight:600;
+  font-size:clamp(16px,3.8vw,20px);padding:12px 26px;border-radius:999px;box-shadow:0 4px 0 rgba(61,52,139,.18);line-height:1.3}
+body.playwrite .pdf-btn{font-size:calc(clamp(15px,3.5vw,19px)*1.14);line-height:1.6}
+.attrib{text-align:center;color:var(--ink2);font-size:13px;margin-top:12px}
+/* ---- juego ---- */
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pill{background:var(--card);border-radius:999px;padding:7px 15px;font-weight:600;font-size:clamp(15px,3.6vw,19px);
+  box-shadow:0 3px 0 rgba(61,52,139,.14);line-height:1.3}
+body.playwrite .pill{font-size:calc(clamp(14px,3.3vw,18px)*1.14);line-height:1.55}
+.progress{flex:1 1 120px;height:20px;background:#dde9f7;border-radius:999px;overflow:hidden;min-width:90px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#7fd8ae,#2bb673);border-radius:999px;transition:width .5s ease}
+/* ---- escena: diorama invernal ISOMETRICO estilo 3D ----
+   plataforma romboidal de nieve con grosor, pinos y refugio con
+   volumen, valla siguiendo los bordes isometricos y sombras
+   elipticas suaves. Bonecos arriba sobre la plataforma, nena
+   abajo en primer plano. */
+.scene{position:relative;border-radius:28px;overflow:hidden;max-width:920px;margin:4px auto 0;
+  height:clamp(480px,66dvh,580px);
+  background:linear-gradient(180deg,#bfe3ff 0%,#dff2ff 46%,#eef8ff 100%);
+  box-shadow:0 8px 0 rgba(61,52,139,.16),inset 0 0 0 3px rgba(255,255,255,.65)}
+body.playwrite .scene{height:clamp(480px,66dvh,580px)}
+.scene .iso-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.iso-pines-mobile{display:none}
+@media (max-width:640px){
+  .iso-pines-mobile{display:block}
+  /* en movil el recorte lateral dejaria la valla asomando tras las placas */
+  .iso-fence{display:none}
+  /* refugio mas alto y pequeno: se ve el tejado entre los bonecos */
+  .iso-cabin{transform:translate(460px,166px) scale(.66)}
+}
+/* sombra eliptica de la bola sobre el suelo isometrico: se desplaza
+   con el vuelo y se encoge/aclara con la altura de la bola */
+.ball-shadow{position:absolute;z-index:3;width:66px;height:17px;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(70,110,160,.42) 0%,rgba(70,110,160,.18) 55%,rgba(70,110,160,0) 78%);
+  transform:translate(-50%,-50%);pointer-events:none;opacity:.55;transition:opacity .25s ease}
+/* anillo isometrico de impacto al aterrizar */
+.impact-ring{position:absolute;z-index:5;width:74px;height:22px;border-radius:50%;
+  border:4px solid rgba(255,255,255,.95);box-shadow:0 0 0 3px rgba(120,170,220,.35);
+  transform:translate(-50%,-50%) scale(.35);pointer-events:none;opacity:0}
+.flakes{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.flake{position:absolute;top:-24px;color:#ffffff;text-shadow:0 1px 3px rgba(90,140,190,.45);
+  animation-name:fall;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes fall{0%{transform:translate(0,-24px) rotate(0deg)}100%{transform:translate(18px,520px) rotate(160deg)}}
+/* nena abaixo, centrada sobre a neve, preparando a bola */
+.girl-zone{position:absolute;left:50%;transform:translateX(-50%);bottom:1.5%;width:min(268px,60%);aspect-ratio:240/210;z-index:4;border-radius:24px}
+.girl-zone.over{box-shadow:0 0 0 5px var(--sun-d);background:radial-gradient(ellipse at 50% 88%,rgba(255,233,168,.75),rgba(255,233,168,0) 68%)}
+.girl-zone svg{width:100%;height:100%;display:block;overflow:visible}
+#girlArm{transform-box:view-box;transform-origin:150px 108px;transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+#girlArm.swing{transform:rotate(-44deg);transition:transform .2s cubic-bezier(.6,0,.9,.4)}
+.anchor{position:absolute;width:2px;height:2px;pointer-events:none}
+#anchorRest{left:85%;top:25%}
+#anchorRelease{left:92%;top:9%}
+.fly-toy{position:absolute;z-index:6;width:clamp(88px,15vw,116px);height:clamp(88px,15vw,116px);
+  transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 7px 7px rgba(61,52,139,.28));
+  transition:opacity .3s ease;will-change:left,top,scale,rotate}
+.fly-toy .snowball{position:relative;width:100%;height:100%;border-radius:50%;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;padding:12%;
+  border:5px solid #ffffff;
+  box-shadow:inset -13px -16px 24px rgba(90,130,190,.38),inset 9px 11px 18px rgba(255,255,255,.9),0 4px 10px rgba(61,52,139,.25)}
+.fly-toy .snowball::after{content:"";position:absolute;left:15%;top:9%;width:34%;height:22%;
+  border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.95),rgba(255,255,255,0) 72%);
+  transform:rotate(-24deg);pointer-events:none}
+.fly-toy .snowball svg,.fly-toy .snowball img{width:100%;height:100%;object-fit:contain;display:block}
+.fly-toy.pop{animation:pop .45s ease}
+@keyframes pop{0%{scale:.4}60%{scale:1.15}100%{scale:1}}
+/* dous bonecos de neve arriba: SEMPRE en fila horizontal */
+.snowmen{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;flex-direction:row;flex-wrap:nowrap;
+  gap:16px;justify-content:center;padding:8px 12px 0}
+.snowman{position:relative;flex:1 1 0;min-width:0;max-width:228px;background:transparent;border-radius:20px;
+  border:4px solid transparent;padding:2px 4px 4px;text-align:center;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;
+  transition:opacity .25s,transform .15s;filter:drop-shadow(0 5px 5px rgba(70,110,160,.22))}
+.snowman svg{width:min(140px,100%);height:auto;aspect-ratio:120/140;display:block;pointer-events:none}
+/* placa de color con cara superior y canto inferior: leible, sin partir */
+.snowman .snowman-label{font-weight:700;font-size:clamp(17px,4.4vw,26px);line-height:1.25;pointer-events:none;
+  white-space:nowrap;width:100%;max-width:178px;text-align:center;transform-origin:center;
+  background:linear-gradient(180deg,#ffffff 0%,#eef6ff 78%,#d9eaf8 100%);
+  border:3px solid rgba(120,170,220,.55);border-radius:13px;padding:3px 8px 5px;
+  box-shadow:0 5px 0 rgba(110,155,200,.55),0 8px 10px rgba(70,110,160,.22)}
+body.playwrite .snowman .snowman-label{font-size:calc(clamp(16px,4vw,24px)*1.14);line-height:1.55;padding:4px 8px 6px}
+.snowman img.splash{position:absolute;top:2px;right:2px;width:38px;height:38px;object-fit:contain;pointer-events:none;
+  background:rgba(255,255,255,.88);border-radius:12px;padding:2px;box-shadow:0 3px 0 rgba(110,155,200,.5)}
+.snowman.celebrate .snowman-label{border-color:var(--mint-d);background:linear-gradient(180deg,#eafff3,#c9f2dd);
+  box-shadow:0 5px 0 var(--mint-d),0 8px 10px rgba(23,138,91,.3)}
+.snowman.celebrate svg{animation:celebrate .7s ease}
+@keyframes celebrate{0%,100%{transform:translateY(0)}35%{transform:translateY(-12px) scale(1.06)}70%{transform:translateY(0) scale(1.03)}}
+.snowman.hint-glow .snowman-label{border-color:var(--sun-d);background:linear-gradient(180deg,#fff8dd,#ffe9a8);
+  box-shadow:0 5px 0 var(--sun-d),0 0 0 0 rgba(217,153,6,.55);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 5px 0 var(--sun-d),0 0 0 0 rgba(217,153,6,.55)}50%{box-shadow:0 5px 0 var(--sun-d),0 0 0 13px rgba(217,153,6,0)}}
+.snowman.disabled{opacity:.32;pointer-events:none;filter:grayscale(.7)}
+.snowman.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.snow-dot{position:fixed;z-index:65;pointer-events:none;border-radius:50%}
+/* feedback en banda reservada BAJO la escena: en flujo normal, con altura
+   mínima reservada, así nunca solapa a nena, a bola nin os bonecos */
+.feedback{width:fit-content;max-width:96%;min-height:60px;margin:10px auto 0;
+  display:flex;align-items:center;justify-content:center;
+  background:#ffffff;border-radius:18px;padding:9px 18px;box-shadow:0 4px 14px rgba(61,52,139,.18);
+  text-align:center;font-size:clamp(16px,4vw,24px);font-weight:600;line-height:1.3;pointer-events:none;
+  overflow-wrap:break-word;transition:opacity .2s ease}
+body.playwrite .feedback{font-size:calc(clamp(14.5px,3.7vw,22px)*1.14);line-height:1.45;padding:10px 18px;min-height:66px}
+.feedback:empty{opacity:0;visibility:hidden}
+.feedback.good{color:var(--mint-d)} .feedback.bad{color:var(--pink-d)}
+.drag-ghost{position:fixed;z-index:60;pointer-events:none;opacity:.94;filter:drop-shadow(0 16px 18px rgba(61,52,139,.4))}
+.confetti{position:fixed;z-index:70;pointer-events:none;border-radius:3px}
+/* ---- final ---- */
+.final-stars{text-align:center;font-size:clamp(25px,7.6vw,52px);letter-spacing:2px;line-height:1.3;white-space:nowrap}
+.final-score{text-align:center;font-size:clamp(21px,5vw,30px);font-weight:700;line-height:1.35}
+body.playwrite .final-score{font-size:calc(clamp(19px,4.5vw,27px)*1.14);line-height:1.6}
+.next-challenge{text-align:center;font-size:clamp(17px,4vw,22px);color:var(--ink2);margin:8px auto;max-width:600px;line-height:1.4}
+body.playwrite .next-challenge{font-size:calc(clamp(16px,3.7vw,20px)*1.14);line-height:1.65}
+.review{max-width:640px;margin:14px auto 0;display:flex;flex-direction:column;gap:10px}
+.review-item{background:var(--card);border-radius:18px;padding:12px 16px;box-shadow:0 3px 0 rgba(61,52,139,.13);
+  display:flex;align-items:center;gap:12px;font-size:clamp(16px,4vw,21px);font-weight:500;line-height:1.35}
+body.playwrite .review-item{font-size:calc(clamp(15px,3.6vw,19px)*1.14);line-height:1.6}
+.review-item .r-toy{width:54px;height:54px;flex:none}
+.review-item .r-toy svg,.review-item .r-toy img{width:100%;height:100%;object-fit:contain;display:block}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.btn-row .big-btn{margin:0}
+.menu-btn{background:var(--card);font-weight:600;font-size:clamp(18px,4.4vw,24px);padding:14px 30px;border-radius:999px;
+  box-shadow:0 5px 0 rgba(61,52,139,.18);line-height:1.3}
+body.playwrite .menu-btn{font-size:calc(clamp(16px,4vw,21px)*1.14);line-height:1.6}
+/* ---- ajustes ---- */
+.overlay{position:fixed;inset:0;background:rgba(61,52,139,.45);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.panel{background:var(--bg);border-radius:26px;max-width:560px;width:100%;max-height:94dvh;overflow-y:auto;padding:16px 20px 18px}
+.panel h2{text-align:center;margin:2px 0 12px;font-size:clamp(23px,5.4vw,30px);line-height:1.3}
+body.playwrite .panel h2{font-size:calc(clamp(21px,4.9vw,27px)*1.14);line-height:1.6}
+.setting{margin-bottom:12px}
+body.playwrite .setting{margin-bottom:9px}
+.setting .s-label{font-weight:600;font-size:clamp(16px,4vw,19px);margin-bottom:7px;line-height:1.35}
+body.playwrite .setting .s-label{font-size:calc(clamp(15px,3.6vw,17px)*1.14);line-height:1.6}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;background:var(--card);border-radius:14px;padding:11px 10px;font-size:16px;font-weight:500;
+  border:3px solid transparent;box-shadow:0 3px 0 rgba(61,52,139,.14);line-height:1.3}
+.seg button.sel{border-color:var(--sky-d);background:var(--sky)}
+body.playwrite .seg button{font-size:18px;line-height:1.55}
+.close-btn{display:block;margin:6px auto 0;background:var(--mint-d);color:#fff;font-weight:700;font-size:19px;
+  padding:13px 38px;border-radius:999px;box-shadow:0 5px 0 #0f6440;line-height:1.3}
+body.playwrite .close-btn{font-size:21px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:13px 20px;font-size:16px;
+  z-index:90;display:none;max-width:90vw;text-align:center;line-height:1.4}
+[hidden]{display:none!important}
+@media (max-width:420px){
+  .wrap{padding:10px 8px 24px}
+  .best-pill{font-size:12.5px;padding:7px 9px}
+  body.playwrite .best-pill{font-size:13px;line-height:1.5;padding:7px 9px}
+  .final-stars{font-size:clamp(23px,6.9vw,52px);letter-spacing:1px;max-width:100%}
+  .char-btn{width:80px;height:80px;font-size:46px}
+  .snowmen{gap:8px;padding:6px 6px 0}
+  .snowman{border-width:3px;border-radius:16px;padding:2px 2px 4px}
+  .snowman svg{width:min(112px,100%)}
+  .snowman img.splash{width:31px;height:31px}
+  .scene{height:clamp(455px,62dvh,545px)}
+  body.playwrite .scene{height:clamp(455px,62dvh,545px)}
+  .girl-zone{width:min(234px,62%)}
+  .feedback{min-height:64px}
+  body.playwrite .feedback{min-height:92px}
+  .hud{gap:6px}
+  .pill{padding:6px 10px;font-size:14px}
+  body.playwrite .pill{font-size:16px;padding:7px 10px}
+  .progress{min-width:52px;flex-basis:60px}
+}
+@media (prefers-reduced-motion:reduce){
+  .flake{display:none}
+  .snowman.hint-glow .snowman-label{animation:none}
+  .snowman.celebrate svg{animation:none}
+  #girlArm{transition-duration:.12s}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="icon-btn" id="btnSettings" aria-label="Axustes">⚙️</button>
+    <span class="best-pill uc" id="bestPill" hidden></span>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="btnFull" aria-label="Pantalla completa">⛶</button>
+  </div>
+
+  <!-- MENÚ -->
+  <section id="screenMenu">
+    <h1 class="uc" id="menuTitle">☃️ Bolas de neve</h1>
+    <p class="mission uc" id="menuMission"></p>
+    <div class="section-label uc" id="labelChar"></div>
+    <div class="char-row" id="charRow"></div>
+    <div class="section-label uc" id="labelLevel"></div>
+    <div class="level-row" id="levelRow"></div>
+    <div class="section-label uc" id="labelLang"></div>
+    <div class="lang-row" id="langRow"></div>
+    <button class="big-btn uc" id="btnStart"></button>
+    <button class="pdf-btn uc" id="btnPdfMenu"></button>
+    <p class="attrib">Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA</p>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="screenGame" hidden>
+    <div class="hud">
+      <span class="pill" id="hudChar"></span>
+      <div class="progress" aria-hidden="true"><div id="progressFill"></div></div>
+      <span class="pill uc" id="hudRound"></span>
+      <span class="pill" id="hudStars"></span>
+      <span class="pill" id="hudPoints"></span>
+      <span class="pill" id="hudStreak" hidden></span>
+    </div>
+    <!-- escena limpia: sin pregunta ni nombre del juguete arriba;
+         el juguete y su color se ven en la bola -->
+    <div class="scene" id="scene" role="group">
+      <svg class="iso-bg" viewBox="0 0 920 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="isoTop" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6f3ff"/>
+          </linearGradient>
+          <linearGradient id="isoLeft" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c4def4"/><stop offset="1" stop-color="#9fc6e8"/>
+          </linearGradient>
+          <linearGradient id="isoRight" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a9cfee"/><stop offset="1" stop-color="#7fb0da"/>
+          </linearGradient>
+          <!-- pino con volumen: copa en conos con cara clara y cara en sombra -->
+          <g id="isoPine">
+            <ellipse cx="0" cy="2" rx="34" ry="8" fill="rgba(90,140,190,.30)"/>
+            <polygon points="-5,-16 5,-16 7,0 -7,0" fill="#8a5a33"/>
+            <polygon points="5,-16 7,0 1,0 1,-16" fill="#6f4525"/>
+            <polygon points="0,-118 -34,-58 0,-58" fill="#4da37e"/>
+            <polygon points="0,-118 34,-58 0,-58" fill="#2f7d5c"/>
+            <polygon points="0,-92 -42,-24 0,-24" fill="#57b08a"/>
+            <polygon points="0,-92 42,-24 0,-24" fill="#358a67"/>
+            <polygon points="0,-118 -13,-92 0,-92" fill="#ffffff" opacity=".92"/>
+            <polygon points="0,-118 13,-92 0,-92" fill="#e3f2fd"/>
+            <polygon points="-26,-40 -8,-40 -17,-52" fill="#ffffff" opacity=".75"/>
+            <polygon points="26,-40 8,-40 17,-52" fill="#e3f2fd" opacity=".8"/>
+          </g>
+          <!-- refugio isometrico: dos paredes, tejado a dos caras con nieve -->
+          <g id="isoCabin">
+            <ellipse cx="0" cy="4" rx="62" ry="13" fill="rgba(90,140,190,.30)"/>
+            <polygon points="-52,-6 0,20 0,-38 -52,-64" fill="#c98d5a"/>
+            <polygon points="0,20 52,-6 52,-64 0,-38" fill="#a9713f"/>
+            <polygon points="-52,-64 0,-38 0,-30 -52,-56" fill="#b57f4e"/>
+            <polygon points="0,-38 52,-64 52,-56 0,-30" fill="#96622f"/>
+            <polygon points="-60,-62 0,-96 0,-38 -52,-64" fill="#e8f4ff"/>
+            <polygon points="0,-96 60,-62 52,-64 0,-38" fill="#c9e2f7"/>
+            <polygon points="-60,-62 0,-96 60,-62 52,-56 0,-86 -52,-56" fill="#ffffff" opacity=".85"/>
+            <polygon points="-34,-30 -16,-21 -16,4 -34,-5" fill="#7a4a26"/>
+            <circle cx="-20" cy="-9" r="2.6" fill="#ffe9a8"/>
+            <polygon points="14,-42 34,-52 34,-34 14,-24" fill="#ffe9a8"/>
+            <polygon points="14,-42 34,-52 34,-34 14,-24" fill="none" stroke="#7a4a26" stroke-width="3"/>
+            <line x1="24" y1="-47" x2="24" y2="-29" stroke="#7a4a26" stroke-width="2.4"/>
+            <rect x="30" y="-96" width="11" height="24" fill="#9a8aa8"/>
+            <rect x="36" y="-96" width="5" height="24" fill="#7d6f8f"/>
+            <ellipse cx="36" cy="-104" rx="9" ry="6" fill="#ffffff" opacity=".85"/>
+            <ellipse cx="44" cy="-116" rx="12" ry="7" fill="#ffffff" opacity=".65"/>
+          </g>
+        </defs>
+        <!-- colinas lejanas en rombos suaves -->
+        <polygon points="90,150 300,58 520,150 300,214" fill="#d8ecfd" opacity=".8"/>
+        <polygon points="430,138 660,44 884,138 660,208" fill="#cbe7fc" opacity=".75"/>
+        <!-- plataforma romboidal con grosor visible -->
+        <polygon points="36,292 460,466 460,502 36,328" fill="url(#isoLeft)"/>
+        <polygon points="460,466 884,292 884,328 460,502" fill="url(#isoRight)"/>
+        <polygon points="460,118 884,292 460,466 36,292" fill="url(#isoTop)" stroke="#bcd9f2" stroke-width="3"/>
+        <!-- reticula isometrica suave sobre la nieve -->
+        <g stroke="#cfe6f8" stroke-width="2.4" opacity=".85">
+          <line x1="248" y1="205" x2="672" y2="379"/><line x1="354" y1="162" x2="778" y2="336"/>
+          <line x1="142" y1="249" x2="566" y2="423"/>
+          <line x1="672" y1="205" x2="248" y2="379"/><line x1="566" y1="162" x2="142" y2="336"/>
+          <line x1="778" y1="249" x2="354" y2="423"/>
+        </g>
+        <!-- monticulos y huellas hacia los bonecos -->
+        <ellipse cx="300" cy="330" rx="58" ry="14" fill="#ffffff" opacity=".9"/>
+        <ellipse cx="628" cy="330" rx="58" ry="14" fill="#ffffff" opacity=".9"/>
+        <ellipse cx="460" cy="262" rx="74" ry="16" fill="#ffffff" opacity=".75"/>
+        <g fill="#bcd9f2">
+          <ellipse cx="438" cy="398" rx="9" ry="4.4" transform="rotate(-24 438 398)"/>
+          <ellipse cx="470" cy="376" rx="9" ry="4.4" transform="rotate(-24 470 376)"/>
+          <ellipse cx="440" cy="352" rx="8" ry="4" transform="rotate(-24 440 352)"/>
+          <ellipse cx="468" cy="330" rx="8" ry="4" transform="rotate(-24 468 330)"/>
+        </g>
+        <!-- valla siguiendo los bordes traseros isometricos -->
+        <g class="iso-fence" stroke="#b07a45" stroke-linecap="round">
+          <line x1="86" y1="272" x2="420" y2="136" stroke-width="5"/>
+          <line x1="86" y1="288" x2="420" y2="152" stroke-width="5"/>
+          <line x1="500" y1="136" x2="834" y2="272" stroke-width="5"/>
+          <line x1="500" y1="152" x2="834" y2="288" stroke-width="5"/>
+        </g>
+        <g class="iso-fence" fill="#96622f">
+          <rect x="82" y="258" width="8" height="36" rx="3"/><rect x="164" y="225" width="8" height="36" rx="3"/>
+          <rect x="248" y="191" width="8" height="36" rx="3"/><rect x="332" y="158" width="8" height="36" rx="3"/>
+          <rect x="580" y="158" width="8" height="36" rx="3"/><rect x="664" y="191" width="8" height="36" rx="3"/>
+          <rect x="748" y="225" width="8" height="36" rx="3"/><rect x="830" y="258" width="8" height="36" rx="3"/>
+        </g>
+        <g class="iso-fence" fill="#ffffff">
+          <ellipse cx="86" cy="258" rx="8" ry="4"/><ellipse cx="168" cy="225" rx="8" ry="4"/>
+          <ellipse cx="252" cy="191" rx="8" ry="4"/><ellipse cx="336" cy="158" rx="8" ry="4"/>
+          <ellipse cx="584" cy="158" rx="8" ry="4"/><ellipse cx="668" cy="191" rx="8" ry="4"/>
+          <ellipse cx="752" cy="225" rx="8" ry="4"/><ellipse cx="834" cy="258" rx="8" ry="4"/>
+        </g>
+        <!-- refugio al fondo, entre los bonecos, y pinos con volumen -->
+        <use class="iso-cabin" href="#isoCabin" transform="translate(460,184) scale(.76)"/>
+        <use href="#isoPine" transform="translate(112,318) scale(1.12)"/>
+        <use href="#isoPine" transform="translate(196,272) scale(.8)"/>
+        <use href="#isoPine" transform="translate(808,318) scale(1.12)"/>
+        <use href="#isoPine" transform="translate(724,272) scale(.8)"/>
+        <use href="#isoPine" transform="translate(268,386) scale(.55)"/>
+        <use href="#isoPine" transform="translate(652,386) scale(.55)"/>
+        <g class="iso-pines-mobile">
+          <use href="#isoPine" transform="translate(292,352) scale(.58)"/>
+          <use href="#isoPine" transform="translate(628,352) scale(.58)"/>
+        </g>
+      </svg>
+      <div class="flakes" id="flakes" aria-hidden="true"></div>
+      <div class="ball-shadow" id="ballShadow" aria-hidden="true"></div>
+      <div class="girl-zone" id="girlZone" aria-hidden="true"></div>
+      <div class="fly-toy" id="flyToy" aria-hidden="true"></div>
+      <div class="snowmen" id="snowmen"></div>
+    </div>
+    <p class="feedback uc" id="feedback" aria-live="polite"></p>
+  </section>
+
+  <!-- FINAL -->
+  <section id="screenFinal" hidden>
+    <h1 class="uc" id="finalTitle"></h1>
+    <div class="final-stars" id="finalStars"></div>
+    <p class="final-score uc" id="finalScore"></p>
+    <p class="next-challenge uc" id="nextChallenge"></p>
+    <div class="section-label uc" id="reviewLabel" hidden></div>
+    <div class="review" id="reviewList"></div>
+    <div class="btn-row">
+      <button class="big-btn uc" id="btnAgain"></button>
+      <button class="menu-btn uc" id="btnMenu"></button>
+    </div>
+    <button class="pdf-btn uc" id="btnPdfFinal"></button>
+  </section>
+</div>
+
+<!-- AJUSTES -->
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true">
+  <div class="panel">
+    <h2 class="uc" id="settingsTitle">⚙️</h2>
+    <div class="setting">
+      <div class="s-label uc" id="setLangLabel"></div>
+      <div class="lang-row" id="setLangRow" style="justify-content:flex-start"></div>
+    </div>
+    <div class="setting">
+      <div class="s-label uc" id="setCaseLabel"></div>
+      <div class="seg" id="segCase">
+        <button data-val="normal" class="uc"></button>
+        <button data-val="upper" class="uc"></button>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="s-label uc" id="setFontLabel"></div>
+      <div class="seg" id="segFont">
+        <button data-val="normal" class="uc"></button>
+        <button data-val="playwrite">Playwrite</button>
+      </div>
+    </div>
+    <div class="setting">
+      <div class="s-label uc" id="setImgLabel"></div>
+      <div class="seg" id="segImg">
+        <button data-val="emoji" class="uc"></button>
+        <button data-val="arasaac">ARASAAC</button>
+      </div>
+    </div>
+    <button class="pdf-btn uc" id="btnPdfSettings"></button>
+    <button class="close-btn uc" id="btnCloseSettings"></button>
+    <p class="attrib">Pictogramas: ARASAAC (arasaac.org) · CC BY-NC-SA</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="alert"></div>
+<script>
+"use strict";
+/* ================= DATOS =================
+   Clasificar juguetes por su color (Wordwall Ceipnm «JUGUETES - CLASIFICA
+   POR COLORES», Ordenar por grupo): una niña lanza bolas de nieve a dos
+   muñecos de nieve, uno por color categoría.
+   Juguetes dibujados en SVG recoloreables: el color es claro e inequívoco.
+   Términos ARASAAC siempre en castellano; artículos como texto en el
+   idioma elegido (en galego «a»/«o», nunca LOS/LA). */
+var COLORS=[
+ {id:"red",tint:"#ffc9d1",   fill:"#e63946", dark:"#b02334", ar:"rojo"},
+ {id:"blue",tint:"#c4dcff",  fill:"#3a86ff", dark:"#2563c9", ar:"azul"},
+ {id:"green",tint:"#bdeed3", fill:"#2bb673", dark:"#1e8a56", ar:"verde"},
+ {id:"yellow",tint:"#ffefb0",fill:"#f7c948", dark:"#d99a06", ar:"amarillo"},
+ {id:"orange",tint:"#ffd9b3",fill:"#f4842c", dark:"#cf6714", ar:"naranja"},
+ {id:"pink",tint:"#ffd3e4",  fill:"#ff70a6", dark:"#e04e85", ar:"rosa"},
+ {id:"purple",tint:"#ddc8ff",fill:"#8338ec", dark:"#6528c4", ar:"morado"},
+ {id:"brown",tint:"#e3cbb5", fill:"#9c6644", dark:"#7a4e30", ar:"marrón"}
+];
+/* colores parecidos: en N3 se usan como distractores; en N1 se evitan */
+var SIMILAR={red:["pink","orange"],pink:["red","purple"],orange:["yellow","red","brown"],
+ yellow:["orange"],blue:["purple","green"],purple:["blue","pink"],green:["blue"],brown:["orange"]};
+/* nombre del color por idioma: [masculino, femenino] */
+var COLOR_NAMES={
+ es:{red:["rojo","roja"],blue:["azul","azul"],green:["verde","verde"],yellow:["amarillo","amarilla"],
+     orange:["naranja","naranja"],pink:["rosa","rosa"],purple:["morado","morada"],brown:["marrón","marrón"]},
+ gl:{red:["vermello","vermella"],blue:["azul","azul"],green:["verde","verde"],yellow:["amarelo","amarela"],
+     orange:["laranxa","laranxa"],pink:["rosa","rosa"],purple:["morado","morada"],brown:["marrón","marrón"]},
+ en:{red:["red","red"],blue:["blue","blue"],green:["green","green"],yellow:["yellow","yellow"],
+     orange:["orange","orange"],pink:["pink","pink"],purple:["purple","purple"],brown:["brown","brown"]},
+ ca:{red:["vermell","vermella"],blue:["blau","blava"],green:["verd","verda"],yellow:["groc","groga"],
+     orange:["taronja","taronja"],pink:["rosa","rosa"],purple:["lila","lila"],brown:["marró","marró"]},
+ eu:{red:["gorria","gorria"],blue:["urdina","urdina"],green:["berdea","berdea"],yellow:["horia","horia"],
+     orange:["laranja","laranja"],pink:["arrosa","arrosa"],purple:["morea","morea"],brown:["marroia","marroia"]},
+ pt:{red:["vermelho","vermelha"],blue:["azul","azul"],green:["verde","verde"],yellow:["amarelo","amarela"],
+     orange:["laranja","laranja"],pink:["rosa","rosa"],purple:["roxo","roxa"],brown:["castanho","castanha"]},
+ fr:{red:["rouge","rouge"],blue:["bleu","bleue"],green:["vert","verte"],yellow:["jaune","jaune"],
+     orange:["orange","orange"],pink:["rose","rose"],purple:["violet","violette"],brown:["marron","marron"]}
+};
+var TOYS=[
+ {id:"ball",   ar:"pelota"},
+ {id:"car",    ar:"coche"},
+ {id:"teddy",  ar:"oso de peluche"},
+ {id:"train",  ar:"tren"},
+ {id:"balloon",ar:"globo"},
+ {id:"kite",   ar:"cometa"},
+ {id:"doll",   ar:"muñeca"},
+ {id:"plane",  ar:"avión"},
+ {id:"boat",   ar:"barco"},
+ {id:"drum",   ar:"tambor"},
+ {id:"rocket", ar:"cohete"},
+ {id:"duck",   ar:"pato"}
+];
+var LANGS=[
+ {code:"es",name:"Castellano",voice:"es-ES"},
+ {code:"gl",name:"Galego",voice:"gl-ES"},
+ {code:"en",name:"English",voice:"en-GB"},
+ {code:"ca",name:"Català",voice:"ca-ES"},
+ {code:"eu",name:"Euskara",voice:"eu-ES"},
+ {code:"pt",name:"Português",voice:"pt-PT"},
+ {code:"fr",name:"Français",voice:"fr-FR"}
+];
+/* [con artículo, sin artículo, género m/f] por idioma, orden de TOYS.
+   Palabras genuinamente localizadas (galego: boneca, foguete, parrulo). */
+var WORDS={
+es:[["la pelota","pelota","f"],["el coche","coche","m"],["el osito","osito","m"],["el tren","tren","m"],
+ ["el globo","globo","m"],["la cometa","cometa","f"],["la muñeca","muñeca","f"],["el avión","avión","m"],
+ ["el barco","barco","m"],["el tambor","tambor","m"],["el cohete","cohete","m"],["el pato","pato","m"]],
+gl:[["a pelota","pelota","f"],["o coche","coche","m"],["o osiño","osiño","m"],["o tren","tren","m"],
+ ["o globo","globo","m"],["a cometa","cometa","f"],["a boneca","boneca","f"],["o avión","avión","m"],
+ ["o barco","barco","m"],["o tambor","tambor","m"],["o foguete","foguete","m"],["o parrulo","parrulo","m"]],
+en:[["the ball","ball","m"],["the car","car","m"],["the teddy bear","teddy bear","m"],["the train","train","m"],
+ ["the balloon","balloon","m"],["the kite","kite","m"],["the doll","doll","m"],["the plane","plane","m"],
+ ["the boat","boat","m"],["the drum","drum","m"],["the rocket","rocket","m"],["the duck","duck","m"]],
+ca:[["la pilota","pilota","f"],["el cotxe","cotxe","m"],["l'osset","osset","m"],["el tren","tren","m"],
+ ["el globus","globus","m"],["l'estel","estel","m"],["la nina","nina","f"],["l'avió","avió","m"],
+ ["el vaixell","vaixell","m"],["el tambor","tambor","m"],["el coet","coet","m"],["l'ànec","ànec","m"]],
+eu:[["pilota","pilota","m"],["autoa","autoa","m"],["hartz txikia","hartz txikia","m"],["trena","trena","m"],
+ ["puxika","puxika","m"],["kometa","kometa","m"],["panpina","panpina","m"],["hegazkina","hegazkina","m"],
+ ["itsasontzia","itsasontzia","m"],["danborra","danborra","m"],["suziria","suziria","m"],["ahatea","ahatea","m"]],
+pt:[["a bola","bola","f"],["o carro","carro","m"],["o ursinho","ursinho","m"],["o comboio","comboio","m"],
+ ["o balão","balão","m"],["o papagaio","papagaio","m"],["a boneca","boneca","f"],["o avião","avião","m"],
+ ["o barco","barco","m"],["o tambor","tambor","m"],["o foguetão","foguetão","m"],["o pato","pato","m"]],
+fr:[["la balle","balle","f"],["la voiture","voiture","f"],["le nounours","nounours","m"],["le train","train","m"],
+ ["le ballon","ballon","m"],["le cerf-volant","cerf-volant","m"],["la poupée","poupée","f"],["l'avion","avion","m"],
+ ["le bateau","bateau","m"],["le tambour","tambour","m"],["la fusée","fusée","f"],["le canard","canard","m"]]
+};
+var UI={
+gl:{title:"☃️ Bolas de neve",mission:"A nena prepara unha bola de neve con cada xoguete. Lánzaa ao boneco de neve da súa cor e completa os 10 lanzamentos! ❄️",
+ char:"Escolle o teu compañeiro",level:"Escolle o nivel",lang:"Escolle o idioma",start:"▶ A xogar!",pdf:"🖨️ Ficha PDF para imprimir",
+ levels:[["N1 · Guiado","2 bonecos e pista ao primeiro erro"],["N2 · Visual","2 bonecos de cores distintas"],["N3 · Reto","2 bonecos de cores parecidas"]],
+ correct:function(t,adj,masc){return t.cap+" é "+adj+" e xa chegou ao boneco "+masc+"."},
+ hint:function(t,adj,masc){return "Pista: "+t.art+" é "+adj+". Busca o boneco "+masc+"."},
+ wrong:"Case! A bola caeu na neve. Ese boneco non é da súa cor. Proba outra vez.",
+ round:function(a,b){return a+" de "+b},points:"puntos",best:"🏆 Mellor",
+ praise:["Parabéns!","Xenial!","Fantástico!","Estupendo!"],
+ finalTitle:"☃️ Misión cumprida!",stars:function(n){return n+" de 10 estrelas"},
+ score:function(p){return p+" puntos"},review:"Cores para repasar",
+ perfect:"Todos os lanzamentos á primeira! 🎉",
+ next:function(l){return l<3?"Seguinte reto: proba o nivel N"+(l+1)+". 💪":"Superaches o nivel máis difícil! Proba noutro idioma. 🌍"},
+ again:"▶ Xogar outra vez",menu:"🏠 Menú",settings:"⚙️ Axustes",caseLabel:"Texto",caseNormal:"Normal",caseUpper:"MAIÚSCULAS",
+ fontLabel:"Tipografía",fontNormal:"Actual",imgLabel:"Imaxes",imgEmoji:"Debuxos",close:"Pechar",
+ pdfTitle:"Bolas de neve",pdfInstr:"Recorta os bonecos de neve de abaixo e pega cada un no seu oco. ✂️",pdfCut:"✂ - - - Recorta pola liña - - -",
+ pdfError:"Non se puido crear a ficha. Inténtao outra vez."},
+es:{title:"☃️ Bolas de nieve",mission:"La niña prepara una bola de nieve con cada juguete. ¡Lánzala al muñeco de nieve de su color y completa los 10 lanzamientos! ❄️",
+ char:"Elige tu compañero",level:"Elige el nivel",lang:"Elige el idioma",start:"▶ ¡A jugar!",pdf:"🖨️ Ficha PDF para imprimir",
+ levels:[["N1 · Guiado","2 muñecos y pista al primer error"],["N2 · Visual","2 muñecos de colores distintos"],["N3 · Reto","2 muñecos de colores parecidos"]],
+ correct:function(t,adj,masc){return t.cap+" es "+adj+" y ya llegó al muñeco "+masc+"."},
+ hint:function(t,adj,masc){return "Pista: "+t.art+" es "+adj+". Busca el muñeco "+masc+"."},
+ wrong:"¡Casi! La bola cayó en la nieve. Ese muñeco no es de su color. Prueba otra vez.",
+ round:function(a,b){return a+" de "+b},points:"puntos",best:"🏆 Mejor",
+ praise:["¡Muy bien!","¡Genial!","¡Fantástico!","¡Estupendo!"],
+ finalTitle:"☃️ ¡Misión cumplida!",stars:function(n){return n+" de 10 estrellas"},
+ score:function(p){return p+" puntos"},review:"Colores para repasar",
+ perfect:"¡Todos los lanzamientos a la primera! 🎉",
+ next:function(l){return l<3?"Siguiente reto: prueba el nivel N"+(l+1)+". 💪":"¡Has superado el nivel más difícil! Prueba en otro idioma. 🌍"},
+ again:"▶ Jugar otra vez",menu:"🏠 Menú",settings:"⚙️ Ajustes",caseLabel:"Texto",caseNormal:"Normal",caseUpper:"MAYÚSCULAS",
+ fontLabel:"Tipografía",fontNormal:"Actual",imgLabel:"Imágenes",imgEmoji:"Dibujos",close:"Cerrar",
+ pdfTitle:"Bolas de nieve",pdfInstr:"Recorta los muñecos de nieve de abajo y pega cada uno en su hueco. ✂️",pdfCut:"✂ - - - Recorta por la línea - - -",
+ pdfError:"No se pudo crear la ficha. Inténtalo otra vez."},
+en:{title:"☃️ Snowballs",mission:"The girl makes a snowball with each toy. Throw it to the snowman of its colour and complete all 10 throws! ❄️",
+ char:"Choose your friend",level:"Choose the level",lang:"Choose the language",start:"▶ Let's play!",pdf:"🖨️ Printable PDF worksheet",
+ levels:[["N1 · Guided","2 snowmen, clue after the first miss"],["N2 · Visual","2 snowmen, different colours"],["N3 · Challenge","2 snowmen, similar colours"]],
+ correct:function(t,adj,masc){return t.cap+" is "+adj+" and it reached the "+masc+" snowman."},
+ hint:function(t,adj,masc){return "Clue: "+t.art+" is "+adj+". Look for the "+masc+" snowman."},
+ wrong:"Nearly! The ball landed in the snow. That snowman is not its colour. Try again.",
+ round:function(a,b){return a+" of "+b},points:"points",best:"🏆 Best",
+ praise:["Well done!","Great job!","Fantastic!","Brilliant!"],
+ finalTitle:"☃️ Mission complete!",stars:function(n){return n+" of 10 stars"},
+ score:function(p){return p+" points"},review:"Colours to review",
+ perfect:"Every throw right first time! 🎉",
+ next:function(l){return l<3?"Next challenge: try level N"+(l+1)+". 💪":"You beat the hardest level! Try another language. 🌍"},
+ again:"▶ Play again",menu:"🏠 Menu",settings:"⚙️ Settings",caseLabel:"Text",caseNormal:"Normal",caseUpper:"UPPERCASE",
+ fontLabel:"Font",fontNormal:"Current",imgLabel:"Images",imgEmoji:"Pictures",close:"Close",
+ pdfTitle:"Snowballs",pdfInstr:"Cut out the snowmen below and stick each one in its box. ✂️",pdfCut:"✂ - - - Cut along the line - - -",
+ pdfError:"The worksheet could not be created. Please try again."},
+ca:{title:"☃️ Boles de neu",mission:"La nena prepara una bola de neu amb cada joguina. Llança-la al ninot de neu del seu color i completa els 10 llançaments! ❄️",
+ char:"Tria el teu company",level:"Tria el nivell",lang:"Tria l'idioma",start:"▶ A jugar!",pdf:"🖨️ Fitxa PDF per imprimir",
+ levels:[["N1 · Guiat","2 ninots i pista al primer error"],["N2 · Visual","2 ninots de colors diferents"],["N3 · Repte","2 ninots de colors semblants"]],
+ correct:function(t,adj,masc){return t.cap+" és "+adj+" i ja ha arribat al ninot "+masc+"."},
+ hint:function(t,adj,masc){return "Pista: "+t.art+" és "+adj+". Busca el ninot "+masc+"."},
+ wrong:"Gairebé! La bola ha caigut a la neu. Aquest ninot no és del seu color. Torna-ho a provar.",
+ round:function(a,b){return a+" de "+b},points:"punts",best:"🏆 Millor",
+ praise:["Molt bé!","Genial!","Fantàstic!","Estupend!"],
+ finalTitle:"☃️ Missió complerta!",stars:function(n){return n+" de 10 estrelles"},
+ score:function(p){return p+" punts"},review:"Colors per repassar",
+ perfect:"Tots els llançaments a la primera! 🎉",
+ next:function(l){return l<3?"Següent repte: prova el nivell N"+(l+1)+". 💪":"Has superat el nivell més difícil! Prova-ho en un altre idioma. 🌍"},
+ again:"▶ Jugar una altra vegada",menu:"🏠 Menú",settings:"⚙️ Ajustos",caseLabel:"Text",caseNormal:"Normal",caseUpper:"MAJÚSCULES",
+ fontLabel:"Tipografia",fontNormal:"Actual",imgLabel:"Imatges",imgEmoji:"Dibuixos",close:"Tancar",
+ pdfTitle:"Boles de neu",pdfInstr:"Retalla els ninots de neu de baix i enganxa cadascun al seu buit. ✂️",pdfCut:"✂ - - - Retalla per la línia - - -",
+ pdfError:"No s'ha pogut crear la fitxa. Torna-ho a provar."},
+eu:{title:"☃️ Elur-bolak",mission:"Neskak elur-bola bat prestatzen du jostailu bakoitzarekin. Jaurtitu bere koloreko elur-panpinara eta osatu 10 jaurtiketak! ❄️",
+ char:"Aukeratu zure laguna",level:"Aukeratu maila",lang:"Aukeratu hizkuntza",start:"▶ Jolas gaitezen!",pdf:"🖨️ Inprimatzeko PDF fitxa",
+ levels:[["N1 · Gidatua","2 panpina, pista lehen akatsean"],["N2 · Bisuala","2 panpina, kolore desberdinak"],["N3 · Erronka","2 panpina, kolore antzekoak"]],
+ correct:function(t,adj){return t.cap+" "+adj+" da eta bere elur-panpinara iritsi da."},
+ hint:function(t,adj){return "Pista: "+adj+" da. Bilatu kolore horretako elur-panpina!"},
+ wrong:"Ia! Bola elurretan erori da. Panpina hori ez da bere kolorekoa. Saiatu berriro.",
+ round:function(a,b){return a+" / "+b},points:"puntu",best:"🏆 Onena",
+ praise:["Oso ondo!","Primeran!","Fantastikoa!","Bikain!"],
+ finalTitle:"☃️ Misioa beteta!",stars:function(n){return n+" / 10 izar"},
+ score:function(p){return p+" puntu"},review:"Berrikusteko koloreak",
+ perfect:"Jaurtiketa guztiak lehenengoan! 🎉",
+ next:function(l){return l<3?"Hurrengo erronka: probatu N"+(l+1)+" maila. 💪":"Mailarik zailena gainditu duzu! Probatu beste hizkuntza batean. 🌍"},
+ again:"▶ Berriro jolastu",menu:"🏠 Menua",settings:"⚙️ Ezarpenak",caseLabel:"Testua",caseNormal:"Normala",caseUpper:"MAIUSKULAK",
+ fontLabel:"Tipografia",fontNormal:"Oraingoa",imgLabel:"Irudiak",imgEmoji:"Marrazkiak",close:"Itxi",
+ pdfTitle:"Elur-bolak",pdfInstr:"Moztu beheko elur-panpinak eta itsatsi bakoitza bere hutsunean. ✂️",pdfCut:"✂ - - - Moztu lerrotik - - -",
+ pdfError:"Ezin izan da fitxa sortu. Saiatu berriro."},
+pt:{title:"☃️ Bolas de neve",mission:"A menina prepara uma bola de neve com cada brinquedo. Lança-a para o boneco de neve da sua cor e completa os 10 lançamentos! ❄️",
+ char:"Escolhe o teu companheiro",level:"Escolhe o nível",lang:"Escolhe o idioma",start:"▶ Vamos jogar!",pdf:"🖨️ Ficha PDF para imprimir",
+ levels:[["N1 · Guiado","2 bonecos e pista ao primeiro erro"],["N2 · Visual","2 bonecos de cores diferentes"],["N3 · Desafio","2 bonecos de cores parecidas"]],
+ correct:function(t,adj,masc){return t.cap+" é "+adj+" e já chegou ao boneco "+masc+"."},
+ hint:function(t,adj,masc){return "Pista: "+t.art+" é "+adj+". Procura o boneco "+masc+"."},
+ wrong:"Quase! A bola caiu na neve. Esse boneco não é da sua cor. Tenta outra vez.",
+ round:function(a,b){return a+" de "+b},points:"pontos",best:"🏆 Melhor",
+ praise:["Muito bem!","Genial!","Fantástico!","Espetacular!"],
+ finalTitle:"☃️ Missão cumprida!",stars:function(n){return n+" de 10 estrelas"},
+ score:function(p){return p+" pontos"},review:"Cores para rever",
+ perfect:"Todos os lançamentos à primeira! 🎉",
+ next:function(l){return l<3?"Próximo desafio: experimenta o nível N"+(l+1)+". 💪":"Superaste o nível mais difícil! Experimenta noutro idioma. 🌍"},
+ again:"▶ Jogar outra vez",menu:"🏠 Menu",settings:"⚙️ Definições",caseLabel:"Texto",caseNormal:"Normal",caseUpper:"MAIÚSCULAS",
+ fontLabel:"Tipografia",fontNormal:"Atual",imgLabel:"Imagens",imgEmoji:"Desenhos",close:"Fechar",
+ pdfTitle:"Bolas de neve",pdfInstr:"Recorta os bonecos de neve de baixo e cola cada um no seu espaço. ✂️",pdfCut:"✂ - - - Recorta pela linha - - -",
+ pdfError:"Não foi possível criar a ficha. Tenta outra vez."},
+fr:{title:"☃️ Boules de neige",mission:"La fille prépare une boule de neige avec chaque jouet. Lance-la sur le bonhomme de neige de sa couleur et réussis les 10 lancers ! ❄️",
+ char:"Choisis ton compagnon",level:"Choisis le niveau",lang:"Choisis la langue",start:"▶ À toi de jouer !",pdf:"🖨️ Fiche PDF à imprimer",
+ levels:[["N1 · Guidé","2 bonhommes, indice dès la 1re erreur"],["N2 · Visuel","2 bonhommes, couleurs différentes"],["N3 · Défi","2 bonhommes, couleurs proches"]],
+ correct:function(t,adj,masc){return t.cap+" est "+adj+", arrivée sur le bonhomme "+masc+" !"},
+ hint:function(t,adj,masc){return "Indice : "+t.art+" est "+adj+". Cherche le bonhomme "+masc+" !"},
+ wrong:"Presque ! La boule est tombée dans la neige. Ce bonhomme n'est pas de sa couleur. Essaie encore.",
+ round:function(a,b){return a+" sur "+b},points:"points",best:"🏆 Meilleur",
+ praise:["Très bien !","Génial !","Fantastique !","Bravo !"],
+ finalTitle:"☃️ Mission accomplie !",stars:function(n){return n+" étoiles sur 10"},
+ score:function(p){return p+" points"},review:"Couleurs à revoir",
+ perfect:"Tous les lancers du premier coup ! 🎉",
+ next:function(l){return l<3?"Prochain défi : essaie le niveau N"+(l+1)+". 💪":"Tu as réussi le niveau le plus difficile ! Essaie une autre langue. 🌍"},
+ again:"▶ Rejouer",menu:"🏠 Menu",settings:"⚙️ Réglages",caseLabel:"Texte",caseNormal:"Normal",caseUpper:"MAJUSCULES",
+ fontLabel:"Police",fontNormal:"Actuelle",imgLabel:"Images",imgEmoji:"Dessins",close:"Fermer",
+ pdfTitle:"Boules de neige",pdfInstr:"Découpe les bonhommes de neige du bas et colle chacun dans sa case. ✂️",pdfCut:"✂ - - - Découpe sur la ligne - - -",
+ pdfError:"La fiche n'a pas pu être créée. Réessaie."}
+
+};
+
+/* ================= DIBUJOS SVG (juguetes recoloreables) ================= */
+function toySVG(toyId,color){
+  var C=color.fill,D=color.dark,O='stroke="rgba(61,52,139,.28)" stroke-width="2.5"';
+  var inner="";
+  if(toyId==="ball"){
+    inner='<circle cx="50" cy="50" r="38" fill="'+C+'" '+O+'/>'+
+    '<path d="M50,12 A38,38 0 0 1 50,88 A58,38 0 0 0 50,12 Z" fill="#ffffff" opacity=".85"/>'+
+    '<path d="M50,12 A38,38 0 0 0 50,88 A58,38 0 0 1 50,12 Z" fill="#ffffff" opacity=".45"/>'+
+    '<circle cx="50" cy="50" r="9" fill="'+D+'"/>';
+  }else if(toyId==="car"){
+    inner='<path d="M26,54 L34,34 Q36,29 42,29 L60,29 Q66,29 70,36 L78,54 Z" fill="'+D+'" '+O+'/>'+
+    '<rect x="40" y="35" width="10" height="14" rx="3" fill="#eaf6ff"/><rect x="54" y="35" width="10" height="14" rx="3" fill="#eaf6ff"/>'+
+    '<rect x="12" y="52" width="76" height="25" rx="11" fill="'+C+'" '+O+'/>'+
+    '<circle cx="84" cy="63" r="4.5" fill="#ffe9a8"/><circle cx="16" cy="63" r="4" fill="#ffffff" opacity=".8"/>'+
+    '<circle cx="31" cy="78" r="11" fill="#44445e"/><circle cx="69" cy="78" r="11" fill="#44445e"/>'+
+    '<circle cx="31" cy="78" r="4.5" fill="#ffffff"/><circle cx="69" cy="78" r="4.5" fill="#ffffff"/>';
+  }else if(toyId==="teddy"){
+    inner='<circle cx="29" cy="27" r="13" fill="'+C+'" '+O+'/><circle cx="71" cy="27" r="13" fill="'+C+'" '+O+'/>'+
+    '<circle cx="29" cy="27" r="6" fill="#ffffff" opacity=".75"/><circle cx="71" cy="27" r="6" fill="#ffffff" opacity=".75"/>'+
+    '<ellipse cx="24" cy="70" rx="9" ry="15" fill="'+C+'" '+O+' transform="rotate(24 24 70)"/>'+
+    '<ellipse cx="76" cy="70" rx="9" ry="15" fill="'+C+'" '+O+' transform="rotate(-24 76 70)"/>'+
+    '<ellipse cx="50" cy="76" rx="21" ry="18" fill="'+C+'" '+O+'/>'+
+    '<ellipse cx="50" cy="79" rx="12" ry="11" fill="#ffffff" opacity=".85"/>'+
+    '<circle cx="50" cy="41" r="24" fill="'+C+'" '+O+'/>'+
+    '<ellipse cx="50" cy="50" rx="11" ry="8" fill="#ffffff" opacity=".9"/>'+
+    '<circle cx="41" cy="38" r="3.2" fill="#33334d"/><circle cx="59" cy="38" r="3.2" fill="#33334d"/>'+
+    '<ellipse cx="50" cy="47" rx="4.5" ry="3.2" fill="'+D+'"/>';
+  }else if(toyId==="train"){
+    inner='<circle cx="27" cy="16" r="6" fill="#cfd8ea"/><circle cx="20" cy="8" r="4.5" fill="#e2e9f5"/>'+
+    '<rect x="21" y="26" width="12" height="20" rx="3" fill="'+D+'" '+O+'/>'+
+    '<rect x="14" y="43" width="48" height="27" rx="9" fill="'+C+'" '+O+'/>'+
+    '<rect x="60" y="28" width="27" height="42" rx="6" fill="'+C+'" '+O+'/>'+
+    '<rect x="56" y="22" width="35" height="9" rx="4" fill="'+D+'"/>'+
+    '<rect x="66" y="36" width="15" height="15" rx="4" fill="#eaf6ff"/>'+
+    '<circle cx="44" cy="38" r="6" fill="'+D+'"/>'+
+    '<polygon points="14,70 4,84 20,84" fill="'+D+'"/>'+
+    '<circle cx="30" cy="79" r="10" fill="#44445e"/><circle cx="54" cy="79" r="10" fill="#44445e"/><circle cx="77" cy="79" r="10" fill="#44445e"/>'+
+    '<circle cx="30" cy="79" r="4" fill="#fff"/><circle cx="54" cy="79" r="4" fill="#fff"/><circle cx="77" cy="79" r="4" fill="#fff"/>';
+  }else if(toyId==="balloon"){
+    inner='<path d="M50,82 Q42,90 50,96" fill="none" stroke="#8a8aa8" stroke-width="2.5"/>'+
+    '<ellipse cx="50" cy="42" rx="30" ry="37" fill="'+C+'" '+O+'/>'+
+    '<ellipse cx="39" cy="28" rx="8" ry="14" fill="#ffffff" opacity=".55" transform="rotate(-18 39 28)"/>'+
+    '<polygon points="44,78 56,78 50,86" fill="'+D+'"/>';
+  }else if(toyId==="kite"){
+    inner='<path d="M50,76 Q38,88 46,94 Q54,99 48,100" fill="none" stroke="#8a8aa8" stroke-width="2.5"/>'+
+    '<polygon points="50,6 79,40 50,77 21,40" fill="'+C+'" '+O+'/>'+
+    '<polygon points="50,20 66,40 50,63 34,40" fill="#ffffff" opacity=".4"/>'+
+    '<line x1="21" y1="40" x2="79" y2="40" stroke="'+D+'" stroke-width="2.5"/>'+
+    '<line x1="50" y1="6" x2="50" y2="77" stroke="'+D+'" stroke-width="2.5"/>'+
+    '<polygon points="40,86 50,90 40,95" fill="'+D+'"/><polygon points="56,93 47,97 57,99" fill="'+C+'"/>';
+  }else if(toyId==="doll"){
+    inner='<line x1="38" y1="52" x2="24" y2="66" stroke="#ffd9b3" stroke-width="8" stroke-linecap="round"/>'+
+    '<line x1="62" y1="52" x2="76" y2="66" stroke="#ffd9b3" stroke-width="8" stroke-linecap="round"/>'+
+    '<polygon points="50,40 29,86 71,86" fill="'+C+'" '+O+'/>'+
+    '<rect x="40" y="58" width="20" height="7" rx="3" fill="'+D+'"/>'+
+    '<circle cx="50" cy="74" r="4" fill="#ffffff" opacity=".85"/>'+
+    '<line x1="44" y1="86" x2="44" y2="94" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/>'+
+    '<line x1="56" y1="86" x2="56" y2="94" stroke="#ffd9b3" stroke-width="7" stroke-linecap="round"/>'+
+    '<ellipse cx="43" cy="96" rx="6" ry="3.5" fill="'+D+'"/><ellipse cx="57" cy="96" rx="6" ry="3.5" fill="'+D+'"/>'+
+    '<circle cx="50" cy="25" r="16" fill="#ffd9b3" '+O+'/>'+
+    '<path d="M34,25 A16,16 0 0 1 66,25 L66,18 A16,13 0 0 0 34,18 Z" fill="#8a5a33"/>'+
+    '<circle cx="33" cy="30" r="6" fill="#8a5a33"/><circle cx="67" cy="30" r="6" fill="#8a5a33"/>'+
+    '<circle cx="44" cy="26" r="2.4" fill="#33334d"/><circle cx="56" cy="26" r="2.4" fill="#33334d"/>'+
+    '<path d="M45,32 Q50,36 55,32" fill="none" stroke="#c2543a" stroke-width="2.4" stroke-linecap="round"/>';
+  }else if(toyId==="plane"){
+    inner='<polygon points="18,46 8,26 22,24 32,44" fill="'+D+'" '+O+'/>'+
+    '<path d="M10,58 Q10,45 30,44 L76,44 Q94,44 94,55 Q94,66 76,66 L30,66 Q10,66 10,58 Z" fill="'+C+'" '+O+'/>'+
+    '<polygon points="46,62 62,62 74,84 58,84" fill="'+D+'" '+O+'/>'+
+    '<circle cx="38" cy="54" r="4" fill="#eaf6ff"/><circle cx="52" cy="54" r="4" fill="#eaf6ff"/>'+
+    '<circle cx="66" cy="54" r="4" fill="#eaf6ff"/><circle cx="80" cy="54" r="4" fill="#eaf6ff"/>'+
+    '<path d="M14,62 L30,62 L24,74 L14,74 Z" fill="'+D+'"/>';
+  }else if(toyId==="boat"){
+    inner='<line x1="50" y1="14" x2="50" y2="68" stroke="#8a5a33" stroke-width="4.5" stroke-linecap="round"/>'+
+    '<polygon points="50,14 66,19 50,25" fill="'+D+'"/>'+
+    '<polygon points="54,26 54,62 82,62" fill="#ffffff" '+O+'/>'+
+    '<polygon points="46,32 46,62 26,62" fill="'+C+'" opacity=".55" '+O+'/>'+
+    '<path d="M14,66 L86,66 L76,88 L26,88 Z" fill="'+C+'" '+O+'/>'+
+    '<rect x="14" y="66" width="72" height="7" fill="'+D+'"/>'+
+    '<circle cx="38" cy="80" r="3.6" fill="#ffffff"/><circle cx="52" cy="80" r="3.6" fill="#ffffff"/><circle cx="66" cy="80" r="3.6" fill="#ffffff"/>';
+  }else if(toyId==="drum"){
+    inner='<line x1="26" y1="10" x2="44" y2="33" stroke="#b07a45" stroke-width="5" stroke-linecap="round"/>'+
+    '<line x1="74" y1="10" x2="56" y2="33" stroke="#b07a45" stroke-width="5" stroke-linecap="round"/>'+
+    '<circle cx="25" cy="9" r="5" fill="'+D+'"/><circle cx="75" cy="9" r="5" fill="'+D+'"/>'+
+    '<path d="M24,40 L24,80 A26,9 0 0 0 76,80 L76,40 Z" fill="'+C+'" '+O+'/>'+
+    '<path d="M24,52 L37,66 L50,52 L63,66 L76,52" fill="none" stroke="#ffffff" stroke-width="4" opacity=".85"/>'+
+    '<ellipse cx="50" cy="40" rx="26" ry="9" fill="#fff7e6" stroke="'+D+'" stroke-width="3"/>';
+  }else if(toyId==="rocket"){
+    inner='<polygon points="41,64 59,64 50,92" fill="#f4842c"/>'+
+    '<polygon points="45,64 55,64 50,82" fill="#f7c948"/>'+
+    '<polygon points="34,50 16,74 34,72" fill="'+D+'" '+O+'/>'+
+    '<polygon points="66,50 84,74 66,72" fill="'+D+'" '+O+'/>'+
+    '<path d="M50,6 Q69,28 69,56 L69,66 L31,66 L31,56 Q31,28 50,6 Z" fill="'+C+'" '+O+'/>'+
+    '<rect x="31" y="56" width="38" height="7" fill="'+D+'"/>'+
+    '<circle cx="50" cy="38" r="11" fill="#eaf6ff" stroke="'+D+'" stroke-width="3.5"/>'+
+    '<circle cx="46" cy="34" r="3.5" fill="#ffffff"/>';
+  }else if(toyId==="duck"){
+    inner='<polygon points="24,58 8,46 14,66" fill="'+D+'" '+O+'/>'+
+    '<ellipse cx="47" cy="67" rx="31" ry="20" fill="'+C+'" '+O+'/>'+
+    '<ellipse cx="44" cy="67" rx="17" ry="11" fill="'+D+'" opacity=".55"/>'+
+    '<circle cx="71" cy="40" r="16" fill="'+C+'" '+O+'/>'+
+    '<polygon points="84,36 99,43 84,50" fill="#f4842c" '+O+'/>'+
+    '<circle cx="75" cy="37" r="3" fill="#33334d"/>'+
+    '<path d="M18,92 Q30,86 42,92 T66,92 T90,92" fill="none" stroke="#7fc4e8" stroke-width="4" stroke-linecap="round"/>';
+  }
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+inner+'</svg>';
+}
+function snowmanSVG(color){
+  /* boneco con volumen 3D: esferas con luz y cara en sombra, gorro
+     cilindrico con tapa eliptica, bufanda con pliegue lateral y
+     peana romboidal isometrica con grosor */
+  var C=color.fill,D=color.dark,gid="sm-"+color.id;
+  return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+  '<defs>'+
+  '<radialGradient id="'+gid+'" cx="34%" cy="28%" r="82%">'+
+  '<stop offset="0" stop-color="#ffffff"/><stop offset=".62" stop-color="#f2f9ff"/>'+
+  '<stop offset="1" stop-color="#c3ddef"/></radialGradient>'+
+  '<linearGradient id="'+gid+'h" x1="0" y1="0" x2="1" y2="0">'+
+  '<stop offset="0" stop-color="'+C+'"/><stop offset=".72" stop-color="'+C+'"/>'+
+  '<stop offset="1" stop-color="'+D+'"/></linearGradient>'+
+  '</defs>'+
+  /* peana romboidal isometrica con grosor y sombra eliptica */
+  '<ellipse cx="60" cy="133" rx="46" ry="6.5" fill="rgba(90,140,190,.34)"/>'+
+  '<polygon points="14,123 60,135 60,140 14,128" fill="#a9cfee"/>'+
+  '<polygon points="60,135 106,123 106,128 60,140" fill="#84b4dc"/>'+
+  '<polygon points="60,111 106,123 60,135 14,123" fill="#ffffff" stroke="#bcd9f2" stroke-width="2"/>'+
+  /* brazos de rama con sombra */
+  '<path d="M40,74 L15,54 M24,60 L15,45 M26,64 L11,62" stroke="#6f4525" stroke-width="5" stroke-linecap="round" fill="none"/>'+
+  '<path d="M80,74 L105,54 M96,60 L105,45 M94,64 L109,62" stroke="#6f4525" stroke-width="5" stroke-linecap="round" fill="none"/>'+
+  '<path d="M40,72 L16,53 M80,72 L104,53" stroke="#9c6a3d" stroke-width="2.4" stroke-linecap="round" fill="none"/>'+
+  /* cuerpo: tres esferas con luz superior izquierda y sombra derecha */
+  '<circle cx="60" cy="108" r="27" fill="url(#'+gid+')" stroke="#a9cbe4" stroke-width="2.6"/>'+
+  '<path d="M74,88 A27,27 0 0 1 74,128 A33,27 0 0 0 74,88 Z" fill="#b9d6ee" opacity=".55"/>'+
+  '<circle cx="60" cy="71" r="23" fill="url(#'+gid+')" stroke="#a9cbe4" stroke-width="2.6"/>'+
+  '<path d="M72,53 A23,23 0 0 1 72,89 A28,23 0 0 0 72,53 Z" fill="#b9d6ee" opacity=".5"/>'+
+  '<circle cx="60" cy="34" r="18.5" fill="url(#'+gid+')" stroke="#a9cbe4" stroke-width="2.6"/>'+
+  '<path d="M70,20 A18.5,18.5 0 0 1 70,48 A22,18.5 0 0 0 70,20 Z" fill="#b9d6ee" opacity=".45"/>'+
+  '<ellipse cx="49" cy="96" rx="9" ry="6" fill="#ffffff" opacity=".9" transform="rotate(-24 49 96)"/>'+
+  '<ellipse cx="50" cy="61" rx="7.5" ry="5" fill="#ffffff" opacity=".85" transform="rotate(-24 50 61)"/>'+
+  /* gorro cilindrico: tapa eliptica, cara lateral sombreada, ala con canto */
+  '<path d="M42,20 L42,7 A18,5.5 0 0 1 78,7 L78,20 A18,5.5 0 0 1 42,20 Z" fill="url(#'+gid+'h)" stroke="'+D+'" stroke-width="2.2"/>'+
+  '<ellipse cx="60" cy="7" rx="18" ry="5.5" fill="'+C+'" stroke="'+D+'" stroke-width="2.2"/>'+
+  '<ellipse cx="54" cy="6" rx="9" ry="2.8" fill="#ffffff" opacity=".45"/>'+
+  '<rect x="42" y="13" width="36" height="4" fill="#ffffff" opacity=".55"/>'+
+  '<ellipse cx="60" cy="23" rx="24" ry="6.5" fill="'+D+'"/>'+
+  '<ellipse cx="60" cy="21" rx="24" ry="6.5" fill="'+C+'" stroke="'+D+'" stroke-width="2"/>'+
+  /* cara */
+  '<circle cx="53" cy="33" r="2.8" fill="#33334d"/><circle cx="67" cy="33" r="2.8" fill="#33334d"/>'+
+  '<circle cx="54" cy="32" r="1" fill="#ffffff"/><circle cx="68" cy="32" r="1" fill="#ffffff"/>'+
+  '<polygon points="60,36 80,40.5 60,45" fill="#f4842c"/>'+
+  '<polygon points="60,40.5 80,40.5 60,45" fill="#cf6714"/>'+
+  '<path d="M51,46 Q60,52 69,46" fill="none" stroke="#33334d" stroke-width="2.2" stroke-linecap="round"/>'+
+  '<circle cx="45" cy="42" r="4" fill="#ffb3c8" opacity=".85"/><circle cx="75" cy="42" r="4" fill="#ffb3c8" opacity=".85"/>'+
+  /* bufanda: banda eliptica con sombra y cola con pliegue lateral */
+  '<path d="M70,56 L84,60 L82,88 L68,84 Z" fill="'+D+'"/>'+
+  '<path d="M68,55 L80,58 L78,86 L66,83 Z" fill="url(#'+gid+'h)" stroke="'+D+'" stroke-width="2.2"/>'+
+  '<path d="M67,64 L79,67 M67,74 L78,77" stroke="#ffffff" stroke-width="3.4" opacity=".65"/>'+
+  '<ellipse cx="60" cy="54" rx="22" ry="7" fill="'+D+'"/>'+
+  '<ellipse cx="60" cy="52" rx="22" ry="7" fill="url(#'+gid+'h)" stroke="'+D+'" stroke-width="2.2"/>'+
+  '<path d="M42,50 A22,7 0 0 1 62,45.5" fill="none" stroke="#ffffff" stroke-width="3" opacity=".55" stroke-linecap="round"/>'+
+  /* botones y medallon de color con volumen */
+  '<circle cx="60" cy="68" r="3.2" fill="#33334d"/><circle cx="59" cy="67" r="1.1" fill="#ffffff"/>'+
+  '<circle cx="60" cy="79" r="3.2" fill="#33334d"/><circle cx="59" cy="78" r="1.1" fill="#ffffff"/>'+
+  '<ellipse cx="60" cy="114" rx="13" ry="12" fill="'+D+'"/>'+
+  '<circle cx="60" cy="111" r="12" fill="'+C+'" stroke="#ffffff" stroke-width="3"/>'+
+  '<ellipse cx="55" cy="106" rx="5" ry="3.4" fill="#ffffff" opacity=".75" transform="rotate(-24 55 106)"/>'+
+  '<path d="M60,104 L60,118 M53.5,107.5 L66.5,114.5 M66.5,107.5 L53.5,114.5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>'+
+  '</svg>';
+}
+function girlSVG(){
+  /* nena con volumen 3D: abrigo con cara en sombra, gorro y bufanda
+     con pliegues laterales, manoplas con pulgar, botas con suela y
+     sombra eliptica sobre la plataforma isometrica */
+  return '<svg viewBox="0 0 240 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+  '<defs>'+
+  '<linearGradient id="girlCoat" x1="0" y1="0" x2="1" y2="0">'+
+  '<stop offset="0" stop-color="#a394e8"/><stop offset=".62" stop-color="#8b7fd4"/>'+
+  '<stop offset="1" stop-color="#6f5fc0"/></linearGradient>'+
+  '<radialGradient id="girlFace" cx="36%" cy="30%" r="85%">'+
+  '<stop offset="0" stop-color="#ffe7c9"/><stop offset="1" stop-color="#f7c491"/></radialGradient>'+
+  '</defs>'+
+  '<ellipse cx="120" cy="203" rx="88" ry="9" fill="rgba(90,140,190,.38)"/>'+
+  '<polygon points="52,196 120,210 188,196 120,184" fill="#ffffff" opacity=".55"/>'+
+  /* piernas y botas con suela y cara lateral */
+  '<rect x="97" y="160" width="16" height="31" rx="6" fill="#5a5480"/>'+
+  '<rect x="106" y="160" width="7" height="31" rx="3" fill="#463f68"/>'+
+  '<rect x="125" y="160" width="16" height="31" rx="6" fill="#5a5480"/>'+
+  '<rect x="134" y="160" width="7" height="31" rx="3" fill="#463f68"/>'+
+  '<ellipse cx="103" cy="198" rx="17" ry="7.5" fill="#b0234f"/>'+
+  '<ellipse cx="102" cy="195" rx="16" ry="7" fill="#d94f7e"/>'+
+  '<ellipse cx="96" cy="192.5" rx="7" ry="2.8" fill="#ffffff" opacity=".55"/>'+
+  '<ellipse cx="137" cy="198" rx="17" ry="7.5" fill="#b0234f"/>'+
+  '<ellipse cx="136" cy="195" rx="16" ry="7" fill="#d94f7e"/>'+
+  '<ellipse cx="130" cy="192.5" rx="7" ry="2.8" fill="#ffffff" opacity=".55"/>'+
+  /* brazo izquierdo bajado, con manopla y pulgar */
+  '<path d="M88,112 Q66,132 62,154" fill="none" stroke="#6f5fc0" stroke-width="20" stroke-linecap="round"/>'+
+  '<path d="M86,110 Q66,130 62,150" fill="none" stroke="#a394e8" stroke-width="12" stroke-linecap="round"/>'+
+  '<circle cx="61" cy="158" r="12.5" fill="#2c8467"/>'+
+  '<circle cx="59" cy="155" r="11.5" fill="#3fae8a"/>'+
+  '<ellipse cx="72" cy="152" rx="5.5" ry="8" fill="#3fae8a" stroke="#2c8467" stroke-width="2.4" transform="rotate(28 72 152)"/>'+
+  '<path d="M50,150 Q59,145 68,150" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>'+
+  /* abrigo con volumen: luz a la izquierda, sombra a la derecha */
+  '<path d="M86,102 Q120,90 154,102 L167,168 Q120,181 73,168 Z" fill="url(#girlCoat)" stroke="#6f5fc0" stroke-width="3"/>'+
+  '<path d="M132,97 Q146,99 154,102 L167,168 Q148,174 130,176 Z" fill="#6f5fc0" opacity=".5"/>'+
+  '<path d="M90,106 Q84,136 80,164" fill="none" stroke="#ffffff" stroke-width="5" opacity=".4" stroke-linecap="round"/>'+
+  '<rect x="81" y="141" width="78" height="10" rx="5" fill="#6f5fc0"/>'+
+  '<rect x="81" y="141" width="78" height="4" rx="2" fill="#a394e8" opacity=".8"/>'+
+  '<rect x="112" y="139" width="16" height="14" rx="4" fill="#f7c948" stroke="#d99a06" stroke-width="2.4"/>'+
+  '<circle cx="120" cy="117" r="4.6" fill="#ffffff"/><circle cx="119" cy="116" r="1.5" fill="#cfe6f8"/>'+
+  '<circle cx="120" cy="130" r="4.6" fill="#ffffff"/><circle cx="119" cy="129" r="1.5" fill="#cfe6f8"/>'+
+  '<path d="M88,152 L104,152 L102,164 L90,164 Z" fill="#7d6fd0" stroke="#6f5fc0" stroke-width="2.2"/>'+
+  /* brazo derecho levantado: sostiene la bola y lanza */
+  '<g id="girlArm">'+
+    '<path d="M150,108 Q176,92 188,66" fill="none" stroke="#6f5fc0" stroke-width="20" stroke-linecap="round"/>'+
+    '<path d="M149,105 Q173,90 186,67" fill="none" stroke="#a394e8" stroke-width="12" stroke-linecap="round"/>'+
+    '<circle cx="191" cy="63" r="13.5" fill="#2c8467"/>'+
+    '<circle cx="189" cy="60" r="12.5" fill="#3fae8a"/>'+
+    '<ellipse cx="178" cy="66" rx="5.5" ry="8.5" fill="#3fae8a" stroke="#2c8467" stroke-width="2.4" transform="rotate(-30 178 66)"/>'+
+    '<path d="M179,53 Q189,48 199,53" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>'+
+  '</g>'+
+  /* pelo con mechones laterales y cabeza con luz */
+  '<circle cx="83" cy="73" r="14" fill="#6f4525"/><circle cx="157" cy="73" r="14" fill="#6f4525"/>'+
+  '<circle cx="79" cy="92" r="10.5" fill="#7a4a26"/><circle cx="161" cy="92" r="10.5" fill="#7a4a26"/>'+
+  '<circle cx="81" cy="70" r="11" fill="#8a5a33"/><circle cx="159" cy="70" r="11" fill="#8a5a33"/>'+
+  '<circle cx="120" cy="66" r="35" fill="url(#girlFace)" stroke="rgba(61,52,139,.22)" stroke-width="2.5"/>'+
+  '<ellipse cx="106" cy="50" rx="13" ry="8" fill="#ffffff" opacity=".45" transform="rotate(-22 106 50)"/>'+
+  '<circle cx="107" cy="68" r="3.7" fill="#33334d"/><circle cx="133" cy="68" r="3.7" fill="#33334d"/>'+
+  '<circle cx="108.4" cy="66.6" r="1.3" fill="#ffffff"/><circle cx="134.4" cy="66.6" r="1.3" fill="#ffffff"/>'+
+  '<path d="M110,80 Q120,88 130,80" fill="none" stroke="#c2543a" stroke-width="3" stroke-linecap="round"/>'+
+  '<circle cx="97" cy="78" r="6" fill="#ffb3c8" opacity=".9"/><circle cx="143" cy="78" r="6" fill="#ffb3c8" opacity=".9"/>'+
+  '<circle cx="86" cy="96" r="5" fill="#ff8fab"/><circle cx="154" cy="96" r="5" fill="#ff8fab"/>'+
+  /* gorro con volumen, banda con canto y pompon con sombra */
+  '<path d="M84,54 A37,33 0 0 1 156,54 L156,48 A37,30 0 0 0 84,48 Z" fill="#ff8fab" stroke="#e04e85" stroke-width="3"/>'+
+  '<path d="M132,30 A37,33 0 0 1 156,54 L156,48 A37,30 0 0 0 138,26 Z" fill="#e04e85" opacity=".5"/>'+
+  '<path d="M96,34 A30,26 0 0 1 116,24" fill="none" stroke="#ffffff" stroke-width="5" opacity=".55" stroke-linecap="round"/>'+
+  '<ellipse cx="120" cy="57" rx="39" ry="8" fill="#c93a6e"/>'+
+  '<ellipse cx="120" cy="53.5" rx="39" ry="8" fill="#e04e85"/>'+
+  '<path d="M86,50 A39,8 0 0 1 118,46" fill="none" stroke="#ffffff" stroke-width="3.4" opacity=".55" stroke-linecap="round"/>'+
+  '<circle cx="122" cy="20" r="11.5" fill="#f3c6d8"/>'+
+  '<circle cx="119" cy="17" r="11" fill="#ffffff" stroke="#f3c6d8" stroke-width="2.6"/>'+
+  '<circle cx="114" cy="12" r="3.4" fill="#ffffff"/>'+
+  /* bufanda: banda eliptica y cola con pliegue lateral */
+  '<path d="M134,106 L150,110 L148,140 L132,136 Z" fill="#2c8467"/>'+
+  '<path d="M131,104 L146,108 L144,138 L129,134 Z" fill="#3fae8a" stroke="#2c8467" stroke-width="2.6"/>'+
+  '<path d="M130,116 L145,120 M130,127 L144,131" stroke="#ffffff" stroke-width="4" opacity=".7"/>'+
+  '<ellipse cx="120" cy="102" rx="30" ry="9.5" fill="#2c8467"/>'+
+  '<ellipse cx="120" cy="99" rx="30" ry="9.5" fill="#3fae8a" stroke="#2c8467" stroke-width="2.6"/>'+
+  '<path d="M96,96 A30,9.5 0 0 1 122,90.5" fill="none" stroke="#ffffff" stroke-width="3.4" opacity=".55" stroke-linecap="round"/>'+
+  '</svg><span class="anchor" id="anchorRest"></span><span class="anchor" id="anchorRelease"></span>';
+}
+
+
+/* ================= ESTADO ================= */
+var CHARS=["🦉","🦊","🐧"];
+var ROUNDS=10;
+var state={lang:"gl",upper:false,playwrite:false,images:"emoji",
+  char:0,level:1,screen:"menu",
+  rounds:[],round:0,options:[],disabled:{},attempts:0,solved:false,locked:false,flying:false,
+  points:0,stars:0,streak:0,missed:[],best:0};
+function L(){return UI[state.lang]}
+function $(id){return document.getElementById(id)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function caseText(s){return state.upper?s.toUpperCase():s}
+function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";
+  clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},4200)}
+function colorById(id){for(var i=0;i<COLORS.length;i++)if(COLORS[i].id===id)return COLORS[i];return COLORS[0]}
+function toyWord(toyIdx){
+  var w=WORDS[state.lang][toyIdx];
+  return {art:w[0],bare:w[1],gender:w[2],
+    cap:w[0].charAt(0).toUpperCase()+w[0].slice(1),
+    article:w[0].indexOf(w[1])>0?w[0].slice(0,w[0].indexOf(w[1])).trim():""};
+}
+function colorAdj(colorId,gender){return COLOR_NAMES[state.lang][colorId][gender==="f"?1:0]}
+function colorLabel(colorId){
+  var n=COLOR_NAMES[state.lang][colorId][0];
+  return n.charAt(0).toUpperCase()+n.slice(1);
+}
+function curRound(){return state.rounds[state.round]}
+function correctText(r){
+  var t=toyWord(r.toy);
+  return L().correct(t,colorAdj(r.color,t.gender),COLOR_NAMES[state.lang][r.color][0]);
+}
+
+/* ================= VOZ (cola secuencial, sin cortes) ================= */
+var speechQueue=Promise.resolve();
+function voiceLang(){for(var i=0;i<LANGS.length;i++)if(LANGS[i].code===state.lang)return LANGS[i].voice;return "gl-ES"}
+function speakOne(text){
+  return new Promise(function(resolve){
+    if(!("speechSynthesis" in window)||!text){setTimeout(resolve,650);return}
+    var minMs=550+text.length*68, start=Date.now(), ended=false;
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=voiceLang(); u.rate=0.92; u.pitch=1.05;
+    try{
+      var vs=speechSynthesis.getVoices()||[], pref=u.lang.slice(0,2), pick=null;
+      for(var i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.toLowerCase().indexOf(u.lang.toLowerCase())===0){pick=vs[i];break}}
+      if(!pick)for(var j=0;j<vs.length;j++){if(vs[j].lang&&vs[j].lang.toLowerCase().indexOf(pref)===0){pick=vs[j];break}}
+      if(pick)u.voice=pick;
+    }catch(e){}
+    u.onend=function(){ended=true};
+    u.onerror=function(){ended=true};
+    try{speechSynthesis.speak(u)}catch(e){ended=true}
+    var iv=setInterval(function(){
+      var el=Date.now()-start, speaking=false;
+      try{speaking=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
+      /* avanzar solo cuando la voz terminó del todo y pasó la duración mínima */
+      if((el>=minMs&&(ended||!speaking))||el>16000){clearInterval(iv);resolve()}
+    },120);
+  });
+}
+function speak(text){speechQueue=speechQueue.then(function(){return speakOne(text)});return speechQueue}
+if("speechSynthesis" in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}catch(e){}}
+
+/* ================= ARASAAC =================
+   Búsqueda en castellano; se prefiere la palabra clave exacta.
+   Verificado el 2026-12-15: «rosa» debe ser la mancha de color (2807),
+   no la flor (3151), y «tren» el tren exacto (2603). */
+var AR_PREFERRED={"rosa":2807,"tren":2603};
+var arasaacCache={};
+function arasaacUrl(term){
+  if(arasaacCache[term]!==undefined&&!(arasaacCache[term]instanceof Promise))
+    return Promise.resolve(arasaacCache[term]);
+  if(arasaacCache[term]instanceof Promise)return arasaacCache[term];
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  if(ctrl)setTimeout(function(){try{ctrl.abort()}catch(e){}},7000);
+  var p=fetch("https://api.arasaac.org/v1/pictograms/es/search/"+encodeURIComponent(term),
+      ctrl?{signal:ctrl.signal}:undefined)
+    .then(function(r){return r.ok?r.json():[]})
+    .then(function(d){
+      var id=null;
+      if(d&&d.length){
+        var pref=AR_PREFERRED[term];
+        for(var i=0;i<d.length;i++)if(d[i]._id===pref){id=pref;break}
+        if(!id)for(var j=0;j<d.length;j++){
+          var kws=d[j].keywords||[];
+          for(var k=0;k<kws.length;k++)
+            if(kws[k].keyword&&kws[k].keyword.toLowerCase()===term.toLowerCase()){id=d[j]._id;break}
+          if(id)break;
+        }
+        if(!id)id=d[0]._id;
+      }
+      var url=id?("https://static.arasaac.org/pictograms/"+id+"/"+id+"_300.png"):null;
+      arasaacCache[term]=url;return url;
+    })
+    .catch(function(){arasaacCache[term]=null;return null});
+  arasaacCache[term]=p;
+  return p;
+}
+function allArTerms(){
+  var t={};
+  TOYS.forEach(function(toy){t[toy.ar]=1});
+  COLORS.forEach(function(c){t[c.ar]=1});
+  return Object.keys(t);
+}
+function preloadArasaac(){return Promise.all(allArTerms().map(arasaacUrl))}
+function hydratePictos(root){
+  if(state.images!=="arasaac")return;
+  root.querySelectorAll("img[data-term]").forEach(function(img){
+    arasaacUrl(img.getAttribute("data-term")).then(function(url){
+      if(state.images!=="arasaac")return;
+      if(url){img.src=url;img.hidden=false;
+        img.onerror=function(){img.hidden=true};}
+      else img.hidden=true;
+    });
+  });
+}
+
+/* ================= RENDER GENERAL ================= */
+function renderMenu(){
+  var u=L();
+  document.documentElement.lang=state.lang;
+  $("menuTitle").textContent=u.title;
+  $("menuMission").textContent=u.mission;
+  $("labelChar").textContent=u.char;
+  $("labelLevel").textContent=u.level;
+  $("labelLang").textContent=u.lang;
+  $("btnStart").textContent=u.start;
+  $("btnPdfMenu").textContent=u.pdf;
+  $("btnPdfFinal").textContent=u.pdf;
+  $("btnPdfSettings").textContent=u.pdf;
+  var bp=$("bestPill");
+  if(state.best>0){bp.hidden=false;bp.textContent=u.best+": "+state.best+" "+u.points}
+  else bp.hidden=true;
+  var cr=$("charRow");cr.innerHTML="";
+  CHARS.forEach(function(c,i){
+    var b=document.createElement("button");
+    b.className="char-btn"+(state.char===i?" sel":"");b.textContent=c;
+    b.setAttribute("aria-label",c);
+    b.onclick=function(){state.char=i;renderMenu()};
+    cr.appendChild(b);
+  });
+  var lr=$("levelRow");lr.innerHTML="";
+  u.levels.forEach(function(lv,i){
+    var b=document.createElement("button");
+    b.className="level-btn uc"+(state.level===i+1?" sel":"");
+    b.innerHTML='<span class="lv-name"></span><span class="lv-desc"></span>';
+    b.querySelector(".lv-name").textContent=lv[0];
+    b.querySelector(".lv-desc").textContent=lv[1];
+    b.onclick=function(){state.level=i+1;renderMenu()};
+    lr.appendChild(b);
+  });
+  renderLangChips($("langRow"));
+  renderLangChips($("setLangRow"));
+  renderSettings();
+}
+function renderLangChips(row){
+  row.innerHTML="";
+  LANGS.forEach(function(lg){
+    var b=document.createElement("button");
+    b.className="chip"+(state.lang===lg.code?" sel":"");
+    b.textContent=lg.name;
+    b.onclick=function(){setLang(lg.code)};
+    row.appendChild(b);
+  });
+}
+function setLang(code){
+  if(state.lang===code)return;
+  state.lang=code;
+  renderMenu();
+  if(state.screen==="game")renderRound(false);      /* no borra progreso */
+  if(state.screen==="final")renderFinal();
+}
+function renderSettings(){
+  var u=L();
+  $("settingsTitle").textContent=u.settings;
+  $("setLangLabel").textContent=u.lang;
+  $("setCaseLabel").textContent=u.caseLabel;
+  $("setFontLabel").textContent=u.fontLabel;
+  $("setImgLabel").textContent=u.imgLabel;
+  $("btnCloseSettings").textContent=u.close;
+  var sc=$("segCase").children;
+  sc[0].textContent=u.caseNormal;sc[1].textContent=u.caseUpper;
+  sc[0].classList.toggle("sel",!state.upper);sc[1].classList.toggle("sel",state.upper);
+  var sf=$("segFont").children;
+  sf[0].textContent=u.fontNormal;
+  sf[0].classList.toggle("sel",!state.playwrite);sf[1].classList.toggle("sel",state.playwrite);
+  var si=$("segImg").children;
+  si[0].textContent="😀 "+u.imgEmoji;
+  si[0].classList.toggle("sel",state.images==="emoji");
+  si[1].classList.toggle("sel",state.images==="arasaac");
+  document.body.classList.toggle("upper",state.upper);
+  document.body.classList.toggle("playwrite",state.playwrite);
+}
+function applySettingsChange(){
+  renderSettings();renderMenu();
+  if(state.screen==="game")renderRound(false);
+  if(state.screen==="final")renderFinal();
+}
+function showScreen(name){
+  state.screen=name;
+  $("screenMenu").hidden=name!=="menu";
+  $("screenGame").hidden=name!=="game";
+  $("screenFinal").hidden=name!=="final";
+  window.scrollTo(0,0);
+}
+
+/* ================= JUEGO ================= */
+function makeRounds(){
+  var toys=shuffle(TOYS.map(function(_,i){return i})).slice(0,ROUNDS);
+  var pool=shuffle(COLORS.map(function(c){return c.id}))
+    .concat(shuffle(COLORS.map(function(c){return c.id})).slice(0,ROUNDS-8));
+  for(var tries=0;tries<40;tries++){
+    var ok=true;
+    for(var i=1;i<pool.length;i++)if(pool[i]===pool[i-1]){ok=false;break}
+    if(ok)break;
+    pool=shuffle(pool);
+  }
+  return toys.map(function(toy,i){return {toy:toy,color:pool[i]}});
+}
+/* siempre dos bonecos por rolda: N1 e N2 cores distintas (en N1 a
+   pista chega ao primeiro erro), N3 cores parecidas */
+function pickOptions(colorId){
+  var others=COLORS.map(function(c){return c.id}).filter(function(id){return id!==colorId});
+  var similar=(SIMILAR[colorId]||[]).slice();
+  var distant=others.filter(function(id){return similar.indexOf(id)<0});
+  var other=state.level===3?shuffle(similar)[0]:shuffle(distant)[0];
+  return shuffle([colorId,other]);
+}
+function startGame(){
+  state.rounds=makeRounds();
+  state.round=0;state.points=0;state.stars=0;state.streak=0;state.missed=[];
+  showScreen("game");
+  setupRound();
+}
+function setupRound(){
+  var r=curRound();
+  state.options=pickOptions(r.color);
+  state.disabled={};state.attempts=0;state.solved=false;state.locked=false;state.flying=false;
+  renderRound(true);
+  placeToyAtGirl(true);
+  /* sin pregunta hablada: solo se oye el feedback tras responder */
+}
+function renderHud(){
+  $("hudChar").textContent=CHARS[state.char];
+  $("progressFill").style.width=((state.round+(state.solved?1:0))/ROUNDS*100)+"%";
+  $("hudRound").textContent=L().round(state.round+1,ROUNDS);
+  $("hudStars").textContent="⭐ "+state.stars;
+  $("hudPoints").textContent="🏆 "+state.points;
+  var hs=$("hudStreak");
+  if(state.streak>=2){hs.hidden=false;hs.textContent="🔥 "+state.streak}else hs.hidden=true;
+}
+function renderRound(clearFeedback){
+  var r=curRound(),t=toyWord(r.toy);
+  renderHud();
+  /* escena limpia, sin texto superior: el juguete y su color se ven
+     en la bola; la etiqueta accesible lo describe sin mostrar texto */
+  $("scene").setAttribute("aria-label",t.cap+": "+colorAdj(r.color,t.gender));
+  /* dous bonecos destino en fila horizontal */
+  var box=$("snowmen");box.innerHTML="";
+  state.options.forEach(function(colorId){
+    var c=colorById(colorId);
+    var b=document.createElement("button");
+    b.className="snowman"+(state.disabled[colorId]?" disabled":"")+
+      ((state.attempts>=(state.level===1?1:2)&&colorId===r.color&&!state.solved)?" hint-glow":"")+
+      ((state.solved&&colorId===r.color)?" celebrate":"");
+    b.setAttribute("data-color",colorId);
+    b.setAttribute("aria-label",colorLabel(colorId));
+    b.innerHTML=snowmanSVG(c)+
+      (state.images==="arasaac"?'<img class="splash" alt="" data-term="'+c.ar+'" hidden>':"")+
+      '<span class="snowman-label uc"></span>';
+    b.querySelector(".snowman-label").textContent=colorLabel(colorId);
+    hydratePictos(b);
+    attachPointer(b,colorId);
+    box.appendChild(b);
+  });
+  /* bola en las manos de la niña (si no está volando) */
+  if(!state.flying)renderFlyToy();
+  fitSnowmanLabels();
+  if(clearFeedback)setFeedback("","");
+}
+/* Etiquetas de boneco en una sola línea: si el texto (Playwrite en
+   mayúsculas, p. ej. «VERMELLO» en móvil) es más ancho que
+   la tarjeta, se estrecha horizontalmente lo justo para caber, sin
+   partir la palabra ni bajar el tamaño de letra (Playwrite sigue
+   leyéndose más grande que la tipografía normal). */
+function fitSnowmanLabels(){
+  document.querySelectorAll(".snowman .snowman-label").forEach(function(lab){
+    lab.style.transform="";
+    var avail=lab.clientWidth,need=lab.scrollWidth;
+    if(avail>0&&need>avail)
+      lab.style.transform="scaleX("+Math.max(0.55,avail/need).toFixed(3)+")";
+  });
+}
+function renderFlyToy(){
+  var r=curRound(),color=colorById(r.color),ft=$("flyToy");
+  if(state.solved){
+    /* tras acertar, la bola queda pequeña y desvanecida sobre el boneco:
+       nunca reaparece a tamaño completo tapando gorro ni etiqueta */
+    ft.style.opacity="0";ft.style.scale="0.4";ft.style.rotate="0deg";
+    placeToyAtSnowman();
+  }else{
+    ft.style.opacity="1";ft.style.scale="1";
+  }
+  /* bola de nieve teñida del color a clasificar, con el juguete encima
+     en su color pleno: el color se ve inequívoco */
+  var ballStyle='background:radial-gradient(circle at 32% 26%,#ffffff 0 34%,'+color.tint+' 72%,'+color.fill+' 130%);'+
+    'border-color:'+color.fill;
+  if(state.images==="arasaac"){
+    ft.innerHTML='<div class="snowball" style="'+ballStyle+'"><img alt="" data-term="'+TOYS[r.toy].ar+'" hidden></div>';
+    var img=ft.querySelector("img");
+    arasaacUrl(TOYS[r.toy].ar).then(function(url){
+      if(state.images!=="arasaac")return;
+      if(url){img.src=url;img.hidden=false;
+        img.onerror=function(){ft.innerHTML='<div class="snowball" style="'+ballStyle+'">'+toySVG(TOYS[r.toy].id,color)+'</div>'};}
+      else ft.innerHTML='<div class="snowball" style="'+ballStyle+'">'+toySVG(TOYS[r.toy].id,color)+'</div>';
+    });
+  }else{
+    ft.innerHTML='<div class="snowball" style="'+ballStyle+'">'+toySVG(TOYS[r.toy].id,color)+'</div>';
+  }
+}
+function setFeedback(text,kind){
+  var f=$("feedback");f.textContent=text;f.className="feedback uc "+(kind||"");
+}
+function confettiAt(x,y){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var colors=["#e63946","#2bb673","#3a86ff","#f7c948","#ff70a6","#8338ec"];
+  for(var i=0;i<36;i++){
+    var d=document.createElement("div");d.className="confetti";
+    var s=7+Math.random()*7;
+    d.style.width=s+"px";d.style.height=(s*0.6)+"px";
+    d.style.background=colors[i%colors.length];
+    d.style.left=x+"px";d.style.top=y+"px";
+    document.body.appendChild(d);
+    var dx=(Math.random()-0.5)*340, dy=-(60+Math.random()*190);
+    d.animate([
+      {transform:"translate(0,0) rotate(0deg)",opacity:1},
+      {transform:"translate("+dx+"px,"+(dy+260)+"px) rotate("+(360+Math.random()*540)+"deg)",opacity:0}
+    ],{duration:1100+Math.random()*700,easing:"cubic-bezier(.2,.7,.4,1)"})
+    .onfinish=(function(el){return function(){el.remove()}})(d);
+  }
+}
+/* ---- posiciones dentro de la escena ---- */
+function scenePoint(el){
+  var s=$("scene").getBoundingClientRect(),r=el.getBoundingClientRect();
+  return {x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2};
+}
+function moveBallShadow(x,groundY,height,scale){
+  var sh=$("ballShadow");if(!sh)return;
+  var k=Math.max(0,Math.min(1,height/260));   /* altura sobre el suelo */
+  var w=68*(scale||1)*(1-0.42*k);
+  sh.style.left=x+"px";sh.style.top=groundY+"px";
+  sh.style.width=w+"px";sh.style.height=(w*0.26)+"px";
+  sh.style.opacity=String(0.62-0.36*k);
+}
+function hideBallShadow(){var sh=$("ballShadow");if(sh)sh.style.opacity="0"}
+function girlGroundY(){
+  var sr=$("scene").getBoundingClientRect(),gr=$("girlZone").getBoundingClientRect();
+  return gr.bottom-sr.top-4;
+}
+function placeToyAtGirl(pop){
+  var ft=$("flyToy"),p=scenePoint($("anchorRest"));
+  ft.style.left=p.x+"px";ft.style.top=p.y+"px";ft.style.rotate="0deg";
+  ft.style.opacity="1";ft.style.scale="1";
+  moveBallShadow(p.x,girlGroundY(),Math.max(0,girlGroundY()-p.y),1);
+  if(pop){ft.classList.remove("pop");void ft.offsetWidth;ft.classList.add("pop")}
+}
+/* barriga del boneco correcto, bajo la bufanda */
+function bellyPoint(colorId){
+  var scene=$("scene");
+  var snowmanEl=scene.querySelector('.snowman[data-color="'+colorId+'"]');
+  if(!snowmanEl)return null;
+  var sr=scene.getBoundingClientRect();
+  var svgEl=snowmanEl.querySelector("svg");
+  var svr=svgEl?svgEl.getBoundingClientRect():snowmanEl.getBoundingClientRect();
+  return {x:svr.left-sr.left+svr.width/2,y:svr.top-sr.top+svr.height*0.62};
+}
+function placeToyAtSnowman(){
+  var p=bellyPoint(curRound().color);
+  if(!p)return;
+  var ft=$("flyToy");
+  ft.style.left=p.x+"px";ft.style.top=p.y+"px";
+  hideBallShadow();
+}
+function reducedMotion(){
+  return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+/* anima la bola por una curva de Bezier: escala cambiante (se aleja
+   hacia los bonecos y se hace mas pequena, con un leve abombamiento
+   en la cima) y su sombra eliptica desplazandose sobre el suelo
+   isometrico, encogiendose y aclarandose con la altura */
+function flyAlong(p0,p1,p2,duration,spin,shrink,opts){
+  opts=opts||{};
+  return new Promise(function(resolve){
+    var ft=$("flyToy"),start=null;
+    var s0=opts.scale0!==undefined?opts.scale0:1;
+    var s1=opts.scale1!==undefined?opts.scale1:s0;
+    function frame(ts){
+      if(!start)start=ts;
+      var t=Math.min(1,(ts-start)/duration);
+      var mt=1-t;
+      var x=mt*mt*p0.x+2*mt*t*p1.x+t*t*p2.x;
+      var y=mt*mt*p0.y+2*mt*t*p1.y+t*t*p2.y;
+      ft.style.left=x+"px";ft.style.top=y+"px";
+      if(spin)ft.style.rotate=(Math.sin(t*Math.PI*2)*16)+"deg";
+      var sc=s0+(s1-s0)*t+Math.sin(t*Math.PI)*0.07;
+      if(shrink)sc*=1-0.68*Math.max(0,(t-0.8)/0.2);
+      ft.style.scale=String(sc);
+      if(opts.ground0!==undefined&&opts.ground1!==undefined){
+        var gy=opts.ground0+(opts.ground1-opts.ground0)*t;
+        moveBallShadow(x,gy,Math.max(0,gy-y),sc);
+      }
+      if(t<1)requestAnimationFrame(frame);else resolve();
+    }
+    requestAnimationFrame(frame);
+  });
+}
+/* anillo isometrico que se abre donde aterriza la bola */
+function impactRing(x,y){
+  if(reducedMotion())return;
+  var d=document.createElement("div");d.className="impact-ring";
+  d.style.left=x+"px";d.style.top=y+"px";
+  $("scene").appendChild(d);
+  d.animate([
+    {transform:"translate(-50%,-50%) scale(.35)",opacity:.95},
+    {transform:"translate(-50%,-50%) scale(1.9)",opacity:0}
+  ],{duration:560,easing:"cubic-bezier(.2,.7,.4,1)"})
+  .onfinish=function(){d.remove()};
+}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+/* salpicadura suave de nieve al impactar */
+function snowSplash(x,y,colorId,big){
+  if(reducedMotion())return;
+  var color=colorById(colorId),n=big?22:14;
+  for(var i=0;i<n;i++){
+    var d=document.createElement("div");d.className="snow-dot";
+    var s=5+Math.random()*(big?9:7);
+    d.style.width=s+"px";d.style.height=s+"px";
+    d.style.background=i%3===0?color.fill:"#ffffff";
+    d.style.boxShadow="0 1px 3px rgba(90,140,190,.4)";
+    d.style.left=x+"px";d.style.top=y+"px";
+    document.body.appendChild(d);
+    var dx=(Math.random()-0.5)*(big?230:150),dy=-(20+Math.random()*90);
+    d.animate([
+      {transform:"translate(-50%,-50%)",opacity:1},
+      {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+(dy+130)+"px))",opacity:0}
+    ],{duration:650+Math.random()*450,easing:"cubic-bezier(.2,.7,.4,1)"})
+    .onfinish=(function(el){return function(){el.remove()}})(d);
+  }
+}
+/* lanzamiento completo: brazo de la niña, arco hacia arriba y aterrizaje */
+function launch(colorId,correct){
+  var scene=$("scene"),ft=$("flyToy");
+  var snowmanEl=scene.querySelector('.snowman[data-color="'+colorId+'"]');
+  var arm=$("girlArm");
+  var rest=scenePoint($("anchorRest")),release=scenePoint($("anchorRelease"));
+  var sr=scene.getBoundingClientRect(),cr=snowmanEl.getBoundingClientRect();
+  /* destino si acierta: la barriga del boneco, arriba */
+  var belly=bellyPoint(colorId);
+  /* si falla, la bola cae en la nieve junto al boneco equivocado */
+  var dir=(cr.left+cr.width/2)<(sr.left+sr.width/2)?1:-1;
+  var snow={x:cr.left-sr.left+cr.width/2+dir*(cr.width/2+6),y:cr.bottom-sr.top+58};
+  var target=correct?belly:snow;
+  var rm=reducedMotion();
+  state.flying=true;
+  ft.style.opacity="1";ft.style.scale="1";ft.style.rotate="0deg";
+  ft.style.left=rest.x+"px";ft.style.top=rest.y+"px";
+  /* suelo isometrico: pies de la nena -> base del boneco (o la nieve
+     junto a el si falla); la sombra recorre ese suelo durante el vuelo */
+  var ground0=girlGroundY();
+  var ground1=correct?(cr.bottom-sr.top-30):target.y+8;
+  moveBallShadow(rest.x,ground0,Math.max(0,ground0-rest.y),1);
+  if(arm)arm.classList.add("swing");
+  var swingMs=rm?90:210;
+  return flyAlong(rest,{x:(rest.x+release.x)/2,y:Math.min(rest.y,release.y)-24},release,swingMs,false,false,
+    {ground0:ground0,ground1:ground0,scale0:1,scale1:1.04})
+  .then(function(){
+    /* arco hacia arriba y hacia el fondo: la bola se hace mas pequena
+       al alejarse, con la cima dentro de la escena */
+    var peakY=Math.max(34,target.y-(rm?26:86));
+    var ctrl={x:(release.x+target.x)/2,y:2*peakY-(release.y+target.y)/2};
+    return flyAlong(release,ctrl,target,rm?260:880,!rm,false,
+      {ground0:ground0,ground1:ground1,scale0:1.04,scale1:correct?0.72:0.82});
+  })
+  .then(function(){
+    if(arm)arm.classList.remove("swing");
+    var r2=snowmanEl.getBoundingClientRect();
+    if(correct){
+      /* salpicadura de nieve sobre el boneco correcto */
+      snowSplash(sr.left+target.x,sr.top+target.y,colorId,true);
+      impactRing(target.x,ground1);
+      confettiAt(r2.left+r2.width/2,r2.top+r2.height*0.4);
+      ft.style.scale="0.4";ft.style.opacity="0";ft.style.rotate="0deg";
+      hideBallShadow();
+      return wait(rm?60:460);
+    }
+    /* cae en la nieve junto al boneco equivocado y ahi se queda,
+       con su sombra y un montoncito de nieve */
+    snowSplash(sr.left+target.x,sr.top+target.y,colorId,false);
+    impactRing(target.x,target.y+10);
+    moveBallShadow(target.x,target.y+12,0,0.82);
+    ft.style.scale="0.82";ft.style.rotate="0deg";
+    return wait(rm?120:620).then(function(){
+      /* la niña prepara otra bola */
+      ft.style.opacity="0";
+      return wait(rm?40:220);
+    }).then(function(){
+      placeToyAtGirl(true);
+    });
+  })
+  .then(function(){state.flying=false});
+}
+function attempt(colorId,cardEl){
+  if(state.locked||state.solved||state.disabled[colorId])return;
+  var r=curRound(),u=L();
+  state.locked=true;
+  if(colorId===r.color){
+    state.solved=true;
+    var first=state.attempts===0;
+    if(first){state.stars++;state.streak++}else state.streak=0;
+    state.points+=first?10:(state.attempts===1?5:2);
+    renderHud();
+    var praise=u.praise[Math.floor(Math.random()*u.praise.length)];
+    var msg=praise+" "+correctText(r);
+    launch(colorId,true).then(function(){
+      renderRound(false);           /* boneco celebra, progreso avanza */
+      setFeedback(msg,"good");
+      /* avanzar solo cuando la voz termine del todo */
+      return speak(msg);
+    }).then(function(){
+      state.locked=false;
+      if(state.round>=ROUNDS-1)finishGame();
+      else{state.round++;setupRound()}
+    });
+  }else{
+    state.attempts++;state.streak=0;
+    /* con dos bonecos el equivocado no se desactiva: la pista llega
+       tras el primer error en N1 (guiado) y tras el segundo en
+       N2/N3, y siempre se puede reintentar */
+    if(state.missed.indexOf(state.round)<0)state.missed.push(state.round);
+    var t=toyWord(r.toy);
+    var msg2=u.wrong;
+    if(state.attempts>=(state.level===1?1:2))
+      msg2=u.hint(t,colorAdj(r.color,t.gender),COLOR_NAMES[state.lang][r.color][0]);
+    launch(colorId,false).then(function(){
+      renderRound(false);           /* pista si toca (N1: 1er error) */
+      setFeedback(msg2,"bad");
+      var el=$("scene").querySelector('.snowman[data-color="'+colorId+'"]');
+      if(el)el.classList.add("shake");
+      return speak(msg2);
+    }).then(function(){state.locked=false});
+  }
+  renderHud();
+}
+/* pulsar o arrastrar la tarjeta destino hasta la niña / la bola */
+function attachPointer(el,colorId){
+  var startX=0,startY=0,dragging=false,ghost=null,pid=null;
+  el.addEventListener("pointerdown",function(e){
+    if(state.locked||state.solved||state.disabled[colorId])return;
+    pid=e.pointerId;startX=e.clientX;startY=e.clientY;dragging=false;
+    try{el.setPointerCapture(pid)}catch(err){}
+  });
+  el.addEventListener("pointermove",function(e){
+    if(e.pointerId!==pid)return;
+    var dx=e.clientX-startX,dy=e.clientY-startY;
+    if(!dragging&&Math.hypot(dx,dy)>10){
+      dragging=true;
+      var r=el.getBoundingClientRect();
+      ghost=el.cloneNode(true);
+      ghost.className="snowman drag-ghost";
+      ghost.style.width=r.width+"px";ghost.style.height=r.height+"px";
+      ghost.style.left=r.left+"px";ghost.style.top=r.top+"px";
+      ghost._dx=startX-r.left;ghost._dy=startY-r.top;
+      document.body.appendChild(ghost);
+      el.style.opacity=".35";
+    }
+    if(dragging&&ghost){
+      ghost.style.left=(e.clientX-ghost._dx)+"px";
+      ghost.style.top=(e.clientY-ghost._dy)+"px";
+      var zr=$("girlZone").getBoundingClientRect();
+      $("girlZone").classList.toggle("over",
+        e.clientX>=zr.left-24&&e.clientX<=zr.right+24&&e.clientY>=zr.top-24&&e.clientY<=zr.bottom+24);
+    }
+  });
+  function end(e,cancelled){
+    if(e.pointerId!==pid)return;
+    pid=null;
+    $("girlZone").classList.remove("over");
+    if(dragging&&ghost){
+      var zr=$("girlZone").getBoundingClientRect();
+      var inside=e.clientX>=zr.left-24&&e.clientX<=zr.right+24&&
+                 e.clientY>=zr.top-24&&e.clientY<=zr.bottom+24;
+      ghost.remove();ghost=null;el.style.opacity="";
+      dragging=false;
+      if(inside&&!cancelled)attempt(colorId,el);
+    }else if(!cancelled){
+      attempt(colorId,el);   /* pulsación */
+    }
+  }
+  el.addEventListener("pointerup",function(e){end(e,false)});
+  el.addEventListener("pointercancel",function(e){end(e,true)});
+  el.addEventListener("click",function(e){
+    if(e.detail===0)attempt(colorId,el);   /* teclado */
+  });
+}
+function finishGame(){
+  if(state.points>state.best)state.best=state.points;
+  showScreen("final");
+  renderFinal();
+  renderMenu();
+  var sr=$("screenFinal").getBoundingClientRect();
+  confettiAt(sr.left+sr.width/2,sr.top+180);
+}
+function renderFinal(){
+  var u=L();
+  $("finalTitle").textContent=u.finalTitle;
+  var st="";for(var i=0;i<ROUNDS;i++)st+=i<state.stars?"⭐":"☆";
+  $("finalStars").textContent=st;
+  $("finalScore").textContent=u.stars(state.stars)+" · "+u.score(state.points)+
+    (state.best>0?" · "+u.best+": "+state.best:"");
+  $("nextChallenge").textContent=(state.missed.length===0?u.perfect+" ":"")+u.next(state.level);
+  $("btnAgain").textContent=u.again;
+  $("btnMenu").textContent=u.menu;
+  var rl=$("reviewLabel"),list=$("reviewList");
+  list.innerHTML="";
+  if(state.missed.length){
+    rl.hidden=false;rl.textContent=u.review;
+    state.missed.forEach(function(roundIdx){
+      var r=state.rounds[roundIdx],color=colorById(r.color);
+      var d=document.createElement("div");d.className="review-item";
+      var visual=state.images==="arasaac"
+        ?'<span class="r-toy"><img alt="" data-term="'+TOYS[r.toy].ar+'" hidden></span>'
+        :'<span class="r-toy">'+toySVG(TOYS[r.toy].id,color)+'</span>';
+      d.innerHTML=visual+'<span class="uc"></span>';
+      d.querySelector("span.uc").textContent=correctText(r);
+      hydratePictos(d);
+      list.appendChild(d);
+    });
+  }else rl.hidden=true;
+}
+
+/* ================= PDF A4 (lienzo directo, 1 página) ================= */
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wrapLines(ctx,text,maxW){
+  var words=text.split(/\s+/),lines=[],cur="";
+  words.forEach(function(w){
+    var t=cur?cur+" "+w:w;
+    if(ctx.measureText(t).width<=maxW||!cur)cur=t;
+    else{lines.push(cur);cur=w}
+  });
+  if(cur)lines.push(cur);
+  return lines;
+}
+function drawFitted(ctx,text,cx,cy,maxW,maxH,base,family,weight,color){
+  var size=base,lines=[],lh=0;
+  while(size>13){
+    ctx.font=weight+" "+size+"px "+family;
+    lines=wrapLines(ctx,text,maxW);
+    lh=size*(state.playwrite?1.55:1.28);
+    var widest=0;lines.forEach(function(l){widest=Math.max(widest,ctx.measureText(l).width)});
+    if(widest<=maxW&&lines.length*lh<=maxH)break;
+    size-=2;
+  }
+  ctx.font=weight+" "+size+"px "+family;
+  ctx.fillStyle=color;ctx.textAlign="center";ctx.textBaseline="middle";
+  var y=cy-(lines.length-1)*lh/2;
+  lines.forEach(function(l){ctx.fillText(l,cx,y);y+=lh});
+  return size;
+}
+function loadImg(url){
+  return new Promise(function(res){
+    if(!url){res(null);return}
+    var img=new Image();img.crossOrigin="anonymous";
+    var done=false;
+    var to=setTimeout(function(){if(!done){done=true;res(null)}},5000);
+    img.onload=function(){if(!done){done=true;clearTimeout(to);res(img)}};
+    img.onerror=function(){if(!done){done=true;clearTimeout(to);res(null)}};
+    img.src=url;
+  });
+}
+function svgImg(svg){
+  return loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg));
+}
+function drawContain(ctx,img,cx,cy,box){
+  var s=Math.min(box/img.width,box/img.height);
+  var w=img.width*s,h=img.height*s;
+  ctx.drawImage(img,cx-w/2,cy-h/2,w,h);
+}
+function drawEmoji(ctx,emoji,cx,cy,size){
+  ctx.font=size+"px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(emoji,cx,cy);
+}
+async function makePdf(){
+  var u=L();
+  try{
+    if(document.fonts&&document.fonts.load){
+      await Promise.race([
+        Promise.all([
+          document.fonts.load('700 60px "Fredoka"'),
+          document.fonts.load('600 40px "Fredoka"'),
+          document.fonts.load('400 40px "Playwrite ES"'),
+          document.fonts.load('600 40px "Playwrite ES"')
+        ]),
+        new Promise(function(r){setTimeout(r,3500)})
+      ]);
+    }
+    /* partida de la ficha: la actual si existe; si no, una nueva */
+    var rounds=state.rounds.length===ROUNDS?state.rounds:makeRounds();
+    /* pictogramas ARASAAC precargados (si fallan, dibujo SVG) */
+    var pictoImgs={};
+    if(state.images==="arasaac"){
+      await preloadArasaac();
+      var terms=allArTerms();
+      var loaded=await Promise.all(terms.map(function(t){return loadImg(arasaacCache[t])}));
+      terms.forEach(function(t,i){pictoImgs[t]=loaded[i]});
+    }
+    /* dibujos SVG como imagen para el lienzo */
+    var toyImgs={},snowmanImgs={};
+    await Promise.all(rounds.map(async function(r){
+      toyImgs[r.toy+"-"+r.color]=await svgImg(toySVG(TOYS[r.toy].id,colorById(r.color)));
+    }));
+    await Promise.all(COLORS.map(async function(c){
+      snowmanImgs[c.id]=await svgImg(snowmanSVG(c));
+    }));
+    var CW=1240,CH=1754,M=56;              /* A4 a 150 dpi */
+    var cv=document.createElement("canvas");cv.width=CW;cv.height=CH;
+    var ctx=cv.getContext("2d");
+    var family=state.playwrite?'"Playwrite ES","Fredoka",cursive':'"Fredoka","Comic Sans MS",sans-serif';
+    ctx.fillStyle="#eef6ff";ctx.fillRect(0,0,CW,CH);
+    drawEmoji(ctx,"❄️",66,66,54);drawEmoji(ctx,"❄️",CW-66,66,54);
+    drawEmoji(ctx,"☃️",66,150,44);drawEmoji(ctx,"☃️",CW-66,150,44);
+    /* título: en Playwrite algo más pequeño para no tocar las instrucciones */
+    drawFitted(ctx,caseText(u.pdfTitle),CW/2,72,CW-2*M-40,92,
+      state.playwrite?50:62,family,"700","#3d348b");
+    drawFitted(ctx,caseText(u.pdfInstr),CW/2,146,CW-2*M-30,62,
+      state.playwrite?36:33,family,"600","#5a5480");
+    /* rejilla de 10 juguetes con su hueco: 2 columnas x 5 filas */
+    var gridTop=188,colW=(CW-2*M-24)/2,rowH=196,gapY=12;
+    for(var i=0;i<ROUNDS;i++){
+      var r=rounds[i],color=colorById(r.color),t=toyWord(r.toy);
+      var col=i%2,row=Math.floor(i/2);
+      var x=M+col*(colW+24),y=gridTop+row*(rowH+gapY);
+      ctx.fillStyle="#ffffff";rr(ctx,x,y,colW,rowH,26);ctx.fill();
+      ctx.strokeStyle="#d8e4f2";ctx.lineWidth=3;rr(ctx,x,y,colW,rowH,26);ctx.stroke();
+      /* plataforma romboidal isometrica con grosor bajo la bola */
+      var ocx=x+112;
+      ctx.beginPath();
+      ctx.moveTo(ocx-86,y+122);ctx.lineTo(ocx,y+144);ctx.lineTo(ocx,y+154);ctx.lineTo(ocx-86,y+132);
+      ctx.closePath();ctx.fillStyle="#a9cfee";ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(ocx,y+144);ctx.lineTo(ocx+86,y+122);ctx.lineTo(ocx+86,y+132);ctx.lineTo(ocx,y+154);
+      ctx.closePath();ctx.fillStyle="#84b4dc";ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(ocx,y+100);ctx.lineTo(ocx+86,y+122);ctx.lineTo(ocx,y+144);ctx.lineTo(ocx-86,y+122);
+      ctx.closePath();ctx.fillStyle="#ffffff";ctx.fill();
+      ctx.strokeStyle="#bcd9f2";ctx.lineWidth=3;ctx.stroke();
+      /* juguete sobre su bola de nieve tenida: imagen 20% mas pequena */
+      ctx.beginPath();ctx.arc(ocx,y+68,56,0,Math.PI*2);
+      ctx.fillStyle=color.tint;ctx.fill();
+      ctx.strokeStyle=color.fill;ctx.lineWidth=6;ctx.stroke();
+      var pImg=pictoImgs[TOYS[r.toy].ar];
+      if(state.images==="arasaac"&&pImg){
+        ctx.beginPath();ctx.arc(ocx,y+68,50,0,Math.PI*2);
+        ctx.strokeStyle=color.fill;ctx.lineWidth=11;ctx.stroke();
+        drawContain(ctx,pImg,ocx,y+68,88);
+      }else if(toyImgs[r.toy+"-"+r.color]){
+        drawContain(ctx,toyImgs[r.toy+"-"+r.color],ocx,y+68,88);
+      }
+      /* nombre con su articulo como texto en el idioma elegido */
+      drawFitted(ctx,caseText(t.art),ocx,y+170,208,52,
+        state.playwrite?37:34,family,"600","#3d348b");
+      drawEmoji(ctx,"➡️",x+232,y+rowH/2,38);
+      /* hueco destino para pegar el boneco recortado */
+      var gx=x+264,gw=colW-264-16,gy=y+18,gh=rowH-36;
+      ctx.fillStyle="#f2f8ff";rr(ctx,gx,gy,gw,gh,22);ctx.fill();
+      ctx.strokeStyle="#2470a8";ctx.lineWidth=4;ctx.setLineDash([14,10]);
+      rr(ctx,gx,gy,gw,gh,22);ctx.stroke();ctx.setLineDash([]);
+      if(snowmanImgs[r.color]){
+        ctx.save();ctx.globalAlpha=0.16;
+        drawContain(ctx,snowmanImgs[r.color],gx+gw/2,gy+gh/2,gh-26);
+        ctx.restore();
+      }
+      drawEmoji(ctx,"❓",gx+gw/2,gy+gh/2,46);
+    }
+    var gridBottom=gridTop+5*rowH+4*gapY;
+    /* sección recortable: 10 bonecos de nieve de colores, 5 x 2 */
+    var cutLabelY=gridBottom+46;
+    ctx.strokeStyle="#d94f7e";ctx.lineWidth=3;ctx.setLineDash([16,12]);
+    ctx.beginPath();ctx.moveTo(M,cutLabelY-33);ctx.lineTo(CW-M,cutLabelY-33);ctx.stroke();
+    ctx.setLineDash([]);
+    drawFitted(ctx,caseText(u.pdfCut),CW/2,cutLabelY,CW-2*M-30,50,
+      state.playwrite?34:32,family,"700","#d94f7e");
+    var cutTop=cutLabelY+36,cutW=(CW-2*M-4*14)/5,cutH=192;
+    var cutOrder=shuffle(rounds.map(function(_,idx){return idx}));
+    for(var k=0;k<ROUNDS;k++){
+      var rr2=rounds[cutOrder[k]],cc=k%5,cr2=Math.floor(k/5);
+      var cx2=M+cc*(cutW+14),cy2=cutTop+cr2*(cutH+14);
+      var cColor=colorById(rr2.color);
+      ctx.fillStyle="#ffffff";rr(ctx,cx2,cy2,cutW,cutH,20);ctx.fill();
+      ctx.strokeStyle="#8b6fd8";ctx.lineWidth=3.5;ctx.setLineDash([12,9]);
+      rr(ctx,cx2,cy2,cutW,cutH,20);ctx.stroke();ctx.setLineDash([]);
+      /* peana romboidal isometrica del recortable */
+      ctx.beginPath();
+      ctx.moveTo(cx2+cutW/2-72,cy2+104);ctx.lineTo(cx2+cutW/2,cy2+122);
+      ctx.lineTo(cx2+cutW/2,cy2+130);ctx.lineTo(cx2+cutW/2-72,cy2+112);
+      ctx.closePath();ctx.fillStyle="#a9cfee";ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx2+cutW/2,cy2+122);ctx.lineTo(cx2+cutW/2+72,cy2+104);
+      ctx.lineTo(cx2+cutW/2+72,cy2+112);ctx.lineTo(cx2+cutW/2,cy2+130);
+      ctx.closePath();ctx.fillStyle="#84b4dc";ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx2+cutW/2,cy2+86);ctx.lineTo(cx2+cutW/2+72,cy2+104);
+      ctx.lineTo(cx2+cutW/2,cy2+122);ctx.lineTo(cx2+cutW/2-72,cy2+104);
+      ctx.closePath();ctx.fillStyle="#eef6ff";ctx.fill();
+      ctx.strokeStyle="#bcd9f2";ctx.lineWidth=3;ctx.stroke();
+      /* boneco 20% mas pequeno (115 -> 92 de alto aprox.) */
+      if(snowmanImgs[rr2.color])
+        drawContain(ctx,snowmanImgs[rr2.color],cx2+cutW/2,cy2+62,92);
+      var sImg=pictoImgs[cColor.ar];
+      if(state.images==="arasaac"&&sImg)
+        drawContain(ctx,sImg,cx2+cutW-34,cy2+34,45);   /* mancha 56 -> 45 */
+      drawFitted(ctx,caseText(colorLabel(rr2.color)),cx2+cutW/2,cy2+148,cutW-24,80,
+        state.playwrite?36:34,family,"700","#3d348b");
+    }
+    /* comprobación anti-blanco */
+    var data=ctx.getImageData(0,0,CW,CH).data,nonBg=0;
+    for(var p=0;p<data.length;p+=160){
+      if(Math.abs(data[p]-238)>14||Math.abs(data[p+1]-246)>14||Math.abs(data[p+2]-255)>14)nonBg++;
+    }
+    if(nonBg<400)throw new Error("blank");
+    var jpeg=cv.toDataURL("image/jpeg",0.92);
+    var blob=jpegToPdf(jpeg,CW,CH);
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="bolas-de-neve-"+state.lang+".pdf";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  }catch(e){
+    if(window.console)console.error("PDF:",e);
+    toast(u.pdfError);
+  }
+}
+/* PDF de una página A4 (595x842 pt) con el lienzo a página completa */
+function jpegToPdf(dataUrl,imgW,imgH){
+  var b64=dataUrl.split(",")[1],bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  var enc=new TextEncoder(),parts=[],offsets=[],pos=0;
+  function push(x){var b=typeof x==="string"?enc.encode(x):x;parts.push(b);pos+=b.length}
+  function obj(n){offsets[n]=pos;push(n+" 0 obj\n")}
+  push("%PDF-1.4\n");
+  obj(1);push("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  obj(2);push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  obj(3);push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "+
+    "/Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+  obj(4);push("<< /Type /XObject /Subtype /Image /Width "+imgW+" /Height "+imgH+
+    " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+
+    bytes.length+" >>\nstream\n");
+  push(bytes);push("\nendstream\nendobj\n");
+  var content="q 595 0 0 842 0 0 cm /Im1 Do Q\n";
+  obj(5);push("<< /Length "+content.length+" >>\nstream\n"+content+"endstream\nendobj\n");
+  var xref=pos;
+  push("xref\n0 6\n0000000000 65535 f \n");
+  for(var n=1;n<=5;n++)push(("0000000000"+offsets[n]).slice(-10)+" 00000 n \n");
+  push("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});
+}
+
+/* ================= CONEXIONES ================= */
+$("girlZone").innerHTML=girlSVG();
+(function makeFlakes(){
+  var box=$("flakes");
+  for(var i=0;i<26;i++){
+    var f=document.createElement("span");f.className="flake";f.textContent="❄";
+    f.style.left=(Math.random()*98)+"%";
+    f.style.fontSize=(9+Math.random()*13)+"px";
+    f.style.opacity=String(0.45+Math.random()*0.5);
+    f.style.animationDuration=(7+Math.random()*8)+"s";
+    f.style.animationDelay=(-Math.random()*12)+"s";
+    box.appendChild(f);
+  }
+})();
+$("btnStart").onclick=startGame;
+$("btnAgain").onclick=startGame;
+$("btnMenu").onclick=function(){showScreen("menu");renderMenu()};
+$("btnSettings").onclick=function(){$("settingsOverlay").classList.add("open");renderSettings();renderLangChips($("setLangRow"))};
+$("btnCloseSettings").onclick=function(){$("settingsOverlay").classList.remove("open")};
+$("settingsOverlay").addEventListener("click",function(e){
+  if(e.target===this)this.classList.remove("open");
+});
+$("segCase").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  state.upper=b.getAttribute("data-val")==="upper";applySettingsChange();
+});
+$("segFont").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  state.playwrite=b.getAttribute("data-val")==="playwrite";applySettingsChange();
+});
+$("segImg").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  state.images=b.getAttribute("data-val");
+  if(state.images==="arasaac")preloadArasaac();
+  applySettingsChange();
+});
+$("btnFull").onclick=function(){
+  try{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }catch(e){}
+};
+["btnPdfMenu","btnPdfFinal","btnPdfSettings"].forEach(function(id){
+  $(id).onclick=function(){makePdf()};
+});
+window.addEventListener("resize",function(){
+  if(state.screen==="game"&&!state.flying){
+    if(state.solved)placeToyAtSnowman();else placeToyAtGirl(false);
+  }
+  fitSnowmanLabels();
+});
+renderMenu();
+/* al llegar la fuente real (Playwrite), reajustar las etiquetas */
+if(document.fonts&&document.fonts.ready)
+  document.fonts.ready.then(function(){fitSnowmanLabels()});
+/* gancho de verificación (solo lectura del estado para pruebas) */
+window.__bolas={state:state,attempt:attempt,startGame:startGame,makePdf:makePdf};
+</script>
+</body>
+</html>

@@ -1,0 +1,2791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura Matemática 1-100</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: tipografía original y Playwrite ES -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;600;700&family=Playwrite+ES:wght@100..400&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Fredoka', 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        /* Preferencias tipográficas aplicadas a la app y a las fichas impresas */
+        body.font-playwrite { font-family: 'Playwrite ES', 'Playwrite', cursive !important; }
+        body.font-fredoka { font-family: 'Fredoka', 'Inter', sans-serif !important; }
+        body.text-uppercase { text-transform: uppercase !important; }
+        body.text-uppercase input, body.text-uppercase textarea { text-transform: uppercase !important; }
+        #print-section, #print-section * { font-family: inherit; }
+        body.font-playwrite #print-section, body.font-playwrite #print-section * { font-family: 'Playwrite ES', 'Playwrite', cursive !important; }
+
+        /* High contrast mode styles */
+        .high-contrast {
+            background-color: #000000 !important;
+            color: #FFFF00 !important;
+        }
+        .high-contrast .card-theme {
+            background-color: #111111 !important;
+            border: 4px solid #FFFF00 !important;
+            color: #FFFFFF !important;
+        }
+        .high-contrast button {
+            border: 3px solid #FFFF00 !important;
+            background-color: #000000 !important;
+            color: #FFFF00 !important;
+        }
+
+        /* Large touch targets for accessibility */
+        .btn-touch {
+            min-height: 64px;
+            min-width: 64px;
+        }
+
+        /* Switch access focus indicator */
+        .switch-focused {
+            outline: 6px solid #F59E0B !important;
+            outline-offset: 4px;
+            transform: scale(1.05);
+        }
+
+        /* Animations */
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-bounce-subtle {
+            animation: bounce-subtle 2s infinite ease-in-out;
+        }
+
+        /* Estilos de impresión A4: dos fichas por página, sin recortes ni páginas vacías. */
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
+        @media print {
+            html, body {
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                color: #111 !important;
+                overflow: visible !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            body > * { display: none !important; }
+            body > #print-section { display: block !important; }
+            #print-section, #print-section * { visibility: visible !important; }
+            #print-section {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .a4-page {
+                width: 100% !important;
+                height: 281mm !important;
+                min-height: 0 !important;
+                max-height: 281mm !important;
+                box-sizing: border-box !important;
+                padding: 2mm 1mm !important;
+                margin: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 4mm !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                overflow: hidden !important;
+                background: #fff !important;
+                color: #111 !important;
+            }
+            .a4-page:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+            .print-header {
+                flex: 0 0 auto;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 4mm;
+                border-bottom: 1px solid #64748b;
+                padding: 0 0 3mm;
+            }
+            .print-header h1 { font-size: 15pt; margin: 0; }
+            .print-header span { font-size: 9pt; white-space: nowrap; }
+            .print-activity-list {
+                flex: 1 1 auto;
+                min-height: 0;
+                display: grid;
+                grid-template-rows: 1fr;
+                gap: 4mm;
+            }
+            .print-activity {
+                min-height: 0;
+                box-sizing: border-box;
+                border: 1.5px solid #94a3b8;
+                border-radius: 3mm;
+                padding: 4mm;
+                display: flex;
+                flex-direction: column;
+                gap: 2mm;
+                break-inside: avoid;
+                overflow: hidden;
+            }
+            .print-activity-heading {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 3mm;
+                border-bottom: 1px solid #cbd5e1;
+                padding-bottom: 2mm;
+            }
+            .print-activity-heading h2 { font-size: 12pt; margin: 0; }
+            .print-activity-heading span { font-size: 8pt; white-space: nowrap; }
+            .print-instruction { margin: 0; font-size: 10pt; }
+            .print-visual {
+                min-height: 24mm;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 3mm;
+                text-align: center;
+                border: 1px solid #e2e8f0;
+                border-radius: 2mm;
+                padding: 3mm;
+            }
+            .print-objects { font-size: 25pt; letter-spacing: 1.5mm; display:flex; flex-wrap:wrap; justify-content:center; gap:2mm; }
+            .print-compare { display: flex; justify-content: space-evenly; gap: 8mm; }
+            .print-compare > div { flex: 1; border:1px solid #cbd5e1; border-radius:3mm; padding:4mm; }
+            .print-number-row { font-size: 17pt; font-weight: 700; margin: 1mm 0; }
+            .print-tens { display: flex; justify-content: center; gap: 8mm; }
+            .print-ten { font-family: monospace; font-size: 17pt; line-height: 1.3; letter-spacing: 1px; }
+            .print-ten small { font-family: sans-serif; font-size: 9pt; }
+            .print-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1mm; }
+            .print-grid span { border: 1px solid #94a3b8; padding: 1mm 0; font-size: 9pt; }
+            .print-questions { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 5mm; }
+            .print-questions p { margin: 0; font-size: 10pt; }
+            .print-footer {
+                flex: 0 0 auto;
+                border-top: 1px solid #94a3b8;
+                padding-top: 2mm;
+                text-align: center;
+                font-size: 9pt;
+            }
+        }
+    </style>
+</head>
+<body class="bg-amber-50 text-slate-800 min-h-screen flex flex-col justify-between overflow-x-hidden" id="app-body">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="w-full bg-white/85 backdrop-blur border-b border-amber-200 px-4 py-3 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <!-- Brand / Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-white text-2xl font-bold shadow-md">
+                    123
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-slate-800 leading-none" id="ui-brand-title">Matemáticas 1-100</h1>
+                    <span class="hidden" id="ui-subbrand" aria-hidden="true"></span>
+                </div>
+            </div>
+
+            <!-- Global Action Controls -->
+            <div class="flex items-center gap-2">
+                <!-- Repeat Instruction Button -->
+                <button id="btn-repeat-speech" onclick="repeatInstruction()" class="p-3 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-2xl flex items-center gap-2 transition font-semibold text-sm shadow-sm active:scale-95 btn-touch" title="Repetir consigna">
+                    <i class="fa-solid font-bold fa-volume-high text-lg"></i>
+                    <span class="hidden md:inline" id="ui-repeat-text">Oír de nuevo</span>
+                </button>
+
+                <!-- Language Selector (Persistent) -->
+                <select id="lang-selector" onchange="changeLanguage(this.value)" class="bg-slate-100 border border-slate-300 rounded-xl px-2 py-2 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <option value="es-ES">ES Castellano</option>
+                    <option value="gl-ES">GL Galego</option>
+                    <option value="en-US">EN English</option>
+                    <option value="fr-FR">FR Français</option>
+                    <option value="ar-MA">AR العربية</option>
+                    <option value="uk-UA">UA Українська</option>
+                </select>
+
+                <!-- Settings Menu Modal Button -->
+                <button onclick="toggleSettingsModal()" class="p-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl transition shadow-sm active:scale-95 btn-touch" title="Ajustes">
+                    <i class="fa-solid fa-gear text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN GAME CONTAINER -->
+    <main class="flex-grow max-w-5xl w-full mx-auto p-2 md:p-4 flex flex-col justify-center relative">
+
+        <!-- MASCOT GUIDING BAR -->
+        <div id="mascot-bar" class="mb-2 md:mb-4 bg-white/90 rounded-2xl md:rounded-3xl p-2.5 md:p-4 shadow-md border-2 border-amber-200 flex items-center gap-3 animate-bounce-subtle">
+            <div class="relative flex-shrink-0">
+                <div class="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-tr from-yellow-300 to-amber-400 rounded-xl md:rounded-2xl flex items-center justify-center text-2xl md:text-3xl shadow-inner border-2 border-white" id="mascot-avatar">
+                    🐱
+                </div>
+                <div class="absolute -bottom-1 -right-1 bg-green-500 w-4 h-4 md:w-5 md:h-5 rounded-full border-2 border-white flex items-center justify-center text-[9px] text-white font-bold">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+            </div>
+            <div class="flex-grow">
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] md:text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-100 px-2 py-0.5 rounded-md" id="mascot-name">Mimi dice:</span>
+                </div>
+                <p id="instruction-text" class="text-base md:text-lg font-bold text-slate-800 leading-tight mt-0.5">
+                    ¡Hola! Elige un módulo para jugar con los números.
+                </p>
+            </div>
+        </div>
+
+        <!-- SCREEN: HOME / MODULE SELECTOR -->
+        <section id="screen-home" class="space-y-6">
+            <div class="text-center space-y-2">
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-800" id="ui-choose-level">Elige tu Módulo de Aprendizaje</h2>
+                <p class="text-slate-600 max-w-md mx-auto text-sm md:text-base" id="ui-choose-sub">Sin lectoescritura obligatoria, con pictogramas y voz.</p>
+            </div>
+
+            <!-- Grid of Modules -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Module 1: Cantar y Reconocer -->
+                <div onclick="openSubLevelSelector(1)" class="card-theme bg-white p-5 rounded-3xl shadow-md hover:shadow-xl border-2 border-emerald-200 hover:border-emerald-400 transition cursor-pointer flex flex-col justify-between group active:scale-95">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-lg">1</span>
+                        <span class="text-xs bg-emerald-50 text-emerald-700 font-bold px-2.5 py-1 rounded-full border border-emerald-200" id="mod1-badge">5 Rangos (1–100)</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 group-hover:text-emerald-600 transition" id="mod1-title">Cantar y Reconocer</h3>
+                    <p class="text-xs text-slate-500 mt-1" id="mod1-desc">Conteo uno a uno, voz y respuesta visual.</p>
+                    <div class="mt-4 flex justify-between items-center pt-3 border-t border-slate-100 text-2xl text-emerald-500">
+                        <span>🐟 🍎 🧸</span>
+                        <i class="fa-solid fa-circle-play"></i>
+                    </div>
+                </div>
+
+                <!-- Module 2: Cardinalidad y Comparar -->
+                <div onclick="openSubLevelSelector(2)" class="card-theme bg-white p-5 rounded-3xl shadow-md hover:shadow-xl border-2 border-blue-200 hover:border-blue-400 transition cursor-pointer flex flex-col justify-between group active:scale-95">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-lg">2</span>
+                        <span class="text-xs bg-blue-50 text-blue-700 font-bold px-2.5 py-1 rounded-full border border-blue-200" id="mod2-badge">5 Rangos (1–100)</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 group-hover:text-blue-600 transition" id="mod2-title">Cardinalidad y Comparar</h3>
+                    <p class="text-xs text-slate-500 mt-1" id="mod2-desc">¿Dónde hay más? Menos, igual y colecciones.</p>
+                    <div class="mt-4 flex justify-between items-center pt-3 border-t border-slate-100 text-2xl text-blue-500">
+                        <span>🎲 🖐️ 🍓</span>
+                        <i class="fa-solid fa-circle-play"></i>
+                    </div>
+                </div>
+
+                <!-- Module 3: Orden y Serie -->
+                <div onclick="openSubLevelSelector(3)" class="card-theme bg-white p-5 rounded-3xl shadow-md hover:shadow-xl border-2 border-indigo-200 hover:border-indigo-400 transition cursor-pointer flex flex-col justify-between group active:scale-95">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-lg">3</span>
+                        <span class="text-xs bg-indigo-50 text-indigo-700 font-bold px-2.5 py-1 rounded-full border border-indigo-200" id="mod3-badge">5 Rangos (1–100)</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 group-hover:text-indigo-600 transition" id="mod3-title">Orden y Serie</h3>
+                    <p class="text-xs text-slate-500 mt-1" id="mod3-desc">Camino numérico, anterior y siguiente.</p>
+                    <div class="mt-4 flex justify-between items-center pt-3 border-t border-slate-100 text-2xl text-indigo-500">
+                        <span>1️⃣ 2️⃣ ❓ 4️⃣</span>
+                        <i class="fa-solid fa-circle-play"></i>
+                    </div>
+                </div>
+
+                <!-- Module 4: Decenas (hasta 10 decenas) -->
+                <div onclick="startModule(4, '10-100')" class="card-theme bg-white p-5 rounded-3xl shadow-md hover:shadow-xl border-2 border-purple-200 hover:border-purple-400 transition cursor-pointer flex flex-col justify-between group active:scale-95">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-lg">4</span>
+                        <span class="text-xs bg-purple-50 text-purple-700 font-bold px-2.5 py-1 rounded-full border border-purple-200" id="mod4-badge">Hasta 10 Decenas</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 group-hover:text-purple-600 transition" id="mod4-title">Las Decenas (10 a 100)</h3>
+                    <p class="text-xs text-slate-500 mt-1" id="mod4-desc">10 unidades = 1 decena. Conteo de 10 en 10.</p>
+                    <div class="mt-4 flex justify-between items-center pt-3 border-t border-slate-100 text-2xl text-purple-500">
+                        <span>📊 ⛵ 🔟</span>
+                        <i class="fa-solid fa-circle-play"></i>
+                    </div>
+                </div>
+
+                <!-- Module 5: Decenas + Unidades -->
+                <div onclick="openSubLevelSelector(5)" class="card-theme bg-white p-5 rounded-3xl shadow-md hover:shadow-xl border-2 border-pink-200 hover:border-pink-400 transition cursor-pointer flex flex-col justify-between group active:scale-95">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-10 h-10 rounded-2xl bg-pink-100 text-pink-700 font-bold flex items-center justify-center text-lg">5</span>
+                        <span class="text-xs bg-pink-50 text-pink-700 font-bold px-2.5 py-1 rounded-full border border-pink-200" id="mod5-badge">5 Rangos (1–100)</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 group-hover:text-pink-600 transition" id="mod5-title">Decenas + Unidades</h3>
+                    <p class="text-xs text-slate-500 mt-1" id="mod5-desc">Construye con barras y cubos sueltos.</p>
+                    <div class="mt-4 flex justify-between items-center pt-3 border-t border-slate-100 text-2xl text-pink-500">
+                        <span>🧱 📦 3️⃣4️⃣</span>
+                        <i class="fa-solid fa-circle-play"></i>
+                    </div>
+                </div>
+
+                <!-- Module 6: Tablero del 100 Completo -->
+                <div onclick="startModule(6, '1-100')" class="card-theme bg-white p-5 rounded-3xl shadow-md hover:shadow-xl border-2 border-amber-300 hover:border-amber-500 transition cursor-pointer flex flex-col justify-between group active:scale-95">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-lg">6</span>
+                        <span class="text-xs bg-amber-50 text-amber-700 font-bold px-2.5 py-1 rounded-full border border-amber-200" id="mod6-badge">1 – 100 Completo</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 group-hover:text-amber-600 transition" id="mod6-title">Tablero del 100</h3>
+                    <p class="text-xs text-slate-500 mt-1" id="mod6-desc">Visualiza y recorre el tablero completo.</p>
+                    <div class="mt-4 flex justify-between items-center pt-3 border-t border-slate-100 text-2xl text-amber-500">
+                        <span>💯 🏆 🎯</span>
+                        <i class="fa-solid fa-circle-play"></i>
+                    </div>
+                </div>
+
+                <!-- Module 7: Sumar (Sin Llevar) -->
+                <div onclick="openSubLevelSelector(7)" class="card-theme bg-white p-5 rounded-3xl shadow-md hover:shadow-xl border-2 border-teal-200 hover:border-teal-400 transition cursor-pointer flex flex-col justify-between group active:scale-95">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-10 h-10 rounded-2xl bg-teal-100 text-teal-700 font-bold flex items-center justify-center text-lg">7</span>
+                        <span class="text-xs bg-teal-50 text-teal-700 font-bold px-2.5 py-1 rounded-full border border-teal-200" id="mod7-badge">5 Rangos (1–100)</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 group-hover:text-teal-600 transition" id="mod7-title">Aprender a Sumar</h3>
+                    <p class="text-xs text-slate-500 mt-1" id="mod7-desc">Junta grupos y suma sin llevar.</p>
+                    <div class="mt-4 flex justify-between items-center pt-3 border-t border-slate-100 text-2xl text-teal-500">
+                        <span>➕ 🍎 ➕ 🍏</span>
+                        <i class="fa-solid fa-circle-play"></i>
+                    </div>
+                </div>
+
+                <!-- Module 8: Restar (Sin Llevar) -->
+                <div onclick="openSubLevelSelector(8)" class="card-theme bg-white p-5 rounded-3xl shadow-md hover:shadow-xl border-2 border-rose-200 hover:border-rose-400 transition cursor-pointer flex flex-col justify-between group active:scale-95">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 font-bold flex items-center justify-center text-lg">8</span>
+                        <span class="text-xs bg-rose-50 text-rose-700 font-bold px-2.5 py-1 rounded-full border border-rose-200" id="mod8-badge">5 Rangos (1–100)</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 group-hover:text-rose-600 transition" id="mod8-title">Aprender a Restar</h3>
+                    <p class="text-xs text-slate-500 mt-1" id="mod8-desc">Quita objetos y resta sin llevar.</p>
+                    <div class="mt-4 flex justify-between items-center pt-3 border-t border-slate-100 text-2xl text-rose-500">
+                        <span>➖ 🎈 💨 🎈</span>
+                        <i class="fa-solid fa-circle-play"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUB-LEVEL SELECTION MODAL -->
+        <div id="sublevel-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-amber-200 space-y-6">
+                <div class="flex items-center justify-between border-b pb-3">
+                    <h3 class="text-xl font-bold text-slate-800" id="sublevel-modal-title">Elige el Rango de Números</h3>
+                    <button onclick="closeSubLevelSelector()" class="text-slate-400 hover:text-slate-600 p-2 text-lg">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 gap-3" id="sublevel-buttons-container">
+                    <!-- Dynamically populated sub-levels -->
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: ACTIVE GAME BOARD -->
+        <section id="screen-game" class="hidden space-y-3 md:space-y-4">
+            <!-- Progress & Controls Top Bar -->
+            <div class="flex items-center justify-between bg-white/60 p-2.5 rounded-2xl backdrop-blur border border-slate-200">
+                <button onclick="goHome()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-xs flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-arrow-left"></i> <span id="ui-back">Volver</span>
+                </button>
+
+                <div class="flex items-center gap-3">
+                    <span id="level-indicator-badge" class="px-3 py-1 bg-amber-100 text-amber-800 font-bold rounded-xl text-xs">
+                        Módulo 1 (1–5)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Interactive Playing Stage -->
+            <div id="game-stage" class="card-theme bg-white rounded-3xl p-3 md:p-5 shadow-xl border-2 border-amber-100 min-h-[300px] md:min-h-[360px] flex flex-col items-center justify-center relative overflow-hidden">
+                <!-- Injected dynamically by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SETTINGS & ACCESSIBILITY MODAL -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-slate-200 space-y-6">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2" id="ui-settings-title">
+                    <i class="fa-solid fa-sliders text-amber-500"></i> Ajustes y Configuración
+                </h3>
+                <button onclick="toggleSettingsModal()" class="text-slate-400 hover:text-slate-600 p-2 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm font-semibold text-slate-700">
+                <!-- PDF Export Button placed inside Settings -->
+                <div class="p-3 bg-amber-50 rounded-2xl border border-amber-200 flex flex-col gap-2">
+                    <span class="text-xs uppercase text-amber-800 font-bold" id="ui-pdf-section-title">Imprimir Fichas de Trabajo</span>
+                    <button onclick="exportActivitiesPDF()" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-pdf"></i> <span id="ui-pdf-btn">Exportar Actividades a PDF (2 por A4)</span>
+                    </button>
+                </div>
+
+                <!-- Typography options -->
+                <div class="space-y-3 p-3 bg-violet-50 rounded-2xl border border-violet-200">
+                    <div class="text-xs uppercase text-violet-800 font-bold">Tipografía y presentación del texto</div>
+                    <div class="space-y-1">
+                        <label for="setting-font-family" class="block text-xs text-slate-600 font-bold">Tipo de letra</label>
+                        <select id="setting-font-family" onchange="applyTypographySettings()" class="w-full p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-800">
+                            <option value="fredoka">Fredoka (actual)</option>
+                            <option value="playwrite">Playwrite ES (Google Fonts)</option>
+                        </select>
+                    </div>
+                    <label class="flex items-center justify-between gap-3 p-2 rounded-xl bg-white border border-violet-100">
+                        <span>Mostrar el texto en MAYÚSCULAS</span>
+                        <input type="checkbox" id="setting-uppercase" onchange="applyTypographySettings()" class="w-6 h-6 accent-violet-600 rounded">
+                    </label>
+                    <div id="typography-preview" class="rounded-xl bg-white border border-violet-100 p-3 text-center" aria-live="polite">Aventura Matemática · 1 2 3</div>
+                </div>
+
+                <!-- Voice & reading status -->
+                <div class="space-y-2 p-3 bg-sky-50 rounded-2xl border border-sky-200">
+                    <div class="text-xs uppercase text-sky-800 font-bold">Voz y lectura</div>
+                    <p id="voice-status" class="text-xs font-semibold text-slate-600 leading-snug">Comprobando las voces del sistema…</p>
+                    <button onclick="testVoice()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-volume-high"></i> Probar la voz del idioma actual
+                    </button>
+                </div>
+
+                <!-- High Contrast Toggle -->
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-2xl border">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-circle-half-stroke text-lg text-slate-600"></i>
+                        <span id="ui-setting-hc">Alto Contraste</span>
+                    </div>
+                    <input type="checkbox" id="toggle-high-contrast" onchange="toggleHighContrast(this.checked)" class="w-6 h-6 accent-amber-500 rounded">
+                </div>
+
+                <!-- Switch Navigation Mode -->
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-2xl border">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-keyboard text-lg text-slate-600"></i>
+                        <span id="ui-setting-sw">Navegación por Conmutador</span>
+                    </div>
+                    <input type="checkbox" id="toggle-switch-mode" onchange="toggleSwitchMode(this.checked)" class="w-6 h-6 accent-amber-500 rounded">
+                </div>
+
+                <!-- Mascot Selector -->
+                <div class="space-y-2">
+                    <label class="block text-xs uppercase text-slate-500 font-bold" id="ui-setting-mascot">Elige tu Mascota Guía</label>
+                    <div class="grid grid-cols-4 gap-2 text-2xl text-center">
+                        <button onclick="setMascot('🐱', 'Mimi')" class="p-3 rounded-2xl bg-slate-100 hover:bg-amber-100 border">🐱</button>
+                        <button onclick="setMascot('🐶', 'Leo')" class="p-3 rounded-2xl bg-slate-100 hover:bg-amber-100 border">🐶</button>
+                        <button onclick="setMascot('🐰', 'Copito')" class="p-3 rounded-2xl bg-slate-100 hover:bg-amber-100 border">🐰</button>
+                        <button onclick="setMascot('🐻', 'Oso')" class="p-3 rounded-2xl bg-slate-100 hover:bg-amber-100 border">🐻</button>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="toggleSettingsModal()" class="w-full py-3 bg-slate-700 hover:bg-slate-800 text-white font-bold rounded-2xl shadow transition" id="ui-setting-save">
+                Cerrar
+            </button>
+        </div>
+    </div>
+
+    <!-- PRINT SECTION FOR A4 PDF GENERATION (HIDDEN ON SCREEN, VISIBLE ON PRINT) -->
+    <div id="print-section" class="hidden"></div>
+
+    <!-- AUDIO SYNTHESIZER & MAIN APPLICATION SCRIPT -->
+    <script>
+        // GLOBAL GAME STATE OBJECT
+        const gameState = {
+            currentLang: 'es-ES',
+            currentModule: 1,
+            selectedRange: '1-5',
+            hundredSubMode: 'explore', // 'explore', 'find', 'missing'
+            currentMascot: { emoji: '🐱', name: 'Mimi' },
+            highContrast: false,
+            switchAccess: false,
+            switchIndex: 0,
+            lastSpokenText: '',
+            task: {
+                targetNumber: 0,
+                countedSoFar: 0,
+                compareIndex: 0
+            }
+        };
+
+        /**
+         * AUDIO & SPEECH SYNTHESIS ENGINE
+         */
+        const AudioFX = {
+            ctx: null,
+            initCtx() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playPop() {
+                try {
+                    this.initCtx();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(800, this.ctx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.08);
+                } catch(e) {}
+            },
+            playSuccess() {
+                try {
+                    this.initCtx();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    osc.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                } catch(e) {}
+            },
+            playError() {
+                try {
+                    this.initCtx();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(250, now);
+                    osc.frequency.setValueAtTime(180, now + 0.15);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } catch(e) {}
+            }
+        };
+
+        /**
+         * MOTOR DE VOZ
+         * Elige la voz realmente instalada para el idioma activo.
+         * Esto corrige el árabe: el navegador suele tener voces "ar-SA",
+         * "ar-EG" o "ar-XA" (no siempre "ar-MA"), y al pedir "ar-MA" acababa
+         * usando la voz por defecto del sistema (sonaba mal o no sonaba).
+         */
+        const SPEECH_VOICE_PREFERENCES = {
+            'es-ES': ['es-ES', 'es-MX', 'es-US', 'es-AR', 'es'],
+            'gl-ES': ['gl-ES', 'gl', 'es-ES', 'es'],
+            'en-US': ['en-US', 'en-GB', 'en-AU', 'en'],
+            'fr-FR': ['fr-FR', 'fr-CA', 'fr'],
+            'ar-MA': ['ar-MA', 'ar-SA', 'ar-EG', 'ar-AE', 'ar-XA', 'ar'],
+            'uk-UA': ['uk-UA', 'uk']
+        };
+
+        const LANG_NATIVE_NAMES = {
+            es: 'español', gl: 'galego', en: 'English', fr: 'français', ar: 'العربية', uk: 'українська'
+        };
+
+        const VOICE_NOTICE = {
+            es: (name) => `No se pudo reproducir la voz en ${name}. Comprueba tu conexión a internet o instala una voz en ${name} en los ajustes del sistema.`,
+            gl: (name) => `Non se puido reproducir a voz en ${name}. Comproba a túa conexión a internet ou instala unha voz en ${name} nos axustes do sistema.`,
+            en: (name) => `Could not play the ${name} voice. Check your internet connection or install a ${name} voice in the system settings.`,
+            fr: (name) => `Impossible de lire la voix en ${name}. Vérifiez votre connexion internet ou installez une voix en ${name} dans les réglages du système.`,
+            ar: (name) => `تعذّر تشغيل الصوت باللغة ${name}. تحقّق من اتصال الإنترنت أو ثبّت صوتًا لهذه اللغة من إعدادات النظام.`,
+            uk: (name) => `Не вдалося відтворити голос для мови «${name}». Перевірте з’єднання з інтернетом або встановіть голос у налаштуваннях системи.`
+        };
+
+        const notifiedMissingVoice = new Set();
+
+        const SpeechEngine = {
+            voices: [],
+            refresh() {
+                if (!('speechSynthesis' in window)) return;
+                try {
+                    const list = window.speechSynthesis.getVoices() || [];
+                    if (list.length) this.voices = list;
+                } catch (e) {}
+            },
+            init() {
+                if (!('speechSynthesis' in window)) return;
+                this.refresh();
+                try {
+                    window.speechSynthesis.addEventListener('voiceschanged', () => this.refresh());
+                } catch (e) {}
+            },
+            getVoices() {
+                if (!this.voices.length) this.refresh();
+                return this.voices;
+            },
+            normalize(voice) {
+                return String((voice && voice.lang) || '').replace(/_/g, '-').toLowerCase();
+            },
+            pick(langCode) {
+                const voices = this.getVoices();
+                if (!voices.length) return null;
+                const base = String(langCode || '').split('-')[0].toLowerCase();
+                const prefs = SPEECH_VOICE_PREFERENCES[langCode] || [String(langCode || '').toLowerCase(), base];
+                for (const pref of prefs) {
+                    const code = String(pref).toLowerCase();
+                    const matches = voices.filter((voice) => {
+                        const voiceLang = this.normalize(voice);
+                        return voiceLang === code || voiceLang.startsWith(code + '-');
+                    });
+                    if (matches.length) {
+                        // Preferimos una voz local (funciona sin conexión); si no, la primera disponible.
+                        return matches.find((voice) => voice.localService) || matches[0];
+                    }
+                }
+                return null;
+            },
+            waitForVoices(callback) {
+                if (!('speechSynthesis' in window)) { callback(); return; }
+                if (this.getVoices().length) { callback(); return; }
+                let finished = false;
+                const finish = () => {
+                    if (finished) return;
+                    finished = true;
+                    this.refresh();
+                    callback();
+                };
+                try {
+                    window.speechSynthesis.addEventListener('voiceschanged', finish, { once: true });
+                } catch (e) {}
+                // Si el navegador nunca dispara el evento, seguimos con lo que haya.
+                setTimeout(finish, 400);
+            }
+        };
+
+        SpeechEngine.init();
+
+        function notifyNoVoice(langCode) {
+            const base = String(langCode || '').split('-')[0].toLowerCase();
+            if (notifiedMissingVoice.has(base)) return;
+            notifiedMissingVoice.add(base);
+            const build = VOICE_NOTICE[base];
+            const name = LANG_NATIVE_NAMES[base] || base;
+            const toast = document.createElement('div');
+            toast.setAttribute('role', 'status');
+            toast.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(92vw,520px);background:#92400e;color:#fff;padding:12px 16px;border-radius:14px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:9999;cursor:pointer;text-align:center';
+            toast.textContent = build ? build(name) : `${name}: no voice installed.`;
+            toast.onclick = () => toast.remove();
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 9000);
+        }
+
+        // Voz en línea de reserva: muchas instalaciones de Windows solo traen
+        // voces en español e inglés, así que el árabe y el ucraniano se quedan
+        // sin voz. En ese caso pedimos el audio a un servicio de voz en línea.
+        const ONLINE_TTS_HOSTS = [
+            'https://translate.google.com/translate_tts',
+            'https://translate.googleapis.com/translate_tts'
+        ];
+        const ONLINE_TTS_LANG = { 'es-ES': 'es', 'gl-ES': 'gl', 'en-US': 'en', 'fr-FR': 'fr', 'ar-MA': 'ar', 'uk-UA': 'uk' };
+        let currentOnlineAudio = null;
+        let pendingOnlineSpeech = null;
+        let audioUnlockArmed = false;
+
+        // Si o navegador bloquea o audio automático (política de autoplay),
+        // gardamos a frase e reproducímola no primeiro toque/tecla do usuario.
+        function armAudioUnlock() {
+            if (audioUnlockArmed) return;
+            audioUnlockArmed = true;
+            const retry = () => {
+                document.removeEventListener('pointerdown', retry, true);
+                document.removeEventListener('keydown', retry, true);
+                audioUnlockArmed = false;
+                const pending = pendingOnlineSpeech;
+                pendingOnlineSpeech = null;
+                if (!pending || pending.requestId !== speechRequestId) return;
+                speakOnline(pending.text, pending.langCode, pending.requestId);
+            };
+            document.addEventListener('pointerdown', retry, true);
+            document.addEventListener('keydown', retry, true);
+        }
+
+        function stopOnlineAudio() {
+            if (!currentOnlineAudio) return;
+            try {
+                currentOnlineAudio.pause();
+                currentOnlineAudio.removeAttribute('src');
+                currentOnlineAudio.load();
+            } catch (e) {}
+            currentOnlineAudio = null;
+        }
+
+        function onlineTtsUrl(text, langCode, host) {
+            const tl = ONLINE_TTS_LANG[langCode] || String(langCode || 'es').split('-')[0].toLowerCase();
+            const params = new URLSearchParams({
+                ie: 'UTF-8',
+                client: 'tw-ob',
+                tl: tl,
+                ttsspeed: /^ar/i.test(langCode) ? '0.85' : '0.95',
+                total: '1',
+                idx: '0',
+                textlen: String(text.length),
+                q: text
+            });
+            return `${host}?${params.toString()}`;
+        }
+
+        function speakOnline(text, langCode, requestId, hostIndex) {
+            const index = typeof hostIndex === 'number' ? hostIndex : 0;
+            if (requestId !== speechRequestId) return;
+            if (typeof Audio === 'undefined') { notifyNoVoice(langCode); return; }
+            const host = ONLINE_TTS_HOSTS[index];
+            if (!host) { notifyNoVoice(langCode); return; }
+            stopOnlineAudio();
+            let audio;
+            try {
+                audio = new Audio(onlineTtsUrl(text, langCode, host));
+            } catch (e) {
+                notifyNoVoice(langCode);
+                return;
+            }
+            currentOnlineAudio = audio;
+            audio.preload = 'auto';
+            audio.onerror = () => {
+                if (requestId !== speechRequestId) return;
+                // Antes de rendirnos probamos el servidor alternativo.
+                if (index + 1 < ONLINE_TTS_HOSTS.length) speakOnline(text, langCode, requestId, index + 1);
+                else notifyNoVoice(langCode);
+            };
+            const playback = audio.play();
+            if (playback && typeof playback.catch === 'function') {
+                playback.catch((error) => {
+                    // Autoplay bloqueado: reintentamos cando o usuario toque a pantalla.
+                    if (error && error.name === 'NotAllowedError') {
+                        pendingOnlineSpeech = { text, langCode, requestId };
+                        armAudioUnlock();
+                    }
+                });
+            }
+        }
+
+        let speechRequestId = 0;
+
+        // El motor de voz ignora los caracteres invisibles de control RTL/LTR
+        // y las marcas de unión del árabe, que a veces rompen la entonación.
+        function cleanTextForSpeech(text) {
+            return String(text == null ? '' : text)
+                .replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '')
+                .replace(/\u0640/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        /**
+         * AXUSTES DE PRONUNCIA PARA A VOZ
+         * En galego "hai" pronúnciase [aj], coa h muda (como "ai").
+         * As voces españolas len "hai" como "jai"; e se se escribe "ai",
+         * len o acrónimo inglés "AI" como "e-ai". A grafía "ay" pronúnciase
+         * sempre [aj] e resolve os dous casos. O texto da pantalla non cambia.
+         */
+        function applyPronunciationFixes(text, langCode) {
+            const base = String(langCode || '').split('-')[0].toLowerCase();
+            let out = String(text == null ? '' : text);
+            if (base === 'gl') {
+                out = out.replace(/\bhai\b/gi, (match) => (match[0] === 'H' ? 'Ay' : 'ay'));
+            }
+            return out;
+        }
+
+        function speak(text) {
+            gameState.lastSpokenText = text;
+            const langCode = gameState.currentLang || 'es-ES';
+            const requestId = ++speechRequestId;
+            // Convertimos los números a palabras en el idioma activo: si no,
+            // el motor de voz los lee con la fonética del idioma del sistema.
+            const spokenText = cleanTextForSpeech(applyPronunciationFixes(replaceNumbersWithWords(text, langCode), langCode));
+            if (!spokenText) return;
+
+            const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+            if (synth) {
+                // Cancelamos la locución anterior para no encolar frases.
+                try { synth.cancel(); } catch (e) {}
+                try { if (synth.paused) synth.resume(); } catch (e) {}
+            }
+            stopOnlineAudio();
+
+            if (!synth) {
+                speakOnline(spokenText, langCode, requestId);
+                return;
+            }
+
+            SpeechEngine.waitForVoices(() => {
+                if (requestId !== speechRequestId) return;
+                const voice = SpeechEngine.pick(langCode);
+                // Si el sistema no tiene voz para este idioma (árabe y ucraniano
+                // no vienen instalados en Windows por defecto), usamos voz en línea.
+                if (!voice) {
+                    speakOnline(spokenText, langCode, requestId);
+                    return;
+                }
+                const utterance = new SpeechSynthesisUtterance(spokenText);
+                // La voz instalada manda: si no existe "ar-MA", usamos "ar-SA", etc.
+                utterance.lang = voice.lang || langCode;
+                utterance.voice = voice;
+                utterance.rate = /^ar/i.test(langCode) ? 0.82 : 0.9;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                let usedFallback = false;
+                utterance.onerror = (event) => {
+                    const error = event && event.error;
+                    if (!error || error === 'interrupted' || error === 'canceled') return;
+                    if (usedFallback || requestId !== speechRequestId) return;
+                    usedFallback = true;
+                    console.warn(`[Voz] La voz "${voice.name}" falló (${error}); usando voz en línea.`);
+                    speakOnline(spokenText, langCode, requestId);
+                };
+                // Chrome/Edge pierden la locución si speak() se llama justo después de cancel().
+                setTimeout(() => {
+                    if (requestId !== speechRequestId) return;
+                    try {
+                        synth.speak(utterance);
+                    } catch (e) {
+                        console.warn('[Voz] No se pudo reproducir la locución:', e);
+                        if (!usedFallback) {
+                            usedFallback = true;
+                            speakOnline(spokenText, langCode, requestId);
+                        }
+                    }
+                }, 60);
+            });
+        }
+
+        function repeatInstruction() {
+            if (gameState.lastSpokenText) {
+                speak(gameState.lastSpokenText);
+            }
+        }
+
+        /**
+         * MULTI-LANGUAGE NUMBERS TO WORDS CONVERTER (1 to 100)
+         */
+        function numberToWords(num, lang) {
+            const n = parseInt(num, 10);
+            if (isNaN(n) || n < 0 || n > 100) return String(num);
+            const code = String(lang || 'es-ES');
+
+            const wordsES = {
+                0: 'cero', 1: 'uno', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'siete', 8: 'ocho', 9: 'nueve',
+                10: 'diez', 11: 'once', 12: 'doce', 13: 'trece', 14: 'catorce', 15: 'quince', 16: 'dieciséis', 17: 'diecisiete',
+                18: 'dieciocho', 19: 'diecinueve', 20: 'veinte', 21: 'veintiuno', 22: 'veintidós', 23: 'veintitrés', 24: 'veinticuatro',
+                25: 'veinticinco', 26: 'veintiséis', 27: 'veintisiete', 28: 'veintiocho', 29: 'veintinueve', 30: 'treinta',
+                40: 'cuarenta', 50: 'cincuenta', 60: 'sesenta', 70: 'setenta', 80: 'ochenta', 90: 'noventa', 100: 'cien'
+            };
+
+            const wordsGL = {
+                0: 'cero', 1: 'un', 2: 'dous', 3: 'tres', 4: 'catro', 5: 'cinco', 6: 'seis', 7: 'sete', 8: 'oito', 9: 'nove',
+                10: 'dez', 11: 'onze', 12: 'doze', 13: 'treze', 14: 'catorze', 15: 'quinze', 16: 'dezaseis', 17: 'dezasete',
+                18: 'dezaoito', 19: 'dezanove', 20: 'vinte', 21: 'vinte e un', 22: 'vinte e dous', 23: 'vinte e tres', 24: 'vinte e catro',
+                25: 'vinte e cinco', 26: 'vinte e seis', 27: 'vinte e sete', 28: 'vinte e oito', 29: 'vinte e nove', 30: 'trinta',
+                40: 'corenta', 50: 'cincuenta', 60: 'sesenta', 70: 'setenta', 80: 'oitenta', 90: 'noventa', 100: 'cen'
+            };
+
+            const wordsEN = {
+                0: 'zero', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine',
+                10: 'ten', 11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen', 15: 'fifteen', 16: 'sixteen', 17: 'seventeen',
+                18: 'eighteen', 19: 'nineteen', 20: 'twenty', 30: 'thirty', 40: 'forty', 50: 'fifty', 60: 'sixty', 70: 'seventy',
+                80: 'eighty', 90: 'ninety', 100: 'one hundred'
+            };
+
+            const wordsFR = {
+                0: 'zéro', 1: 'un', 2: 'deux', 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 7: 'sept', 8: 'huit', 9: 'neuf',
+                10: 'dix', 11: 'onze', 12: 'douze', 13: 'treize', 14: 'quatorze', 15: 'quinze', 16: 'seize', 17: 'dix-sept',
+                18: 'dix-huit', 19: 'dix-neuf', 20: 'vingt', 30: 'trente', 40: 'quarante', 50: 'cinquante', 60: 'soixante',
+                70: 'soixante-dix', 80: 'quatre-vingts', 90: 'quatre-vingt-dix', 100: 'cent'
+            };
+
+            const wordsAR = {
+                0: 'صفر', 1: 'واحد', 2: 'اثنان', 3: 'ثلاثة', 4: 'أربعة', 5: 'خمسة', 6: 'ستة', 7: 'سبعة', 8: 'ثمانية', 9: 'تسعة',
+                10: 'عشرة', 11: 'أحد عشر', 12: 'اثنا عشر', 13: 'ثلاثة عشر', 14: 'أربعة عشر', 15: 'خمسة عشر', 16: 'ستة عشر',
+                17: 'سبعة عشر', 18: 'ثمانية عشر', 19: 'تسعة عشر', 20: 'عشرون', 30: 'ثلاثون', 40: 'أربعون', 50: 'خمسون',
+                60: 'ستون', 70: 'سبعون', 80: 'ثمانون', 90: 'تسعون', 100: 'مئة'
+            };
+
+            const wordsUK = {
+                0: 'нуль', 1: 'один', 2: 'два', 3: 'три', 4: 'чотири', 5: 'п’ять', 6: 'шість', 7: 'сім', 8: 'вісім', 9: 'дев’ять',
+                10: 'десять', 11: 'одинадцять', 12: 'дванадцять', 13: 'тринадцять', 14: 'чотирнадцять', 15: 'п’ятнадцять',
+                16: 'шістнадцять', 17: 'сімнадцять', 18: 'вісімнадцять', 19: 'дев’ятнадцять', 20: 'двадцять', 30: 'тридцять',
+                40: 'сорок', 50: 'п’ятдесят', 60: 'шістдесят', 70: 'сімдесят', 80: 'вісімдесят', 90: 'дев’яносто', 100: 'сто'
+            };
+
+            if (code === 'gl-ES' || code === 'gl') {
+                if (wordsGL[n]) return wordsGL[n];
+                const tens = Math.floor(n / 10) * 10;
+                const units = n % 10;
+                return `${wordsGL[tens]} e ${wordsGL[units]}`;
+            } else if (code === 'en-US' || code === 'en') {
+                if (wordsEN[n]) return wordsEN[n];
+                const tens = Math.floor(n / 10) * 10;
+                const units = n % 10;
+                return `${wordsEN[tens]}-${wordsEN[units]}`;
+            } else if (code === 'fr-FR' || code === 'fr') {
+                if (wordsFR[n]) return wordsFR[n];
+                const tens = Math.floor(n / 10) * 10;
+                const units = n % 10;
+                if (tens === 70) return `soixante-${wordsFR[10 + units]}`;
+                if (tens === 90) return `quatre-vingt-${wordsFR[10 + units]}`;
+                if (units === 1) return `${wordsFR[tens]}-et-un`;
+                return `${wordsFR[tens]}-${wordsFR[units]}`;
+            } else if (code.startsWith('ar')) {
+                if (wordsAR[n]) return wordsAR[n];
+                const tens = Math.floor(n / 10) * 10;
+                const units = n % 10;
+                // Árabe estándar: unidades + و + decenas (45 = خمسة وأربعون).
+                return `${wordsAR[units]} و${wordsAR[tens]}`;
+            } else if (code.startsWith('uk')) {
+                if (wordsUK[n]) return wordsUK[n];
+                const tens = Math.floor(n / 10) * 10;
+                const units = n % 10;
+                return `${wordsUK[tens]} ${wordsUK[units]}`;
+            } else {
+                if (wordsES[n]) return wordsES[n];
+                const tens = Math.floor(n / 10) * 10;
+                const units = n % 10;
+                return `${wordsES[tens]} y ${wordsES[units]}`;
+            }
+        }
+
+        function replaceNumbersWithWords(text, lang) {
+            return String(text == null ? '' : text).replace(/\b\d+\b/g, (match) => {
+                return numberToWords(parseInt(match, 10), lang);
+            });
+        }
+
+        /**
+         * MULTI-LANGUAGE DICTIONARIES (ES, GL, EN, FR, AR)
+         */
+        const i18n = {
+            'es-ES': {
+                brandTitle: 'Matemáticas 1-100',
+                subbrand: '',
+                repeatText: 'Oír de nuevo',
+                chooseLevel: 'Elige tu Módulo de Aprendizaje',
+                chooseSubTitle: 'Sin lectoescritura obligatoria, con pictogramas y voz.',
+                mod1Title: 'Cantar y Reconocer',
+                mod1Desc: 'Conteo uno a uno, voz y respuesta visual.',
+                mod1Badge: '5 Rangos (1–100)',
+                mod2Title: 'Cardinalidad y Comparar',
+                mod2Desc: '¿Dónde hay más? Menos, igual y colecciones.',
+                mod2Badge: '5 Rangos (1–100)',
+                mod3Title: 'Orden y Serie',
+                mod3Desc: 'Camino numérico, anterior y siguiente.',
+                mod3Badge: '5 Rangos (1–100)',
+                mod4Title: 'Las Decenas (10 a 100)',
+                mod4Desc: '10 unidades = 1 decena. Conteo de 10 en 10.',
+                mod4Badge: 'Hasta 10 Decenas',
+                mod5Title: 'Decenas + Unidades',
+                mod5Desc: 'Construye con barras y cubos sueltos.',
+                mod5Badge: '5 Rangos (1–100)',
+                mod6Title: 'Tablero del 100',
+                mod6Desc: 'Visualiza y recorre el tablero completo.',
+                mod6Badge: '1 – 100 Completo',
+                mod7Title: 'Aprender a Sumar',
+                mod7Desc: 'Junta grupos y suma sin llevar.',
+                mod7Badge: '5 Rangos (1–100)',
+                mod8Title: 'Aprender a Restar',
+                mod8Desc: 'Quita objetos y resta sin llevar.',
+                mod8Badge: '5 Rangos (1–100)',
+                back: 'Volver',
+                pdfSectionTitle: 'Imprimir Fichas de Trabajo',
+                pdfBtn: 'Exportar Actividades a PDF (2 por A4)',
+                settingsTitle: 'Ajustes y Configuración',
+                settingHC: 'Alto Contraste',
+                settingSW: 'Navegación por Conmutador',
+                settingMascot: 'Elige tu Mascota Guía',
+                settingSave: 'Cerrar',
+                mascotDefault: '¡Hola! Elige un módulo para jugar con los números.',
+                sublevelModalTitle: 'Elige el Rango Numérico',
+                promptCount: (n) => `Toca los objetos uno a uno. Hay ${n} elementos.`,
+                promptCountTotal: '¿Cuántos objetos hay en total? Elige la respuesta.',
+                promptCompare: '¿Dónde hay MÁS elementos? Toca la tarjeta correcta.',
+                promptCompareLess: '¿Dónde hay MENOS elementos? Toca la tarjeta correcta.',
+                promptCompareEqual: 'Toca los dos grupos que tienen la MISMA cantidad de elementos.',
+                promptComparePickAnother: 'Ahora toca otro grupo para comparar.',
+                promptSequence: '¿Qué número falta en la serie?',
+                promptTens: 'Cuenta de 10 en 10. ¿Cuántos hay en total?',
+                promptTensUnits: '¿Qué número forman las barras de 10 y las unidades de 1?',
+                promptHundredGrid: 'Explora el Tablero del 100 completo. Toca cualquier número.',
+                promptFindNumber: (n) => `Busca y toca el número ${n} en el tablero.`,
+                promptMissingHundred: '¿Qué número falta en el tablero?',
+                promptAdd: (a, b) => `¿Cuánto es ${a} más ${b}? Junta y cuenta el total.`,
+                promptSub: (a, b) => `Tenías ${a} y quitamos ${b}. ¿Cuántos quedan?`,
+                tabExplore: 'Explorar',
+                tabFind: 'Buscar Número',
+                tabMissing: '¿Qué falta?',
+                feedbackSuccess: '¡Excelente! ¡Lo has hecho muy bien!',
+                feedbackError: '¡Casi! Inténtalo otra vez, tú puedes.'
+            },
+            'gl-ES': {
+                brandTitle: 'Matemáticas 1-100',
+                subbrand: '',
+                repeatText: 'Escoitar de novo',
+                chooseLevel: 'Elixe o teu Módulo de Aprendizaxe',
+                chooseSubTitle: 'Sen lectoescritura obrigatoria, con pictogramas e voz.',
+                mod1Title: 'Cantar e Recoñecer',
+                mod1Desc: 'Conto un a un, voz e resposta visual.',
+                mod1Badge: '5 Rangos (1–100)',
+                mod2Title: 'Cardinalidade e Comparar',
+                mod2Desc: 'Onde hai máis? Menos, igual e coleccións.',
+                mod2Badge: '5 Rangos (1–100)',
+                mod3Title: 'Orde e Serie',
+                mod3Desc: 'Camiño numérico, anterior e seguinte.',
+                mod3Badge: '5 Rangos (1–100)',
+                mod4Title: 'As Decenas (10 a 100)',
+                mod4Desc: '10 unidades = 1 decena. Conto de 10 en 10.',
+                mod4Badge: 'Ata 10 Decenas',
+                mod5Title: 'Decenas + Unidades',
+                mod5Desc: 'Constrúe con barras e cubos soltos.',
+                mod5Badge: '5 Rangos (1–100)',
+                mod6Title: 'Taboleiro do 100',
+                mod6Desc: 'Explora, atopa números e descubre o que falta.',
+                mod6Badge: '1 – 100 Completo',
+                mod7Title: 'Aprender a Sumar',
+                mod7Desc: 'Xunta grupos e suma sen levar.',
+                mod7Badge: '5 Rangos (1–100)',
+                mod8Title: 'Aprender a Restar',
+                mod8Desc: 'Quita obxectos e resta sen levar.',
+                mod8Badge: '5 Rangos (1–100)',
+                back: 'Volver',
+                pdfSectionTitle: 'Imprimir Fichas de Traballo',
+                pdfBtn: 'Exportar Activades a PDF (2 por A4)',
+                settingsTitle: 'Axustes e Configuración',
+                settingHC: 'Alto Contraste',
+                settingSW: 'Navegación por Conmutador',
+                settingMascot: 'Elixe a túa Mascota Guía',
+                settingSave: 'Pechar',
+                mascotDefault: '¡Ola! Elixe un módulo para xogar cos números.',
+                sublevelModalTitle: 'Elixe o Rango Numérico',
+                promptCount: (n) => `Toca os obxectos un a un. Hai ${n} elementos.`,
+                promptCountTotal: 'Cantos obxectos hai en total? Elixe a resposta.',
+                promptCompare: 'Onde hai MÁIS elementos? Toca a tarxeta correcta.',
+                promptCompareLess: 'Onde hai MENOS elementos? Toca a tarxeta correcta.',
+                promptCompareEqual: 'Toca os dous grupos que teñen a MESMA cantidade de elementos.',
+                promptComparePickAnother: 'Agora toca outro grupo para comparar.',
+                promptSequence: 'Que número falta na serie?',
+                promptTens: 'Conta de 10 en 10. Cantos hai en total?',
+                promptTensUnits: 'Que número forman as barras de 10 e as unidades de 1?',
+                promptHundredGrid: 'Explora o Taboleiro do 100 completo. Toca calquera número.',
+                promptFindNumber: (n) => `Busca e toca o número ${n} no taboleiro.`,
+                promptMissingHundred: 'Que número falta no taboleiro?',
+                promptAdd: (a, b) => `Canto é ${a} máis ${b}? Xunta e conta o total.`,
+                promptSub: (a, b) => `Tiñas ${a} e quitamos ${b}. Cantos quedan?`,
+                tabExplore: 'Explorar',
+                tabFind: 'Buscar Número',
+                tabMissing: 'Que falta?',
+                feedbackSuccess: '¡Excelente! Fixéchelo moi ben!',
+                feedbackError: '¡Moi preto! Inténtalo de novo, ti podes.'
+            },
+            'en-US': {
+                brandTitle: 'Math 1-100',
+                subbrand: '',
+                repeatText: 'Repeat audio',
+                chooseLevel: 'Choose your Learning Module',
+                chooseSubTitle: 'No required literacy, with pictograms and voice.',
+                mod1Title: 'Count & Recognize',
+                mod1Desc: 'One-to-one counting, voice and visual choices.',
+                mod1Badge: '5 Ranges (1–100)',
+                mod2Title: 'Cardinality & Compare',
+                mod2Desc: 'Where is more? Less, equal and collections.',
+                mod2Badge: '5 Ranges (1–100)',
+                mod3Title: 'Order & Series',
+                mod3Desc: 'Number path, before and after.',
+                mod3Badge: '5 Ranges (1–100)',
+                mod4Title: 'Tens (10 to 100)',
+                mod4Desc: '10 units = 1 ten. Count by 10s.',
+                mod4Badge: 'Up to 10 Tens',
+                mod5Title: 'Tens + Units',
+                mod5Desc: 'Build with tens bars and loose cubes.',
+                mod5Badge: '5 Ranges (1–100)',
+                mod6Title: '100 Grid',
+                mod6Desc: 'Visualize and explore the full number grid.',
+                mod6Badge: '1 – 100 Full',
+                mod7Title: 'Learn Addition',
+                mod7Desc: 'Put groups together and add without carrying.',
+                mod7Badge: '5 Ranges (1–100)',
+                mod8Title: 'Learn Subtraction',
+                mod8Desc: 'Take objects away and subtract without borrowing.',
+                mod8Badge: '5 Ranges (1–100)',
+                back: 'Back',
+                pdfSectionTitle: 'Print Activity Sheets',
+                pdfBtn: 'Export PDF Activities (2 per A4)',
+                settingsTitle: 'Settings & Configuration',
+                settingHC: 'High Contrast',
+                settingSW: 'Switch Access Navigation',
+                settingMascot: 'Choose Guide Mascot',
+                settingSave: 'Close',
+                mascotDefault: 'Hello! Choose a module to play with numbers.',
+                sublevelModalTitle: 'Choose Number Range',
+                promptCount: (n) => `Tap each object one by one. There are ${n} items.`,
+                promptCountTotal: 'How many objects are there in total? Choose the answer.',
+                promptCompare: 'Where are MORE items? Tap the correct card.',
+                promptCompareLess: 'Where are FEWER items? Tap the correct card.',
+                promptCompareEqual: 'Tap the two groups that have the SAME number of items.',
+                promptComparePickAnother: 'Now tap another group to compare.',
+                promptSequence: 'Which number is missing in the pattern?',
+                promptTens: 'Count by 10s. How many are there in total?',
+                promptTensUnits: 'What number is formed by the 10-bars and 1-cubes?',
+                promptHundredGrid: 'Explore the full 100 Grid. Tap any number.',
+                promptFindNumber: (n) => `Find and tap the number ${n} on the board.`,
+                promptMissingHundred: 'Which number is missing from the board?',
+                promptAdd: (a, b) => `How much is ${a} plus ${b}? Combine and count the total.`,
+                promptSub: (a, b) => `You had ${a} and we took away ${b}. How many are left?`,
+                tabExplore: 'Explore',
+                tabFind: 'Find Number',
+                tabMissing: 'What\'s Missing?',
+                feedbackSuccess: 'Awesome job! You did great!',
+                feedbackError: 'Almost there! Try again, you can do it.'
+            },
+            'fr-FR': {
+                brandTitle: 'Maths 1-100',
+                subbrand: '',
+                repeatText: 'Écouter à nouveau',
+                chooseLevel: 'Choisissez votre Module d\'Apprentissage',
+                chooseSubTitle: 'Sans lecture obligatoire, avec pictogrammes et voix.',
+                mod1Title: 'Compter et Reconnaître',
+                mod1Desc: 'Comptage un à un, voix et réponse visuelle.',
+                mod1Badge: '5 Gammes (1–100)',
+                mod2Title: 'Cardinalité et Comparer',
+                mod2Desc: 'Où y en a-t-il le plus ? Moins, égal et collections.',
+                mod2Badge: '5 Gammes (1–100)',
+                mod3Title: 'Ordre et Série',
+                mod3Desc: 'Chemin numérique, précédent et suivant.',
+                mod3Badge: '5 Gammes (1–100)',
+                mod4Title: 'Les Dizaines (10 à 100)',
+                mod4Desc: '10 unités = 1 dizaine. Comptage de 10 en 10.',
+                mod4Badge: 'Jusqu\'à 10 Dizaines',
+                mod5Title: 'Dizaines + Unités',
+                mod5Desc: 'Construisez avec des barres et des cubes.',
+                mod5Badge: '5 Gammes (1–100)',
+                mod6Title: 'Tableau de 100',
+                mod6Desc: 'Visualisez et parcourez le tableau complet.',
+                mod6Badge: '1 – 100 Complet',
+                mod7Title: 'Apprendre l\'Addition',
+                mod7Desc: 'Assemblez les groupes et additionnez sans retenue.',
+                mod7Badge: '5 Gammes (1–100)',
+                mod8Title: 'Apprendre la Soustraction',
+                mod8Desc: 'Retirez des objets et soustrayez sans retenue.',
+                mod8Badge: '5 Gammes (1–100)',
+                back: 'Retour',
+                pdfSectionTitle: 'Imprimer les Fiches de Travail',
+                pdfBtn: 'Exporter Activités en PDF (2 par A4)',
+                settingsTitle: 'Réglages et Configuration',
+                settingHC: 'Haut Contraste',
+                settingSW: 'Navigation par Contacteur',
+                settingMascot: 'Choisissez votre Mascotte',
+                settingSave: 'Fermer',
+                mascotDefault: 'Bonjour ! Choisissez un module pour jouer avec les nombres.',
+                sublevelModalTitle: 'Choisissez la Plage Numérique',
+                promptCount: (n) => `Touchez les objets un par un. Il y a ${n} éléments.`,
+                promptCountTotal: 'Combien d\'objets y a-t-il au total ? Choisissez la réponse.',
+                promptCompare: 'Où y a-t-il LE PLUS d\'éléments ? Touchez la bonne carte.',
+                promptCompareLess: 'Où y a-t-il MOINS d\'éléments ? Touchez la bonne carte.',
+                promptCompareEqual: 'Touchez les deux groupes qui ont la MÊME quantité d\'éléments.',
+                promptComparePickAnother: 'Touchez maintenant un autre groupe pour comparer.',
+                promptSequence: 'Quel nombre manque-t-il dans la série ?',
+                promptTens: 'Comptez de 10 en 10. Combien y en a-t-il au total ?',
+                promptTensUnits: 'Quel nombre forment les barres de 10 et les unités de 1 ?',
+                promptHundredGrid: 'Explorez le Tableau de 100 complet. Touchez n\'importe quel nombre.',
+                promptFindNumber: (n) => `Cherchez et touchez le nombre ${n} sur le tableau.`,
+                promptMissingHundred: 'Quel nombre manque-t-il sur le tableau ?',
+                promptAdd: (a, b) => `Combien font ${a} plus ${b} ? Rasssemblez et comptez le total.`,
+                promptSub: (a, b) => `Vous aviez ${a} et nous avons enlevé ${b}. Combien en reste-t-il ?`,
+                tabExplore: 'Explorer',
+                tabFind: 'Chercher le Nombre',
+                tabMissing: 'Quel Manque ?',
+                feedbackSuccess: 'Excellent ! Tu as très bien réussi !',
+                feedbackError: 'Presque ! Réessaie, tu peux le faire.'
+            },
+            'ar-MA': {
+                brandTitle: 'الرياضيات 1-100',
+                subbrand: '',
+                repeatText: 'إعادة الصوت',
+                chooseLevel: 'اختر وحدة التعلم الخاصة بك',
+                chooseSubTitle: 'بدون قراءة إجبارية، مع صور توضيحية وصوت.',
+                mod1Title: 'العد والتعرف',
+                mod1Desc: 'عد عنصرًا بعنصر، صوت واستجابة بصرية.',
+                mod1Badge: '5 مستويات (1–100)',
+                mod2Title: 'الكمية والمقارنة',
+                mod2Desc: 'أين يوجد الأكثر؟ أقل، يساوي ومجموعات.',
+                mod2Badge: '5 مستويات (1–100)',
+                mod3Title: 'الترتيب والسلسلة',
+                mod3Desc: 'مسار الأعداد، السابق واللاحق.',
+                mod3Badge: '5 مستويات (1–100)',
+                mod4Title: 'العشرات (10 إلى 100)',
+                mod4Desc: '10 وحدات = 1 عشرة. العد بـ 10.',
+                mod4Badge: 'حتى 10 عشرات',
+                mod5Title: 'عشرات + وحدات',
+                mod5Desc: 'ابنِ باستخدام قضبان العشرات ومكعبات الوحدات.',
+                mod5Badge: '5 مستويات (1–100)',
+                mod6Title: 'لوحة 100',
+                mod6Desc: 'استكشف واكتشف لوحة الأعداد الكلية.',
+                mod6Badge: '1 – 100 كاملة',
+                mod7Title: 'تعلم الجمع',
+                mod7Desc: 'اجمع المجموعات واحسب المجموع بدون احتفاظ.',
+                mod7Badge: '5 مستويات (1–100)',
+                mod8Title: 'تعلم الطرح',
+                mod8Desc: 'اطرح العناصر واحسب المتبقي بدون احتفاظ.',
+                mod8Badge: '5 مستويات (1–100)',
+                back: 'رجوع',
+                pdfSectionTitle: 'طباعة أوراق العمل',
+                pdfBtn: 'تصدير الأنشطة إلى PDF (2 لكل صفحة A4)',
+                settingsTitle: 'الإعدادات والتهيئات',
+                settingHC: 'تباين عالي',
+                settingSW: 'التنقل بالمفتاح الضاغط',
+                settingMascot: 'اختر المرشد الخاص بك',
+                settingSave: 'إغلاق',
+                mascotDefault: 'مرحبًا! اختر وحدة للعب بالأعداد.',
+                sublevelModalTitle: 'اختر نطاق الأعداد',
+                promptCount: (n) => `المس العناصر واحدًا تلو الآخر. هناك ${n} عناصر.`,
+                promptCountTotal: 'كم عدد العناصر الإجمالي؟ اختر الإجابة.',
+                promptCompare: 'أين يوجد عدد أكبر من العناصر؟ المس البطاقة الصحيحة.',
+                promptCompareLess: 'أين يوجد عدد أقل من العناصر؟ المس البطاقة الصحيحة.',
+                promptCompareEqual: 'المس المجموعتين اللتين فيهما العدد نفسه من العناصر.',
+                promptComparePickAnother: 'المس الآن مجموعة أخرى للمقارنة.',
+                promptSequence: 'ما هو العدد المفقود في السلسلة؟',
+                promptTens: 'عد بالعشرات (10، 20...). كم المجموع؟',
+                promptTensUnits: 'ما هو العدد الذي تشكله قضبان 10 ومكعبات 1؟',
+                promptHundredGrid: 'استكشف لوحة 100 الكاملة. المس أي عدد.',
+                promptFindNumber: (n) => `ابحث والمس العدد ${n} في اللوحة.`,
+                promptMissingHundred: 'ما هو العدد المفقود في اللوحة؟',
+                promptAdd: (a, b) => `كم مجموع ${a} زائد ${b}؟ اجمع العناصر واحسب المجموع.`,
+                promptSub: (a, b) => `كان لديك ${a} وأزلنا ${b}. كم المتبقي؟`,
+                tabExplore: 'استكشاف',
+                tabFind: 'البحث عن عدد',
+                tabMissing: 'ما المفقود؟',
+                feedbackSuccess: 'ممتاز! لقد قمت بعمل رائع!',
+                feedbackError: 'قريب جدا! حاول مرة أخرى، يمكنك فعل ذلك.'
+            },
+            'uk-UA': {
+                brandTitle: 'Математика 1-100',
+                subbrand: '',
+                repeatText: 'Прослухати ще раз',
+                chooseLevel: 'Обери свій навчальний модуль',
+                chooseSubTitle: 'Без обов’язкового читання, з піктограмами та голосом.',
+                mod1Title: 'Лічба та розпізнавання',
+                mod1Desc: 'Лічба один за одним, голос і візуальний вибір.',
+                mod1Badge: '5 діапазонів (1–100)',
+                mod2Title: 'Кількість і порівняння',
+                mod2Desc: 'Де більше? Менше, порівну та множини.',
+                mod2Badge: '5 діапазонів (1–100)',
+                mod3Title: 'Порядок і послідовність',
+                mod3Desc: 'Числовий шлях, попереднє та наступне число.',
+                mod3Badge: '5 діапазонів (1–100)',
+                mod4Title: 'Десятки (10–100)',
+                mod4Desc: '10 одиниць = 1 десяток. Лічба десятками.',
+                mod4Badge: 'До 10 десятків',
+                mod5Title: 'Десятки + одиниці',
+                mod5Desc: 'Побудуй зі смужок десятків і кубиків одиниць.',
+                mod5Badge: '5 діапазонів (1–100)',
+                mod6Title: 'Таблиця 100',
+                mod6Desc: 'Роздивись і досліди повну числову таблицю.',
+                mod6Badge: '1 – 100 повністю',
+                mod7Title: 'Вчимося додавати',
+                mod7Desc: 'Об’єднай групи й додавай без переходу через десяток.',
+                mod7Badge: '5 діапазонів (1–100)',
+                mod8Title: 'Вчимося віднімати',
+                mod8Desc: 'Забери предмети й віднімай без позичання.',
+                mod8Badge: '5 діапазонів (1–100)',
+                back: 'Назад',
+                pdfSectionTitle: 'Друкувати робочі аркуші',
+                pdfBtn: 'Експортувати завдання в PDF (2 на A4)',
+                settingsTitle: 'Налаштування та конфігурація',
+                settingHC: 'Високий контраст',
+                settingSW: 'Навігація перемикачем',
+                settingMascot: 'Обери свого провідника',
+                settingSave: 'Закрити',
+                mascotDefault: 'Привіт! Обери модуль, щоб грати з числами.',
+                sublevelModalTitle: 'Обери числовий діапазон',
+                promptCount: (n) => `Торкай предмети по одному. Усього: ${n}.`,
+                promptCountTotal: 'Скільки всього предметів? Обери відповідь.',
+                promptCompare: 'Де БІЛЬШЕ предметів? Торкни правильну картку.',
+                promptCompareLess: 'Де МЕНШЕ предметів? Торкни правильну картку.',
+                promptCompareEqual: 'Торкни дві групи, у яких ОДНАКОВА кількість предметів.',
+                promptComparePickAnother: 'Тепер торкни іншу групу, щоб порівняти.',
+                promptSequence: 'Яке число пропущене в послідовності?',
+                promptTens: 'Лічи десятками. Скільки всього?',
+                promptTensUnits: 'Яке число утворюють смужки по 10 і кубики по 1?',
+                promptHundredGrid: 'Досліди повну таблицю 100. Торкни будь-яке число.',
+                promptFindNumber: (n) => `Знайди й торкни число ${n} на таблиці.`,
+                promptMissingHundred: 'Яке число пропущене на таблиці?',
+                promptAdd: (a, b) => `Скільки буде ${a} плюс ${b}? Об’єднай і порахуй.`,
+                promptSub: (a, b) => `У тебе було ${a}, і ми забрали ${b}. Скільки залишилось?`,
+                tabExplore: 'Досліджувати',
+                tabFind: 'Знайти число',
+                tabMissing: 'Що пропущено?',
+                feedbackSuccess: 'Молодець! У тебе чудово вийшло!',
+                feedbackError: 'Майже! Спробуй ще раз, у тебе вийде.'
+            }
+        };
+
+        const RTL_LANGUAGE_CODES = ['ar', 'he', 'fa', 'ur', 'ps', 'ckb', 'dv'];
+
+        function isRTL(langCode) {
+            return RTL_LANGUAGE_CODES.includes(String(langCode || '').toLowerCase().split('-')[0]);
+        }
+
+        function changeLanguage(langCode) {
+            // Si el idioma guardado ya no existe, volvemos al castellano.
+            langCode = i18n[langCode] ? langCode : 'es-ES';
+            gameState.currentLang = langCode;
+            localStorage.setItem('app_math_lang', langCode);
+            document.getElementById('lang-selector').value = langCode;
+
+            // Idioma y dirección del documento: necesario para RTL y para que
+            // el motor de voz y el lector de pantalla usen la fonética correcta.
+            document.documentElement.lang = langCode;
+            document.documentElement.dir = isRTL(langCode) ? 'rtl' : 'ltr';
+
+            const dict = i18n[langCode] || i18n['es-ES'];
+
+            document.getElementById('ui-brand-title').innerText = dict.brandTitle;
+            document.getElementById('ui-subbrand').innerText = dict.subbrand;
+            document.getElementById('ui-repeat-text').innerText = dict.repeatText;
+            document.getElementById('ui-choose-level').innerText = dict.chooseLevel;
+            document.getElementById('ui-choose-sub').innerText = dict.chooseSubTitle;
+
+            document.getElementById('mod1-title').innerText = dict.mod1Title;
+            document.getElementById('mod1-desc').innerText = dict.mod1Desc;
+            document.getElementById('mod1-badge').innerText = dict.mod1Badge;
+
+            document.getElementById('mod2-title').innerText = dict.mod2Title;
+            document.getElementById('mod2-desc').innerText = dict.mod2Desc;
+            document.getElementById('mod2-badge').innerText = dict.mod2Badge;
+
+            document.getElementById('mod3-title').innerText = dict.mod3Title;
+            document.getElementById('mod3-desc').innerText = dict.mod3Desc;
+            document.getElementById('mod3-badge').innerText = dict.mod3Badge;
+
+            document.getElementById('mod4-title').innerText = dict.mod4Title;
+            document.getElementById('mod4-desc').innerText = dict.mod4Desc;
+            document.getElementById('mod4-badge').innerText = dict.mod4Badge;
+
+            document.getElementById('mod5-title').innerText = dict.mod5Title;
+            document.getElementById('mod5-desc').innerText = dict.mod5Desc;
+            document.getElementById('mod5-badge').innerText = dict.mod5Badge;
+
+            document.getElementById('mod6-title').innerText = dict.mod6Title;
+            document.getElementById('mod6-desc').innerText = dict.mod6Desc;
+            document.getElementById('mod6-badge').innerText = dict.mod6Badge;
+
+            document.getElementById('mod7-title').innerText = dict.mod7Title;
+            document.getElementById('mod7-desc').innerText = dict.mod7Desc;
+            document.getElementById('mod7-badge').innerText = dict.mod7Badge;
+
+            document.getElementById('mod8-title').innerText = dict.mod8Title;
+            document.getElementById('mod8-desc').innerText = dict.mod8Desc;
+            document.getElementById('mod8-badge').innerText = dict.mod8Badge;
+
+            document.getElementById('ui-back').innerText = dict.back;
+            document.getElementById('ui-pdf-section-title').innerText = dict.pdfSectionTitle;
+            document.getElementById('ui-pdf-btn').innerText = dict.pdfBtn;
+            document.getElementById('ui-settings-title').innerHTML = `<i class="fa-solid fa-sliders text-amber-500"></i> ${dict.settingsTitle}`;
+            document.getElementById('ui-setting-hc').innerText = dict.settingHC;
+            document.getElementById('ui-setting-sw').innerText = dict.settingSW;
+            document.getElementById('ui-setting-mascot').innerText = dict.settingMascot;
+            document.getElementById('ui-setting-save').innerText = dict.settingSave;
+            document.getElementById('sublevel-modal-title').innerText = dict.sublevelModalTitle;
+            updateVoiceStatus();
+
+            if (!document.getElementById('screen-game').classList.contains('hidden')) {
+                loadTaskForCurrentModule();
+            } else {
+                updateMascotText(dict.mascotDefault);
+            }
+        }
+
+        function showScreen(screenId) {
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+
+            document.getElementById(screenId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            showScreen('screen-home');
+            const dict = i18n[gameState.currentLang] || i18n['es-ES'];
+            updateMascotText(dict.mascotDefault);
+        }
+
+        function updateMascotText(text) {
+            document.getElementById('instruction-text').innerText = text;
+            speak(text);
+        }
+
+        function setMascot(emoji, name) {
+            gameState.currentMascot = { emoji, name };
+            document.getElementById('mascot-avatar').innerText = emoji;
+            document.getElementById('mascot-name').innerText = `${name}:`;
+            AudioFX.playPop();
+        }
+
+        function getRangeLimits() {
+            switch (gameState.selectedRange) {
+                case '1-5': return { min: 1, max: 5 };
+                case '1-10': return { min: 1, max: 10 };
+                case '1-20': return { min: 1, max: 20 };
+                case '20-50': return { min: 20, max: 50 };
+                case '50-100': return { min: 50, max: 100 };
+                default: return { min: 1, max: 10 };
+            }
+        }
+
+        function createTensBar() {
+            const bar = document.createElement('div');
+            bar.className = 'w-4 md:w-5 bg-pink-500 rounded-md border border-pink-700 flex flex-col justify-between p-0.5 shadow-sm space-y-0.5 flex-shrink-0';
+            bar.title = "1 Decena (10 Unidades)";
+
+            for (let u = 0; u < 10; u++) {
+                const cube = document.createElement('div');
+                cube.className = 'w-full h-1.5 md:h-2 bg-pink-300 border border-pink-600 rounded-xs';
+                bar.appendChild(cube);
+            }
+            return bar;
+        }
+
+        function openSubLevelSelector(modNum) {
+            gameState.currentModule = modNum;
+            const modal = document.getElementById('sublevel-modal');
+            const container = document.getElementById('sublevel-buttons-container');
+            container.innerHTML = '';
+
+            const ranges = [
+                { id: '1-5', label: 'Rango 1 – 5' },
+                { id: '1-10', label: 'Rango 1 – 10' },
+                { id: '1-20', label: 'Rango 1 – 20' },
+                { id: '20-50', label: 'Rango 20 – 50' },
+                { id: '50-100', label: 'Rango 50 – 100' }
+            ];
+
+            ranges.forEach(r => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full py-3.5 px-4 bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 rounded-2xl font-bold text-amber-900 flex justify-between items-center transition active:scale-98 shadow-sm';
+                btn.innerHTML = `<span>${r.label}</span> <i class="fa-solid fa-chevron-right text-amber-500"></i>`;
+                btn.onclick = () => {
+                    closeSubLevelSelector();
+                    startModule(modNum, r.id);
+                };
+                container.appendChild(btn);
+            });
+
+            modal.classList.remove('hidden');
+            AudioFX.playPop();
+        }
+
+        function closeSubLevelSelector() {
+            document.getElementById('sublevel-modal').classList.add('hidden');
+        }
+
+        function startModule(modNum, rangeStr) {
+            gameState.currentModule = modNum;
+            gameState.selectedRange = rangeStr;
+            if (modNum === 2) {
+                // Empezamos nunha comparación ao azar e despois van rotando as tres.
+                gameState.task.compareIndex = Math.floor(Math.random() * 3);
+            }
+            document.getElementById('level-indicator-badge').innerText = `Módulo ${modNum} (${rangeStr})`;
+            showScreen('screen-game');
+            loadTaskForCurrentModule();
+        }
+
+        function loadTaskForCurrentModule() {
+            const stage = document.getElementById('game-stage');
+            stage.innerHTML = '';
+
+            switch (gameState.currentModule) {
+                case 1:
+                    setupCountingTask(stage);
+                    break;
+                case 2:
+                    setupCompareTask(stage);
+                    break;
+                case 3:
+                    setupSequenceTask(stage);
+                    break;
+                case 4:
+                    setupTensTask(stage);
+                    break;
+                case 5:
+                    setupTensUnitsTask(stage);
+                    break;
+                case 6:
+                    setupHundredGridTask(stage);
+                    break;
+                case 7:
+                    setupAdditionTask(stage);
+                    break;
+                case 8:
+                    setupSubtractionTask(stage);
+                    break;
+                default:
+                    setupCountingTask(stage);
+            }
+        }
+
+        function setupCountingTask(stage) {
+            const dict = i18n[gameState.currentLang] || i18n['es-ES'];
+            const { min, max } = getRangeLimits();
+            const count = Math.floor(Math.random() * (max - min + 1)) + min;
+
+            gameState.task.targetNumber = count;
+            gameState.task.countedSoFar = 0;
+
+            const itemsList = ['🐟', '🍎', '🧸', '🦆', '🐸', '⭐'];
+            const itemSymbol = itemsList[Math.floor(Math.random() * itemsList.length)];
+
+            updateMascotText(dict.promptCount(count));
+
+            const container = document.createElement('div');
+            
+            // Adjust sizing based on the quantity of items to avoid scroll
+            let sizeClasses = 'text-3xl md:text-4xl p-2 md:p-3';
+            let gapClass = 'gap-3';
+            if (count > 40) {
+                sizeClasses = 'text-base md:text-lg p-1 md:p-1.5';
+                gapClass = 'gap-1 md:gap-1.5';
+            } else if (count > 20) {
+                sizeClasses = 'text-xl md:text-2xl p-1.5 md:p-2';
+                gapClass = 'gap-1.5 md:gap-2';
+            } else if (count > 10) {
+                sizeClasses = 'text-2xl md:text-3xl p-2';
+                gapClass = 'gap-2';
+            }
+
+            container.className = `flex flex-wrap justify-center items-center ${gapClass} my-2 max-w-full p-2`;
+
+            for (let i = 1; i <= count; i++) {
+                const btn = document.createElement('button');
+                btn.className = `${sizeClasses} bg-amber-50 hover:bg-amber-100 rounded-xl md:rounded-2xl border-2 border-amber-200 transition transform hover:scale-105 active:scale-90 shadow-sm leading-none flex items-center justify-center`;
+                btn.innerHTML = itemSymbol;
+
+                btn.onclick = () => {
+                    if (!btn.classList.contains('counted')) {
+                        btn.classList.add('counted', 'bg-emerald-100', 'border-emerald-400', 'opacity-60');
+                        gameState.task.countedSoFar++;
+                        AudioFX.playPop();
+                        speak(gameState.task.countedSoFar.toString());
+
+                        if (gameState.task.countedSoFar === count) {
+                            setTimeout(() => renderMultipleChoiceQuestion(stage, count, min, max), 700);
+                        }
+                    }
+                };
+                container.appendChild(btn);
+            }
+
+            stage.appendChild(container);
+        }
+
+        function renderMultipleChoiceQuestion(stage, correctVal, minVal, maxVal) {
+            const dict = i18n[gameState.currentLang] || i18n['es-ES'];
+            updateMascotText(dict.promptCountTotal);
+            stage.innerHTML = '';
+
+            const qBox = document.createElement('div');
+            qBox.className = 'w-full flex flex-col items-center gap-6';
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'flex justify-center gap-4 flex-wrap';
+
+            let choices = [correctVal];
+            while (choices.length < 3) {
+                let r = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+                if (!choices.includes(r)) choices.push(r);
+            }
+            choices.sort(() => Math.random() - 0.5);
+
+            choices.forEach(num => {
+                const optBtn = document.createElement('button');
+                optBtn.className = 'w-20 h-20 md:w-24 md:h-24 bg-white hover:bg-amber-100 border-4 border-amber-300 rounded-3xl text-2xl md:text-3xl font-bold text-amber-800 shadow-lg transition active:scale-95 flex items-center justify-center';
+                optBtn.innerText = num;
+
+                optBtn.onclick = () => {
+                    if (num === correctVal) handleTaskSuccess();
+                    else handleTaskError(optBtn);
+                };
+                optionsDiv.appendChild(optBtn);
+            });
+
+            qBox.appendChild(optionsDiv);
+            stage.appendChild(qBox);
+        }
+
+        function setupCompareTask(stage) {
+            const dict = i18n[gameState.currentLang] || i18n['es-ES'];
+            const { min, max } = getRangeLimits();
+            const randomInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+
+            // Rotamos as tres comparacións para que aparezan todas:
+            // máis elementos, menos elementos e dous grupos iguais de tres.
+            const modes = ['more', 'fewer', 'equal'];
+            const mode = modes[(gameState.task.compareIndex || 0) % modes.length];
+            gameState.task.compareIndex = ((gameState.task.compareIndex || 0) + 1) % modes.length;
+
+            if (mode === 'equal') {
+                setupEqualGroupsTask(stage, dict, min, max);
+                return;
+            }
+
+            // Diferenza visible entre os dous grupos, adaptada ao rango.
+            const span = max - min;
+            const minGap = span >= 8 ? Math.max(2, Math.round(span * 0.15)) : (span >= 3 ? 2 : 1);
+            const numA = randomInt(min, max);
+            let numB = numA;
+            let guard = 0;
+            while (Math.abs(numA - numB) < minGap && guard++ < 100) {
+                numB = randomInt(min, max);
+            }
+            if (Math.abs(numA - numB) < minGap) {
+                numB = numA - minGap >= min ? numA - minGap : Math.min(max, numA + minGap);
+            }
+
+            updateMascotText(mode === 'more' ? dict.promptCompare : dict.promptCompareLess);
+
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6 w-full max-w-3xl my-2';
+
+            const cardA = createCompareCard(numA, '🍓');
+            cardA.onclick = () => {
+                const isCorrect = mode === 'more' ? numA > numB : numA < numB;
+                if (isCorrect) handleTaskSuccess();
+                else handleTaskError(cardA);
+            };
+
+            const cardB = createCompareCard(numB, '🍓');
+            cardB.onclick = () => {
+                const isCorrect = mode === 'more' ? numB > numA : numB < numA;
+                if (isCorrect) handleTaskSuccess();
+                else handleTaskError(cardB);
+            };
+
+            grid.appendChild(cardA);
+            grid.appendChild(cardB);
+            stage.appendChild(grid);
+        }
+
+        function setupEqualGroupsTask(stage, dict, min, max) {
+            const randomInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+            // Separación visible entre o grupo diferente e os dous iguais.
+            const span = max - min;
+            const gap = span >= 8 ? Math.max(2, Math.round(span * 0.15)) : (span >= 3 ? 2 : 1);
+            const base = randomInt(min, Math.max(min, max - gap));
+            let other = base + gap;
+            if (other > max || Math.random() < 0.5) {
+                other = base - gap >= min ? base - gap : base + gap;
+            }
+
+            // Tres grupos: dous coa mesma cantidade e un diferente.
+            const counts = [base, base, other].sort(() => Math.random() - 0.5);
+            updateMascotText(dict.promptCompareEqual);
+
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-5 w-full max-w-4xl my-2';
+
+            let selected = [];
+            const markSelected = (card) => {
+                card.style.outline = '4px solid #f59e0b';
+                card.style.outlineOffset = '2px';
+                card.style.backgroundColor = '#fffbeb';
+                card.style.borderColor = '#f59e0b';
+            };
+            const clearSelection = (cards) => {
+                cards.forEach((card) => {
+                    card.style.outline = '';
+                    card.style.outlineOffset = '';
+                    card.style.backgroundColor = '';
+                    card.style.borderColor = '';
+                });
+            };
+
+            counts.forEach((count) => {
+                const card = createCompareCard(count, '🍓');
+                card.dataset.count = String(count);
+                card.onclick = () => {
+                    if (selected.includes(card) || selected.length >= 2) return;
+                    AudioFX.playPop();
+                    markSelected(card);
+                    selected.push(card);
+
+                    if (selected.length === 1) {
+                        updateMascotText(dict.promptComparePickAnother);
+                        return;
+                    }
+
+                    const [first, second] = selected;
+                    if (first.dataset.count === second.dataset.count) {
+                        selected = [];
+                        handleTaskSuccess();
+                    } else {
+                        selected = [];
+                        clearSelection([first, second]);
+                        handleTaskError(second);
+                    }
+                };
+                grid.appendChild(card);
+            });
+
+            stage.appendChild(grid);
+        }
+
+        function createCompareCard(count, emoji) {
+            const card = document.createElement('div');
+            
+            // Scaled text and padding according to quantity so cards never cause scroll
+            let itemSize = 'text-2xl md:text-3xl';
+            let gapSize = 'gap-1.5';
+            if (count > 40) {
+                itemSize = 'text-xs md:text-sm';
+                gapSize = 'gap-0.5';
+            } else if (count > 20) {
+                itemSize = 'text-sm md:text-base';
+                gapSize = 'gap-1';
+            } else if (count > 10) {
+                itemSize = 'text-lg md:text-xl';
+                gapSize = 'gap-1';
+            }
+
+            card.className = `bg-slate-50 hover:bg-amber-50 border-2 md:border-4 border-slate-200 hover:border-amber-400 p-2 md:p-3 rounded-2xl md:rounded-3xl flex flex-wrap justify-center items-center ${gapSize} cursor-pointer transition shadow-md w-full`;
+
+            for (let i = 0; i < count; i++) {
+                const item = document.createElement('span');
+                item.className = `${itemSize} leading-none`;
+                item.innerText = emoji;
+                card.appendChild(item);
+            }
+            return card;
+        }
+
+        function setupSequenceTask(stage) {
+            const dict = i18n[gameState.currentLang] || i18n['es-ES'];
+            const { min, max } = getRangeLimits();
+            const sequenceLength = 4;
+            const start = Math.floor(Math.random() * (max - min + 1 - sequenceLength + 1)) + min;
+            const missingOffset = Math.floor(Math.random() * sequenceLength);
+            const targetMissing = start + missingOffset;
+
+            updateMascotText(dict.promptSequence);
+
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-center gap-2 md:gap-4 my-6 flex-wrap';
+
+            for (let i = 0; i < sequenceLength; i++) {
+                const currentNum = start + i;
+                const box = document.createElement('div');
+
+                if (currentNum === targetMissing) {
+                    box.className = 'w-16 h-16 md:w-20 md:h-20 bg-amber-100 border-4 border-dashed border-amber-500 rounded-2xl flex items-center justify-center text-2xl font-bold text-amber-700 animate-pulse';
+                    box.innerText = '?';
+                } else {
+                    box.className = 'w-16 h-16 md:w-20 md:h-20 bg-white border-2 border-slate-200 rounded-2xl flex items-center justify-center text-2xl font-bold text-slate-700 shadow-sm';
+                    box.innerText = currentNum;
+                }
+                row.appendChild(box);
+            }
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'flex gap-4 mt-4';
+
+            let options = [targetMissing];
+            while (options.length < 3) {
+                let optionCandidate = Math.floor(Math.random() * (max - min + 1)) + min;
+                if (!options.includes(optionCandidate)) options.push(optionCandidate);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'w-16 h-16 bg-indigo-500 hover:bg-indigo-600 text-white rounded-2xl text-2xl font-bold shadow-md transition active:scale-95 flex items-center justify-center';
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    if (opt === targetMissing) handleTaskSuccess();
+                    else handleTaskError(btn);
+                };
+                optionsDiv.appendChild(btn);
+            });
+
+            stage.appendChild(row);
+            stage.appendChild(optionsDiv);
+        }
+
+        function setupTensTask(stage) {
+            const dict = i18n[gameState.currentLang] || i18n['es-ES'];
+            const tensCount = Math.floor(Math.random() * 10) + 1;
+            const targetTotal = tensCount * 10;
+
+            updateMascotText(dict.promptTens);
+
+            const container = document.createElement('div');
+            container.className = 'flex flex-wrap justify-center items-end gap-2 md:gap-3 my-2 p-2 bg-purple-50/50 rounded-2xl border border-purple-100 w-full';
+
+            for (let i = 0; i < tensCount; i++) {
+                const barWrapper = document.createElement('div');
+                barWrapper.className = 'flex flex-col items-center gap-0.5';
+                barWrapper.appendChild(createTensBar());
+
+                const label = document.createElement('span');
+                label.className = 'text-[10px] md:text-xs font-bold text-purple-600';
+                label.innerText = '10';
+                barWrapper.appendChild(label);
+
+                container.appendChild(barWrapper);
+            }
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'flex gap-3 mt-3 flex-wrap justify-center';
+
+            let opts = [targetTotal];
+            while (opts.length < 3) {
+                let candidate = (Math.floor(Math.random() * 10) + 1) * 10;
+                if (!opts.includes(candidate)) opts.push(candidate);
+            }
+            opts.sort(() => Math.random() - 0.5);
+
+            opts.forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = 'px-4 md:px-5 py-2 md:py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold text-lg md:text-xl rounded-xl md:rounded-2xl shadow-md transition active:scale-95';
+                btn.innerText = val;
+                btn.onclick = () => {
+                    if (val === targetTotal) handleTaskSuccess();
+                    else handleTaskError(btn);
+                };
+                optionsDiv.appendChild(btn);
+            });
+
+            stage.appendChild(container);
+            stage.appendChild(optionsDiv);
+        }
+
+        function setupTensUnitsTask(stage) {
+            const dict = i18n[gameState.currentLang] || i18n['es-ES'];
+            const { min, max } = getRangeLimits();
+            let minTarget = Math.max(min, 11);
+            if (min >= 50) minTarget = 50;
+            const targetTotal = Math.floor(Math.random() * (max - minTarget + 1)) + minTarget;
+            const tens = Math.floor(targetTotal / 10);
+            const units = targetTotal % 10;
+
+            updateMascotText(dict.promptTensUnits);
+
+            const visualBox = document.createElement('div');
+            visualBox.className = 'flex items-end justify-center gap-3 md:gap-5 my-2 flex-wrap bg-slate-50 p-2 md:p-3 rounded-2xl border w-full max-w-full';
+
+            const tensGroup = document.createElement('div');
+            tensGroup.className = 'flex gap-1.5 md:gap-2 flex-wrap justify-center items-end';
+            for (let t = 0; t < tens; t++) {
+                tensGroup.appendChild(createTensBar());
+            }
+
+            const unitsGroup = document.createElement('div');
+            unitsGroup.className = 'flex flex-wrap gap-1 md:gap-1.5 justify-center items-end max-w-[140px]';
+            for (let u = 0; u < units; u++) {
+                const cube = document.createElement('div');
+                cube.className = 'w-3.5 h-3.5 md:w-4 md:h-4 bg-amber-400 border border-amber-600 rounded-sm shadow-xs';
+                cube.title = "1 Unidade";
+                unitsGroup.appendChild(cube);
+            }
+
+            visualBox.appendChild(tensGroup);
+            if (units > 0) visualBox.appendChild(unitsGroup);
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'flex gap-3 mt-3';
+
+            let choices = [targetTotal];
+            while (choices.length < 3) {
+                let candidate = Math.floor(Math.random() * (max - minTarget + 1)) + minTarget;
+                if (!choices.includes(candidate)) choices.push(candidate);
+            }
+            choices.sort(() => Math.random() - 0.5);
+
+            choices.forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = 'px-5 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold text-xl md:text-2xl rounded-xl md:rounded-2xl shadow-md transition active:scale-95';
+                btn.innerText = val;
+                btn.onclick = () => {
+                    if (val === targetTotal) handleTaskSuccess();
+                    else handleTaskError(btn);
+                };
+                optionsDiv.appendChild(btn);
+            });
+
+            stage.appendChild(visualBox);
+            stage.appendChild(optionsDiv);
+        }
+
+        function setupHundredGridTask(stage) {
+            const dict = i18n[gameState.currentLang] || i18n['es-ES'];
+
+            // Clear stage before rendering submode content to avoid duplicate grids
+            stage.innerHTML = '';
+
+            // Selector de Submodo do Taboleiro do 100
+            const subNav = document.createElement('div');
+            subNav.className = 'flex justify-center gap-2 mb-2 w-full';
+
+            const modes = [
+                { id: 'explore', label: dict.tabExplore || 'Explorar', icon: 'fa-compass' },
+                { id: 'find', label: dict.tabFind || 'Buscar Número', icon: 'fa-magnifying-glass' },
+                { id: 'missing', label: dict.tabMissing || '¿Qué falta?', icon: 'fa-circle-question' }
+            ];
+
+            modes.forEach(m => {
+                const btn = document.createElement('button');
+                const isActive = gameState.hundredSubMode === m.id;
+                btn.className = `px-3 py-1.5 rounded-xl font-bold text-xs md:text-sm flex items-center gap-1.5 transition active:scale-95 shadow-sm ${
+                    isActive
+                        ? 'bg-amber-500 text-white shadow-md'
+                        : 'bg-slate-100 hover:bg-amber-100 text-slate-700'
+                }`;
+                btn.innerHTML = `<i class="fa-solid ${m.icon}"></i> ${m.label}`;
+                btn.onclick = () => {
+                    gameState.hundredSubMode = m.id;
+                    AudioFX.playPop();
+                    setupHundredGridTask(stage);
+                };
+                subNav.appendChild(btn);
+            });
+
+            stage.appendChild(subNav);
+
+            // Executar segundo o submodo seleccionado
+            if (gameState.hundredSubMode === 'find') {
+                renderHundredFindMode(stage, dict);
+            } else if (gameState.hundredSubMode === 'missing') {
+                renderHundredMissingMode(stage, dict);
+            } else {
+                renderHundredExploreMode(stage, dict);
+            }
+        }
+
+        function renderHundredExploreMode(stage, dict) {
+            updateMascotText(dict.promptHundredGrid);
+
+            const gridWrapper = document.createElement('div');
+            gridWrapper.className = 'w-full p-1.5 border-2 rounded-2xl bg-slate-50 flex justify-center';
+
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-10 gap-0.5 md:gap-1 text-center font-bold text-[10px] md:text-xs w-full max-w-xl';
+
+            for (let i = 1; i <= 100; i++) {
+                const cell = document.createElement('button');
+                cell.className = 'p-1 md:p-1.5 bg-white hover:bg-amber-100 border border-slate-200 rounded text-slate-700 transition active:scale-90 flex items-center justify-center';
+                cell.innerText = i;
+                cell.onclick = () => {
+                    cell.classList.add('bg-amber-400', 'text-white', 'scale-110');
+                    AudioFX.playPop();
+                    speak(i.toString());
+                    setTimeout(() => {
+                        cell.classList.remove('bg-amber-400', 'text-white', 'scale-110');
+                    }, 600);
+                };
+                grid.appendChild(cell);
+            }
+
+            gridWrapper.appendChild(grid);
+            stage.appendChild(gridWrapper);
+        }
+
+        function renderHundredFindMode(stage, dict) {
+            const target = Math.floor(Math.random() * 100) + 1;
+            gameState.task.targetNumber = target;
+
+            updateMascotText(dict.promptFindNumber(target));
+
+            const gridWrapper = document.createElement('div');
+            gridWrapper.className = 'w-full p-1.5 border-2 rounded-2xl bg-slate-50 flex justify-center';
+
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-10 gap-0.5 md:gap-1 text-center font-bold text-[10px] md:text-xs w-full max-w-xl';
+
+            for (let i = 1; i <= 100; i++) {
+                const cell = document.createElement('button');
+                cell.className = 'p-1 md:p-1.5 bg-white hover:bg-amber-100 border border-slate-200 rounded text-slate-700 transition active:scale-90 flex items-center justify-center';
+                cell.innerText = i;
+
+                cell.onclick = () => {
+                    if (i === target) {
+                        cell.classList.add('bg-emerald-500', 'text-white', 'scale-110');
+                        handleTaskSuccess();
+                    } else {
+                        handleTaskError(cell);
+                    }
+                };
+                grid.appendChild(cell);
+            }
+
+            gridWrapper.appendChild(grid);
+            stage.appendChild(gridWrapper);
+        }
+
+        function renderHundredMissingMode(stage, dict) {
+            const missingNum = Math.floor(Math.random() * 100) + 1;
+            gameState.task.targetNumber = missingNum;
+
+            updateMascotText(dict.promptMissingHundred);
+
+            const gridWrapper = document.createElement('div');
+            gridWrapper.className = 'w-full p-1.5 border-2 rounded-2xl bg-slate-50 flex justify-center mb-2';
+
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-10 gap-0.5 md:gap-1 text-center font-bold text-[10px] md:text-xs w-full max-w-xl';
+
+            for (let i = 1; i <= 100; i++) {
+                const cell = document.createElement('div');
+                if (i === missingNum) {
+                    cell.className = 'p-1 md:p-1.5 bg-amber-200 border-2 border-dashed border-amber-500 rounded text-amber-800 font-bold flex items-center justify-center animate-pulse';
+                    cell.innerText = '?';
+                } else {
+                    cell.className = 'p-1 md:p-1.5 bg-white border border-slate-200 rounded text-slate-700 flex items-center justify-center';
+                    cell.innerText = i;
+                }
+                grid.appendChild(cell);
+            }
+
+            gridWrapper.appendChild(grid);
+            stage.appendChild(gridWrapper);
+
+            // Opcions para elixir o número oculto
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'flex gap-3 justify-center flex-wrap';
+
+            let choices = [missingNum];
+            while (choices.length < 3) {
+                let candidate = Math.floor(Math.random() * 100) + 1;
+                if (!choices.includes(candidate)) choices.push(candidate);
+            }
+            choices.sort(() => Math.random() - 0.5);
+
+            choices.forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = 'w-12 h-12 md:w-14 md:h-14 bg-amber-500 hover:bg-amber-600 text-white text-lg font-bold rounded-xl md:rounded-2xl shadow-md transition active:scale-95 flex items-center justify-center';
+                btn.innerText = val;
+                btn.onclick = () => {
+                    if (val === missingNum) handleTaskSuccess();
+                    else handleTaskError(btn);
+                };
+                optionsDiv.appendChild(btn);
+            });
+
+            stage.appendChild(optionsDiv);
+        }
+
+        /**
+         * MODULE 7: SUMAR (SIN LLEVAR)
+         */
+        function setupAdditionTask(stage) {
+            const dict = i18n[gameState.currentLang] || i18n['es-ES'];
+            const { min, max } = getRangeLimits();
+
+            let num1, num2, total;
+
+            if (max <= 10) {
+                num1 = Math.floor(Math.random() * (max - 1)) + 1;
+                num2 = Math.floor(Math.random() * (max - num1)) + 1;
+            } else {
+                // Generar suma de 2 dígitos sin llevar (u1+u2 < 10, d1+d2 <= 9)
+                const u1 = Math.floor(Math.random() * 5);
+                const u2 = Math.floor(Math.random() * (9 - u1));
+                const maxTens = Math.floor(max / 10);
+                const d1 = Math.floor(Math.random() * Math.max(1, maxTens));
+                const d2 = Math.floor(Math.random() * Math.max(1, maxTens - d1));
+
+                num1 = d1 * 10 + u1;
+                num2 = d2 * 10 + u2;
+                if (num1 === 0) num1 = 1;
+                if (num2 === 0) num2 = 1;
+            }
+
+            total = num1 + num2;
+            updateMascotText(dict.promptAdd(num1, num2));
+
+            const container = document.createElement('div');
+            container.className = 'flex flex-col items-center gap-4 my-2 w-full max-w-2xl';
+
+            // Visual Equation Container
+            const eqBox = document.createElement('div');
+            eqBox.className = 'flex items-center justify-center gap-2 md:gap-4 flex-wrap bg-teal-50/70 p-3 md:p-5 rounded-3xl border-2 border-teal-200 w-full';
+
+            const card1 = createMathVisualGroup(num1, '🍎', 'bg-red-100 border-red-300 text-red-700');
+            const plusSign = document.createElement('span');
+            plusSign.className = 'text-3xl md:text-5xl font-extrabold text-teal-600';
+            plusSign.innerText = '+';
+
+            const card2 = createMathVisualGroup(num2, '🍏', 'bg-emerald-100 border-emerald-300 text-emerald-700');
+            const equalsSign = document.createElement('span');
+            equalsSign.className = 'text-3xl md:text-5xl font-extrabold text-teal-600';
+            equalsSign.innerText = '=';
+
+            const targetBox = document.createElement('div');
+            targetBox.className = 'w-16 h-16 md:w-20 md:h-20 bg-white border-4 border-dashed border-teal-400 rounded-2xl flex items-center justify-center text-3xl font-bold text-teal-700 animate-pulse';
+            targetBox.innerText = '?';
+
+            eqBox.appendChild(card1);
+            eqBox.appendChild(plusSign);
+            eqBox.appendChild(card2);
+            eqBox.appendChild(equalsSign);
+            eqBox.appendChild(targetBox);
+
+            container.appendChild(eqBox);
+
+            // Options
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'flex gap-3 md:gap-4 justify-center flex-wrap mt-2';
+
+            let choices = [total];
+            while (choices.length < 3) {
+                let candidate = total + (Math.floor(Math.random() * 7) - 3);
+                if (candidate > 0 && candidate <= 100 && !choices.includes(candidate)) {
+                    choices.push(candidate);
+                }
+            }
+            choices.sort(() => Math.random() - 0.5);
+
+            choices.forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = 'w-16 h-16 md:w-20 md:h-20 bg-teal-500 hover:bg-teal-600 text-white font-bold text-2xl md:text-3xl rounded-2xl shadow-lg transition active:scale-95 flex items-center justify-center';
+                btn.innerText = val;
+                btn.onclick = () => {
+                    if (val === total) handleTaskSuccess();
+                    else handleTaskError(btn);
+                };
+                optionsDiv.appendChild(btn);
+            });
+
+            container.appendChild(optionsDiv);
+            stage.appendChild(container);
+        }
+
+        /**
+         * MODULE 8: RESTAR (SIN LLEVAR)
+         */
+        function setupSubtractionTask(stage) {
+            const dict = i18n[gameState.currentLang] || i18n['es-ES'];
+            const { min, max } = getRangeLimits();
+
+            let num1, num2, total;
+
+            if (max <= 10) {
+                num1 = Math.floor(Math.random() * (max - 1)) + 2;
+                num2 = Math.floor(Math.random() * (num1 - 1)) + 1;
+            } else {
+                // Resta de 2 dígitos sin llevar (u1 >= u2, d1 >= d2)
+                const u1 = Math.floor(Math.random() * 9) + 1;
+                const u2 = Math.floor(Math.random() * (u1 + 1));
+                const maxTens = Math.floor(max / 10);
+                const d1 = Math.floor(Math.random() * Math.max(1, maxTens)) + 1;
+                const d2 = Math.floor(Math.random() * (d1 + 1));
+
+                num1 = d1 * 10 + u1;
+                num2 = d2 * 10 + u2;
+                if (num1 === num2) num2 = Math.max(1, num1 - 1);
+            }
+
+            total = num1 - num2;
+            updateMascotText(dict.promptSub(num1, num2));
+
+            const container = document.createElement('div');
+            container.className = 'flex flex-col items-center gap-4 my-2 w-full max-w-2xl';
+
+            // Visual Equation Container
+            const eqBox = document.createElement('div');
+            eqBox.className = 'flex items-center justify-center gap-2 md:gap-4 flex-wrap bg-rose-50/70 p-3 md:p-5 rounded-3xl border-2 border-rose-200 w-full';
+
+            const card1 = createMathVisualGroupWithRemoved(num1, num2, '🎈', 'bg-rose-100 border-rose-300 text-rose-700');
+            const minusSign = document.createElement('span');
+            minusSign.className = 'text-3xl md:text-5xl font-extrabold text-rose-600';
+            minusSign.innerText = '-';
+
+            const card2 = createMathVisualGroup(num2, '🎈', 'bg-slate-100 border-slate-300 text-slate-500 opacity-70');
+            const equalsSign = document.createElement('span');
+            equalsSign.className = 'text-3xl md:text-5xl font-extrabold text-rose-600';
+            equalsSign.innerText = '=';
+
+            const targetBox = document.createElement('div');
+            targetBox.className = 'w-16 h-16 md:w-20 md:h-20 bg-white border-4 border-dashed border-rose-400 rounded-2xl flex items-center justify-center text-3xl font-bold text-rose-700 animate-pulse';
+            targetBox.innerText = '?';
+
+            eqBox.appendChild(card1);
+            eqBox.appendChild(minusSign);
+            eqBox.appendChild(card2);
+            eqBox.appendChild(equalsSign);
+            eqBox.appendChild(targetBox);
+
+            container.appendChild(eqBox);
+
+            // Options
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'flex gap-3 md:gap-4 justify-center flex-wrap mt-2';
+
+            let choices = [total];
+            while (choices.length < 3) {
+                let candidate = total + (Math.floor(Math.random() * 7) - 3);
+                if (candidate >= 0 && candidate <= 100 && !choices.includes(candidate)) {
+                    choices.push(candidate);
+                }
+            }
+            choices.sort(() => Math.random() - 0.5);
+
+            choices.forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = 'w-16 h-16 md:w-20 md:h-20 bg-rose-500 hover:bg-rose-600 text-white font-bold text-2xl md:text-3xl rounded-2xl shadow-lg transition active:scale-95 flex items-center justify-center';
+                btn.innerText = val;
+                btn.onclick = () => {
+                    if (val === total) handleTaskSuccess();
+                    else handleTaskError(btn);
+                };
+                optionsDiv.appendChild(btn);
+            });
+
+            container.appendChild(optionsDiv);
+            stage.appendChild(container);
+        }
+
+        /**
+         * Helper helper to generate pictorial containers for Sum/Subtraction
+         */
+        function createMathVisualGroup(num, emoji, colorClasses) {
+            const group = document.createElement('div');
+            group.className = `p-2.5 rounded-2xl border-2 flex flex-col items-center gap-1.5 shadow-xs ${colorClasses}`;
+
+            const badge = document.createElement('span');
+            badge.className = 'text-lg md:text-2xl font-bold';
+            badge.innerText = num;
+            group.appendChild(badge);
+
+            if (num <= 10) {
+                const itemsDiv = document.createElement('div');
+                itemsDiv.className = 'flex flex-wrap justify-center gap-1 max-w-[120px] text-lg md:text-xl';
+                for (let i = 0; i < num; i++) {
+                    const item = document.createElement('span');
+                    item.innerText = emoji;
+                    itemsDiv.appendChild(item);
+                }
+                group.appendChild(itemsDiv);
+            } else {
+                const tens = Math.floor(num / 10);
+                const units = num % 10;
+                const blocksDiv = document.createElement('div');
+                blocksDiv.className = 'flex items-end gap-1';
+                for (let t = 0; t < tens; t++) {
+                    blocksDiv.appendChild(createTensBar());
+                }
+                if (units > 0) {
+                    const uDiv = document.createElement('div');
+                    uDiv.className = 'flex flex-col gap-0.5';
+                    for (let u = 0; u < units; u++) {
+                        const cube = document.createElement('div');
+                        cube.className = 'w-2.5 h-2.5 bg-amber-400 border border-amber-600 rounded-xs';
+                        uDiv.appendChild(cube);
+                    }
+                    blocksDiv.appendChild(uDiv);
+                }
+                group.appendChild(blocksDiv);
+            }
+
+            return group;
+        }
+
+        function createMathVisualGroupWithRemoved(totalNum, removeNum, emoji, colorClasses) {
+            const group = document.createElement('div');
+            group.className = `p-2.5 rounded-2xl border-2 flex flex-col items-center gap-1.5 shadow-xs ${colorClasses}`;
+
+            const badge = document.createElement('span');
+            badge.className = 'text-lg md:text-2xl font-bold';
+            badge.innerText = totalNum;
+            group.appendChild(badge);
+
+            if (totalNum <= 10) {
+                const itemsDiv = document.createElement('div');
+                itemsDiv.className = 'flex flex-wrap justify-center gap-1 max-w-[140px] text-lg md:text-xl';
+                for (let i = 0; i < totalNum; i++) {
+                    const item = document.createElement('span');
+                    item.innerText = emoji;
+                    if (i >= totalNum - removeNum) {
+                        item.className = 'opacity-30 line-through grayscale';
+                    }
+                    itemsDiv.appendChild(item);
+                }
+                group.appendChild(itemsDiv);
+            } else {
+                const tens = Math.floor(totalNum / 10);
+                const units = totalNum % 10;
+                const blocksDiv = document.createElement('div');
+                blocksDiv.className = 'flex items-end gap-1';
+                for (let t = 0; t < tens; t++) {
+                    blocksDiv.appendChild(createTensBar());
+                }
+                if (units > 0) {
+                    const uDiv = document.createElement('div');
+                    uDiv.className = 'flex flex-col gap-0.5';
+                    for (let u = 0; u < units; u++) {
+                        const cube = document.createElement('div');
+                        cube.className = 'w-2.5 h-2.5 bg-amber-400 border border-amber-600 rounded-xs';
+                        uDiv.appendChild(cube);
+                    }
+                    blocksDiv.appendChild(uDiv);
+                }
+                group.appendChild(blocksDiv);
+            }
+
+            return group;
+        }
+
+        function handleTaskSuccess() {
+            const dict = i18n[gameState.currentLang] || i18n['es-ES'];
+            AudioFX.playSuccess();
+            updateMascotText(dict.feedbackSuccess);
+
+            const stage = document.getElementById('game-stage');
+            const overlay = document.createElement('div');
+            overlay.className = 'absolute inset-0 bg-emerald-500/20 flex items-center justify-center z-20';
+            overlay.innerHTML = `<div class="text-5xl md:text-6xl animate-bounce">🌟 ¡Correcto! 🌟</div>`;
+            stage.appendChild(overlay);
+
+            setTimeout(() => {
+                loadTaskForCurrentModule();
+            }, 1500);
+        }
+
+        function handleTaskError(element) {
+            const dict = i18n[gameState.currentLang] || i18n['es-ES'];
+            AudioFX.playError();
+            if (element) {
+                element.classList.add('bg-red-100', 'border-red-400');
+                setTimeout(() => {
+                    element.classList.remove('bg-red-100', 'border-red-400');
+                }, 800);
+            }
+            updateMascotText(dict.feedbackError);
+        }
+
+        function voiceStatusText() {
+            const langCode = gameState.currentLang || 'es-ES';
+            const voice = SpeechEngine.pick(langCode);
+            if (voice) return `Voz del sistema: ${voice.name} (${voice.lang}).`;
+            const name = LANG_NATIVE_NAMES[String(langCode).split('-')[0].toLowerCase()] || langCode;
+            return `No hay voz instalada en ${name}. Se usará la voz en línea (requiere internet).`;
+        }
+
+        function updateVoiceStatus() {
+            const el = document.getElementById('voice-status');
+            if (!el) return;
+            el.textContent = voiceStatusText();
+        }
+
+        function testVoice() {
+            updateVoiceStatus();
+            const dict = i18n[gameState.currentLang] || i18n['es-ES'];
+            speak(dict.mascotDefault);
+        }
+
+        function toggleSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) updateVoiceStatus();
+        }
+
+        function applyTypographySettings() {
+            const fontSelect = document.getElementById('setting-font-family');
+            const uppercaseToggle = document.getElementById('setting-uppercase');
+            if (!fontSelect || !uppercaseToggle) return;
+            const font = fontSelect.value === 'playwrite' ? 'playwrite' : 'fredoka';
+            const uppercase = uppercaseToggle.checked;
+            document.body.classList.toggle('font-playwrite', font === 'playwrite');
+            document.body.classList.toggle('font-fredoka', font !== 'playwrite');
+            document.body.classList.toggle('text-uppercase', uppercase);
+            try {
+                localStorage.setItem('app_math_font_family', font);
+                localStorage.setItem('app_math_uppercase', uppercase ? 'true' : 'false');
+            } catch (e) {}
+            const preview = document.getElementById('typography-preview');
+            if (preview) preview.textContent = uppercase ? 'AVENTURA MATEMÁTICA · 1 2 3' : 'Aventura Matemática · 1 2 3';
+        }
+
+        function loadTypographySettings() {
+            let font = 'fredoka', uppercase = false;
+            try {
+                font = localStorage.getItem('app_math_font_family') || 'fredoka';
+                uppercase = localStorage.getItem('app_math_uppercase') === 'true';
+            } catch (e) {}
+            const fontSelect = document.getElementById('setting-font-family');
+            const uppercaseToggle = document.getElementById('setting-uppercase');
+            if (fontSelect) fontSelect.value = font === 'playwrite' ? 'playwrite' : 'fredoka';
+            if (uppercaseToggle) uppercaseToggle.checked = uppercase;
+            applyTypographySettings();
+        }
+
+        function toggleHighContrast(enabled) {
+            gameState.highContrast = enabled;
+            if (enabled) {
+                document.body.classList.add('high-contrast');
+            } else {
+                document.body.classList.remove('high-contrast');
+            }
+        }
+
+        function toggleSwitchMode(enabled) {
+            gameState.switchAccess = enabled;
+            if (enabled) {
+                updateMascotText('Modo conmutador activado. Pulsa ESPACIO o ENTER.');
+                setupSwitchListeners();
+            }
+        }
+
+        function setupSwitchListeners() {
+            document.addEventListener('keydown', (e) => {
+                if (!gameState.switchAccess) return;
+                const focusables = Array.from(document.querySelectorAll('button, [onclick]'))
+                    .filter(el => el.offsetWidth > 0 && el.offsetHeight > 0);
+                if (focusables.length === 0) return;
+
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    focusables.forEach(el => el.classList.remove('switch-focused'));
+                    gameState.switchIndex = (gameState.switchIndex + 1) % focusables.length;
+                    focusables[gameState.switchIndex].classList.add('switch-focused');
+                    focusables[gameState.switchIndex].focus();
+                } else if (e.code === 'Enter') {
+                    e.preventDefault();
+                    if (focusables[gameState.switchIndex]) {
+                        focusables[gameState.switchIndex].click();
+                    }
+                }
+            });
+        }
+
+        // Textos das fichas PDF en todos os idiomas da aplicación.
+        const PDF_I18N = {
+            'es-ES': {
+                modalTitle: 'Exportar actividades a PDF',
+                modalDesc: 'Selecciona el módulo y el nivel. Se crearán 10 actividades aleatorias, con sus apoyos visuales y espacios para responder.',
+                moduleLabel: 'Módulo',
+                levelLabel: 'Nivel / rango numérico',
+                cancel: 'Cancelar',
+                create: 'Crear PDF',
+                modules: {1:'Contar y reconocer cantidades',2:'Comparar cantidades',3:'Series numéricas',4:'Decenas',5:'Decenas y unidades',6:'Tablero del 100',7:'Sumas',8:'Restas'},
+                ranges: {'1-5':'Rango 1–5','1-10':'Rango 1–10','1-20':'Rango 1–20','20-50':'Rango 20–50','50-100':'Rango 50–100'},
+                headerTitle: (m) => `Aventura Matemática · ${m}`,
+                headerMeta: (r, n) => `Nivel <bdi>${r}</bdi> · Ficha ${n} de 10`,
+                nameLine: 'Nombre:',
+                footer: 'Aventura Matemática · Aprende mirando, contando y resolviendo',
+                activityWord: 'Actividad',
+                alertNoPrint: 'No se ha encontrado el área de impresión. Recarga la aplicación e inténtalo de nuevo.',
+                tenLabel: 'una decena',
+                act1: { instruction: 'Cuenta los objetos uno a uno y escribe cuántos hay.', q1: '¿Cuántos objetos hay?', q2: 'Escribe el número con palabras:' },
+                act2: { instruction: 'Rodea el grupo que tiene MÁS elementos.', group: (n) => `GRUPO ${n}`, q1: 'Rodea el grupo que tiene más fresas.', q2: '¿Cuántas fresas más tiene?' },
+                act3: { instruction: 'Completa el número que falta en la serie.', q1: 'El número que falta es:' },
+                act4: { instruction: 'Cada barra representa una decena, es decir, 10 unidades.', q1: 'Hay ______ decenas.', q2: 'En total hay ______ unidades.', q3: 'Si añadimos una decena más, habrá ______ unidades.' },
+                act5: { instruction: 'Observa las barras de decenas y los cubos de unidades.', qWhat: '¿Qué número es?', q1: 'Hay ______ decenas y ______ unidades.', q2: 'El número representado es:' },
+                act6: { instruction: 'Completa las casillas vacías del tablero del 100.', q1: 'Escribe los números que faltan en las casillas vacías.', q2: (a, b) => `Rodea el ${a} y marca con una X el ${b}.` },
+                act7: { instruction: 'Junta los dos grupos de objetos y calcula el total.', q1: (a, b) => `${a} + ${b} =`, q2: 'En total hay ______ frutas.' },
+                act8: { instruction: 'Observa los globos. Los globos tachados son los que quitamos.', q1: (a, b) => `${a} − ${b} =`, q2: 'Quedan ______ globos.' }
+            },
+            'gl-ES': {
+                modalTitle: 'Exportar actividades a PDF',
+                modalDesc: 'Selecciona o módulo e o nivel. Crearanse 10 actividades aleatorias, cos seus apoios visuais e espazos para responder.',
+                moduleLabel: 'Módulo',
+                levelLabel: 'Nivel / rango numérico',
+                cancel: 'Cancelar',
+                create: 'Crear PDF',
+                modules: {1:'Contar e recoñecer cantidades',2:'Comparar cantidades',3:'Series numéricas',4:'Decenas',5:'Decenas e unidades',6:'Taboleiro do 100',7:'Sumas',8:'Restas'},
+                ranges: {'1-5':'Rango 1–5','1-10':'Rango 1–10','1-20':'Rango 1–20','20-50':'Rango 20–50','50-100':'Rango 50–100'},
+                headerTitle: (m) => `Aventura Matemática · ${m}`,
+                headerMeta: (r, n) => `Nivel <bdi>${r}</bdi> · Ficha ${n} de 10`,
+                nameLine: 'Nome:',
+                footer: 'Aventura Matemática · Aprende mirando, contando e resolvendo',
+                activityWord: 'Actividade',
+                alertNoPrint: 'Non se atopou a área de impresión. Recarga a aplicación e téntao de novo.',
+                tenLabel: 'unha decena',
+                act1: { instruction: 'Conta os obxectos un a un e escribe cantos hai.', q1: 'Cantos obxectos hai?', q2: 'Escribe o número con palabras:' },
+                act2: { instruction: 'Rodea o grupo que ten MÁIS elementos.', group: (n) => `GRUPO ${n}`, q1: 'Rodea o grupo que ten máis fresas.', q2: 'Cantas fresas máis ten?' },
+                act3: { instruction: 'Completa o número que falta na serie.', q1: 'O número que falta é:' },
+                act4: { instruction: 'Cada barra representa unha decena, é dicir, 10 unidades.', q1: 'Hay ______ decenas.', q2: 'En total hai ______ unidades.', q3: 'Se engadimos unha decena máis, haberá ______ unidades.' },
+                act5: { instruction: 'Observa as barras de decenas e os cubos de unidades.', qWhat: 'Que número é?', q1: 'Hay ______ decenas e ______ unidades.', q2: 'O número representado é:' },
+                act6: { instruction: 'Completa as casillas baleiras do taboleiro do 100.', q1: 'Escribe os números que faltan nas casillas baleiras.', q2: (a, b) => `Rodea o ${a} e marca cunha X o ${b}.` },
+                act7: { instruction: 'Xunta os dous grupos de obxectos e calcula o total.', q1: (a, b) => `${a} + ${b} =`, q2: 'En total hai ______ froitas.' },
+                act8: { instruction: 'Observa os globos. Os globos tachados son os que quitamos.', q1: (a, b) => `${a} − ${b} =`, q2: 'Quedan ______ globos.' }
+            },
+            'en-US': {
+                modalTitle: 'Export activities to PDF',
+                modalDesc: 'Choose the module and the level. 10 random activities will be created, with visual support and answer spaces.',
+                moduleLabel: 'Module',
+                levelLabel: 'Level / number range',
+                cancel: 'Cancel',
+                create: 'Create PDF',
+                modules: {1:'Counting and recognising quantities',2:'Comparing quantities',3:'Number sequences',4:'Tens',5:'Tens and units',6:'100 Grid',7:'Addition',8:'Subtraction'},
+                ranges: {'1-5':'Range 1–5','1-10':'Range 1–10','1-20':'Range 1–20','20-50':'Range 20–50','50-100':'Range 50–100'},
+                headerTitle: (m) => `Math Adventure · ${m}`,
+                headerMeta: (r, n) => `Level <bdi>${r}</bdi> · Sheet ${n} of 10`,
+                nameLine: 'Name:',
+                footer: 'Math Adventure · Learn by looking, counting and solving',
+                activityWord: 'Activity',
+                alertNoPrint: 'The print area could not be found. Reload the app and try again.',
+                tenLabel: 'one ten',
+                act1: { instruction: 'Count the objects one by one and write how many there are.', q1: 'How many objects are there?', q2: 'Write the number in words:' },
+                act2: { instruction: 'Circle the group that has MORE items.', group: (n) => `GROUP ${n}`, q1: 'Circle the group that has more strawberries.', q2: 'How many more strawberries does it have?' },
+                act3: { instruction: 'Complete the missing number in the sequence.', q1: 'The missing number is:' },
+                act4: { instruction: 'Each bar represents one ten, that is, 10 units.', q1: 'There are ______ tens.', q2: 'In total there are ______ units.', q3: 'If we add one more ten, there will be ______ units.' },
+                act5: { instruction: 'Look at the tens bars and the unit cubes.', qWhat: 'What number is it?', q1: 'There are ______ tens and ______ units.', q2: 'The number shown is:' },
+                act6: { instruction: 'Complete the empty squares of the 100 grid.', q1: 'Write the missing numbers in the empty squares.', q2: (a, b) => `Circle ${a} and put an X on ${b}.` },
+                act7: { instruction: 'Join the two groups of objects and work out the total.', q1: (a, b) => `${a} + ${b} =`, q2: 'In total there are ______ fruits.' },
+                act8: { instruction: 'Look at the balloons. The crossed-out balloons are the ones we take away.', q1: (a, b) => `${a} − ${b} =`, q2: 'There are ______ balloons left.' }
+            },
+            'fr-FR': {
+                modalTitle: 'Exporter les activités en PDF',
+                modalDesc: 'Choisissez le module et le niveau. 10 activités aléatoires seront créées, avec des supports visuels et des espaces pour répondre.',
+                moduleLabel: 'Module',
+                levelLabel: 'Niveau / plage numérique',
+                cancel: 'Annuler',
+                create: 'Créer le PDF',
+                modules: {1:'Compter et reconnaître les quantités',2:'Comparer les quantités',3:'Suites numériques',4:'Dizaines',5:'Dizaines et unités',6:'Tableau de 100',7:'Additions',8:'Soustractions'},
+                ranges: {'1-5':'Plage 1–5','1-10':'Plage 1–10','1-20':'Plage 1–20','20-50':'Plage 20–50','50-100':'Plage 50–100'},
+                headerTitle: (m) => `Aventure Mathématique · ${m}`,
+                headerMeta: (r, n) => `Niveau <bdi>${r}</bdi> · Fiche ${n} sur 10`,
+                nameLine: 'Nom :',
+                footer: 'Aventure Mathématique · Apprends en regardant, comptant et résolvant',
+                activityWord: 'Activité',
+                alertNoPrint: 'La zone d’impression est introuvable. Recharge l’application et réessaie.',
+                tenLabel: 'une dizaine',
+                act1: { instruction: 'Compte les objets un par un et écris combien il y en a.', q1: 'Combien d’objets y a-t-il ?', q2: 'Écris le nombre en lettres :' },
+                act2: { instruction: 'Entoure le groupe qui a LE PLUS d’éléments.', group: (n) => `GROUPE ${n}`, q1: 'Entoure le groupe qui a le plus de fraises.', q2: 'Combien de fraises de plus a-t-il ?' },
+                act3: { instruction: 'Complète le nombre qui manque dans la suite.', q1: 'Le nombre qui manque est :' },
+                act4: { instruction: 'Chaque barre représente une dizaine, c’est-à-dire 10 unités.', q1: 'Il y a ______ dizaines.', q2: 'Au total, il y a ______ unités.', q3: 'Si on ajoute une dizaine de plus, il y aura ______ unités.' },
+                act5: { instruction: 'Observe les barres de dizaines et les cubes d’unités.', qWhat: 'Quel nombre est-ce ?', q1: 'Il y a ______ dizaines et ______ unités.', q2: 'Le nombre représenté est :' },
+                act6: { instruction: 'Complète les cases vides du tableau de 100.', q1: 'Écris les nombres qui manquent dans les cases vides.', q2: (a, b) => `Entoure ${a} et marque d’une X ${b}.` },
+                act7: { instruction: 'Réunis les deux groupes d’objets et calcule le total.', q1: (a, b) => `${a} + ${b} =`, q2: 'Au total, il y a ______ fruits.' },
+                act8: { instruction: 'Observe les ballons. Les ballons barrés sont ceux qu’on enlève.', q1: (a, b) => `${a} − ${b} =`, q2: 'Il reste ______ ballons.' }
+            },
+            'ar-MA': {
+                modalTitle: 'تصدير الأنشطة إلى PDF',
+                modalDesc: 'اختر الوحدة والمستوى. سيتم إنشاء 10 أنشطة عشوائية مع وسائل بصرية ومساحات للإجابة.',
+                moduleLabel: 'الوحدة',
+                levelLabel: 'المستوى / نطاق الأعداد',
+                cancel: 'إلغاء',
+                create: 'إنشاء PDF',
+                modules: {1:'العد والتعرف على الكميات',2:'مقارنة الكميات',3:'السلاسل العددية',4:'العشرات',5:'العشرات والوحدات',6:'لوحة 100',7:'الجمع',8:'الطرح'},
+                ranges: {'1-5':'النطاق 1–5','1-10':'النطاق 1–10','1-20':'النطاق 1–20','20-50':'النطاق 20–50','50-100':'النطاق 50–100'},
+                headerTitle: (m) => `مغامرة الرياضيات · ${m}`,
+                headerMeta: (r, n) => `المستوى <bdi>${r}</bdi> · ورقة ${n} من 10`,
+                nameLine: 'الاسم:',
+                footer: 'مغامرة الرياضيات · تعلّم بالنظر والعد والحل',
+                activityWord: 'نشاط',
+                alertNoPrint: 'لم يتم العثور على منطقة الطباعة. أعد تحميل التطبيق وحاول مرة أخرى.',
+                tenLabel: 'عشرة',
+                act1: { instruction: 'عُدّ الأشياء واحدًا واحدًا واكتب كم عددها.', q1: 'كم عدد الأشياء؟', q2: 'اكتب العدد بالكلمات:' },
+                act2: { instruction: 'ضَع دائرة حول المجموعة التي فيها عناصر أكثر.', group: (n) => `المجموعة ${n}`, q1: 'ضَع دائرة حول المجموعة التي فيها فراولة أكثر.', q2: 'كم عدد الفراولة الزائدة؟' },
+                act3: { instruction: 'أكمل العدد المفقود في السلسلة.', q1: 'العدد المفقود هو:' },
+                act4: { instruction: 'كل شريط يمثّل عشرة، أي 10 وحدات.', q1: 'يوجد ______ عشرات.', q2: 'المجموع ______ وحدة.', q3: 'إذا أضفنا عشرة أخرى، سيصبح المجموع ______ وحدة.' },
+                act5: { instruction: 'انظر إلى قضبان العشرات ومكعبات الوحدات.', qWhat: 'ما هذا العدد؟', q1: 'يوجد ______ عشرات و______ وحدات.', q2: 'العدد الممثَّل هو:' },
+                act6: { instruction: 'أكمل المربعات الفارغة في لوحة 100.', q1: 'اكتب الأعداد المفقودة في المربعات الفارغة.', q2: (a, b) => `ضَع دائرة حول ${a} وعلامة X على ${b}.` },
+                act7: { instruction: 'اجمع مجموعتي الأشياء واحسب المجموع.', q1: (a, b) => `${a} + ${b} =`, q2: 'المجموع ______ فاكهة.' },
+                act8: { instruction: 'انظر إلى البالونات. البالونات المشطوبة هي التي نزيلها.', q1: (a, b) => `${a} − ${b} =`, q2: 'بقي ______ بالونًا.' }
+            },
+            'uk-UA': {
+                modalTitle: 'Експорт завдань у PDF',
+                modalDesc: 'Обери модуль і рівень. Буде створено 10 випадкових завдань із візуальними підказками та місцем для відповіді.',
+                moduleLabel: 'Модуль',
+                levelLabel: 'Рівень / діапазон чисел',
+                cancel: 'Скасувати',
+                create: 'Створити PDF',
+                modules: {1:'Лічба та розпізнавання кількості',2:'Порівняння кількості',3:'Числові послідовності',4:'Десятки',5:'Десятки й одиниці',6:'Таблиця 100',7:'Додавання',8:'Віднімання'},
+                ranges: {'1-5':'Діапазон 1–5','1-10':'Діапазон 1–10','1-20':'Діапазон 1–20','20-50':'Діапазон 20–50','50-100':'Діапазон 50–100'},
+                headerTitle: (m) => `Математична пригода · ${m}`,
+                headerMeta: (r, n) => `Рівень <bdi>${r}</bdi> · Аркуш ${n} з 10`,
+                nameLine: 'Ім’я:',
+                footer: 'Математична пригода · Вчися дивлячись, рахуючи та розв’язуючи',
+                activityWord: 'Завдання',
+                alertNoPrint: 'Не знайдено область друку. Перезавантаж застосунок і спробуй ще раз.',
+                tenLabel: 'один десяток',
+                act1: { instruction: 'Порахуй предмети по одному й запиши, скільки їх.', q1: 'Скільки предметів?', q2: 'Запиши число словами:' },
+                act2: { instruction: 'Обведи групу, де БІЛЬШЕ предметів.', group: (n) => `ГРУПА ${n}`, q1: 'Обведи групу, де більше полуниць.', q2: 'На скільки полуниць більше?' },
+                act3: { instruction: 'Доповни пропущене число в послідовності.', q1: 'Пропущене число:' },
+                act4: { instruction: 'Кожна смужка — це один десяток, тобто 10 одиниць.', q1: 'Є ______ десятків.', q2: 'Усього ______ одиниць.', q3: 'Якщо додати ще один десяток, буде ______ одиниць.' },
+                act5: { instruction: 'Подивись на смужки десятків і кубики одиниць.', qWhat: 'Яке це число?', q1: 'Є ______ десятків і ______ одиниць.', q2: 'Зображене число:' },
+                act6: { instruction: 'Заповни порожні клітинки таблиці 100.', q1: 'Запиши пропущені числа в порожніх клітинках.', q2: (a, b) => `Обведи ${a} і познач X число ${b}.` },
+                act7: { instruction: 'Об’єднай дві групи предметів і знайди суму.', q1: (a, b) => `${a} + ${b} =`, q2: 'Усього ______ фруктів.' },
+                act8: { instruction: 'Подивись на кульки. Перекреслені кульки — це ті, які ми забираємо.', q1: (a, b) => `${a} − ${b} =`, q2: 'Залишилося ______ кульок.' }
+            }
+        };
+
+        function exportActivitiesPDF() {
+            document.getElementById('pdf-export-modal')?.remove();
+            const langCode = gameState.currentLang || 'es-ES';
+            const L = PDF_I18N[langCode] || PDF_I18N['es-ES'];
+            const rtl = isRTL(langCode);
+            const modal = document.createElement('div');
+            modal.id = 'pdf-export-modal';
+            modal.lang = langCode;
+            modal.dir = rtl ? 'rtl' : 'ltr';
+            modal.style.cssText = `position:fixed;inset:0;z-index:99999;background:#0f172acc;display:flex;align-items:center;justify-content:center;padding:16px;font-family:${rtl ? "'Segoe UI',Tahoma,Arial,sans-serif" : "'Fredoka','Inter',sans-serif"}`;
+            const moduleOptions = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}">${n}. ${L.modules[n]}</option>`).join('');
+            const levelOptions = ['1-5', '1-10', '1-20', '20-50', '50-100'].map((r) => `<option value="${r}">${L.ranges[r]}</option>`).join('');
+            modal.innerHTML = `
+              <div style="background:white;width:min(100%,480px);border-radius:22px;padding:24px;box-shadow:0 20px 60px #0005">
+                <h2 style="font-size:24px;font-weight:800;color:#1e293b;margin:0 0 8px">${L.modalTitle}</h2>
+                <p style="color:#475569;margin:0 0 20px">${L.modalDesc}</p>
+                <label for="pdf-module" style="display:block;font-weight:700;margin:12px 0 6px">${L.moduleLabel}</label>
+                <select id="pdf-module" style="width:100%;padding:12px;border:2px solid #cbd5e1;border-radius:12px;font-size:16px">
+                  ${moduleOptions}
+                </select>
+                <label for="pdf-level" style="display:block;font-weight:700;margin:14px 0 6px">${L.levelLabel}</label>
+                <select id="pdf-level" style="width:100%;padding:12px;border:2px solid #cbd5e1;border-radius:12px;font-size:16px">
+                  ${levelOptions}
+                </select>
+                <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:24px"><button id="pdf-cancel" style="padding:11px 18px;border-radius:12px;border:1px solid #cbd5e1;font-weight:700">${L.cancel}</button><button id="pdf-confirm" style="padding:11px 18px;border-radius:12px;background:#f59e0b;color:white;font-weight:800;border:0">${L.create}</button></div>
+              </div>`;
+            document.body.appendChild(modal);
+            modal.querySelector('#pdf-cancel').onclick = () => modal.remove();
+            modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+            modal.querySelector('#pdf-confirm').onclick = () => {
+                const module = Number(modal.querySelector('#pdf-module').value);
+                const level = modal.querySelector('#pdf-level').value;
+                modal.remove();
+                generateActivitiesPDF(module, level);
+            };
+        }
+
+        function generateActivitiesPDF(module, rangeStr) {
+            const printSec = document.getElementById('print-section');
+            const langCode = gameState.currentLang || 'es-ES';
+            const L = PDF_I18N[langCode] || PDF_I18N['es-ES'];
+            if (!printSec) { alert(L.alertNoPrint); return; }
+            printSec.setAttribute('dir', isRTL(langCode) ? 'rtl' : 'ltr');
+            printSec.setAttribute('lang', langCode);
+            const ranges = {'1-5':[1,5], '1-10':[1,10], '1-20':[1,20], '20-50':[20,50], '50-100':[50,100]};
+            const [min,max] = ranges[rangeStr] || [1,10];
+            const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+            const shuffle = a => a.sort(() => Math.random()-.5);
+            const repeat = (symbol,n,extra='') => `<div class="print-objects ${extra}" style="font-size:${n>40?10:n>20?14:n>10?18:25}pt">${Array.from({length:n},()=>`<span>${symbol}</span>`).join('')}</div>`;
+            const tenBar = () => `<span class="pdf-tenbar" aria-label="${L.tenLabel}">${Array.from({length:10},()=>'<i></i>').join('')}</span>`;
+            const unitCubes = n => `<span class="pdf-cubes">${Array.from({length:n},()=>'<i></i>').join('')}</span>`;
+            const answer = '<span class="pdf-answer-box"></span>';
+            const nameLine = `<div class="pdf-name-line">${L.nameLine} ______________________________________________</div>`;
+            const symbols = ['🐟','🍎','🧸','🦆','🐸','⭐'];
+            const activities = [];
+            const moduleNames = L.modules;
+            for (let i=0;i<10;i++) {
+                let activity;
+                if (module===1) {
+                    const n=rand(min,max), sym=symbols[rand(0,symbols.length-1)];
+                    activity={title:`${module}. ${moduleNames[module]} · ${L.activityWord} ${i+1}`,instruction:L.act1.instruction,visual:`<div class="pdf-picture-card">${repeat(sym,n)}</div>`,tasks:`<div class="pdf-task"><b>${L.act1.q1}</b>${answer}</div><div class="pdf-task"><b>${L.act1.q2}</b>${answer}</div>`};
+                } else if (module===2) {
+                    let a=rand(min,max),b=rand(min,max); while(a===b) b=rand(min,max);
+                    activity={title:`${module}. ${moduleNames[module]} · ${L.activityWord} ${i+1}`,instruction:L.act2.instruction,visual:`<div class="print-compare"><div><strong>${L.act2.group(1)}</strong>${repeat('🍓',a)}</div><div><strong>${L.act2.group(2)}</strong>${repeat('🍓',b)}</div></div>`,tasks:`<div class="pdf-task"><b>${L.act2.q1}</b></div><div class="pdf-task"><b>${L.act2.q2}</b>${answer}</div>`};
+                } else if (module===3) {
+                    const len=4, start=rand(min,Math.max(min,max-len+1)), missing=rand(0,len-1);
+                    const seq=Array.from({length:len},(_,j)=>start+j);
+                    activity={title:`${module}. ${moduleNames[module]} · ${L.activityWord} ${i+1}`,instruction:L.act3.instruction,visual:`<div class="pdf-number-sequence">${seq.map((n,j)=>`<span class="${j===missing?'pdf-blank':''}">${j===missing?'?':n}</span>`).join('')}</div>`,tasks:`<div class="pdf-task"><b>${L.act3.q1}</b>${answer}</div>`};
+                } else if (module===4) {
+                    const tens=rand(1,10);
+                    activity={title:`${module}. ${moduleNames[module]} · ${L.activityWord} ${i+1}`,instruction:L.act4.instruction,visual:`<div class="pdf-tens-row">${Array.from({length:tens},()=>`<div class="pdf-ten-unit">${tenBar()}<small>10</small></div>`).join('')}</div>`,tasks:`<div class="pdf-task"><b>${L.act4.q1}</b></div><div class="pdf-task"><b>${L.act4.q2}</b></div><div class="pdf-task"><b>${L.act4.q3}</b></div>`};
+                } else if (module===5) {
+                    let low=Math.max(11,min), high=Math.max(low,max); if(max<11){low=min;high=max;}
+                    const n=rand(low,high), tens=Math.floor(n/10), units=n%10;
+                    activity={title:`${module}. ${moduleNames[module]} · ${L.activityWord} ${i+1}`,instruction:L.act5.instruction,visual:`<div class="pdf-base-ten-row"><div class="pdf-base-ten-card"><b>${L.act5.qWhat}</b><div>${Array.from({length:tens},tenBar).join('')}${unitCubes(units)}</div></div></div>`,tasks:`<div class="pdf-task"><b>${L.act5.q1}</b></div><div class="pdf-task"><b>${L.act5.q2}</b>${answer}</div>`};
+                } else if (module===6) {
+                    const blanks=shuffle(Array.from({length:max-min+1},(_,j)=>j+min)).slice(0,Math.min(5,max-min+1)).sort((a,b)=>a-b);
+                    const inRange=n=>n>=min&&n<=max;
+                    const grid=Array.from({length:100},(_,j)=>{const n=j+1, blank=blanks.includes(n)&&inRange(n);return `<span class="${blank?'pdf-blank':''}">${blank?'':n}</span>`;}).join('');
+                    activity={title:`${module}. ${moduleNames[module]} · ${L.activityWord} ${i+1}`,instruction:L.act6.instruction,visual:`<div class="pdf-hundred-grid">${grid}</div>`,tasks:`<div class="pdf-task"><b>${L.act6.q1}</b></div><div class="pdf-task"><b>${L.act6.q2(rand(min,max), rand(min,max))}</b></div>`};
+                } else if (module===7) {
+                    let a,b; if(max<=10){a=rand(1,Math.max(1,max-1));b=rand(1,Math.max(1,max-a));}else{a=rand(Math.max(1,min),Math.max(1,Math.floor(max/2)));b=rand(1,Math.max(1,max-a));}
+                    const total=a+b;
+                    activity={title:`${module}. ${moduleNames[module]} · ${L.activityWord} ${i+1}`,instruction:L.act7.instruction,visual:`<div class="pdf-operation"><div>${repeat('🍎',a)}</div><strong>+</strong><div>${repeat('🍏',b)}</div><strong>=</strong><div class="pdf-result-box">?</div></div>`,tasks:`<div class="pdf-task"><b>${L.act7.q1(a,b)}</b>${answer}</div><div class="pdf-task"><b>${L.act7.q2}</b></div>`};
+                } else {
+                    let a,b; if(max<=10){a=rand(2,Math.max(2,max));b=rand(1,a-1);}else{a=rand(Math.max(2,min),Math.max(2,max));b=rand(1,Math.min(a-1,Math.max(1,Math.floor(max/2))));}
+                    const total=a-b;
+                    const balloonHtml=Array.from({length:a},(_,j)=>`<span class="${j>=total?'pdf-crossed':''}">🎈</span>`).join('');
+                    activity={title:`${module}. ${moduleNames[module]} · ${L.activityWord} ${i+1}`,instruction:L.act8.instruction,visual:`<div class="pdf-operation"><div class="pdf-balloons">${balloonHtml}</div><strong>−</strong><span class="pdf-operation-number">${b}</span><strong>=</strong><div class="pdf-result-box">?</div></div>`,tasks:`<div class="pdf-task"><b>${L.act8.q1(a,b)}</b>${answer}</div><div class="pdf-task"><b>${L.act8.q2}</b></div>`};
+                }
+                activities.push(activity);
+            }
+            const style=document.createElement('style'); style.id='pdf-redesign-styles';
+            style.textContent=`
+              #print-section{font-family:inherit!important;text-transform:inherit!important}
+              #print-section .a4-page{height:281mm!important;max-height:281mm!important;padding:4mm!important;gap:4mm!important}
+              #print-section .print-activity-list{display:grid!important;grid-template-rows:1fr!important;min-height:0!important}
+              #print-section .print-activity{height:100%;padding:6mm;gap:4mm;border:2px solid #d1d5db;border-radius:4mm;overflow:hidden}
+              #print-section .print-activity-heading h2{font-size:18pt!important;color:#1e293b}
+              #print-section .print-instruction{font-size:13pt!important;line-height:1.4}
+              #print-section .print-visual{flex:0 0 auto;min-height:48mm;padding:4mm;gap:3mm;border:1.5px solid #cbd5e1;background:#fff}
+              #print-section .print-questions{display:block!important} #print-section .print-footer{font-size:10pt}
+              #print-section .pdf-name-line{font-size:10pt;border-bottom:1px solid #cbd5e1;padding-bottom:3mm}
+              #print-section .print-activity-heading span{display:none}
+              #print-section .print-objects{font-size:25pt;letter-spacing:0;gap:2mm;display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+              #print-section .print-objects span{display:inline-flex;align-items:center;justify-content:center;min-width:9mm;min-height:9mm}
+              #print-section .pdf-picture-card{width:100%;padding:2mm} #print-section .print-compare{display:flex;gap:5mm;justify-content:space-around}
+              #print-section .print-compare>div{border:1px solid #cbd5e1;border-radius:3mm;padding:3mm;max-width:48%;overflow:hidden}
+              #print-section .print-compare strong{display:block;font-size:13pt;margin-bottom:2mm}
+              #print-section .pdf-number-sequence{display:flex;justify-content:center;gap:3mm;margin:3mm 0}
+              #print-section .pdf-number-sequence span{width:17mm;height:17mm;border:1.5px solid #94a3b8;border-radius:2mm;display:flex;align-items:center;justify-content:center;font-size:20pt;font-weight:bold}
+              #print-section .pdf-number-sequence .pdf-blank{border:2px dashed #64748b;background:#f8fafc}
+              #print-section .pdf-tens-row{display:flex;justify-content:center;gap:3mm;flex-wrap:wrap}
+              #print-section .pdf-ten-unit{display:flex;flex-direction:column;align-items:center;gap:2mm}
+              #print-section .pdf-ten-unit small{font-size:10pt;font-weight:bold}
+              #print-section .pdf-tenbar{display:inline-grid;grid-template-rows:repeat(10,1fr);width:6mm;height:32mm;border:1px solid #b45309;background:#fef3c7;vertical-align:middle;flex-shrink:0}
+              #print-section .pdf-tenbar i{border-bottom:1px solid #d97706;display:block}
+              #print-section .pdf-cubes{display:inline-grid;grid-template-columns:repeat(2,4mm);gap:1mm;vertical-align:middle;margin-left:2mm}
+              #print-section .pdf-cubes i{width:4mm;height:4mm;border:1px solid #b45309;background:#fbbf24}
+              #print-section .pdf-base-ten-row{display:flex;justify-content:center;gap:10mm}
+              #print-section .pdf-base-ten-card{display:flex;flex-direction:column;align-items:center;gap:3mm;font-size:14pt;font-weight:bold}
+              #print-section .pdf-base-ten-card>div{display:flex;align-items:flex-end;gap:1mm;flex-wrap:wrap;justify-content:center}
+              #print-section .pdf-hundred-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:.5mm;width:100%}
+              #print-section .pdf-hundred-grid span{height:6.2mm;border:1px solid #94a3b8;display:flex;align-items:center;justify-content:center;font-size:8pt}
+              #print-section .pdf-hundred-grid .pdf-blank{background:#f8fafc;border:2px dashed #64748b}
+              #print-section .pdf-operation{display:flex;align-items:center;justify-content:center;gap:2mm;margin:2mm 0;min-height:20mm;flex-wrap:wrap}
+              #print-section .pdf-operation .print-objects{font-size:18pt;gap:.5mm} #print-section .pdf-operation .print-objects span{min-width:5mm;min-height:5mm}
+              #print-section .pdf-operation>strong{font-size:22pt} #print-section .pdf-result-box{width:17mm;height:17mm;border:2px dashed #64748b;display:flex;align-items:center;justify-content:center;font-size:20pt}
+              #print-section .pdf-task{font-size:13pt;margin:5mm 0;line-height:1.5} #print-section .pdf-answer-box{display:inline-block;vertical-align:middle;width:22mm;height:11mm;border-bottom:1.5px solid #334155;margin-left:3mm}
+              #print-section .pdf-balloons{display:flex;gap:1mm;font-size:20pt;flex-wrap:wrap;justify-content:center} #print-section .pdf-crossed{text-decoration:line-through;opacity:.45}
+              #print-section .pdf-operation-number{font-size:20pt;font-weight:bold}
+              #print-section[dir="rtl"], #print-section[dir="rtl"] *{font-family:'Segoe UI',Tahoma,Arial,sans-serif!important}
+              #print-section[lang="uk-UA"], #print-section[lang="uk-UA"] *{font-family:'Segoe UI',Arial,sans-serif!important}
+              #print-section[dir="rtl"] .pdf-hundred-grid, #print-section[dir="rtl"] .pdf-number-sequence, #print-section[dir="rtl"] .pdf-operation, #print-section[dir="rtl"] .pdf-tens-row, #print-section[dir="rtl"] .pdf-base-ten-row, #print-section[dir="rtl"] .pdf-tenbar, #print-section[dir="rtl"] .pdf-cubes{direction:ltr}
+              #print-section[dir="rtl"] .pdf-answer-box{margin-left:0;margin-right:3mm}
+              @media screen{#print-section{position:fixed;left:-10000px;top:0}}
+            `;
+            document.getElementById('pdf-redesign-styles')?.remove(); document.head.appendChild(style);
+            printSec.innerHTML=''; printSec.classList.remove('hidden');
+            activities.forEach((activity,index)=>{
+                const page=document.createElement('section'); page.className='a4-page';
+                page.innerHTML=`<header class="print-header"><h1>${L.headerTitle(moduleNames[module])}</h1><span>${L.headerMeta(rangeStr, index+1)}</span></header><div class="print-activity-list"><article class="print-activity"><div class="print-activity-heading"><h2>${activity.title}</h2><span></span></div>${nameLine}<p class="print-instruction">${activity.instruction}</p><div class="print-visual">${activity.visual}</div><div class="print-questions">${activity.tasks}</div></article></div><footer class="print-footer">${L.footer}</footer>`;
+                printSec.appendChild(page);
+            });
+            requestAnimationFrame(()=>setTimeout(()=>{window.print();setTimeout(()=>printSec.classList.add('hidden'),700);},300));
+        }
+
+        window.onload = () => {
+            const savedLang = localStorage.getItem('app_math_lang') || 'es-ES';
+            loadTypographySettings();
+            changeLanguage(savedLang);
+            goHome();
+        };
+    </script>
+</body>
+</html>

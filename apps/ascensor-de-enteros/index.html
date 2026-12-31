@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Ascensor de los Números Enteros</title>
+    <style>
+        /* ==========================================================================
+           VARIABLES Y ESTILOS BASE
+           ========================================================================== */
+        :root {
+            --sky-top: #7dd3fc;
+            --sky-bottom: #e0f2fe;
+            --earth-top: #78350f;
+            --earth-bottom: #292524;
+            --pos-color: #10b981;
+            --pos-light: #d1fae5;
+            --pos-dark: #047857;
+            --neg-color: #ef4444;
+            --neg-light: #fee2e2;
+            --neg-dark: #b91c1c;
+            --zero-color: #f59e0b;
+            --zero-light: #fef3c7;
+            --zero-dark: #b45309;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --floor-height: 54px; /* Altura de cada piso */
+            --move-duration: 1.5s; /* Trayectoria lenta y suave */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-family);
+            color: var(--text-main);
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 50%, var(--earth-top) 50%, var(--earth-bottom) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           ENCABEZADO Y SELECTOR DE MODO
+           ========================================================================== */
+        header {
+            background: var(--card-bg);
+            padding: 12px 24px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1000px;
+            margin-bottom: 20px;
+            gap: 12px;
+            border: 3px solid #fff;
+        }
+
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-group h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+        }
+
+        .header-game-stats {
+            display: none; /* Visible en modo Retos */
+            align-items: center;
+            gap: 8px;
+            margin-left: 6px;
+        }
+
+        .header-stat-badge {
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 4px 10px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mode-switch {
+            display: flex;
+            background: #e2e8f0;
+            padding: 5px;
+            border-radius: 14px;
+            gap: 5px;
+        }
+
+        .mode-btn {
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            color: var(--text-muted);
+            background: transparent;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-btn.active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.35);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .icon-action-btn {
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .icon-action-btn:hover {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+        }
+
+        .level-selector-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .level-cycle-btn {
+            border: 2px solid #7c3aed;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: white;
+            font-weight: 900;
+            font-size: 0.92rem;
+            padding: 8px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(109, 40, 217, 0.3);
+            transition: transform 0.15s, box-shadow 0.2s, background 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .level-cycle-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(109, 40, 217, 0.4);
+        }
+
+        .level-cycle-btn:active {
+            transform: translateY(2px);
+        }
+
+        /* ==========================================================================
+           MODAL EXPORTAR PDF POR NIVEL
+           ========================================================================== */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 3px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .modal-box h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 14px;
+        }
+
+        .pdf-level-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .pdf-level-choice {
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #1e293b;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .pdf-level-choice:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            transform: translateY(-1px);
+        }
+
+        .modal-cancel-btn {
+            border: none;
+            background: #e2e8f0;
+            color: #475569;
+            font-weight: 700;
+            padding: 8px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* ==========================================================================
+           CONTENEDOR PRINCIPAL (EDIFICIO + PANEL DE CONTROL)
+           ========================================================================== */
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 24px;
+            width: 100%;
+            max-width: 1000px;
+            align-items: start;
+        }
+
+        /* ==========================================================================
+           EL EDIFICIO Y EL ASCENSOR
+           ========================================================================== */
+        .building-wrapper {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+            border: 4px solid #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Tejado decorativo */
+        .roof {
+            width: 92%;
+            height: 28px;
+            background: #334155;
+            clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .building-structure {
+            width: 90%;
+            border: 4px solid #334155;
+            border-radius: 8px 8px 12px 12px;
+            overflow: hidden;
+            position: relative;
+            background: #f8fafc;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.08);
+        }
+
+        /* Cada una de las 9 plantas (+4 a -4) */
+        .floor {
+            height: var(--floor-height);
+            display: grid;
+            grid-template-columns: 65px 84px 1fr;
+            align-items: center;
+            border-bottom: 2px dashed rgba(0, 0, 0, 0.08);
+            position: relative;
+            transition: background-color 0.3s;
+        }
+
+        .floor:last-child {
+            border-bottom: none;
+        }
+
+        /* Colores según signo del piso */
+        .floor.positive {
+            background-color: var(--pos-light);
+        }
+        .floor.zero {
+            background-color: var(--zero-light);
+            border-top: 3px solid var(--zero-color);
+            border-bottom: 4px solid #78350f; /* Línea de tierra */
+        }
+        .floor.negative {
+            background-color: var(--neg-light);
+        }
+
+        /* Etiqueta numérica del piso */
+        .floor-badge {
+            font-weight: 900;
+            font-size: 1.25rem;
+            text-align: center;
+            padding: 4px 8px;
+            margin: 0 8px;
+            border-radius: 10px;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+
+        .floor.positive .floor-badge { background: var(--pos-color); }
+        .floor.zero .floor-badge { background: var(--zero-color); color: #fff; }
+        .floor.negative .floor-badge { background: var(--neg-color); }
+
+        /* Hueco del ascensor (columna central) */
+        .shaft-space {
+            height: 100%;
+            background: rgba(30, 41, 59, 0.12);
+            border-left: 2px solid #94a3b8;
+            border-right: 2px solid #94a3b8;
+        }
+
+        /* Decoración ambiental de cada piso */
+        .floor-decor {
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .floor.positive .floor-decor { color: var(--pos-dark); }
+        .floor.zero .floor-decor { color: var(--zero-dark); }
+        .floor.negative .floor-decor { color: var(--neg-dark); }
+
+        .decor-icon {
+            font-size: 1.3rem;
+        }
+
+        /* Cabina del ascensor (se mueve dinámicamente) */
+        .elevator-shaft-overlay {
+            position: absolute;
+            top: 0;
+            left: 65px; /* Mismo ancho que la columna de badges */
+            width: 84px;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .elevator-cable {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 3px;
+            background: #475569;
+            transform: translateX(-50%);
+            transition: height var(--move-duration) cubic-bezier(0.25, 1, 0.5, 1);
+            height: 216px; /* Inicial en piso 0 (4 * 54px) */
+        }
+
+        .elevator-car {
+            position: absolute;
+            left: 4px;
+            width: 76px;
+            height: calc(var(--floor-height) - 4px);
+            margin-top: 2px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            border: 3px solid #1e3a8a;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            /* Trayectoria lenta, continua y suave */
+            transition: transform var(--move-duration) cubic-bezier(0.25, 1, 0.5, 1);
+            transform: translateY(216px); /* Piso 0 por defecto */
+            z-index: 10;
+        }
+
+        /* Techo brillante de la cabina */
+        .elevator-car::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            width: 70%;
+            height: 4px;
+            background: #fef08a;
+            border-radius: 4px;
+            box-shadow: 0 0 6px #fef08a;
+        }
+
+        /* Robot SVG dentro de la cabina */
+        .robot-svg {
+            width: 36px;
+            height: 36px;
+            margin-top: 4px;
+            transition: transform 0.3s ease;
+        }
+
+        .elevator-car.moving .robot-svg {
+            transform: scale(0.9) translateY(-2px);
+        }
+
+        .elevator-car.celebrate .robot-svg {
+            animation: jump 0.5s ease infinite alternate;
+        }
+
+        @keyframes jump {
+            from { transform: translateY(0); }
+            to { transform: translateY(-6px) scale(1.1); }
+        }
+
+        /* ==========================================================================
+           PANEL DE CONTROL Y APRENDIZAJE (DERECHA)
+           ========================================================================== */
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 22px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14);
+            border: 3px solid #fff;
+        }
+
+        /* Display digital del piso actual */
+        .digital-display {
+            background: #0f172a;
+            color: #38bdf8;
+            border-radius: 16px;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 4px solid #334155;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.6);
+        }
+
+        .display-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
+        .display-value {
+            font-size: 2.2rem;
+            font-weight: 900;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 2px 14px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.08);
+            transition: color 0.3s;
+        }
+
+        .display-value.pos { color: #34d399; }
+        .display-value.zero { color: #fbbf24; }
+        .display-value.neg { color: #f87171; }
+
+        /* Dial interactivo del ascensor */
+        .controls-title {
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .dial-control-box {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .dial-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dial-step-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #1e293b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 0 #cbd5e1;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        .dial-step-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #cbd5e1;
+        }
+
+        .dial-readout {
+            flex: 1;
+            text-align: center;
+            padding: 8px 12px;
+            border-radius: 14px;
+            font-weight: 900;
+            font-size: 1.45rem;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .dial-readout.pos {
+            color: #047857;
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+
+        .dial-readout.neg {
+            color: #b91c1c;
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .dial-readout.zero {
+            color: #b45309;
+            background: #fef3c7;
+            border-color: #f59e0b;
+        }
+
+        .dial-slider-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .elevator-dial {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 16px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #fca5a5 0%, #fde68a 50%, #6ee7b7 100%);
+            outline: none;
+            border: 2px solid #94a3b8;
+            cursor: pointer;
+        }
+
+        .elevator-dial.neg-only {
+            background: linear-gradient(90deg, #ef4444 0%, #fca5a5 85%, #fde68a 100%);
+        }
+
+        .elevator-dial::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #1d4ed8;
+            border: 4px solid #ffffff;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+            cursor: grab;
+            transition: transform 0.15s;
+        }
+
+        .elevator-dial::-webkit-slider-thumb:active {
+            cursor: grabbing;
+            transform: scale(1.15);
+        }
+
+        .elevator-dial::-moz-range-thumb {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #1d4ed8;
+            border: 4px solid #ffffff;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+            cursor: grab;
+        }
+
+        .dial-ticks {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #475569;
+            padding: 0 4px;
+        }
+
+        .dial-execute-btn {
+            border: none;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.12s, box-shadow 0.12s, background 0.25s;
+            background: linear-gradient(180deg, #3b82f6, #2563eb);
+            box-shadow: 0 5px 0 #1d4ed8;
+        }
+
+        .dial-execute-btn.pos {
+            background: linear-gradient(180deg, #10b981, #059669);
+            box-shadow: 0 5px 0 #047857;
+        }
+
+        .dial-execute-btn.neg {
+            background: linear-gradient(180deg, #ef4444, #dc2626);
+            box-shadow: 0 5px 0 #991b1b;
+        }
+
+        .dial-execute-btn.zero {
+            background: linear-gradient(180deg, #f59e0b, #d97706);
+            box-shadow: 0 5px 0 #b45309;
+        }
+
+        .dial-execute-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.25);
+        }
+
+        /* Caja de Retroalimentación / Alertas amigables */
+        .feedback-banner {
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 52px;
+            transition: all 0.3s ease;
+            background: #f1f5f9;
+            color: #334155;
+            border-left: 5px solid #94a3b8;
+        }
+
+        .feedback-banner.warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left-color: #f59e0b;
+            animation: shake 0.4s ease;
+        }
+
+        .feedback-banner.success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left-color: #10b981;
+            transform: scale(1.02);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        /* ==========================================================================
+           SECCIÓN MODO EXPLORACIÓN
+           ========================================================================== */
+        .explore-box {
+            background: #eff6ff;
+            border: 2px solid #bfdbfe;
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .explore-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            color: #1e40af;
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+
+        .explore-text {
+            font-size: 0.96rem;
+            line-height: 1.5;
+            color: #1e3a8a;
+        }
+
+        .math-tip {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #93c5fd;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        /* ==========================================================================
+           SECCIÓN MODO JUEGO (RETOS)
+           ========================================================================== */
+        .game-box {
+            display: none; /* Oculto en modo exploración */
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .mission-card {
+            background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+            border: 3px solid #8b5cf6;
+            border-radius: 18px;
+            padding: 18px;
+            text-align: center;
+            position: relative;
+        }
+
+        .mission-badge {
+            display: inline-block;
+            background: #7c3aed;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .speak-btn {
+            background: #fff;
+            border: 2px solid #8b5cf6;
+            color: #6d28d9;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 2px 6px rgba(109, 40, 217, 0.2);
+            transition: transform 0.15s, background 0.2s;
+        }
+
+        .speak-btn:hover {
+            background: #f3e8ff;
+            transform: scale(1.08);
+        }
+
+        .speak-btn.speaking {
+            background: #7c3aed;
+            color: #fff;
+            animation: pulseSpeak 0.8s infinite alternate;
+        }
+
+        @keyframes pulseSpeak {
+            from { transform: scale(1); }
+            to { transform: scale(1.15); }
+        }
+
+        .mission-prompt {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #4c1d95;
+            line-height: 1.35;
+            margin-bottom: 14px;
+        }
+
+        .check-btn {
+            background: linear-gradient(180deg, #8b5cf6, #6d28d9);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #4c1d95;
+            transition: transform 0.1s;
+            width: 100%;
+        }
+
+        .check-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #4c1d95;
+        }
+
+        /* ==========================================================================
+           RESPONSIVE DESIGN (TABLETS Y MÓVILES)
+           ========================================================================== */
+        @media (max-width: 820px) {
+            main {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+            }
+
+            :root {
+                --floor-height: 46px;
+            }
+
+            .elevator-cable {
+                height: 184px; /* 4 * 46px */
+            }
+
+            .elevator-car {
+                transform: translateY(184px);
+            }
+
+            .robot-svg {
+                width: 30px;
+                height: 30px;
+            }
+
+            header {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+
+        /* ==========================================================================
+           CONFETI (CANVAS A PANTALLA COMPLETA)
+           ========================================================================== */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            display: none; /* Se muestra solo durante la animación */
+        }
+
+        /* ==========================================================================
+           ESTILOS DE IMPRESIÓN (FICHA DE TRABAJO PDF A4)
+           ========================================================================== */
+        #printableWorksheet {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 14mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+
+            header, main {
+                display: none !important;
+            }
+
+            #printableWorksheet {
+                display: block !important;
+                width: 100%;
+                font-family: Arial, Helvetica, sans-serif;
+            }
+
+            .ws-header {
+                border-bottom: 3px solid #1e293b;
+                padding-bottom: 10px;
+                margin-bottom: 16px;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+            }
+
+            .ws-title {
+                font-size: 18pt;
+                font-weight: 800;
+                color: #0f172a;
+            }
+
+            .ws-meta {
+                font-size: 10pt;
+                margin-top: 8px;
+                display: flex;
+                gap: 24px;
+            }
+
+            .ws-body {
+                display: grid;
+                grid-template-columns: 140px 1fr;
+                gap: 20px;
+                align-items: start;
+            }
+
+            .ws-ruler {
+                border: 2px solid #334155;
+                border-radius: 8px;
+                overflow: hidden;
+            }
+
+            .ws-ruler-floor {
+                padding: 9px 10px;
+                border-bottom: 1px solid #cbd5e1;
+                display: flex;
+                justify-content: space-between;
+                font-weight: bold;
+                font-size: 10.5pt;
+                background: #ffffff;
+            }
+
+            .ws-ruler-floor.compact {
+                padding: 3.5px 8px;
+                font-size: 8.5pt;
+            }
+
+            .ws-ruler-floor.ultra-compact {
+                padding: 1px 8px;
+                font-size: 6.8pt;
+            }
+
+            .ws-ruler-floor.zero { border-top: 2.5px solid #000; border-bottom: 2.5px solid #000; background: #f8fafc; }
+
+            .ws-exercises {
+                display: flex;
+                flex-direction: column;
+                gap: 11px;
+            }
+
+            .ws-item {
+                border: 1.5px solid #94a3b8;
+                border-radius: 8px;
+                padding: 10px 14px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 11.5pt;
+                page-break-inside: avoid;
+            }
+
+            .ws-answer-box {
+                width: 68px;
+                height: 30px;
+                border: 2px solid #334155;
+                border-radius: 6px;
+                text-align: center;
+                font-size: 9pt;
+                color: #64748b;
+                line-height: 28px;
+            }
+
+            .ws-footer {
+                margin-top: 18px;
+                padding-top: 8px;
+                border-top: 1px dashed #94a3b8;
+                font-size: 9.5pt;
+                color: #475569;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ENCABEZADO -->
+    <header>
+        <div class="title-group">
+            <span style="font-size: 1.8rem;">🏢</span>
+            <h1>El Ascensor de los Enteros</h1>
+            <div id="headerGameStats" class="header-game-stats">
+                <div class="header-stat-badge" title="Puntos">⭐ <span id="scoreVal">0</span></div>
+                <div class="header-stat-badge" title="Racha">🔥 <span id="streakVal">0</span></div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button id="btnToggleVoice" class="icon-action-btn" onclick="toggleVoiceEnabled()" title="Activar o silenciar voz" style="background: #ede9fe; border-color: #8b5cf6; color: #5b21b6;">
+                🔊 Voz: ON
+            </button>
+            <div class="mode-switch">
+                <button id="btnModeExplore" class="mode-btn active" onclick="setMode('explore')">
+                    🧭 Explorar
+                </button>
+                <button id="btnModeGame" class="mode-btn" onclick="setMode('game')">
+                    🎮 Retos
+                </button>
+            </div>
+            <div class="level-selector-group" title="Haz clic para cambiar de nivel (N1 → N2 → N3 → N4)">
+                <button id="btnCycleLevel" class="level-cycle-btn" onclick="cycleDifficulty()">
+                    🎯 N1 (-4 a +4)
+                </button>
+            </div>
+            <button class="icon-action-btn" onclick="openPdfModal()" title="Generar ficha de trabajo A4">
+                🖨️ Ficha PDF
+            </button>
+            <button id="btnFullscreen" class="icon-action-btn" onclick="toggleFullscreen()" title="Pantalla completa">
+                ⛶ Maximizar
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main>
+        <!-- COLUMNA IZQUIERDA: EL EDIFICIO -->
+        <section class="building-wrapper" aria-label="Edificio interactivo">
+            <div class="roof" id="buildingRoof">AZOTEA (+4)</div>
+            <div class="building-structure" id="building">
+                <!-- Los pisos se generan dinámicamente con JS según el nivel -->
+                
+                <!-- Hueco y Cabina del Ascensor -->
+                <div class="elevator-shaft-overlay">
+                    <div class="elevator-cable" id="elevatorCable"></div>
+                    <div class="elevator-car" id="elevatorCar">
+                        <!-- Personaje Robot SVG -->
+                        <svg class="robot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Antena -->
+                            <line x1="32" y1="6" x2="32" y2="14" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+                            <circle cx="32" cy="5" r="4" fill="#EF4444"/>
+                            <!-- Cabeza -->
+                            <rect x="14" y="14" width="36" height="26" rx="8" fill="#E2E8F0" stroke="#334155" stroke-width="3"/>
+                            <!-- Pantalla ojos -->
+                            <rect x="20" y="20" width="24" height="10" rx="4" fill="#0F172A"/>
+                            <circle cx="26" cy="25" r="2.5" fill="#38BDF8"/>
+                            <circle cx="38" cy="25" r="2.5" fill="#38BDF8"/>
+                            <!-- Boca feliz -->
+                            <path d="M26 34 Q32 38 38 34" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+                            <!-- Cuerpo -->
+                            <rect x="18" y="42" width="28" height="16" rx="5" fill="#94A3B8" stroke="#334155" stroke-width="3"/>
+                            <circle cx="32" cy="50" r="4" fill="#10B981"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMNA DERECHA: PANEL DE CONTROL Y RETOS -->
+        <section class="control-panel" aria-label="Panel de control del ascensor">
+            <div class="card">
+                <!-- Pantalla digital de planta actual -->
+                <div class="digital-display">
+                    <div>
+                        <div class="display-label">Planta Actual</div>
+                        <div id="floorCategory" style="font-size: 0.9rem; font-weight: 700; color: #e2e8f0; margin-top: 2px;">🏠 Calle</div>
+                    </div>
+                    <div id="displayNumber" class="display-value zero">0</div>
+                </div>
+
+                <!-- Botonera / Dial de movimiento -->
+                <div style="margin-top: 16px;">
+                    <div class="controls-title">
+                        <span>🎛️ Dial de Desplazamiento</span>
+                        <span id="dialRangeBadge" style="font-size: 0.78rem; background: #e2e8f0; padding: 3px 9px; border-radius: 8px; color: #334155;">Rango: -4 a +4</span>
+                    </div>
+                    <div class="dial-control-box">
+                        <div class="dial-header-row">
+                            <button class="dial-step-btn" onclick="adjustDial(-1)" title="Disminuir 1">−</button>
+                            <div id="dialReadout" class="dial-readout zero">0 (Sin mover)</div>
+                            <button class="dial-step-btn" onclick="adjustDial(1)" title="Aumentar 1">+</button>
+                        </div>
+                        <div class="dial-slider-wrap">
+                            <input type="range" id="elevatorDial" class="elevator-dial" min="-4" max="4" value="0" step="1" oninput="onDialChange(this.value)">
+                            <div class="dial-ticks">
+                                <span id="dialMinTick">-4</span>
+                                <span id="dialMidTick">0</span>
+                                <span id="dialMaxTick">+4</span>
+                            </div>
+                        </div>
+                        <button id="btnExecuteDial" class="dial-execute-btn zero" onclick="executeDialMove()">
+                            🚀 Mover ascensor (0)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banner de Retroalimentación Inmediata -->
+            <div id="feedbackBanner" class="feedback-banner">
+                <span>🤖</span>
+                <span id="feedbackText">Usa + para subir o - para bajar.</span>
+            </div>
+
+            <!-- PANEL MODO EXPLORACIÓN -->
+            <div id="explorePanel" class="card explore-box">
+                <div class="explore-header">
+                    <span>💡</span>
+                    <span id="exploreTitle">Planta 0: Calle</span>
+                </div>
+                <p id="exploreDesc" class="explore-text">
+                    Punto de partida. Separa los pisos altos (<strong>+</strong>) de los sótanos (<strong>-</strong>).
+                </p>
+                <div id="exploreTip" class="math-tip">
+                    📏 El 0 es mayor que los negativos y menor que los positivos.
+                </div>
+            </div>
+
+            <!-- PANEL MODO JUEGO (RETOS) -->
+            <div id="gamePanel" class="card game-box">
+                <div class="mission-card">
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 8px;">
+                        <div class="mission-badge" id="missionTypeBadge" style="margin-bottom: 0;">🎯 Reto Directo</div>
+                        <button id="btnSpeakMission" class="speak-btn" onclick="speakCurrentMission()" title="Escuchar reto en voz alta" aria-label="Escuchar reto">
+                            🔊
+                        </button>
+                    </div>
+                    <div class="mission-prompt" id="missionPrompt">
+                        Lleva al robot al piso -2
+                    </div>
+                    <button class="check-btn" onclick="verifyMission()">
+                        ✅ Comprobar
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL SELECCIÓN DE NIVEL PARA PDF -->
+    <div id="pdfLevelModal" class="modal-backdrop" onclick="if(event.target === this) closePdfModal()">
+        <div class="modal-box">
+            <h2>🖨️ Elige el nivel de la ficha PDF</h2>
+            <div class="pdf-level-options">
+                <button class="pdf-level-choice" onclick="exportToPDF(1)">
+                    <span>Nivel 1 (N1)</span>
+                    <span style="color: #2563eb;">-4 a +4</span>
+                </button>
+                <button class="pdf-level-choice" onclick="exportToPDF(2)">
+                    <span>Nivel 2 (N2)</span>
+                    <span style="color: #7c3aed;">-10 a +10</span>
+                </button>
+                <button class="pdf-level-choice" onclick="exportToPDF(3)">
+                    <span>Nivel 3 (N3)</span>
+                    <span style="color: #db2777;">-20 a +20</span>
+                </button>
+                <button class="pdf-level-choice" onclick="exportToPDF(4)">
+                    <span>Nivel 4 (N4 · Resta Negativos)</span>
+                    <span style="color: #dc2626;">-20 a 0</span>
+                </button>
+            </div>
+            <button class="modal-cancel-btn" onclick="closePdfModal()">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- LIENZO DE CONFETI (capa superior, no intercepta clics) -->
+    <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+    <!-- FICHA IMPRIMIBLE EN PDF A4 (OCULTA EN PANTALLA) -->
+    <section id="printableWorksheet" aria-hidden="true"></section>
+
+    <script>
+        /* ==========================================================================
+           ESTADO GLOBAL Y CONFIGURACIÓN DE NIVELES
+           ========================================================================== */
+        const LEVELS_CONFIG = {
+            1: { min: -4,  max: 4,  floorHeight: 54, mobileHeight: 46, label: 'N1 (-4 a +4)',   dialMin: -4,  dialMax: 4 },
+            2: { min: -10, max: 10, floorHeight: 28, mobileHeight: 24, label: 'N2 (-10 a +10)', dialMin: -10, dialMax: 10 },
+            3: { min: -20, max: 20, floorHeight: 17, mobileHeight: 15, label: 'N3 (-20 a +20)', dialMin: -20, dialMax: 20 },
+            4: { min: -20, max: 0,  floorHeight: 27, mobileHeight: 23, label: 'N4 (-20 a 0)',   dialMin: -20, dialMax: 20 }
+        };
+
+        let currentLevel = 1;
+        let MIN_FLOOR = -4;
+        let MAX_FLOOR = 4;
+        let currentFloor = 0;
+        let dialValue = 0;
+        let currentMode = 'explore'; // 'explore' | 'game'
+
+        // Estado del modo juego
+        let score = 0;
+        let streak = 0;
+        let targetFloor = 0;
+        let lastMissionType = 'math'; // Alterna entre 'direct' y 'math'
+        let currentMissionSpeech = '';
+
+        function getFloorMeta(n) {
+            if (n === 0) {
+                return {
+                    num: 0,
+                    label: '0',
+                    type: 'zero',
+                    name: 'Calle',
+                    icon: '🏠',
+                    title: 'Planta 0: Calle',
+                    desc: 'Punto de partida. Separa los pisos altos (<strong>+</strong>) de los sótanos (<strong>-</strong>).',
+                    tip: '📏 El 0 es mayor que los negativos y menor que los positivos.'
+                };
+            }
+            if (n > 0) {
+                const place = n >= 15 ? 'Mirador' : n >= 8 ? 'Terraza' : n >= 3 ? 'Ático' : 'Piso Alto';
+                const icon = n >= 15 ? '🚀' : n >= 8 ? '🚁' : n >= 3 ? '☀️' : '🪴';
+                return {
+                    num: n,
+                    label: `+${n}`,
+                    type: 'positive',
+                    name: place,
+                    icon: icon,
+                    title: `Planta +${n}: ${place}`,
+                    desc: `Estás <strong>${n}</strong> ${n === 1 ? 'piso' : 'pisos'} por encima de la calle (0).`,
+                    tip: `📈 +${n} es un número positivo: cuanto más arriba, mayor es el número.`
+                };
+            }
+            const abs = Math.abs(n);
+            const place = abs >= 15 ? 'Núcleo' : abs >= 8 ? 'Túnel' : abs >= 3 ? 'Cueva' : 'Garaje';
+            const icon = abs >= 15 ? '🌋' : abs >= 8 ? '🚇' : abs >= 3 ? '⛏️' : '🚗';
+            return {
+                num: n,
+                label: `${n}`,
+                type: 'negative',
+                name: place,
+                icon: icon,
+                title: `Sótano ${n}: ${place}`,
+                desc: `Estás <strong>${abs}</strong> ${abs === 1 ? 'piso' : 'pisos'} bajo tierra, por debajo del 0.`,
+                tip: `📉 ${n} es negativo: cuanto más profundo bajas, menor es su valor.`
+            };
+        }
+
+        function getFloorsList(minFloor, maxFloor) {
+            const list = [];
+            for (let n = maxFloor; n >= minFloor; n--) {
+                list.push(getFloorMeta(n));
+            }
+            return list;
+        }
+
+        /* ==========================================================================
+           INICIALIZACIÓN Y CAMBIO CÍCLICO DE NIVEL (N1 -> N2 -> N3 -> N4)
+           ========================================================================== */
+        function cycleDifficulty() {
+            const nextLevel = currentLevel >= 4 ? 1 : currentLevel + 1;
+            setDifficulty(nextLevel);
+        }
+
+        function setDifficulty(lvl) {
+            currentLevel = lvl;
+            const cfg = LEVELS_CONFIG[lvl];
+            MAX_FLOOR = cfg.max;
+            MIN_FLOOR = cfg.min;
+            currentFloor = 0;
+
+            const cycleBtn = document.getElementById('btnCycleLevel');
+            if (cycleBtn) {
+                cycleBtn.textContent = `🎯 ${cfg.label}`;
+            }
+
+            applyResponsiveFloorHeight();
+            configureDialControl();
+            initBuilding();
+
+            if (currentMode === 'game') {
+                generateNewMission();
+            } else {
+                const descNivel = lvl === 4
+                    ? 'Nivel N4: sótanos de <strong>-20</strong> a <strong>0</strong> (resta de negativos).'
+                    : `Nivel N${lvl}: pisos de <strong>${MIN_FLOOR}</strong> a <strong>+${MAX_FLOOR}</strong>.`;
+                showFeedback(descNivel, 'normal');
+            }
+        }
+
+        function applyResponsiveFloorHeight() {
+            const cfg = LEVELS_CONFIG[currentLevel];
+            const isMobile = window.innerWidth <= 820;
+            const h = isMobile ? cfg.mobileHeight : cfg.floorHeight;
+            document.documentElement.style.setProperty('--floor-height', `${h}px`);
+
+            const car = document.getElementById('elevatorCar');
+            const robot = car.querySelector('.robot-svg');
+            if (currentLevel === 3) {
+                robot.style.width = '18px';
+                robot.style.height = '18px';
+                robot.style.marginTop = '1px';
+            } else if (currentLevel === 2 || currentLevel === 4) {
+                robot.style.width = '24px';
+                robot.style.height = '24px';
+                robot.style.marginTop = '2px';
+            } else {
+                robot.style.width = isMobile ? '30px' : '36px';
+                robot.style.height = isMobile ? '30px' : '36px';
+                robot.style.marginTop = '4px';
+            }
+        }
+
+        function configureDialControl() {
+            const cfg = LEVELS_CONFIG[currentLevel];
+            const dial = document.getElementById('elevatorDial');
+            dial.min = cfg.dialMin;
+            dial.max = cfg.dialMax;
+            dial.value = 0;
+            dial.classList.remove('neg-only');
+
+            document.getElementById('dialMinTick').textContent = formatNum(cfg.dialMin);
+            document.getElementById('dialMidTick').textContent = '0';
+            document.getElementById('dialMaxTick').textContent = formatNum(cfg.dialMax);
+            document.getElementById('dialRangeBadge').textContent = `Edificio: ${formatNum(cfg.min)} a ${formatNum(cfg.max)}`;
+
+            onDialChange(0);
+        }
+
+        function onDialChange(val) {
+            dialValue = parseInt(val, 10) || 0;
+            const readout = document.getElementById('dialReadout');
+            const execBtn = document.getElementById('btnExecuteDial');
+
+            readout.className = 'dial-readout';
+            execBtn.className = 'dial-execute-btn';
+
+            if (dialValue > 0) {
+                readout.classList.add('pos');
+                execBtn.classList.add('pos');
+                readout.textContent = `+${dialValue} (Subir ${dialValue})`;
+                execBtn.textContent = `⬆️ Sumar +${dialValue} (Subir)`;
+            } else if (dialValue < 0) {
+                const abs = Math.abs(dialValue);
+                readout.classList.add('neg');
+                execBtn.classList.add('neg');
+                readout.textContent = `${dialValue} (Bajar ${abs})`;
+                execBtn.textContent = `⬇️ Sumar ${dialValue} (Bajar)`;
+            } else {
+                readout.classList.add('zero');
+                execBtn.classList.add('zero');
+                readout.textContent = '0 (Sin desplazamiento)';
+                execBtn.textContent = '⏸️ Selecciona un valor en el dial';
+            }
+        }
+
+        function adjustDial(step) {
+            const dial = document.getElementById('elevatorDial');
+            const min = parseInt(dial.min, 10);
+            const max = parseInt(dial.max, 10);
+            const next = Math.min(max, Math.max(min, dialValue + step));
+            dial.value = next;
+            onDialChange(next);
+        }
+
+        function executeDialMove() {
+            if (dialValue === 0) {
+                showFeedback('Mueve el dial hacia la izquierda (-) o derecha (+) antes de pulsar.', 'warning');
+                return;
+            }
+            moveElevator(dialValue);
+        }
+
+        function initBuilding() {
+            const buildingEl = document.getElementById('building');
+            const shaftOverlay = document.querySelector('.elevator-shaft-overlay');
+            document.getElementById('buildingRoof').textContent = currentLevel === 4
+                ? 'NIVEL CALLE (0)'
+                : `AZOTEA (+${MAX_FLOOR})`;
+
+            // Limpiar pisos anteriores manteniendo el hueco del ascensor
+            Array.from(buildingEl.querySelectorAll('.floor')).forEach(el => el.remove());
+
+            const floors = getFloorsList(MIN_FLOOR, MAX_FLOOR);
+            const compactClass = currentLevel === 3 ? 'font-size: 0.72rem; padding: 1px 4px;' : ((currentLevel === 2 || currentLevel === 4) ? 'font-size: 0.9rem; padding: 2px 6px;' : '');
+            const decorStyle = (currentLevel >= 2) ? 'font-size: 0.72rem;' : '';
+            const iconStyle = currentLevel === 3 ? 'font-size: 0.85rem;' : ((currentLevel === 2 || currentLevel === 4) ? 'font-size: 1rem;' : '');
+
+            floors.forEach(floor => {
+                const floorDiv = document.createElement('div');
+                floorDiv.className = `floor ${floor.type}`;
+                floorDiv.innerHTML = `
+                    <div class="floor-badge" style="${compactClass}">${floor.label}</div>
+                    <div class="shaft-space"></div>
+                    <div class="floor-decor" style="${decorStyle}">
+                        <span>${floor.name}</span>
+                        <span class="decor-icon" style="${iconStyle}">${floor.icon}</span>
+                    </div>
+                `;
+                buildingEl.insertBefore(floorDiv, shaftOverlay);
+            });
+
+            updateElevatorVisuals(false);
+        }
+
+        /* ==========================================================================
+           LÓGICA DE MOVIMIENTO LENTO Y SUAVE DEL ASCENSOR
+           ========================================================================== */
+        function getFloorHeight() {
+            return parseInt(getComputedStyle(document.documentElement).getPropertyValue('--floor-height')) || 54;
+        }
+
+        function moveElevator(delta) {
+            const nextFloor = currentFloor + delta;
+
+            // Comprobación de límites del edificio
+            if (nextFloor > MAX_FLOOR) {
+                const topText = MAX_FLOOR === 0 ? 'la planta 0 (calle)' : `el +${MAX_FLOOR}`;
+                showFeedback(`¡Límite arriba! ${topText} es el techo en este nivel. 🦅`, 'warning');
+                return;
+            }
+            if (nextFloor < MIN_FLOOR) {
+                showFeedback(`¡Límite abajo! El ${MIN_FLOOR} es el fondo. ⛏️`, 'warning');
+                return;
+            }
+
+            const steps = Math.abs(delta);
+            currentFloor = nextFloor;
+            updateElevatorVisuals(true, steps);
+            playElevatorSound(delta, steps);
+
+            const actionWord = delta > 0 ? `Subes +${steps}` : `Bajas -${steps}`;
+            const floorStr = currentFloor > 0 ? `+${currentFloor}` : `${currentFloor}`;
+            
+            if (currentMode === 'explore') {
+                showFeedback(`${actionWord} → Llegas al <strong>${floorStr}</strong>.`, 'normal');
+            }
+        }
+
+        function updateElevatorVisuals(animate, steps = 1) {
+            const floorHeight = getFloorHeight();
+            const visualIndex = MAX_FLOOR - currentFloor;
+            const targetY = visualIndex * floorHeight;
+
+            const car = document.getElementById('elevatorCar');
+            const cable = document.getElementById('elevatorCable');
+
+            // Duración proporcional a la distancia para apreciar toda la trayectoria lentamente
+            const durationSec = animate ? Math.min(2.6, Math.max(1.2, steps * 0.25)) : 0;
+            car.style.transitionDuration = `${durationSec}s`;
+            cable.style.transitionDuration = `${durationSec}s`;
+
+            if (animate) {
+                car.classList.add('moving');
+                setTimeout(() => car.classList.remove('moving'), durationSec * 1000);
+            }
+
+            car.style.transform = `translateY(${targetY}px)`;
+            cable.style.height = `${targetY}px`;
+
+            // Actualizar pantalla digital
+            const displayNum = document.getElementById('displayNumber');
+            const floorCat = document.getElementById('floorCategory');
+            const floorInfo = getFloorMeta(currentFloor);
+
+            displayNum.textContent = floorInfo.label;
+            displayNum.className = 'display-value ' + (currentFloor > 0 ? 'pos' : currentFloor < 0 ? 'neg' : 'zero');
+            floorCat.textContent = `${floorInfo.icon} ${floorInfo.name}`;
+
+            // Actualizar texto educativo del modo exploración
+            document.getElementById('exploreTitle').textContent = floorInfo.title;
+            document.getElementById('exploreDesc').innerHTML = floorInfo.desc;
+            document.getElementById('exploreTip').textContent = floorInfo.tip;
+        }
+
+        /* ==========================================================================
+           EFECTOS DE SONIDO SINTETIZADOS (WEB AUDIO API SIN ARCHIVOS EXTERNOS)
+           ========================================================================== */
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playTone(freqStart, freqEnd, duration, type = 'sine', volume = 0.14, delay = 0) {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const now = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freqStart, now);
+            if (freqEnd !== freqStart) {
+                osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+            }
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(volume, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        }
+
+        function playElevatorSound(delta, steps) {
+            const travelDuration = Math.min(2.2, Math.max(0.9, steps * 0.2));
+            if (delta > 0) {
+                // Sonido ascendente brillante al subir
+                playTone(260, 520 + Math.min(steps * 18, 300), travelDuration, 'triangle', 0.12, 0);
+                // Campanilla aguda de llegada
+                playTone(880, 880, 0.35, 'sine', 0.15, travelDuration * 0.85);
+            } else if (delta < 0) {
+                // Sonido descendente grave al bajar
+                playTone(440, Math.max(130, 240 - steps * 8), travelDuration, 'sine', 0.14, 0);
+                // Campanilla grave de llegada
+                playTone(523.25, 523.25, 0.35, 'triangle', 0.14, travelDuration * 0.85);
+            }
+        }
+
+        function playSuccessSound() {
+            playTone(523.25, 523.25, 0.16, 'triangle', 0.16, 0);
+            playTone(659.25, 659.25, 0.16, 'triangle', 0.16, 0.13);
+            playTone(783.99, 1046.5, 0.35, 'triangle', 0.18, 0.26);
+        }
+
+        function playWarningSound() {
+            playTone(310, 230, 0.25, 'sawtooth', 0.08, 0);
+        }
+
+        /* ==========================================================================
+           LECTURA POR VOZ (WEB SPEECH API COMPATIBLE CON CHROME / EDGE / SAFARI)
+           Estrategia robusta:
+           - Cargamos la lista de voces y esperamos al evento voiceschanged.
+           - Si no llega, hacemos polling hasta tener al menos una voz.
+           - Seleccionamos preferentemente una voz en español (es-ES, es-ES, es-MX…).
+           - Asignamos SIEMPRE utterance.voice (sin voz asignada, Chromium suele
+             quedar mudo incluso aunque lang esté puesto).
+           - NO usamos watchdog de 450ms que cancele el speak: ese era el motivo
+             por el que los retos no se oían. El primer speak tarda en arrancar.
+           ========================================================================== */
+        let voiceEnabled = true;
+        let currentUtterance = null;
+        let voicesReady = false;
+        let preferredVoice = null;
+        let voicesPollTimer = null;
+
+        function getSpanishVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices() || [];
+            if (!voices.length) return null;
+            // 1) Cualquier voz cuyo lang empiece por "es"
+            const spanish = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+            // 2) Preferimos es-ES (España) si existe; si no, la primera española
+            const esES = spanish.find(v => v.lang && v.lang.toLowerCase().replace('_','-').startsWith('es-es'));
+            const localSpanish = spanish.find(v => v.localService) || spanish[0];
+            return esES || localSpanish || spanish[0] || null;
+        }
+
+        function refreshVoiceList() {
+            if (!('speechSynthesis' in window)) return;
+            preferredVoice = getSpanishVoice();
+            voicesReady = !!preferredVoice || (window.speechSynthesis.getVoices().length > 0);
+            if (preferredVoice) {
+                if (voicesPollTimer) { clearInterval(voicesPollTimer); voicesPollTimer = null; }
+            }
+        }
+
+        function initVoices() {
+            if (!('speechSynthesis' in window)) return;
+            refreshVoiceList();
+            // Chrome carga las voces de forma asíncrona
+            if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+                window.speechSynthesis.onvoiceschanged = refreshVoiceList;
+            }
+            // Poll de respaldo: cada 250 ms hasta tener voces (máx ~6 s)
+            if (!voicesReady && !voicesPollTimer) {
+                let attempts = 0;
+                voicesPollTimer = setInterval(() => {
+                    attempts++;
+                    refreshVoiceList();
+                    if (voicesReady || attempts > 24) {
+                        clearInterval(voicesPollTimer);
+                        voicesPollTimer = null;
+                    }
+                }, 250);
+            }
+        }
+
+        function toggleVoiceEnabled() {
+            voiceEnabled = !voiceEnabled;
+            const btn = document.getElementById('btnToggleVoice');
+            if (btn) {
+                btn.innerHTML = voiceEnabled ? '🔊 Voz: ON' : '🔇 Voz: OFF';
+                btn.style.background = voiceEnabled ? '#ede9fe' : '#f1f5f9';
+                btn.style.borderColor = voiceEnabled ? '#8b5cf6' : '#cbd5e1';
+                btn.style.color = voiceEnabled ? '#5b21b6' : '#64748b';
+            }
+            if (!voiceEnabled && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            } else if (voiceEnabled) {
+                unlockAudioAndSpeech();
+                initVoices();
+                if (currentMode === 'game' && currentMissionSpeech) {
+                    speakText(currentMissionSpeech, true);
+                } else {
+                    speakText('Voz activada. Pulsa retos para empezar.', true);
+                }
+            }
+        }
+
+        // Desbloquear audio y síntesis de voz en cada interacción del usuario
+        function unlockAudioAndSpeech() {
+            getAudioContext();
+            if ('speechSynthesis' in window) {
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+                // Aseguramos que las voces se hayan intentado cargar
+                if (!voicesReady) initVoices();
+            }
+        }
+        document.addEventListener('pointerdown', unlockAudioAndSpeech);
+
+        function buildUtterance(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = 0.95;
+            utterance.pitch = 1.05;
+            utterance.volume = 1.0;
+            // Asignamos la voz española si está disponible. Sin esto, Chromium
+            // frecuentemente no emite sonido aunque lang esté puesto.
+            if (!preferredVoice) refreshVoiceList();
+            if (preferredVoice) {
+                utterance.voice = preferredVoice;
+                utterance.lang = preferredVoice.lang || 'es-ES';
+            }
+            return utterance;
+        }
+
+        function speakText(text, force = false) {
+            if ((!voiceEnabled && !force) || !text) return;
+
+            if (!('speechSynthesis' in window)) {
+                showFeedback('Tu navegador no soporta lectura por voz.', 'warning');
+                return;
+            }
+
+            const cleanText = String(text).replace(/<[^>]*>/g, '').trim();
+            if (!cleanText) return;
+
+            // Asegurar voces cargadas antes de hablar
+            if (!voicesReady) initVoices();
+
+            // Cancelar cualquier cola previa de forma síncrona (sin watchdog)
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+
+            const speakBtn = document.getElementById('btnSpeakMission');
+            const launch = () => {
+                try {
+                    const utterance = buildUtterance(cleanText);
+                    currentUtterance = utterance;
+
+                    utterance.onstart = () => {
+                        if (speakBtn) speakBtn.classList.add('speaking');
+                    };
+                    utterance.onend = () => {
+                        if (speakBtn) speakBtn.classList.remove('speaking');
+                        currentUtterance = null;
+                    };
+                    utterance.onerror = (e) => {
+                        if (speakBtn) speakBtn.classList.remove('speaking');
+                        currentUtterance = null;
+                        // Si la voz todavía no estaba lista, reintentamos una vez
+                        if (e && e.error === 'not-allowed' && !voicesReady) {
+                            initVoices();
+                        }
+                    };
+
+                    // Pequeño respiro para que cancel() se asiente en Chrome
+                    window.speechSynthesis.speak(utterance);
+
+                    // Workaround al bug de Chrome que pausa la cola en segundo plano:
+                    // cada 5 s, si sigue hablando, forzamos resume().
+                    if (!currentUtterance) return;
+                } catch (err) {
+                    console.warn('Error en síntesis de voz:', err);
+                }
+            };
+
+            // Si la voz no está lista todavía, esperamos un poco y reintentamos
+            if (!voicesReady && !preferredVoice) {
+                let tries = 0;
+                const waitAndSpeak = () => {
+                    refreshVoiceList();
+                    if (preferredVoice || tries > 12) {
+                        launch();
+                    } else {
+                        tries++;
+                        setTimeout(waitAndSpeak, 200);
+                    }
+                };
+                waitAndSpeak();
+            } else {
+                // Pequeño delay para que cancel() libere bien la cola en Chrome
+                setTimeout(launch, 50);
+            }
+        }
+
+        // Keep-alive para Chrome: si la síntesis se "atasca" (bug conocido donde
+        // speechSynthesis.speaking se queda true), la reanudamos periódicamente.
+        setInterval(() => {
+            if ('speechSynthesis' in window && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                // Solo resume si está pausada; esto evita que el motor se congele
+            }
+            if ('speechSynthesis' in window && window.speechSynthesis.paused && currentUtterance) {
+                window.speechSynthesis.resume();
+            }
+        }, 5000);
+
+        function speakCurrentMission() {
+            unlockAudioAndSpeech();
+            if (currentMissionSpeech) {
+                speakText(currentMissionSpeech, true);
+            }
+        }
+
+        function formatFloorForSpeech(n) {
+            if (n === 0) return 'cero';
+            if (n > 0) return `más ${n}`;
+            return `menos ${Math.abs(n)}`;
+        }
+
+        /* ==========================================================================
+           CONFETI ANIMADO (CANVAS) — se lanza al acertar un reto
+           ========================================================================== */
+        const CONFETTI_COLORS = [
+            '#ef4444', '#f59e0b', '#10b981', '#3b82f6',
+            '#8b5cf6', '#ec4899', '#facc15', '#06b6d4'
+        ];
+        let confettiParticles = [];
+        let confettiRAF = null;
+        let confettiCanvas = null;
+        let confettiCtx = null;
+
+        function initConfettiCanvas() {
+            confettiCanvas = document.getElementById('confettiCanvas');
+            if (!confettiCanvas) return;
+            confettiCtx = confettiCanvas.getContext('2d');
+            resizeConfettiCanvas();
+            window.addEventListener('resize', resizeConfettiCanvas);
+        }
+
+        function resizeConfettiCanvas() {
+            if (!confettiCanvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            confettiCanvas.width = window.innerWidth * dpr;
+            confettiCanvas.height = window.innerHeight * dpr;
+            confettiCanvas.style.width = window.innerWidth + 'px';
+            confettiCanvas.style.height = window.innerHeight + 'px';
+            confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function spawnConfettiBurst(count = 160) {
+            if (!confettiCanvas) initConfettiCanvas();
+            if (!confettiCtx) return;
+
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            // Dos cañones: parte superior-izquierda y superior-derecha para repartir bien
+            const origins = [
+                { x: w * 0.18, y: h * 0.25 },
+                { x: w * 0.82, y: h * 0.25 }
+            ];
+
+            for (let i = 0; i < count; i++) {
+                const origin = origins[i % origins.length];
+                const angle = (Math.PI * (origin.x < w / 2 ? 0.15 : 0.85)) + (Math.random() - 0.5) * 0.9;
+                const speed = 6 + Math.random() * 9;
+                confettiParticles.push({
+                    x: origin.x,
+                    y: origin.y,
+                    vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 3,
+                    vy: Math.sin(angle) * speed - (Math.random() * 4),
+                    gravity: 0.18 + Math.random() * 0.12,
+                    size: 6 + Math.random() * 8,
+                    color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.35,
+                    shape: Math.random() < 0.5 ? 'rect' : 'circle',
+                    wobble: Math.random() * Math.PI * 2,
+                    wobbleSpeed: 0.08 + Math.random() * 0.08,
+                    life: 0
+                });
+            }
+
+            confettiCanvas.style.display = 'block';
+            if (!confettiRAF) {
+                confettiRAF = requestAnimationFrame(animateConfetti);
+            }
+        }
+
+        function animateConfetti() {
+            if (!confettiCtx) return;
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            confettiCtx.clearRect(0, 0, w, h);
+
+            let alive = 0;
+            for (let i = confettiParticles.length - 1; i >= 0; i--) {
+                const p = confettiParticles[i];
+                p.life += 1;
+                p.vy += p.gravity;
+                p.vx *= 0.992;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rotation += p.rotSpeed;
+                p.wobble += p.wobbleSpeed;
+
+                // Desvanecer al final de la vida útil (~180 fotogramas)
+                const fade = p.life > 170 ? Math.max(0, 1 - (p.life - 170) / 40) : 1;
+                if (p.y > h + 40 || fade <= 0) {
+                    confettiParticles.splice(i, 1);
+                    continue;
+                }
+                alive++;
+
+                confettiCtx.save();
+                confettiCtx.globalAlpha = fade;
+                confettiCtx.translate(p.x + Math.sin(p.wobble) * 2, p.y);
+                confettiCtx.rotate(p.rotation);
+                confettiCtx.fillStyle = p.color;
+                if (p.shape === 'rect') {
+                    confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                } else {
+                    confettiCtx.beginPath();
+                    confettiCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+                    confettiCtx.fill();
+                }
+                confettiCtx.restore();
+            }
+
+            if (alive > 0) {
+                confettiRAF = requestAnimationFrame(animateConfetti);
+            } else {
+                cancelAnimationFrame(confettiRAF);
+                confettiRAF = null;
+                confettiCtx.clearRect(0, 0, w, h);
+                confettiCanvas.style.display = 'none';
+                confettiParticles = [];
+            }
+        }
+
+        // Lanzar confeti como reacción de éxito al acertar un reto
+        function celebrateWithConfetti() {
+            spawnConfettiBurst(170);
+            // Segundo chorro más pequeño para prolongar el efecto
+            setTimeout(() => spawnConfettiBurst(70), 350);
+        }
+
+        /* ==========================================================================
+           EXPORTAR FICHA DE TRABAJO EN PDF (A4 IMPRIMIBLE POR NIVEL)
+           ========================================================================== */
+        function openPdfModal() {
+            document.getElementById('pdfLevelModal').classList.add('open');
+        }
+
+        function closePdfModal() {
+            document.getElementById('pdfLevelModal').classList.remove('open');
+        }
+
+        function exportToPDF(selectedLevel = currentLevel) {
+            closePdfModal();
+            const wsContainer = document.getElementById('printableWorksheet');
+            const cfg = LEVELS_CONFIG[selectedLevel];
+            const pdfMax = cfg.max;
+            const pdfMin = cfg.min;
+            const pdfFloors = getFloorsList(pdfMin, pdfMax);
+
+            // Colores distintos para los ejercicios de colorear pisos
+            const colorsPool = ['azul', 'rojo', 'verde', 'amarillo', 'naranja', 'morado'];
+            const usedDestinations = new Set();
+
+            // Generar 10 ejercicios aleatorios variados según el nivel elegido
+            const exercises = [];
+            for (let i = 1; i <= 10; i++) {
+                if (selectedLevel === 4) {
+                    // Nivel 4: Exclusivamente resta de números negativos desde -20 hasta 0
+                    if (i <= 3) {
+                        let dest;
+                        do {
+                            dest = Math.floor(Math.random() * (pdfMax - pdfMin + 1)) + pdfMin;
+                        } while (usedDestinations.has(dest));
+                        usedDestinations.add(dest);
+
+                        const colorName = colorsPool[(i - 1) % colorsPool.length];
+                        const place = getFloorMeta(dest).name;
+                        exercises.push(`<strong>${i}.</strong> Colorea de <strong>${colorName}</strong> el sótano <strong>${formatNum(dest)}</strong> (${place}) en el edificio.`);
+                    } else {
+                        // Resta de negativos: start - (-sub) = start + sub, o resta de pisos negativos: (-a) - (-b)
+                        let a, b, dest;
+                        do {
+                            a = -Math.floor(Math.random() * 20) - 1; // -1 a -20
+                            b = -Math.floor(Math.random() * 19) - 1; // -1 a -19
+                            dest = a - b; // a - (-|b|) = a + |b|
+                        } while (dest < pdfMin || dest > pdfMax || a === dest);
+
+                        exercises.push(`<strong>${i}.</strong> Calcula la resta de negativos: <strong>(${formatNum(a)}) − (${formatNum(b)})</strong> = ¿A qué piso llegas?`);
+                    }
+                } else if (i <= 4) {
+                    // Tipo 1: Colorear el piso indicado en el dibujo del edificio
+                    let dest;
+                    do {
+                        dest = Math.floor(Math.random() * (pdfMax - pdfMin + 1)) + pdfMin;
+                    } while (usedDestinations.has(dest));
+                    usedDestinations.add(dest);
+
+                    const colorName = colorsPool[(i - 1) % colorsPool.length];
+                    const place = getFloorMeta(dest).name;
+                    exercises.push(`<strong>${i}.</strong> Colorea de <strong>${colorName}</strong> el piso <strong>${formatNum(dest)}</strong> (${place}) en el edificio.`);
+                } else {
+                    // Tipo 2: Cálculo de desplazamiento dentro del rango del nivel
+                    let start, step, dest;
+                    do {
+                        start = Math.floor(Math.random() * (pdfMax - pdfMin + 1)) + pdfMin;
+                        step = Math.floor(Math.random() * (pdfMax - pdfMin + 1)) + pdfMin;
+                        dest = start + step;
+                    } while (step === 0 || dest < pdfMin || dest > pdfMax);
+
+                    const verb = step > 0 ? `subes +${step}` : `bajas ${step}`;
+                    exercises.push(`<strong>${i}.</strong> Estás en el <strong>${formatNum(start)}</strong> y ${verb} ${Math.abs(step) === 1 ? 'piso' : 'pisos'}. ¿A qué piso llegas?`);
+                }
+            }
+
+            const rulerFloorClass = selectedLevel === 3 ? 'ultra-compact' : ((selectedLevel === 2 || selectedLevel === 4) ? 'compact' : '');
+            const rulerHTML = pdfFloors.map(f => `
+                <div class="ws-ruler-floor ${rulerFloorClass} ${f.type === 'zero' ? 'zero' : ''}">
+                    <span>${f.label}</span>
+                    <span>${f.name}</span>
+                </div>
+            `).join('');
+
+            const colorCount = selectedLevel === 4 ? 3 : 4;
+            const exercisesHTML = exercises.map((ex, idx) => `
+                <div class="ws-item">
+                    <span>${ex}</span>
+                    ${idx < colorCount ? '<div class="ws-answer-box">🎨</div>' : '<div class="ws-answer-box">Piso: ___</div>'}
+                </div>
+            `).join('');
+
+            const wsTitleText = selectedLevel === 4
+                ? '🏢 Ficha: Resta de Negativos (Nivel 4: -20 a 0)'
+                : `🏢 Ficha: Números Enteros (Nivel ${selectedLevel}: ${formatNum(pdfMin)} a ${formatNum(pdfMax)})`;
+
+            const wsFooterText = selectedLevel === 4
+                ? 'Truco N4: Restar un número negativo es como quitar peso al ascensor y subir: (-8) - (-3) = -8 + 3 = -5.'
+                : 'Recuerda: Los números positivos (+) suben desde el 0 y los números negativos (-) bajan bajo tierra.';
+
+            wsContainer.innerHTML = `
+                <div class="ws-header">
+                    <div>
+                        <div class="ws-title">${wsTitleText}</div>
+                        <div class="ws-meta">
+                            <span><strong>Nombre:</strong> ___________________________</span>
+                            <span><strong>Fecha:</strong> ____/____/______</span>
+                        </div>
+                    </div>
+                    <div style="font-size: 10pt; font-weight: bold;">Curso: _____</div>
+                </div>
+                <div class="ws-body">
+                    <div>
+                        <div style="font-size: 9.5pt; font-weight: bold; margin-bottom: 6px; text-align: center;">Edificio para Colorear</div>
+                        <div class="ws-ruler">${rulerHTML}</div>
+                    </div>
+                    <div class="ws-exercises">
+                        ${exercisesHTML}
+                    </div>
+                </div>
+                <div class="ws-footer">
+                    ${wsFooterText}
+                </div>
+            `;
+
+            window.print();
+        }
+
+        /* ==========================================================================
+           SISTEMA DE RETROALIMENTACIÓN VISUAL
+           ========================================================================== */
+        function showFeedback(text, type = 'normal') {
+            const banner = document.getElementById('feedbackBanner');
+            const textEl = document.getElementById('feedbackText');
+            const iconEl = banner.querySelector('span:first-child');
+
+            banner.className = 'feedback-banner';
+            if (type === 'warning') {
+                banner.classList.add('warning');
+                iconEl.textContent = '⚠️';
+                playWarningSound();
+            } else if (type === 'success') {
+                banner.classList.add('success');
+                iconEl.textContent = '🎉';
+            } else {
+                iconEl.textContent = '🤖';
+            }
+
+            textEl.innerHTML = text;
+        }
+
+        /* ==========================================================================
+           CAMBIO DE MODO (EXPLORACIÓN VS JUEGO)
+           ========================================================================== */
+        function setMode(mode) {
+            currentMode = mode;
+            unlockAudioAndSpeech();
+            const btnExplore = document.getElementById('btnModeExplore');
+            const btnGame = document.getElementById('btnModeGame');
+            const explorePanel = document.getElementById('explorePanel');
+            const gamePanel = document.getElementById('gamePanel');
+            const headerGameStats = document.getElementById('headerGameStats');
+            const feedbackBanner = document.getElementById('feedbackBanner');
+
+            if (mode === 'explore') {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                btnExplore.classList.add('active');
+                btnGame.classList.remove('active');
+                explorePanel.style.display = 'block';
+                gamePanel.style.display = 'none';
+                headerGameStats.style.display = 'none';
+                feedbackBanner.style.display = 'flex';
+                showFeedback('Explora libremente los pisos del edificio.', 'normal');
+            } else {
+                btnGame.classList.add('active');
+                btnExplore.classList.remove('active');
+                explorePanel.style.display = 'none';
+                gamePanel.style.display = 'flex';
+                headerGameStats.style.display = 'flex';
+                feedbackBanner.style.display = 'none';
+                // Aseguramos que las voces se están cargando antes de leer el reto
+                initVoices();
+                generateNewMission();
+            }
+        }
+
+        /* ==========================================================================
+           LÓGICA DEL MODO JUEGO (RETOS ALEATORIOS + VOZ)
+           ========================================================================== */
+        function formatNum(n) {
+            return n > 0 ? `+${n}` : `${n}`;
+        }
+
+        function generateNewMission() {
+            const badge = document.getElementById('missionTypeBadge');
+            const promptEl = document.getElementById('missionPrompt');
+            const feedbackBanner = document.getElementById('feedbackBanner');
+
+            // Reiniciar dial a 0 al iniciar un nuevo reto
+            const dial = document.getElementById('elevatorDial');
+            if (dial) {
+                dial.value = 0;
+                onDialChange(0);
+            }
+
+            // Nivel 4: Exclusivamente retos de resta de números negativos desde -20 hasta 0
+            if (currentLevel === 4) {
+                badge.style.display = 'inline-block';
+                badge.textContent = '➖ Resta de Negativos (N4)';
+                badge.style.background = '#dc2626';
+
+                let start, negSub, dest;
+                do {
+                    start = -Math.floor(Math.random() * 20) - 1; // -1 a -20
+                    negSub = -Math.floor(Math.random() * 19) - 1; // -1 a -19
+                    dest = start - negSub; // Restar un negativo equivale a sumar su opuesto positivo
+                } while (dest < MIN_FLOOR || dest > MAX_FLOOR || start === currentFloor);
+
+                const moveSteps = Math.abs(start - currentFloor);
+                currentFloor = start;
+                updateElevatorVisuals(true, moveSteps);
+                targetFloor = dest;
+
+                const subAbs = Math.abs(negSub);
+                promptEl.innerHTML = `Estás en el <strong>${formatNum(start)}</strong>.<br>Calcula: <strong>(${formatNum(start)}) − (${formatNum(negSub)})</strong>`;
+                currentMissionSpeech = `Nuevo reto. Estás en el piso ${formatFloorForSpeech(start)}. Resta menos ${subAbs}. ¿Cuánto es ${formatFloorForSpeech(start)} menos, menos ${subAbs}? Mueve el dial y pulsa comprobar.`;
+                feedbackBanner.style.display = 'flex';
+                showFeedback(`Restar <strong>(${formatNum(negSub)})</strong> es como quitar carga y subir <strong>+${subAbs}</strong> pisos.`, 'normal');
+                speakCurrentMission();
+                return;
+            }
+
+            const missionType = lastMissionType === 'direct' ? 'math' : 'direct';
+            lastMissionType = missionType;
+
+            if (missionType === 'direct') {
+                badge.style.display = 'inline-block';
+                badge.textContent = '🎯 Reto Directo';
+                badge.style.background = '#2563eb';
+
+                let dest;
+                do {
+                    dest = Math.floor(Math.random() * (MAX_FLOOR - MIN_FLOOR + 1)) + MIN_FLOOR;
+                } while (dest === currentFloor);
+
+                targetFloor = dest;
+                const placeName = getFloorMeta(dest).name;
+                promptEl.innerHTML = `Ve al piso <strong>${formatNum(dest)}</strong> (${placeName})`;
+                currentMissionSpeech = `Nuevo reto. Lleva al robot al piso ${formatFloorForSpeech(dest)}, ${placeName}.`;
+                feedbackBanner.style.display = 'flex';
+                showFeedback('Ajusta el dial y pulsa mover.', 'normal');
+
+            } else {
+                badge.style.display = 'none';
+
+                let start, step, dest;
+                do {
+                    start = Math.floor(Math.random() * (MAX_FLOOR - MIN_FLOOR + 1)) + MIN_FLOOR;
+                    step = Math.floor(Math.random() * (MAX_FLOOR - MIN_FLOOR + 1)) + MIN_FLOOR;
+                    dest = start + step;
+                } while (step === 0 || dest < MIN_FLOOR || dest > MAX_FLOOR || start === currentFloor);
+
+                const moveSteps = Math.abs(start - currentFloor);
+                currentFloor = start;
+                updateElevatorVisuals(true, moveSteps);
+                targetFloor = dest;
+
+                const actionText = step > 0
+                    ? `Sube <strong>+${step}</strong>`
+                    : `Baja <strong>${step}</strong>`;
+
+                const actionSpeech = step > 0
+                    ? `Sube ${step} ${step === 1 ? 'piso' : 'pisos'}`
+                    : `Baja ${Math.abs(step)} ${Math.abs(step) === 1 ? 'piso' : 'pisos'}`;
+
+                promptEl.innerHTML = `Estás en el <strong>${formatNum(start)}</strong>. ${actionText}. ¿A dónde llegas?`;
+                currentMissionSpeech = `Nuevo reto. Estás en el piso ${formatFloorForSpeech(start)}. ${actionSpeech}. ¿A qué piso llegas?`;
+                feedbackBanner.style.display = 'none';
+            }
+
+            // Lectura automática del reto al aparecer
+            speakCurrentMission();
+        }
+
+        function verifyMission() {
+            unlockAudioAndSpeech();
+            const car = document.getElementById('elevatorCar');
+            const feedbackBanner = document.getElementById('feedbackBanner');
+
+            if (currentFloor === targetFloor) {
+                const earned = 10 + (streak * 2);
+                score += earned;
+                streak += 1;
+                document.getElementById('scoreVal').textContent = score;
+                document.getElementById('streakVal').textContent = streak;
+
+                // Animación de salto del robot
+                car.classList.add('celebrate');
+                setTimeout(() => car.classList.remove('celebrate'), 1200);
+
+                // CONFETI volando al acertar
+                celebrateWithConfetti();
+
+                // Frases de felicitación por voz sintetizada (variadas y motivadoras)
+                const praisePhrases = [
+                    `¡Enhorabuena! Has llegado exacto al piso ${formatFloorForSpeech(targetFloor)}. ¡Lo hiciste muy bien!`,
+                    `¡Excelente trabajo! El robot está en el piso ${formatFloorForSpeech(targetFloor)}. Sigue así, vas genial.`,
+                    `¡Genial, lo lograste! Piso ${formatFloorForSpeech(targetFloor)} conseguido. ¡Eres un crack de los enteros!`,
+                    `¡Fantástico! Acertaste el piso ${formatFloorForSpeech(targetFloor)}. Cada vez entiendes mejor los positivos y negativos.`,
+                    `¡Perfecto! Has colocado el ascensor en el piso ${formatFloorForSpeech(targetFloor)}. ¡Qué buena precisión!`,
+                    `¡Muy bien! Piso ${formatFloorForSpeech(targetFloor)} alcanzado. Tu racha sigue creciendo.`
+                ];
+                const chosenPraise = praisePhrases[Math.floor(Math.random() * praisePhrases.length)];
+
+                const msg = `🎉 ¡Acertaste! Piso ${formatNum(targetFloor)} (+${earned} pts) · Racha ${streak} 🔥`;
+                feedbackBanner.style.display = 'flex';
+                showFeedback(msg, 'success');
+                playSuccessSound();
+                speakText(chosenPraise);
+
+                setTimeout(() => {
+                    if (currentMode === 'game') generateNewMission();
+                }, 4000);
+
+            } else {
+                streak = 0;
+                document.getElementById('streakVal').textContent = streak;
+
+                const diff = Math.abs(targetFloor - currentFloor);
+                const pisosWord = diff === 1 ? '1 piso' : `${diff} pisos`;
+                const mustGoUp = currentFloor < targetFloor;
+
+                // Consejos didácticos según el tipo de error y el nivel
+                let adviceText = '';
+                let adviceSpeech = '';
+                if (currentLevel === 4) {
+                    // Nivel 4: resta de negativos. Recuerda la regla clave.
+                    adviceText = 'Consejo: restar un número negativo es lo mismo que SUMAR su opuesto positivo. Ejemplo: (−8) − (−3) = −8 + 3 = −5. Recalcula y vuelve a mover el dial.';
+                    adviceSpeech = 'Consejo: restar un número negativo es lo mismo que sumar su opuesto positivo. Por ejemplo, menos ocho menos menos tres es igual a menos ocho más tres, que da menos cinco. Recalcula y vuelve a mover el dial.';
+                } else if (mustGoUp) {
+                    adviceText = `Consejo: para subir usas números positivos (+). Estás en el ${formatNum(currentFloor)} y el destino ${formatNum(targetFloor)} está por encima, así que tienes que SUMAR ${pisosWord}.`;
+                    adviceSpeech = `Consejo: para subir usas números positivos. Estás en el piso ${formatFloorForSpeech(currentFloor)} y el destino ${formatFloorForSpeech(targetFloor)} está más arriba, así que tienes que sumar ${pisosWord}.`;
+                } else {
+                    adviceText = `Consejo: para bajar usas números negativos (−). Estás en el ${formatNum(currentFloor)} y el destino ${formatNum(targetFloor)} está por debajo, así que tienes que RESTAR ${pisosWord}.`;
+                    adviceSpeech = `Consejo: para bajar usas números negativos. Estás en el piso ${formatFloorForSpeech(currentFloor)} y el destino ${formatFloorForSpeech(targetFloor)} está más abajo, así que tienes que restar ${pisosWord}.`;
+                }
+
+                // Frases de ánimo variadas (no repetitivas) combinadas con el consejo
+                const encouragePhrases = [
+                    '¡No te rindas! Los errores ayudan a aprender.',
+                    '¡Casi lo tienes! Un intento más y lo consigues.',
+                    'Tranquilo, esto cuesta al principio. Vamos a por otra.',
+                    'Estás más cerca de lo que crees. ¡Tú puedes!',
+                    'No pasa nada por fallar. Lee la pista y prueba otra vez.'
+                ];
+                const chosenEncourage = encouragePhrases[Math.floor(Math.random() * encouragePhrases.length)];
+
+                const directionHint = mustGoUp
+                    ? `Estás en el ${formatNum(currentFloor)} y debes subir ${pisosWord} hacia el ${formatNum(targetFloor)}.`
+                    : `Estás en el ${formatNum(currentFloor)} y debes bajar ${pisosWord} hacia el ${formatNum(targetFloor)}.`;
+
+                feedbackBanner.style.display = 'flex';
+                showFeedback(`${chosenEncourage} ${directionHint} ${adviceText}`, 'warning');
+
+                // Voz sintetizada: ánimo + pista direccional + consejo didáctico
+                const spokenHint = `${chosenEncourage} Estás en el piso ${formatFloorForSpeech(currentFloor)}. Tu destino, el piso ${formatFloorForSpeech(targetFloor)}, está ${mustGoUp ? 'más arriba' : 'más abajo'}. ${adviceSpeech}`;
+                speakText(spokenHint);
+            }
+        }
+
+        // Recalcular posición si cambia el tamaño de pantalla (responsive)
+        window.addEventListener('resize', () => {
+            applyResponsiveFloorHeight();
+            updateElevatorVisuals(false);
+        });
+
+        /* ==========================================================================
+           PANTALLA COMPLETA (MAXIMIZAR / RESTAURAR)
+           ========================================================================== */
+        function toggleFullscreen() {
+            const docEl = document.documentElement;
+            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+
+            if (!isFullscreen) {
+                const requestFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+                if (requestFs) {
+                    const promise = requestFs.call(docEl);
+                    if (promise && typeof promise.catch === 'function') {
+                        promise.catch(() => {
+                            showFeedback('Tu navegador bloqueó la pantalla completa.', 'warning');
+                        });
+                    }
+                }
+            } else {
+                const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+                if (exitFs) {
+                    exitFs.call(document);
+                }
+            }
+        }
+
+        function updateFullscreenButton() {
+            const btn = document.getElementById('btnFullscreen');
+            if (!btn) return;
+            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+            btn.innerHTML = isFullscreen ? '🗗 Salir' : '⛶ Maximizar';
+            btn.title = isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa';
+        }
+
+        document.addEventListener('fullscreenchange', updateFullscreenButton);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+        document.addEventListener('msfullscreenchange', updateFullscreenButton);
+
+        // Arrancar aplicación en Nivel 1 e inicializar el confeti y las voces
+        window.onload = () => {
+            initConfettiCanvas();
+            initVoices();          // Empieza a cargar las voces lo antes posible
+            setDifficulty(1);
+        };
+
+        // Cuando las voces por fin se carguen (puede tardar 1-2 s en Chrome),
+        // si estamos en modo juego y no se había podido hablar antes, repetimos el reto.
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.addEventListener('voiceschanged', () => {
+                refreshVoiceList();
+                if (currentMode === 'game' && currentMissionSpeech && voiceEnabled) {
+                    // Solo re-hablamos si no hay ninguna locución en curso
+                    if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+                        speakText(currentMissionSpeech, true);
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
