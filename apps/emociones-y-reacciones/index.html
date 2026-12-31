@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Emociones y Reacciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800&family=Playwrite+ES:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Nunito", system-ui, sans-serif;
+    color: #3d3a5c;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(255,214,232,.75) 0 90px, transparent 91px),
+      radial-gradient(circle at 94% 20%, rgba(190,227,255,.8) 0 110px, transparent 111px),
+      radial-gradient(circle at 88% 88%, rgba(200,245,220,.7) 0 100px, transparent 101px),
+      radial-gradient(circle at 4% 92%, rgba(255,238,190,.75) 0 80px, transparent 81px),
+      linear-gradient(160deg, #eef4ff 0%, #fdf1f7 55%, #eefaf2 100%);
+    min-height: 100dvh;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  body.playwrite, body.playwrite button, body.playwrite select { font-family: "Playwrite ES", "Baloo 2", cursive; }
+  body.upper, body.upper button, body.upper select { text-transform: uppercase; }
+  button { font-family: inherit; cursor: pointer; }
+  button:focus-visible, select:focus-visible { outline: 3px solid #7c6bd9; outline-offset: 2px; }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 10px 16px 26px; }
+
+  /* ---------- top bar ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; }
+  .icon-btn {
+    width: 52px; height: 52px; min-width: 52px; border: none; border-radius: 50%;
+    background: #fff; font-size: 25px; line-height: 1; color: #5b54a6;
+    box-shadow: 0 4px 14px rgba(91,84,166,.18);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .15s ease;
+  }
+  .icon-btn:active { transform: scale(.9); }
+  .progress { text-align: center; flex: 1; min-width: 0; }
+  .stars { font-size: clamp(19px, 4.5vw, 27px); letter-spacing: 3px; line-height: 1.1; }
+  .stars .on { color: #ffb703; text-shadow: 0 2px 0 rgba(232,161,58,.35); }
+  .stars .off { color: #d8d4ee; }
+  .round-label { font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 16px; color: #6b66a3; }
+  body.playwrite .round-label { font-family: inherit; }
+
+  h1.question {
+    font-family: "Baloo 2", sans-serif; font-weight: 800; text-align: center;
+    font-size: clamp(30px, 6vw, 46px); margin: 4px 0 2px; color: #453f7d; line-height: 1.15;
+  }
+  body.playwrite h1.question { font-family: inherit; font-size: clamp(24px, 5vw, 36px); line-height: 1.45; }
+  .instruction { text-align: center; margin: 0 0 14px; font-size: clamp(15px, 3.4vw, 18px); font-weight: 700; color: #7a76a8; }
+
+  /* ---------- situation card ---------- */
+  .situation {
+    background: rgba(255,255,255,.92); border-radius: 30px; padding: 18px;
+    box-shadow: 0 12px 32px rgba(91,84,166,.14);
+    display: flex; align-items: center; gap: 18px;
+  }
+  .scene { flex: 1.15; min-width: 0; }
+  .scene svg { width: 100%; height: auto; max-height: 240px; display: block; }
+  .sit-text { flex: 1; min-width: 0; text-align: center; }
+  .sit-text p {
+    font-family: "Baloo 2", sans-serif; font-weight: 700;
+    font-size: clamp(22px, 4.6vw, 32px); line-height: 1.3; margin: 0 0 12px; color: #453f7d;
+  }
+  body.playwrite .sit-text p { font-family: inherit; font-size: clamp(18px, 4vw, 25px); line-height: 1.55; }
+  .speaker {
+    border: none; border-radius: 999px; background: #ffe3ef; color: #b23a6d;
+    font-size: 19px; font-weight: 800; padding: 10px 22px; min-height: 48px;
+    box-shadow: 0 4px 0 #f5b8d0; transition: transform .15s ease;
+  }
+  .speaker:active { transform: scale(.93); }
+  .dropzone {
+    width: 132px; min-width: 132px; height: 148px; border-radius: 24px;
+    border: 4px dashed #b9b2e8; background: #f4f2ff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: #8a84c4; font-weight: 800; font-size: 15px; text-align: center; padding: 6px;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .dropzone .q { font-family: "Baloo 2", sans-serif; font-size: 52px; line-height: 1; color: #c3bdf0; }
+  .dropzone.over { background: #e2f7e9; border-color: #58c98a; transform: scale(1.05); }
+  .dropzone.filled { border-style: solid; border-color: #58c98a; background: #e9f9ef; color: #2e7d52; }
+  .dropzone svg, .dropzone img { width: 86px; height: 86px; object-fit: contain; }
+  .dropzone .dz-word { font-family: "Baloo 2", sans-serif; font-size: 18px; }
+  body.playwrite .dropzone .dz-word { font-family: inherit; font-size: 15px; }
+
+  /* ---------- feedback ---------- */
+  .feedback {
+    min-height: 54px; display: flex; align-items: center; justify-content: center;
+    text-align: center; font-family: "Baloo 2", sans-serif; font-weight: 800;
+    font-size: clamp(21px, 4.6vw, 30px); margin: 8px 0 2px; color: #2e9e62;
+  }
+  body.playwrite .feedback { font-family: inherit; font-size: clamp(17px, 4vw, 23px); }
+  .feedback.wrong { color: #d97742; }
+
+  /* ---------- options ---------- */
+  .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 2.6vw, 22px); }
+  .option {
+    border: 4px solid transparent; border-radius: 28px; background: #fff;
+    padding: 14px 8px 12px; min-height: 44px;
+    box-shadow: 0 10px 24px rgba(91,84,166,.13);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    transition: transform .18s ease, border-color .18s ease, opacity .25s ease, background .18s ease;
+  }
+  .option .face { width: min(150px, 24vw); height: min(150px, 24vw); display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .option .face svg, .option .face img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .option .word {
+    font-family: "Baloo 2", sans-serif; font-weight: 800; color: #453f7d;
+    font-size: clamp(18px, 4.4vw, 28px); line-height: 1.15; pointer-events: none; overflow-wrap: anywhere;
+  }
+  body.playwrite .option .word { font-family: inherit; font-size: clamp(15px, 3.8vw, 22px); line-height: 1.4; }
+  .option:hover { transform: translateY(-3px); }
+  .option.drag-source { opacity: .35; }
+  .option.tried { opacity: .45; }
+  .option.correct { border-color: #58c98a; background: #e9f9ef; animation: celebrate .7s ease; }
+  .option.shake { animation: shake .5s ease; border-color: #f2a65a; background: #fff4e8; }
+  .option:disabled { cursor: default; }
+  @keyframes celebrate {
+    0% { transform: scale(1); } 30% { transform: scale(1.12) rotate(-2deg); }
+    55% { transform: scale(1.05) rotate(2deg); } 100% { transform: scale(1.06); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); }
+  }
+  @keyframes pulse-pop { 0% { transform: scale(1); } 40% { transform: scale(1.09); } 100% { transform: scale(1); } }
+  .pulse { animation: pulse-pop .35s ease; }
+  .drag-ghost {
+    position: fixed; z-index: 60; pointer-events: none; border-radius: 24px; background: #fff;
+    box-shadow: 0 18px 40px rgba(61,58,92,.3); border: 4px solid #b9b2e8;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px;
+  }
+  .drag-ghost svg, .drag-ghost img { width: 84px; height: 84px; object-fit: contain; }
+  .drag-ghost .word { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 19px; color: #453f7d; }
+  .particle { position: fixed; z-index: 55; pointer-events: none; font-size: 22px; animation: float-up 1.15s ease-out forwards; }
+  @keyframes float-up {
+    0% { transform: translate(0,0) scale(.7); opacity: 1; }
+    100% { transform: translate(var(--dx), -120px) scale(1.25) rotate(24deg); opacity: 0; }
+  }
+
+  /* ---------- overlays (start / final / settings) ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+    background: rgba(69,63,125,.34); padding: 16px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .overlay[hidden] { display: none; }
+  .panel {
+    background: #fff; border-radius: 30px; padding: 26px 24px; width: min(560px, 100%);
+    max-height: calc(100dvh - 40px); overflow-y: auto; text-align: center;
+    box-shadow: 0 24px 60px rgba(61,58,92,.3);
+  }
+  .panel h2 { font-family: "Baloo 2", sans-serif; font-size: clamp(26px, 6vw, 36px); margin: 0 0 8px; color: #453f7d; line-height: 1.25; }
+  body.playwrite .panel h2 { font-family: inherit; font-size: clamp(21px, 5vw, 28px); line-height: 1.5; }
+  .panel p { font-size: 18px; font-weight: 700; color: #6b66a3; margin: 0 0 16px; line-height: 1.45; }
+  .faces-row { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 6px 0 18px; }
+  .faces-row svg { width: 56px; height: 56px; animation: bob 2.4s ease-in-out infinite; }
+  .faces-row svg:nth-child(2n) { animation-delay: .4s; }
+  .faces-row svg:nth-child(3n) { animation-delay: .8s; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  .big-btn {
+    border: none; border-radius: 999px; background: #58c98a; color: #fff;
+    font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 25px;
+    padding: 14px 44px; min-height: 60px; box-shadow: 0 6px 0 #3da36c;
+    transition: transform .15s ease;
+  }
+  body.playwrite .big-btn { font-family: inherit; font-size: 20px; }
+  .big-btn:active { transform: scale(.94); }
+  .final-stars { font-size: 34px; letter-spacing: 4px; color: #ffb703; margin-bottom: 10px; }
+
+  /* settings */
+  .panel.settings { text-align: left; }
+  .panel.settings h2 { text-align: center; }
+  .set-group { margin: 0 0 18px; }
+  .set-group > .set-label { display: block; font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 18px; color: #453f7d; margin-bottom: 8px; }
+  body.playwrite .set-group > .set-label { font-family: inherit; font-size: 16px; }
+  .set-group select {
+    width: 100%; font-size: 18px; font-weight: 700; color: #453f7d;
+    padding: 12px 14px; min-height: 52px; border-radius: 16px; border: 3px solid #ddd8f5; background: #f8f7ff;
+  }
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg button {
+    flex: 1 1 40%; border: 3px solid #ddd8f5; background: #f8f7ff; color: #5b54a6;
+    border-radius: 16px; font-size: 17px; font-weight: 800; padding: 12px 8px; min-height: 52px;
+    transition: transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .seg button[aria-pressed="true"] { background: #e6e1ff; border-color: #7c6bd9; color: #453f7d; }
+  .seg button:active { transform: scale(.95); }
+  .pdf-btn {
+    width: 100%; border: none; border-radius: 18px; background: #7c6bd9; color: #fff;
+    font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 20px;
+    padding: 15px 16px; min-height: 58px; box-shadow: 0 5px 0 #5b4cb8; transition: transform .15s ease;
+  }
+  body.playwrite .pdf-btn { font-family: inherit; font-size: 17px; }
+  .pdf-btn:active { transform: scale(.97); }
+  .pdf-btn:disabled { opacity: .6; }
+  .pdf-msg { text-align: center; font-size: 15px; font-weight: 700; color: #b23a6d; min-height: 22px; margin-top: 8px; }
+  .close-btn {
+    width: 100%; margin-top: 6px; border: 3px solid #ddd8f5; background: #fff; color: #5b54a6;
+    border-radius: 18px; font-size: 18px; font-weight: 800; padding: 12px; min-height: 52px;
+  }
+  .close-btn:active { transform: scale(.97); }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 8px 12px 22px; }
+    .situation { flex-direction: column; gap: 10px; padding: 14px; }
+    .scene { width: 100%; }
+    .scene svg { max-height: 170px; }
+    .sit-text p { margin-bottom: 8px; }
+    .dropzone { width: 100%; min-width: 0; height: 92px; flex-direction: row; gap: 12px; }
+    .dropzone .q { font-size: 40px; }
+    .dropzone svg, .dropzone img { width: 64px; height: 64px; }
+    .option { padding: 10px 4px 9px; border-radius: 22px; }
+    .option .face { width: min(104px, 25vw); height: min(104px, 25vw); }
+    .feedback { min-height: 46px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="icon-btn" id="settingsBtn" aria-label="Configuración" title="Configuración">⚙️</button>
+    <div class="progress" aria-live="polite">
+      <div class="stars" id="stars"></div>
+      <div class="round-label" id="roundLabel"></div>
+    </div>
+    <button class="icon-btn" id="fsBtn" aria-label="Pantalla completa" title="Pantalla completa">
+      <svg id="fsIcon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+      </svg>
+    </button>
+  </div>
+
+  <h1 class="question" id="question"></h1>
+  <p class="instruction" id="instruction"></p>
+
+  <section class="situation" aria-label="Situación">
+    <div class="scene" id="scene"></div>
+    <div class="sit-text">
+      <p id="sitText"></p>
+      <button class="speaker" id="speakerBtn">🔊 <span id="speakerLabel"></span></button>
+    </div>
+    <div class="dropzone" id="dropzone" aria-hidden="true"></div>
+  </section>
+
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+
+  <div class="options" id="options"></div>
+</div>
+
+<!-- Start overlay -->
+<div class="overlay" id="startOverlay">
+  <div class="panel">
+    <h2 id="startTitle"></h2>
+    <p id="startText"></p>
+    <div class="faces-row" id="startFaces"></div>
+    <button class="big-btn" id="startBtn"></button>
+    <div><button class="close-btn" id="startSettings" type="button" style="width:auto;padding:12px 26px;margin-top:16px"></button></div>
+  </div>
+</div>
+
+<!-- Final overlay -->
+<div class="overlay" id="finalOverlay" hidden>
+  <div class="panel">
+    <div class="final-stars" id="finalStars"></div>
+    <h2 id="finalTitle"></h2>
+    <p id="finalText"></p>
+    <div class="faces-row" id="finalFaces"></div>
+    <button class="big-btn" id="againBtn"></button>
+    <div><button class="close-btn" id="finalSettings" type="button" style="width:auto;padding:12px 26px;margin-top:16px"></button></div>
+  </div>
+</div>
+
+<!-- Settings overlay -->
+<div class="overlay" id="settingsOverlay" hidden>
+  <div class="panel settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle"></h2>
+
+    <div class="set-group">
+      <label class="set-label" for="langSelect" id="langLabel"></label>
+      <select id="langSelect">
+        <option value="es">Castellano</option>
+        <option value="gl">Galego</option>
+        <option value="en">English</option>
+        <option value="ca">Català</option>
+        <option value="eu">Euskara</option>
+        <option value="pt">Português</option>
+        <option value="fr">Français</option>
+      </select>
+    </div>
+
+    <div class="set-group">
+      <span class="set-label" id="caseLabel"></span>
+      <div class="seg" id="caseSeg">
+        <button type="button" data-val="normal"></button>
+        <button type="button" data-val="upper"></button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <span class="set-label" id="fontLabel"></span>
+      <div class="seg" id="fontSeg">
+        <button type="button" data-val="normal"></button>
+        <button type="button" data-val="playwrite">Playwrite</button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <span class="set-label" id="imgLabel"></span>
+      <div class="seg" id="imgSeg">
+        <button type="button" data-val="default"></button>
+        <button type="button" data-val="arasaac">ARASAAC</button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <span class="set-label" id="pdfLabel"></span>
+      <button class="pdf-btn" id="pdfBtn" type="button"></button>
+      <div class="pdf-msg" id="pdfMsg" aria-live="polite"></div>
+    </div>
+
+    <button class="close-btn" id="closeSettings" type="button"></button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================== DATA ============================== */
+var EMOTIONS = ["alegria","tristeza","enfado","miedo","sorpresa","calma","verguenza","cansancio"];
+/* ARASAAC search terms: always in Spanish, verbs in infinitive (nouns here). */
+var ARASAAC_TERM = {
+  alegria:"alegría", tristeza:"tristeza", enfado:"enfado", miedo:"miedo",
+  sorpresa:"sorpresa", calma:"calma", verguenza:"vergüenza", cansancio:"cansancio"
+};
+var ROUNDS = [
+  { emo:"alegria",   opts:["alegria","sorpresa","tristeza"] },
+  { emo:"tristeza",  opts:["enfado","tristeza","alegria"] },
+  { emo:"enfado",    opts:["calma","enfado","tristeza"] },
+  { emo:"miedo",     opts:["miedo","alegria","sorpresa"] },
+  { emo:"sorpresa",  opts:["alegria","miedo","sorpresa"] },
+  { emo:"calma",     opts:["cansancio","calma","alegria"] },
+  { emo:"verguenza", opts:["miedo","alegria","verguenza"] },
+  { emo:"cansancio", opts:["tristeza","cansancio","calma"] }
+];
+
+var LANGS = {
+  es: { speech:"es-ES",
+    emo:{alegria:"alegría",tristeza:"tristeza",enfado:"enfado",miedo:"miedo",sorpresa:"sorpresa",calma:"calma",verguenza:"vergüenza",cansancio:"cansancio"},
+    sit:["Te regalan tu juguete favorito","Se te rompe tu dibujo","Un compañero te quita el turno","Escuchas un trueno muy fuerte","Aparece un payaso de repente","Escuchas música suave descansando","Tienes que hablar delante de toda la clase","Has corrido mucho en el patio"],
+    question:"¿Cómo te sientes?", instruction:"Toca la emoción correcta o arrástrala hasta el hueco.",
+    round:"Ronda", of:"de", dropHere:"Ponla aquí", listen:"Escuchar",
+    startTitle:"Emociones y Reacciones", startText:"Mira cada situación y elige cómo te sientes. ¡Hay 8 emociones por descubrir!", startBtn:"▶ Jugar",
+    correct:["¡Muy bien!","¡Genial!","¡Lo has hecho muy bien!"], wrong:["Casi. Inténtalo otra vez.","¡Ánimo! Prueba con otra."],
+    isEmo:function(e){return "Es "+e+".";},
+    finalTitle:"¡Enhorabuena!", finalText:"Has completado las 8 emociones. ¡Ya sabes reconocer cómo te sientes!", again:"Jugar otra vez",
+    settings:"Configuración", language:"Idioma", textCase:"Texto", normal:"Normal", upper:"MAYÚSCULAS",
+    font:"Tipografía", fontNormal:"Actual", images:"Imágenes", imgDefault:"Caras", close:"Cerrar",
+    worksheet:"Ficha imprimible", downloadPdf:"📄 Descargar PDF", generating:"Generando PDF…", pdfError:"No se pudo generar el PDF. Inténtalo de nuevo.",
+    pdfTitle:"Emociones y Reacciones", pdfInstruction:"Recorta las emociones de abajo y pega cada una en su hueco. También puedes unirlas con flechas.",
+    name:"Nombre", date:"Fecha", cutHere:"Recorta por la línea",
+    fullscreen:"Pantalla completa", exitFullscreen:"Salir de pantalla completa"
+  },
+  gl: { speech:"gl-ES",
+    emo:{alegria:"alegría",tristeza:"tristeza",enfado:"enfado",miedo:"medo",sorpresa:"sorpresa",calma:"calma",verguenza:"vergoña",cansancio:"cansazo"},
+    sit:["Regálanche o teu xoguete favorito","Rómpese o teu debuxo","Un compañeiro quítache a quenda","Escoitas un trono moi forte","Aparece un pallaso de súpeto","Escoitas música suave descansando","Tes que falar diante de toda a clase","Corriches moito no patio"],
+    question:"Como te sentes?", instruction:"Toca a emoción correcta ou arrástraa ata o oco.",
+    round:"Rolda", of:"de", dropHere:"Pona aquí", listen:"Escoitar",
+    startTitle:"Emocións e Reaccións", startText:"Mira cada situación e escolle como te sentes. Hai 8 emocións por descubrir!", startBtn:"▶ Xogar",
+    correct:["Parabéns!","Xenial!","Que ben o fixeches!"], wrong:["Case. Inténtao outra vez.","Ánimo! Proba con outra."],
+    isEmo:function(e){return "É "+e+".";},
+    finalTitle:"Parabéns!", finalText:"Completaches as 8 emocións. Xa sabes recoñecer como te sentes!", again:"Xogar outra vez",
+    settings:"Configuración", language:"Idioma", textCase:"Texto", normal:"Normal", upper:"MAIÚSCULAS",
+    font:"Tipografía", fontNormal:"Actual", images:"Imaxes", imgDefault:"Caras", close:"Pechar",
+    worksheet:"Ficha imprimible", downloadPdf:"📄 Descargar PDF", generating:"Xerando PDF…", pdfError:"Non se puido xerar o PDF. Inténtao de novo.",
+    pdfTitle:"Emocións e Reaccións", pdfInstruction:"Recorta as emocións de abaixo e pega cada unha no seu oco. Tamén podes unilas con frechas.",
+    name:"Nome", date:"Data", cutHere:"Recorta pola liña",
+    fullscreen:"Pantalla completa", exitFullscreen:"Saír da pantalla completa"
+  },
+  en: { speech:"en-GB",
+    emo:{alegria:"joy",tristeza:"sadness",enfado:"anger",miedo:"fear",sorpresa:"surprise",calma:"calm",verguenza:"shyness",cansancio:"tiredness"},
+    sit:["You are given your favourite toy","Your drawing gets torn","A classmate takes your turn","You hear a very loud thunderclap","A clown suddenly appears","You listen to soft music while resting","You have to speak in front of the whole class","You have run a lot in the playground"],
+    question:"How do you feel?", instruction:"Tap the right emotion or drag it into the box.",
+    round:"Round", of:"of", dropHere:"Put it here", listen:"Listen",
+    startTitle:"Emotions and Reactions", startText:"Look at each situation and choose how you feel. There are 8 emotions to discover!", startBtn:"▶ Play",
+    correct:["Well done!","Great job!","You did it!"], wrong:["Nearly. Try again.","Keep going! Try another one."],
+    isEmo:function(e){return "It is "+e+".";},
+    finalTitle:"Congratulations!", finalText:"You completed all 8 emotions. Now you can recognise how you feel!", again:"Play again",
+    settings:"Settings", language:"Language", textCase:"Text", normal:"Normal", upper:"UPPERCASE",
+    font:"Typography", fontNormal:"Current", images:"Images", imgDefault:"Faces", close:"Close",
+    worksheet:"Printable worksheet", downloadPdf:"📄 Download PDF", generating:"Making PDF…", pdfError:"The PDF could not be made. Please try again.",
+    pdfTitle:"Emotions and Reactions", pdfInstruction:"Cut out the emotions below and stick each one in its box. You can also join them with arrows.",
+    name:"Name", date:"Date", cutHere:"Cut along the line",
+    fullscreen:"Full screen", exitFullscreen:"Exit full screen"
+  },
+  ca: { speech:"ca-ES",
+    emo:{alegria:"alegria",tristeza:"tristesa",enfado:"enuig",miedo:"por",sorpresa:"sorpresa",calma:"calma",verguenza:"vergonya",cansancio:"cansament"},
+    sit:["Et regalen la teva joguina preferida","Se't trenca el teu dibuix","Un company et pren el torn","Escoltes un tro molt fort","Apareix un pallasso de sobte","Escoltes música suau descansant","Has de parlar davant de tota la classe","Has corregut molt al pati"],
+    question:"Com et sents?", instruction:"Toca l'emoció correcta o arrossega-la fins al forat.",
+    round:"Ronda", of:"de", dropHere:"Posa-la aquí", listen:"Escoltar",
+    startTitle:"Emocions i Reaccions", startText:"Mira cada situació i tria com et sents. Hi ha 8 emocions per descobrir!", startBtn:"▶ Jugar",
+    correct:["Molt bé!","Genial!","Ho has fet molt bé!"], wrong:["Gairebé. Torna-ho a provar.","Ànim! Prova'n una altra."],
+    isEmo:function(e){return "És "+e+".";},
+    finalTitle:"Enhorabona!", finalText:"Has completat les 8 emocions. Ja saps reconèixer com et sents!", again:"Jugar una altra vegada",
+    settings:"Configuració", language:"Idioma", textCase:"Text", normal:"Normal", upper:"MAJÚSCULES",
+    font:"Tipografia", fontNormal:"Actual", images:"Imatges", imgDefault:"Cares", close:"Tancar",
+    worksheet:"Fitxa imprimible", downloadPdf:"📄 Descarregar PDF", generating:"Generant PDF…", pdfError:"No s'ha pogut generar el PDF. Torna-ho a provar.",
+    pdfTitle:"Emocions i Reaccions", pdfInstruction:"Retalla les emocions de baix i enganxa cadascuna al seu forat. També les pots unir amb fletxes.",
+    name:"Nom", date:"Data", cutHere:"Retalla per la línia",
+    fullscreen:"Pantalla completa", exitFullscreen:"Sortir de la pantalla completa"
+  },
+  eu: { speech:"eu-ES",
+    emo:{alegria:"alaitasuna",tristeza:"tristura",enfado:"haserrea",miedo:"beldurra",sorpresa:"harridura",calma:"lasaitasuna",verguenza:"lotsa",cansancio:"nekea"},
+    sit:["Zure jostailu gogokoena oparitzen dizute","Zure marrazkia apurtzen da","Ikaskide batek txanda kentzen dizu","Trumoi oso ozen bat entzuten duzu","Pailazo bat agertzen da bat-batean","Musika leuna entzuten duzu atseden hartzen","Klase osoaren aurrean hitz egin behar duzu","Asko korrika egin duzu patioan"],
+    question:"Nola sentitzen zara?", instruction:"Ukitu emozio zuzena edo arrastatu zulora.",
+    round:"Txanda", of:"/", dropHere:"Jarri hemen", listen:"Entzun",
+    startTitle:"Emozioak eta Erreakzioak", startText:"Begiratu egoera bakoitza eta aukeratu nola sentitzen zaren. 8 emozio daude aurkitzeko!", startBtn:"▶ Jolastu",
+    correct:["Oso ondo!","Bikain!","Oso ondo egin duzu!"], wrong:["Ia. Saiatu berriro.","Animo! Saiatu beste batekin."],
+    isEmo:function(e){return e+" da.";},
+    finalTitle:"Zorionak!", finalText:"8 emozioak osatu dituzu. Orain badakizu nola sentitzen zaren ezagutzen!", again:"Jolastu berriro",
+    settings:"Ezarpenak", language:"Hizkuntza", textCase:"Testua", normal:"Normala", upper:"MAIUSKULAK",
+    font:"Tipografia", fontNormal:"Oraingoa", images:"Irudiak", imgDefault:"Aurpegiak", close:"Itxi",
+    worksheet:"Inprimatzeko fitxa", downloadPdf:"📄 PDFa deskargatu", generating:"PDFa sortzen…", pdfError:"Ezin izan da PDFa sortu. Saiatu berriro.",
+    pdfTitle:"Emozioak eta Erreakzioak", pdfInstruction:"Moztu beheko emozioak eta itsatsi bakoitza bere zuloan. Geziekin ere lotu ditzakezu.",
+    name:"Izena", date:"Data", cutHere:"Moztu lerrotik",
+    fullscreen:"Pantaila osoa", exitFullscreen:"Irten pantaila osotik"
+  },
+  pt: { speech:"pt-PT",
+    emo:{alegria:"alegria",tristeza:"tristeza",enfado:"raiva",miedo:"medo",sorpresa:"surpresa",calma:"calma",verguenza:"vergonha",cansancio:"cansaço"},
+    sit:["Oferecem-te o teu brinquedo favorito","O teu desenho rasga-se","Um colega tira-te a vez","Ouves um trovão muito forte","Aparece um palhaço de repente","Ouves música suave a descansar","Tens de falar em frente a toda a turma","Correstes muito no recreio"],
+    question:"Como te sentes?", instruction:"Toca na emoção certa ou arrasta-a para o espaço.",
+    round:"Ronda", of:"de", dropHere:"Põe aqui", listen:"Ouvir",
+    startTitle:"Emoções e Reações", startText:"Olha para cada situação e escolhe como te sentes. Há 8 emoções para descobrir!", startBtn:"▶ Jogar",
+    correct:["Muito bem!","Parabéns!","Fizeste muito bem!"], wrong:["Quase. Tenta outra vez.","Ânimo! Tenta outra."],
+    isEmo:function(e){return "É "+e+".";},
+    finalTitle:"Parabéns!", finalText:"Completaste as 8 emoções. Já sabes reconhecer como te sentes!", again:"Jogar outra vez",
+    settings:"Configuração", language:"Idioma", textCase:"Texto", normal:"Normal", upper:"MAIÚSCULAS",
+    font:"Tipografia", fontNormal:"Atual", images:"Imagens", imgDefault:"Caras", close:"Fechar",
+    worksheet:"Ficha imprimível", downloadPdf:"📄 Descarregar PDF", generating:"A gerar PDF…", pdfError:"Não foi possível gerar o PDF. Tenta outra vez.",
+    pdfTitle:"Emoções e Reações", pdfInstruction:"Recorta as emoções de baixo e cola cada uma no seu espaço. Também podes uni-las com setas.",
+    name:"Nome", date:"Data", cutHere:"Recorta pela linha",
+    fullscreen:"Ecrã inteiro", exitFullscreen:"Sair do ecrã inteiro"
+  },
+  fr: { speech:"fr-FR",
+    emo:{alegria:"joie",tristeza:"tristesse",enfado:"colère",miedo:"peur",sorpresa:"surprise",calma:"calme",verguenza:"gêne",cansancio:"fatigue"},
+    sit:["On t'offre ton jouet préféré","Ton dessin se déchire","Un camarade te prend ton tour","Tu entends un tonnerre très fort","Un clown apparaît soudainement","Tu écoutes de la musique douce en te reposant","Tu dois parler devant toute la classe","Tu as beaucoup couru dans la cour"],
+    question:"Comment te sens-tu ?", instruction:"Touche la bonne émotion ou glisse-la dans la case.",
+    round:"Manche", of:"sur", dropHere:"Mets-la ici", listen:"Écouter",
+    startTitle:"Émotions et Réactions", startText:"Regarde chaque situation et choisis comment tu te sens. Il y a 8 émotions à découvrir !", startBtn:"▶ Jouer",
+    correct:["Très bien !","Bravo !","Tu as très bien fait !"], wrong:["Presque. Essaie encore.","Courage ! Essaie-en une autre."],
+    isEmo:function(e){return "C'est "+e+".";},
+    finalTitle:"Félicitations !", finalText:"Tu as complété les 8 émotions. Tu sais reconnaître comment tu te sens !", again:"Rejouer",
+    settings:"Réglages", language:"Langue", textCase:"Texte", normal:"Normal", upper:"MAJUSCULES",
+    font:"Typographie", fontNormal:"Actuelle", images:"Images", imgDefault:"Visages", close:"Fermer",
+    worksheet:"Fiche à imprimer", downloadPdf:"📄 Télécharger le PDF", generating:"Création du PDF…", pdfError:"Le PDF n'a pas pu être créé. Essaie encore.",
+    pdfTitle:"Émotions et Réactions", pdfInstruction:"Découpe les émotions ci-dessous et colle chacune dans sa case. Tu peux aussi les relier avec des flèches.",
+    name:"Nom", date:"Date", cutHere:"Découpe sur la ligne",
+    fullscreen:"Plein écran", exitFullscreen:"Quitter le plein écran"
+  }
+};
+
+/* ============================== FACE + SCENE SVG ============================== */
+var FACE_COLORS = {
+  alegria:["#FFD93D","#E8A13A"], tristeza:["#BDE0FE","#6FA8D8"], enfado:["#FFAD9F","#E06C5B"],
+  miedo:["#D8CFF5","#9A8AC7"], sorpresa:["#FFD6A5","#E8A13A"], calma:["#B8EAD9","#5FBF9B"],
+  verguenza:["#FFC8DD","#E58AB0"], cansancio:["#D9D2E9","#9A8AC7"]
+};
+function faceSVG(emo){
+  var c = FACE_COLORS[emo], ink = "#4A3F55";
+  var s = '<svg viewBox="0 0 200 200" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">';
+  s += '<circle cx="100" cy="100" r="86" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="6"/>';
+  var cheek = '<ellipse cx="52" cy="122" rx="14" ry="9" fill="#FF9EBB" opacity=".65"/><ellipse cx="148" cy="122" rx="14" ry="9" fill="#FF9EBB" opacity=".65"/>';
+  var dotEyes = '<circle cx="70" cy="88" r="8" fill="'+ink+'"/><circle cx="130" cy="88" r="8" fill="'+ink+'"/>';
+  if (emo === "alegria"){
+    s += '<path d="M52 92 Q70 70 88 92" fill="none" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>';
+    s += '<path d="M112 92 Q130 70 148 92" fill="none" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>';
+    s += cheek;
+    s += '<path d="M62 114 Q100 162 138 114 Q100 132 62 114 Z" fill="#8A4B2A"/>';
+    s += '<path d="M82 136 Q100 148 118 136 Q100 142 82 136 Z" fill="#FF8FAB"/>';
+  } else if (emo === "tristeza"){
+    s += '<path d="M54 84 L86 68" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/>';
+    s += '<path d="M146 84 L114 68" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/>';
+    s += dotEyes;
+    s += '<path d="M68 148 Q100 122 132 148" fill="none" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>';
+    s += '<path d="M44 104 Q34 124 44 134 Q54 124 44 104 Z" fill="#5BA8E8"/>';
+    s += '<path d="M156 104 Q146 124 156 134 Q166 124 156 104 Z" fill="#5BA8E8"/>';
+  } else if (emo === "enfado"){
+    s += '<path d="M50 66 L90 86" stroke="'+ink+'" stroke-width="9" stroke-linecap="round"/>';
+    s += '<path d="M150 66 L110 86" stroke="'+ink+'" stroke-width="9" stroke-linecap="round"/>';
+    s += '<circle cx="72" cy="98" r="8" fill="'+ink+'"/><circle cx="128" cy="98" r="8" fill="'+ink+'"/>';
+    s += '<ellipse cx="48" cy="126" rx="15" ry="10" fill="#FF7B6B" opacity=".8"/><ellipse cx="152" cy="126" rx="15" ry="10" fill="#FF7B6B" opacity=".8"/>';
+    s += '<path d="M66 150 L84 138 L100 150 L116 138 L134 150" fill="none" stroke="'+ink+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<path d="M22 52 q-8 -14 4 -22 M178 52 q8 -14 -4 -22" fill="none" stroke="#E06C5B" stroke-width="6" stroke-linecap="round"/>';
+  } else if (emo === "miedo"){
+    s += '<path d="M52 62 Q70 50 88 62" fill="none" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/>';
+    s += '<path d="M112 62 Q130 50 148 62" fill="none" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/>';
+    s += '<ellipse cx="70" cy="92" rx="15" ry="17" fill="#fff"/><ellipse cx="130" cy="92" rx="15" ry="17" fill="#fff"/>';
+    s += '<circle cx="70" cy="96" r="6" fill="'+ink+'"/><circle cx="130" cy="96" r="6" fill="'+ink+'"/>';
+    s += '<path d="M78 142 q8 -10 16 0 q8 10 16 0 q8 -10 14 0" fill="none" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/>';
+    s += '<path d="M30 78 q-10 16 0 24 q10 -8 0 -24 Z" fill="#8FC7EE"/>';
+  } else if (emo === "sorpresa"){
+    s += '<path d="M52 56 Q70 44 88 56" fill="none" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/>';
+    s += '<path d="M112 56 Q130 44 148 56" fill="none" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/>';
+    s += '<ellipse cx="70" cy="88" rx="14" ry="16" fill="#fff"/><ellipse cx="130" cy="88" rx="14" ry="16" fill="#fff"/>';
+    s += '<circle cx="70" cy="90" r="6.5" fill="'+ink+'"/><circle cx="130" cy="90" r="6.5" fill="'+ink+'"/>';
+    s += cheek;
+    s += '<ellipse cx="100" cy="138" rx="17" ry="22" fill="#8A4B2A"/><ellipse cx="100" cy="148" rx="10" ry="8" fill="#FF8FAB"/>';
+  } else if (emo === "calma"){
+    s += '<path d="M52 90 Q70 102 88 90" fill="none" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>';
+    s += '<path d="M112 90 Q130 102 148 90" fill="none" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>';
+    s += cheek;
+    s += '<path d="M72 122 Q100 144 128 122" fill="none" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>';
+    s += '<path d="M150 34 q16 -14 26 -4 q-6 16 -26 4 Z" fill="#7ED3A5"/>';
+  } else if (emo === "verguenza"){
+    s += '<path d="M54 74 Q70 66 86 74" fill="none" stroke="'+ink+'" stroke-width="5" stroke-linecap="round"/>';
+    s += '<path d="M114 74 Q130 66 146 74" fill="none" stroke="'+ink+'" stroke-width="5" stroke-linecap="round"/>';
+    s += '<path d="M56 94 Q70 104 84 94" fill="none" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/>';
+    s += '<path d="M116 94 Q130 104 144 94" fill="none" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/>';
+    s += '<ellipse cx="50" cy="120" rx="20" ry="13" fill="#FF7BAC" opacity=".85"/><ellipse cx="150" cy="120" rx="20" ry="13" fill="#FF7BAC" opacity=".85"/>';
+    s += '<path d="M84 136 Q100 148 116 136" fill="none" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/>';
+  } else if (emo === "cansancio"){
+    s += '<path d="M52 86 L88 86 M112 86 L148 86" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>';
+    s += '<path d="M56 102 Q70 110 84 102 M116 102 Q130 110 144 102" fill="none" stroke="#9A8AC7" stroke-width="5" stroke-linecap="round"/>';
+    s += '<ellipse cx="100" cy="136" rx="16" ry="20" fill="#8A4B2A"/><ellipse cx="100" cy="146" rx="9" ry="7" fill="#FF8FAB"/>';
+    s += '<text x="152" y="52" font-family="Baloo 2, sans-serif" font-size="34" font-weight="800" fill="#7C6BD9">Z</text>';
+    s += '<text x="172" y="34" font-family="Baloo 2, sans-serif" font-size="24" font-weight="800" fill="#A79BE0">z</text>';
+  }
+  s += '</svg>';
+  return s;
+}
+
+function sceneSVG(idx){
+  var bg = ["#FFF3D6","#E8F1FF","#FFE9E4","#E6E4F5","#FFF0DC","#E4F7EE","#EAF3E4","#E4F2FF"][idx];
+  var s = '<svg viewBox="0 0 240 180" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">';
+  s += '<rect x="4" y="4" width="232" height="172" rx="26" fill="'+bg+'"/>';
+  if (idx === 0){ /* gift */
+    s += '<circle cx="44" cy="40" r="5" fill="#FFC93D"/><circle cx="200" cy="34" r="6" fill="#FF9EBB"/><circle cx="214" cy="70" r="4" fill="#7ED3A5"/><circle cx="30" cy="84" r="4" fill="#8FC7EE"/>';
+    s += '<rect x="70" y="78" width="100" height="76" rx="8" fill="#FF8FAB"/>';
+    s += '<rect x="60" y="58" width="120" height="26" rx="9" fill="#FF6B96"/>';
+    s += '<rect x="111" y="58" width="18" height="96" fill="#FFE066"/>';
+    s += '<path d="M120 58 C96 30 66 44 80 58 C90 68 112 62 120 58 C128 62 150 68 160 58 C174 44 144 30 120 58 Z" fill="#FFD93D" stroke="#E8A13A" stroke-width="4"/>';
+  } else if (idx === 1){ /* torn drawing */
+    s += '<path d="M48 30 L112 30 L100 58 L116 84 L100 110 L112 150 L48 150 Z" fill="#fff" stroke="#B9C6DE" stroke-width="4"/>';
+    s += '<path d="M192 30 L128 30 L140 58 L124 84 L140 110 L128 150 L192 150 Z" fill="#fff" stroke="#B9C6DE" stroke-width="4"/>';
+    s += '<circle cx="78" cy="62" r="15" fill="#FFD93D"/>';
+    s += '<path d="M58 128 L86 100 L106 128 Z" fill="#A7E8BD"/>';
+    s += '<path d="M138 128 L162 102 L184 128 Z" fill="#FFC8DD"/>';
+    s += '<path d="M62 142 q10 -8 20 0 M150 66 q10 -8 20 0" stroke="#8FC7EE" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  } else if (idx === 2){ /* turn taken */
+    s += '<circle cx="72" cy="58" r="24" fill="#FFD9B3"/><path d="M48 52 a24 24 0 0 1 48 0 Z" fill="#7C5C3E"/>';
+    s += '<rect x="50" y="84" width="44" height="58" rx="16" fill="#8FC7EE"/>';
+    s += '<circle cx="168" cy="58" r="24" fill="#C68863"/><path d="M144 52 a24 24 0 0 1 48 0 Z" fill="#3D3A5C"/>';
+    s += '<rect x="146" y="84" width="44" height="58" rx="16" fill="#FFAD9F"/>';
+    s += '<circle cx="122" cy="104" r="21" fill="#FFD93D" stroke="#E8A13A" stroke-width="4"/><path d="M104 92 a21 21 0 0 1 36 0 M104 116 a21 21 0 0 0 36 0" stroke="#E8A13A" stroke-width="4" fill="none"/>';
+    s += '<path d="M96 66 q14 -12 28 0" stroke="#E06C5B" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M118 54 l8 12 l-14 2 Z" fill="#E06C5B"/>';
+  } else if (idx === 3){ /* thunder */
+    s += '<ellipse cx="92" cy="72" rx="52" ry="34" fill="#B9B2E8"/><ellipse cx="142" cy="60" rx="46" ry="36" fill="#CFC9F2"/><ellipse cx="120" cy="84" rx="58" ry="30" fill="#B9B2E8"/>';
+    s += '<path d="M126 92 L96 140 L118 140 L102 168 L148 118 L124 118 L142 92 Z" fill="#FFD93D" stroke="#E8A13A" stroke-width="4" stroke-linejoin="round"/>';
+    s += '<path d="M56 118 l-8 18 M76 128 l-8 18 M176 112 l-8 18 M196 124 l-8 18" stroke="#5BA8E8" stroke-width="6" stroke-linecap="round"/>';
+  } else if (idx === 4){ /* clown */
+    s += '<circle cx="58" cy="66" r="22" fill="#FF6B96"/><circle cx="182" cy="66" r="22" fill="#5BA8E8"/><circle cx="66" cy="38" r="18" fill="#FFD93D"/><circle cx="174" cy="38" r="18" fill="#7ED3A5"/>';
+    s += '<circle cx="120" cy="98" r="56" fill="#fff" stroke="#E8DFF2" stroke-width="4"/>';
+    s += '<path d="M96 52 L120 14 L144 52 Z" fill="#FFD93D"/><circle cx="120" cy="14" r="9" fill="#FF6B96"/>';
+    s += '<circle cx="98" cy="88" r="7" fill="#4A3F55"/><circle cx="142" cy="88" r="7" fill="#4A3F55"/>';
+    s += '<circle cx="120" cy="106" r="14" fill="#FF5252"/>';
+    s += '<path d="M90 126 Q120 150 150 126" fill="none" stroke="#FF5252" stroke-width="7" stroke-linecap="round"/>';
+    s += '<ellipse cx="82" cy="114" rx="11" ry="7" fill="#FFC8DD"/><ellipse cx="158" cy="114" rx="11" ry="7" fill="#FFC8DD"/>';
+  } else if (idx === 5){ /* soft music */
+    s += '<path d="M186 26 a34 34 0 1 0 22 52 a40 40 0 0 1 -22 -52 Z" fill="#FFE066"/>';
+    s += '<circle cx="44" cy="38" r="4" fill="#B9B2E8"/><circle cx="78" cy="24" r="3" fill="#FF9EBB"/><circle cx="130" cy="34" r="4" fill="#8FC7EE"/>';
+    s += '<ellipse cx="104" cy="150" rx="76" ry="18" fill="#CDEBDD"/>';
+    s += '<rect x="44" y="122" width="66" height="26" rx="13" fill="#fff" stroke="#B8EAD9" stroke-width="4"/>';
+    s += '<text x="128" y="104" font-size="52" fill="#7C6BD9" font-family="sans-serif">♪</text>';
+    s += '<text x="82" y="84" font-size="38" fill="#FF8FAB" font-family="sans-serif">♫</text>';
+    s += '<text x="162" y="130" font-size="34" fill="#5FBF9B" font-family="sans-serif">♪</text>';
+  } else if (idx === 6){ /* speaking in class */
+    s += '<rect x="34" y="22" width="172" height="84" rx="10" fill="#5E8C6A"/><rect x="34" y="22" width="172" height="84" rx="10" fill="none" stroke="#8A6B4A" stroke-width="7"/>';
+    s += '<path d="M56 52 h62 M56 74 h44" stroke="#DFF2E4" stroke-width="6" stroke-linecap="round"/>';
+    s += '<circle cx="164" cy="58" r="17" fill="#FFD9B3"/><rect x="148" y="76" width="32" height="42" rx="12" fill="#FFC8DD"/>';
+    s += '<circle cx="52" cy="142" r="17" fill="#C68863"/><circle cx="104" cy="150" r="17" fill="#FFD9B3"/><circle cx="156" cy="142" r="17" fill="#8A5A3B"/><circle cx="202" cy="150" r="15" fill="#FFD9B3"/>';
+    s += '<path d="M30 168 a22 16 0 0 1 44 0 M82 176 a22 16 0 0 1 44 0 M134 168 a22 16 0 0 1 44 0" fill="#B9B2E8"/>';
+  } else { /* running */
+    s += '<circle cx="204" cy="36" r="19" fill="#FFD93D"/>';
+    s += '<path d="M10 150 h220 M10 166 h220" stroke="#F2A65A" stroke-width="6" stroke-linecap="round" stroke-dasharray="26 16"/>';
+    s += '<circle cx="138" cy="48" r="19" fill="#FFD9B3"/><path d="M120 44 a19 19 0 0 1 36 -4 Z" fill="#3D3A5C"/>';
+    s += '<path d="M132 68 L112 104" stroke="#58C98A" stroke-width="17" stroke-linecap="round"/>';
+    s += '<path d="M126 80 L96 66 M128 84 L156 96" stroke="#FFD9B3" stroke-width="11" stroke-linecap="round"/>';
+    s += '<path d="M112 104 L82 122 L62 112 M112 104 L138 128 L168 126" stroke="#5B54A6" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<path d="M30 62 h44 M18 88 h52 M34 114 h38" stroke="#8FC7EE" stroke-width="7" stroke-linecap="round"/>';
+  }
+  s += '</svg>';
+  return s;
+}
+
+/* ============================== STATE ============================== */
+var settings = { lang:"es", upper:false, font:"normal", images:"default" };
+var game = { round:0, stars:0, tried:{}, locked:false, started:false, finished:false, opts:[], feedbackText:"", feedbackWrong:false };
+var arasaacCache = {};   /* emo -> Promise<url|null> */
+var arasaacUrl = {};     /* emo -> url */
+var arasaacTried = {};   /* emo -> true once the lookup settled (success or failure) */
+
+function L(){ return LANGS[settings.lang]; }
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ a = a.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+function newGame(){
+  game.round = 0; game.stars = 0; game.tried = {}; game.locked = false;
+  game.finished = false; game.feedbackText = ""; game.feedbackWrong = false;
+  game.opts = ROUNDS.map(function(r){ return shuffle(r.opts); });
+}
+
+/* ============================== SPEECH (sequential queue, never cut) ============================== */
+var speechQueue = Promise.resolve();
+function speak(text){
+  if (!("speechSynthesis" in window) || !text) return Promise.resolve();
+  var lang = L().speech;
+  speechQueue = speechQueue.then(function(){
+    return new Promise(function(resolve){
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = lang; u.rate = 0.92; u.pitch = 1.05;
+      try {
+        var voices = window.speechSynthesis.getVoices() || [];
+        var prefix = lang.slice(0,2).toLowerCase();
+        var v = null, i;
+        for (i=0;i<voices.length;i++){ if (voices[i].lang && voices[i].lang.toLowerCase() === lang.toLowerCase()){ v = voices[i]; break; } }
+        if (!v) for (i=0;i<voices.length;i++){ if (voices[i].lang && voices[i].lang.toLowerCase().indexOf(prefix) === 0){ v = voices[i]; break; } }
+        if (v) u.voice = v;
+      } catch(e){}
+      var startedAt = Date.now();
+      /* Minimum estimated duration so an early onend never truncates the advance. */
+      var minMs = Math.max(1000, text.length * 68);
+      var ended = false;
+      function finish(){
+        if (ended) return; ended = true;
+        var waitMin = Math.max(0, minMs - (Date.now() - startedAt));
+        setTimeout(function(){
+          /* Wait until the browser really stops sounding before resolving. */
+          var guard = 0;
+          (function poll(){
+            var speaking = false;
+            try { speaking = window.speechSynthesis.speaking || window.speechSynthesis.pending; } catch(e){}
+            if (!speaking || guard > 80){ resolve(); return; }
+            guard++; setTimeout(poll, 120);
+          })();
+        }, waitMin);
+      }
+      u.onend = finish;
+      u.onerror = finish;
+      /* Safety net only: if onend never fires, resolve after a generous cap. */
+      setTimeout(finish, minMs + 9000);
+      try { window.speechSynthesis.speak(u); } catch(e){ finish(); }
+    });
+  });
+  return speechQueue;
+}
+if ("speechSynthesis" in window){
+  try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function(){}; } catch(e){}
+}
+
+/* ============================== ARASAAC ============================== */
+function loadArasaac(emo){
+  if (arasaacCache[emo]) return arasaacCache[emo];
+  var term = ARASAAC_TERM[emo];
+  var url = "https://api.arasaac.org/api/pictograms/es/search/" + encodeURIComponent(term);
+  arasaacCache[emo] = fetch(url).then(function(r){
+    if (!r.ok) throw new Error("http " + r.status);
+    return r.json();
+  }).then(function(data){
+    arasaacTried[emo] = true;
+    if (data && data.length && data[0]._id != null){
+      var img = "https://static.arasaac.org/pictograms/" + data[0]._id + "/" + data[0]._id + "_500.png";
+      arasaacUrl[emo] = img;
+      return img;
+    }
+    return null;
+  }).catch(function(){ arasaacTried[emo] = true; return null; });
+  return arasaacCache[emo];
+}
+function faceHTML(emo){
+  if (settings.images === "arasaac" && arasaacUrl[emo]){
+    return '<img src="'+arasaacUrl[emo]+'" alt="" data-emo="'+emo+'" onerror="this.outerHTML=window.__faceFallback(\''+emo+'\')">';
+  }
+  return faceSVG(emo);
+}
+window.__faceFallback = function(emo){ return faceSVG(emo); };
+function ensureArasaacFor(emos, rerender){
+  if (settings.images !== "arasaac") return;
+  var pending = emos.filter(function(e){ return !arasaacUrl[e] && !arasaacTried[e]; });
+  if (!pending.length) return;
+  Promise.all(pending.map(loadArasaac)).then(function(urls){
+    /* Only re-render when a pictogram actually arrived; on failure the
+       default face already shown stays, with no retry loop. */
+    if (settings.images === "arasaac" && rerender && urls.some(function(u){ return !!u; })) renderRound(false);
+  });
+}
+
+/* ============================== RENDER ============================== */
+function renderChrome(){
+  var t = L();
+  document.documentElement.lang = settings.lang;
+  document.body.classList.toggle("upper", settings.upper);
+  document.body.classList.toggle("playwrite", settings.font === "playwrite");
+  $("question").textContent = t.question;
+  $("instruction").textContent = t.instruction;
+  $("speakerLabel").textContent = t.listen;
+  $("settingsBtn").setAttribute("aria-label", t.settings);
+  $("settingsBtn").title = t.settings;
+  var fsLabel = document.fullscreenElement ? t.exitFullscreen : t.fullscreen;
+  $("fsBtn").setAttribute("aria-label", fsLabel);
+  $("fsBtn").title = fsLabel;
+  /* start / final */
+  $("startTitle").textContent = t.startTitle;
+  $("startText").textContent = t.startText;
+  $("startBtn").textContent = t.startBtn;
+  $("startFaces").innerHTML = EMOTIONS.map(faceSVG).join("");
+  $("finalTitle").textContent = t.finalTitle;
+  $("finalText").textContent = t.finalText;
+  $("againBtn").textContent = t.again;
+  $("startSettings").textContent = "⚙️ " + t.settings;
+  $("finalSettings").textContent = "⚙️ " + t.settings;
+  $("finalFaces").innerHTML = EMOTIONS.map(faceSVG).join("");
+  $("finalStars").textContent = "★★★★★★★★";
+  renderSettingsLabels();
+  renderProgress();
+}
+function renderProgress(){
+  var t = L(), html = "";
+  for (var i=0;i<8;i++) html += '<span class="'+(i < game.stars ? "on" : "off")+'">★</span>';
+  $("stars").innerHTML = html;
+  $("roundLabel").textContent = t.round + " " + Math.min(game.round+1, 8) + " " + t.of + " 8";
+}
+function renderSettingsLabels(){
+  var t = L();
+  $("settingsTitle").textContent = "⚙️ " + t.settings;
+  $("langLabel").textContent = t.language;
+  $("langSelect").value = settings.lang;
+  $("caseLabel").textContent = t.textCase;
+  $("fontLabel").textContent = t.font;
+  $("imgLabel").textContent = t.images;
+  $("pdfLabel").textContent = t.worksheet;
+  if (!$("pdfBtn").disabled) $("pdfBtn").textContent = t.downloadPdf;
+  $("closeSettings").textContent = t.close;
+  var caseBtns = $("caseSeg").querySelectorAll("button");
+  caseBtns[0].textContent = t.normal; caseBtns[1].textContent = t.upper;
+  caseBtns[0].setAttribute("aria-pressed", settings.upper ? "false" : "true");
+  caseBtns[1].setAttribute("aria-pressed", settings.upper ? "true" : "false");
+  var fontBtns = $("fontSeg").querySelectorAll("button");
+  fontBtns[0].textContent = t.fontNormal;
+  fontBtns[0].setAttribute("aria-pressed", settings.font === "normal" ? "true" : "false");
+  fontBtns[1].setAttribute("aria-pressed", settings.font === "playwrite" ? "true" : "false");
+  var imgBtns = $("imgSeg").querySelectorAll("button");
+  imgBtns[0].textContent = t.imgDefault;
+  imgBtns[0].setAttribute("aria-pressed", settings.images === "default" ? "true" : "false");
+  imgBtns[1].setAttribute("aria-pressed", settings.images === "arasaac" ? "true" : "false");
+}
+function renderRound(announce){
+  var t = L(), r = ROUNDS[game.round];
+  renderProgress();
+  $("scene").innerHTML = sceneSVG(game.round);
+  $("sitText").textContent = t.sit[game.round];
+  var dz = $("dropzone");
+  if (game.locked){
+    dz.className = "dropzone filled";
+    dz.innerHTML = faceHTML(r.emo) + '<span class="dz-word">' + t.emo[r.emo] + '</span>';
+  } else {
+    dz.className = "dropzone";
+    dz.innerHTML = '<span class="q">?</span><span>' + t.dropHere + '</span>';
+  }
+  var fb = $("feedback");
+  fb.textContent = game.feedbackText;
+  fb.className = "feedback" + (game.feedbackWrong ? " wrong" : "");
+  var opts = game.opts[game.round] || r.opts;
+  $("options").innerHTML = opts.map(function(emo){
+    var cls = "option";
+    if (game.tried[emo]) cls += " tried";
+    if (game.locked && emo === r.emo) cls += " correct";
+    var dis = (game.locked || game.tried[emo]) ? " disabled" : "";
+    return '<button type="button" class="'+cls+'" data-emo="'+emo+'"'+dis+' aria-label="'+t.emo[emo]+'">' +
+      '<span class="face">'+faceHTML(emo)+'</span><span class="word">'+t.emo[emo]+'</span></button>';
+  }).join("");
+  bindOptions();
+  ensureArasaacFor(opts.concat([r.emo]), true);
+  if (announce && game.started && !game.finished){
+    speak(t.sit[game.round] + " " + t.question);
+  }
+}
+function renderAll(announce){
+  renderChrome();
+  renderRound(announce);
+}
+
+/* ============================== GAME LOGIC ============================== */
+function burst(el){
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var rect = el.getBoundingClientRect();
+  var icons = ["⭐","✨","💛","🌸","🎈"];
+  for (var i=0;i<10;i++){
+    var p = document.createElement("span");
+    p.className = "particle";
+    p.textContent = icons[i % icons.length];
+    p.style.left = (rect.left + rect.width/2 + (Math.random()*90-45)) + "px";
+    p.style.top = (rect.top + 10) + "px";
+    p.style.setProperty("--dx", (Math.random()*140-70) + "px");
+    document.body.appendChild(p);
+    (function(node){ setTimeout(function(){ node.remove(); }, 1250); })(p);
+  }
+}
+function answer(emo, el){
+  if (!game.started || game.finished || game.locked) return;
+  var t = L(), r = ROUNDS[game.round];
+  if (el){ el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
+  if (emo === r.emo){
+    game.locked = true;
+    game.stars = Math.max(game.stars, game.round + 1);
+    var praise = t.correct[Math.floor(Math.random()*t.correct.length)];
+    game.feedbackText = praise + " " + t.isEmo(t.emo[emo]);
+    game.feedbackWrong = false;
+    renderRound(false);
+    var correctEl = document.querySelector('.option[data-emo="'+emo+'"]');
+    if (correctEl) burst(correctEl);
+    var roundAtAnswer = game.round;
+    /* Advance ONLY after the praise voice has fully finished. */
+    speak(game.feedbackText).then(function(){
+      return new Promise(function(res){ setTimeout(res, 550); });
+    }).then(function(){
+      if (game.round !== roundAtAnswer || game.finished) return;
+      if (game.round >= 7){
+        game.finished = true;
+        $("finalOverlay").hidden = false;
+        renderChrome();
+        speak(L().finalTitle + " " + L().finalText);
+      } else {
+        game.round++;
+        game.tried = {}; game.locked = false;
+        game.feedbackText = ""; game.feedbackWrong = false;
+        renderRound(true);
+      }
+    });
+  } else {
+    if (game.tried[emo]) return;
+    game.tried[emo] = true;
+    var msg = t.wrong[Math.floor(Math.random()*t.wrong.length)];
+    game.feedbackText = msg;
+    game.feedbackWrong = true;
+    var fbEl = $("feedback");
+    fbEl.textContent = msg;
+    fbEl.className = "feedback wrong";
+    if (el){
+      el.classList.add("shake");
+      setTimeout(function(){ renderRound(false); }, 520);
+    } else {
+      renderRound(false);
+    }
+    speak(msg);
+  }
+}
+
+/* Tap + drag with pointer events */
+var suppressClickUntil = 0;
+function bindOptions(){
+  var cards = document.querySelectorAll(".option");
+  cards.forEach(function(card){
+    card.addEventListener("click", function(ev){
+      if (Date.now() < suppressClickUntil) return;
+      if (ev.detail === 0) answer(card.getAttribute("data-emo"), card); /* keyboard */
+    });
+    card.addEventListener("pointerdown", function(ev){
+      if (card.disabled || game.locked) return;
+      var emo = card.getAttribute("data-emo");
+      var startX = ev.clientX, startY = ev.clientY;
+      var dragging = false, ghost = null;
+      var dz = $("dropzone");
+      try { card.setPointerCapture(ev.pointerId); } catch(e){}
+      function overDrop(x, y){
+        var r = dz.getBoundingClientRect();
+        return x >= r.left - 14 && x <= r.right + 14 && y >= r.top - 14 && y <= r.bottom + 14;
+      }
+      function move(e2){
+        var dx = e2.clientX - startX, dy = e2.clientY - startY;
+        if (!dragging && Math.hypot(dx, dy) > 10){
+          dragging = true;
+          card.classList.add("drag-source");
+          ghost = document.createElement("div");
+          ghost.className = "drag-ghost";
+          ghost.innerHTML = faceHTML(emo) + '<span class="word">' + L().emo[emo] + '</span>';
+          ghost.style.width = "128px";
+          document.body.appendChild(ghost);
+        }
+        if (dragging && ghost){
+          ghost.style.left = (e2.clientX - 64) + "px";
+          ghost.style.top = (e2.clientY - 70) + "px";
+          dz.classList.toggle("over", overDrop(e2.clientX, e2.clientY));
+        }
+      }
+      function up(e2){
+        card.removeEventListener("pointermove", move);
+        card.removeEventListener("pointerup", up);
+        card.removeEventListener("pointercancel", up);
+        suppressClickUntil = Date.now() + 350;
+        dz.classList.remove("over");
+        card.classList.remove("drag-source");
+        if (ghost){ ghost.remove(); ghost = null; }
+        if (e2.type === "pointercancel") return;
+        if (dragging){
+          if (overDrop(e2.clientX, e2.clientY)) answer(emo, card);
+          /* dropped elsewhere: card simply returns, no penalty */
+        } else {
+          answer(emo, card);
+        }
+      }
+      card.addEventListener("pointermove", move);
+      card.addEventListener("pointerup", up);
+      card.addEventListener("pointercancel", up);
+    });
+  });
+}
+
+/* ============================== CONTROLS ============================== */
+$("speakerBtn").addEventListener("click", function(){
+  var t = L();
+  speak(t.sit[game.round] + " " + t.question);
+});
+$("startBtn").addEventListener("click", function(){
+  game.started = true;
+  $("startOverlay").hidden = true;
+  renderRound(true);
+});
+$("againBtn").addEventListener("click", function(){
+  $("finalOverlay").hidden = true;
+  newGame();
+  game.started = true;
+  renderRound(true);
+});
+function openSettings(){
+  $("pdfMsg").textContent = "";
+  renderSettingsLabels();
+  $("settingsOverlay").hidden = false;
+}
+$("settingsBtn").addEventListener("click", openSettings);
+$("startSettings").addEventListener("click", openSettings);
+$("finalSettings").addEventListener("click", openSettings);
+$("closeSettings").addEventListener("click", function(){ $("settingsOverlay").hidden = true; });
+$("settingsOverlay").addEventListener("click", function(ev){
+  if (ev.target === $("settingsOverlay")) $("settingsOverlay").hidden = true;
+});
+$("langSelect").addEventListener("change", function(ev){
+  settings.lang = ev.target.value;
+  game.feedbackText = "";
+  renderAll(false);
+  if (game.started && !game.finished && !game.locked){
+    speak(L().sit[game.round] + " " + L().question);
+  }
+});
+$("caseSeg").addEventListener("click", function(ev){
+  var b = ev.target.closest("button"); if (!b) return;
+  settings.upper = b.getAttribute("data-val") === "upper";
+  renderAll(false);
+});
+$("fontSeg").addEventListener("click", function(ev){
+  var b = ev.target.closest("button"); if (!b) return;
+  settings.font = b.getAttribute("data-val");
+  renderAll(false);
+});
+$("imgSeg").addEventListener("click", function(ev){
+  var b = ev.target.closest("button"); if (!b) return;
+  settings.images = b.getAttribute("data-val");
+  renderAll(false);
+  if (settings.images === "arasaac"){
+    ensureArasaacFor(EMOTIONS, true);
+  }
+});
+
+/* Fullscreen toggle, icon changes */
+function updateFsIcon(){
+  var inFs = !!document.fullscreenElement;
+  $("fsIcon").innerHTML = inFs
+    ? '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'
+    : '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
+  var t = L();
+  var label = inFs ? t.exitFullscreen : t.fullscreen;
+  $("fsBtn").setAttribute("aria-label", label);
+  $("fsBtn").title = label;
+}
+$("fsBtn").addEventListener("click", function(){
+  try {
+    if (document.fullscreenElement){
+      if (document.exitFullscreen) document.exitFullscreen();
+    } else if (document.documentElement.requestFullscreen){
+      var p = document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(function(){});
+    }
+  } catch(e){}
+});
+document.addEventListener("fullscreenchange", updateFsIcon);
+
+/* ============================== PDF WORKSHEET (one A4 page) ============================== */
+function svgToImage(svg){
+  return new Promise(function(resolve){
+    var blob = new Blob([svg], {type:"image/svg+xml;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function(){ resolve(img); };
+    img.onerror = function(){ URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
+function urlToImage(url){
+  return fetch(url).then(function(r){
+    if (!r.ok) throw new Error("http");
+    return r.blob();
+  }).then(function(blob){
+    return new Promise(function(resolve){
+      var u = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function(){ resolve(img); };
+      img.onerror = function(){ resolve(null); };
+      img.src = u;
+    });
+  }).catch(function(){ return null; });
+}
+function wrapText(ctx, text, maxWidth){
+  var words = text.split(/\s+/), lines = [], line = "";
+  words.forEach(function(w){
+    var test = line ? line + " " + w : w;
+    if (ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = w; }
+    else line = test;
+  });
+  if (line) lines.push(line);
+  return lines;
+}
+function roundRectPath(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function maybeUpper(s){ return settings.upper ? s.toLocaleUpperCase(settings.lang) : s; }
+
+function generatePDF(){
+  var t = L();
+  var btn = $("pdfBtn");
+  if (!window.jspdf || !window.jspdf.jsPDF){
+    $("pdfMsg").textContent = t.pdfError;
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = t.generating;
+  $("pdfMsg").textContent = "";
+
+  var playwrite = settings.font === "playwrite";
+  var fontFamily = playwrite ? '"Playwrite ES", cursive' : '"Baloo 2", "Nunito", sans-serif';
+
+  var fontLoads = [];
+  if (document.fonts && document.fonts.load){
+    fontLoads.push(document.fonts.load((playwrite ? "600 60px " : "800 60px ") + fontFamily).catch(function(){}));
+    fontLoads.push(document.fonts.load("700 40px " + fontFamily).catch(function(){}));
+  }
+
+  /* Load scene images and emotion images (ARASAAC or default faces). */
+  var sceneImgsP = Promise.all(ROUNDS.map(function(r, i){ return svgToImage(sceneSVG(i)); }));
+  var emoImgsP;
+  if (settings.images === "arasaac"){
+    emoImgsP = Promise.all(EMOTIONS.map(function(emo){
+      return loadArasaac(emo).then(function(url){
+        if (!url) return svgToImage(faceSVG(emo));
+        return urlToImage(url).then(function(img){ return img || svgToImage(faceSVG(emo)); });
+      });
+    }));
+  } else {
+    emoImgsP = Promise.all(EMOTIONS.map(function(emo){ return svgToImage(faceSVG(emo)); }));
+  }
+
+  Promise.all([sceneImgsP, emoImgsP].concat(fontLoads)).then(function(res){
+    var sceneImgs = res[0], emoImgsArr = res[1];
+    var emoImg = {};
+    EMOTIONS.forEach(function(emo, i){ emoImg[emo] = emoImgsArr[i]; });
+
+    /* Fixed A4 geometry in millimetres: 210 x 297, everything inside. */
+    var S = 10; /* canvas px per mm -> 2100 x 2970 */
+    var canvas = document.createElement("canvas");
+    canvas.width = 210 * S; canvas.height = 297 * S;
+    var ctx = canvas.getContext("2d");
+    function X(mm){ return mm * S; }
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#453F7D";
+    ctx.textBaseline = "alphabetic";
+
+    var margin = 12, contentW = 210 - margin*2; /* 186mm */
+
+    /* Title: 26px normally, 20px with Playwrite (px at A4/96dpi, scaled to canvas),
+       with more line-height and space below the header when Playwrite. */
+    var titlePx = (playwrite ? 20 : 26) * (2100 / 794);
+    ctx.font = (playwrite ? "600 " : "800 ") + titlePx + "px " + fontFamily;
+    ctx.textAlign = "center";
+    var titleY = playwrite ? 17 : 16;
+    ctx.fillText(maybeUpper(t.pdfTitle), X(105), X(titleY));
+
+    /* Name / date */
+    var bodyPx = 14 * (2100 / 794);
+    ctx.font = "700 " + bodyPx + "px " + fontFamily;
+    ctx.fillStyle = "#5B54A6";
+    ctx.textAlign = "left";
+    var nameY = titleY + (playwrite ? 11 : 9);
+    ctx.fillText(maybeUpper(t.name) + ":", X(margin), X(nameY));
+    var nameLabelW = ctx.measureText(maybeUpper(t.name) + ":").width / S;
+    ctx.strokeStyle = "#B9B2E8"; ctx.lineWidth = X(0.45);
+    ctx.beginPath(); ctx.moveTo(X(margin + nameLabelW + 2), X(nameY + 1)); ctx.lineTo(X(128), X(nameY + 1)); ctx.stroke();
+    ctx.fillText(maybeUpper(t.date) + ":", X(134), X(nameY));
+    var dateLabelW = ctx.measureText(maybeUpper(t.date) + ":").width / S;
+    ctx.beginPath(); ctx.moveTo(X(134 + dateLabelW + 2), X(nameY + 1)); ctx.lineTo(X(210 - margin), X(nameY + 1)); ctx.stroke();
+
+    /* Instruction */
+    var instrPx = (playwrite ? 12.5 : 14) * (2100 / 794);
+    ctx.font = "700 " + instrPx + "px " + fontFamily;
+    ctx.fillStyle = "#6B66A3";
+    ctx.textAlign = "center";
+    var instrLines = wrapText(ctx, maybeUpper(t.pdfInstruction), X(contentW - 6));
+    var instrY = nameY + (playwrite ? 9.5 : 8);
+    var lineH = playwrite ? 6.4 : 5.6;
+    instrLines.slice(0,2).forEach(function(line, i){
+      ctx.fillText(line, X(105), X(instrY + i * lineH));
+    });
+
+    /* Situation cards: 2 columns x 4 rows.
+       Original images 20% smaller than usual (25mm -> 20mm scenes). */
+    var cardsTop = instrY + instrLines.slice(0,2).length * lineH + (playwrite ? 4.5 : 3.5);
+    var colGap = 4, cardW = (contentW - colGap) / 2; /* 91mm */
+    var cardH = 35.5, rowGap = 3;
+    var sitPx = (playwrite ? 13 : 15) * (2100 / 794);
+    ROUNDS.forEach(function(r, i){
+      var col = i % 2, row = Math.floor(i / 2);
+      var x = margin + col * (cardW + colGap);
+      var y = cardsTop + row * (cardH + rowGap);
+      ctx.fillStyle = "#FBFAFF";
+      ctx.strokeStyle = "#DDD8F5"; ctx.lineWidth = X(0.5);
+      roundRectPath(ctx, X(x), X(y), X(cardW), X(cardH), X(4));
+      ctx.fill(); ctx.stroke();
+      /* scene image, 20% smaller: 20mm wide */
+      var imgW = 20, imgH = 15;
+      if (sceneImgs[i]) ctx.drawImage(sceneImgs[i], X(x + 3), X(y + (cardH - imgH)/2), X(imgW), X(imgH));
+      /* situation text */
+      ctx.font = (playwrite ? "600 " : "700 ") + sitPx + "px " + fontFamily;
+      ctx.fillStyle = "#453F7D";
+      ctx.textAlign = "left";
+      var textX = x + 25, textW = cardW - 25 - 30;
+      var lines = wrapText(ctx, maybeUpper(t.sit[i]), X(textW));
+      var lh = playwrite ? 6.6 : 5.8;
+      var startY = y + cardH/2 - ((lines.length - 1) * lh)/2 + 1.8;
+      lines.slice(0,4).forEach(function(line, li){
+        ctx.fillText(line, X(textX), X(startY + li * lh));
+      });
+      /* empty paste box */
+      var box = 25;
+      var bx = x + cardW - box - 3, by = y + (cardH - box)/2;
+      ctx.strokeStyle = "#B9B2E8"; ctx.lineWidth = X(0.55);
+      ctx.setLineDash([X(1.8), X(1.4)]);
+      roundRectPath(ctx, X(bx), X(by), X(box), X(box), X(3));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#C3BDF0";
+      ctx.font = "800 " + (22 * (2100/794)) + "px " + fontFamily;
+      ctx.textAlign = "center";
+      ctx.fillText("?", X(bx + box/2), X(by + box/2 + 2.6));
+    });
+    var cardsBottom = cardsTop + 4 * cardH + 3 * rowGap;
+
+    /* Cut-out section */
+    var cutLineY = cardsBottom + 6;
+    ctx.strokeStyle = "#9A8AC7"; ctx.lineWidth = X(0.5);
+    ctx.setLineDash([X(3), X(2.2)]);
+    ctx.beginPath(); ctx.moveTo(X(margin), X(cutLineY)); ctx.lineTo(X(210 - margin), X(cutLineY)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#5B54A6";
+    ctx.font = "700 " + bodyPx + "px " + fontFamily;
+    ctx.textAlign = "left";
+    ctx.fillText("✂ " + maybeUpper(t.cutHere), X(margin), X(cutLineY - 1.8));
+
+    var cutOrder = ["sorpresa","calma","alegria","cansancio","miedo","verguenza","tristeza","enfado"];
+    var cutTop = cutLineY + 4;
+    var cutGap = 3.5, cutW = (contentW - 3*cutGap) / 4; /* ~43.9mm */
+    var cutH = 33;
+    /* Emotion images 20% smaller than usual (24mm -> 19.2mm), ARASAAC same proportion. */
+    var emoSize = 19.2;
+    var wordPx = (playwrite ? 12.5 : 14.5) * (2100 / 794);
+    cutOrder.forEach(function(emo, i){
+      var col = i % 4, row = Math.floor(i / 4);
+      var x = margin + col * (cutW + cutGap);
+      var y = cutTop + row * (cutH + 3);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#B9B2E8"; ctx.lineWidth = X(0.5);
+      ctx.setLineDash([X(2), X(1.6)]);
+      roundRectPath(ctx, X(x), X(y), X(cutW), X(cutH), X(3.5));
+      ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+      if (emoImg[emo]){
+        ctx.drawImage(emoImg[emo], X(x + (cutW - emoSize)/2), X(y + 2.5), X(emoSize), X(emoSize));
+      }
+      ctx.font = (playwrite ? "600 " : "800 ") + wordPx + "px " + fontFamily;
+      ctx.fillStyle = "#453F7D";
+      ctx.textAlign = "center";
+      var wLines = wrapText(ctx, maybeUpper(t.emo[emo]), X(cutW - 3));
+      wLines.slice(0,2).forEach(function(line, li){
+        ctx.fillText(line, X(x + cutW/2), X(y + 2.5 + emoSize + 5.6 + li * (playwrite ? 5.6 : 5)));
+      });
+    });
+    var cutBottom = cutTop + 2 * cutH + 3;
+    /* Geometry guard: everything must stay inside the single A4 page. */
+    if (cutBottom > 297 - 8){
+      throw new Error("worksheet overflow: " + cutBottom + "mm");
+    }
+
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ unit:"mm", format:"a4", orientation:"portrait" });
+    doc.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297);
+    /* Exactly one page: no addPage anywhere. */
+    doc.save("emociones-y-reacciones.pdf");
+  }).catch(function(){
+    $("pdfMsg").textContent = L().pdfError;
+  }).then(function(){
+    btn.disabled = false;
+    btn.textContent = L().downloadPdf;
+  });
+}
+$("pdfBtn").addEventListener("click", generatePDF);
+
+/* ============================== INIT ============================== */
+newGame();
+renderAll(false);
+updateFsIcon();
+</script>
+</body>
+</html>

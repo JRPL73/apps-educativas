@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1e3a">
+<title>Faro de palabras</title>
+<style>
+  :root{
+    --bg:#0b1e3a; --sea:#0d2f57; --sea2:#061a33; --ink:#2f4858; --card:#fffdf4; --night-ink:#f4f7ff;
+    --accent:#f4a259; --accent2:#5b8e7d; --good:#7bc47f; --bad:#f2a0a0;
+    --font:"Segoe UI Rounded","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;
+    --scale:1;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;color:var(--night-ink);
+    background:linear-gradient(#081831,#0b1e3a 40%,#0a2447)!important;
+    font-family:var(--font);min-height:100dvh;overflow-x:hidden}
+  body.playwrite{--font:"Playwrite ES",cursive;--scale:.86}
+  body,button,select,input{font-family:var(--font)}
+  #app{max-width:980px;margin:0 auto;padding:8px 10px 14px;display:flex;flex-direction:column;gap:6px;min-height:100dvh}
+  header{display:flex;align-items:center;gap:8px}
+  h1{font-size:calc(1.35rem*var(--scale));margin:0;flex:1;text-align:center;letter-spacing:.02em;color:#fff3cf;text-shadow:0 2px 10px rgba(255,214,120,.35)}
+  .iconbtn{width:52px;height:52px;min-width:52px;border-radius:16px;border:3px solid #ffe1a1;
+    background:var(--card);font-size:1.5rem;cursor:pointer;box-shadow:0 3px 0 #c9a45c,0 0 14px rgba(255,214,120,.35);
+    display:flex;align-items:center;justify-content:center;color:var(--ink)}
+  .iconbtn:active{transform:scale(.94)}
+  #meta{display:flex;align-items:center;justify-content:center;gap:14px;font-size:calc(1.05rem*var(--scale));min-height:28px}
+  #dots{display:flex;gap:5px}
+  .dot{width:13px;height:13px;border-radius:50%;background:#1d3a63;border:2px solid #8fb2dd}
+  .dot.done{background:var(--accent2);border-color:var(--accent2)}
+  .dot.now{background:var(--accent);border-color:var(--accent);animation:pulse 1.1s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+  /* pista + altavoz juntos, encima de la instrucción */
+  #tools{display:flex;justify-content:center;gap:12px}
+  #instruction{text-align:center;font-size:calc(1.3rem*var(--scale));font-weight:700;margin:0;min-height:1.5em;color:var(--night-ink)}
+  #instruction .syl{background:#ffe9b8;color:#2f4858;border-radius:10px;padding:0 .35em;border:2px dashed var(--accent)}
+  /* escena */
+  #scene{position:relative;border-radius:24px;overflow:hidden;flex:none;height:min(50dvh,480px);min-height:300px;
+    background:linear-gradient(#050f24 0%,#0a2148 30%,#12305e 46%,var(--sea) 46%,#0a2a4d 70%,var(--sea2) 100%);
+    border:3px solid #2c4f7d;box-shadow:inset 0 0 60px rgba(0,0,10,.55)}
+  /* estrellas (solo en el cielo) */
+  #scene::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(circle 2px at 12% 22%,#fff 98%,transparent),radial-gradient(circle 1.6px at 28% 58%,#dbeaff 98%,transparent),
+      radial-gradient(circle 2.2px at 42% 16%,#fff 98%,transparent),radial-gradient(circle 1.5px at 55% 44%,#ffeec2 98%,transparent),
+      radial-gradient(circle 2px at 66% 24%,#fff 98%,transparent),radial-gradient(circle 1.6px at 76% 62%,#dbeaff 98%,transparent),
+      radial-gradient(circle 2.4px at 88% 34%,#fff 98%,transparent),radial-gradient(circle 1.5px at 95% 12%,#ffeec2 98%,transparent),
+      radial-gradient(circle 1.4px at 6% 66%,#dbeaff 98%,transparent),radial-gradient(circle 1.8px at 36% 78%,#fff 98%,transparent),
+      radial-gradient(circle 1.4px at 60% 80%,#dbeaff 98%,transparent),radial-gradient(circle 1.7px at 82% 82%,#fff 98%,transparent);
+    animation:twinkle 3.2s ease-in-out infinite alternate}
+  @keyframes twinkle{from{opacity:.65}to{opacity:1}}
+  /* reflejo de la luna y del haz sobre el mar */
+  #scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:54%;z-index:1;pointer-events:none;opacity:.5;
+    background:
+      radial-gradient(ellipse 16% 90% at 86% 45%,rgba(255,240,190,.34),transparent 70%),
+      radial-gradient(ellipse 30% 60% at 30% 30%,rgba(255,226,150,.20),transparent 70%),
+      repeating-linear-gradient(178deg,transparent 0 14px,rgba(190,220,255,.13) 14px 16px,transparent 16px 30px);
+    animation:shimmer 4.5s ease-in-out infinite alternate}
+  @keyframes shimmer{from{opacity:.38}to{opacity:.6}}
+  #moon{position:absolute;right:5%;top:6%;width:54px;height:54px;border-radius:50%;z-index:1;pointer-events:none;
+    background:radial-gradient(circle at 38% 36%,#fffbe8,#ffeeb8 62%,#f5d98b);
+    box-shadow:0 0 26px 10px rgba(255,238,184,.45),0 0 70px 26px rgba(255,238,184,.18)}
+  #moon::after{content:"";position:absolute;left:14%;top:52%;width:11px;height:11px;border-radius:50%;
+    background:rgba(214,182,110,.45);box-shadow:20px -16px 0 -2px rgba(214,182,110,.4),8px -26px 0 -4px rgba(214,182,110,.35)}
+  #scene .wave{position:absolute;left:0;width:200%;height:26px;opacity:.38;z-index:2;pointer-events:none;
+    background:radial-gradient(circle at 20px -6px,transparent 18px,rgba(190,220,255,.85) 19px,transparent 21px);
+    background-size:52px 26px;animation:drift 7s linear infinite}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(-52px)}}
+  #lighthouse{position:absolute;left:2%;bottom:7%;width:92px;z-index:6;pointer-events:none;
+    filter:drop-shadow(0 6px 8px rgba(0,0,12,.65))}
+  #lampGlow{position:absolute;left:calc(2% + 20px);bottom:calc(7% + 92px);width:52px;height:52px;border-radius:50%;
+    z-index:5;pointer-events:none;background:radial-gradient(circle,rgba(255,240,180,.95),rgba(255,220,130,.45) 45%,transparent 72%);
+    animation:lampPulse 2.4s ease-in-out infinite alternate}
+  @keyframes lampPulse{from{transform:scale(.88);opacity:.85}to{transform:scale(1.12);opacity:1}}
+  #beam{position:absolute;left:54px;bottom:calc(7% + 96px);width:78%;height:140px;z-index:4;
+    transform-origin:0 50%;pointer-events:none;mix-blend-mode:screen;
+    clip-path:polygon(0 40%,100% 0,100% 100%,0 60%);
+    filter:drop-shadow(0 0 18px rgba(255,224,140,.75));
+    background:linear-gradient(90deg,rgba(255,244,190,.98),rgba(255,232,150,.62) 38%,rgba(255,232,150,.28) 70%,rgba(255,232,150,.04));
+    animation:sweep 5.5s ease-in-out infinite alternate}
+  @keyframes sweep{from{transform:rotate(-13deg)}to{transform:rotate(15deg)}}
+  #fog{position:absolute;inset:0;z-index:3;pointer-events:none;transition:opacity 1.2s;
+    background:
+      radial-gradient(ellipse 75% 34% at 30% 28%,rgba(126,152,188,.88),transparent 70%),
+      radial-gradient(ellipse 80% 38% at 75% 55%,rgba(126,152,188,.88),transparent 70%),
+      radial-gradient(ellipse 70% 32% at 45% 80%,rgba(110,138,178,.85),transparent 70%)}
+  #fog.clear{opacity:.06!important}
+  #targetBoat{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:7;
+    text-align:center;animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translate(-50%,-54%) rotate(-1.2deg)}50%{transform:translate(-50%,-46%) rotate(1.2deg)}}
+  #targetBoat .boat{font-size:64px;line-height:.9}
+  #targetCard{background:var(--card);color:var(--ink);border:4px solid var(--accent);border-radius:20px;
+    padding:6px 16px 8px;box-shadow:0 6px 18px rgba(0,0,12,.5),0 0 26px rgba(255,214,120,.55);display:inline-block}
+  #targetImg{font-size:52px;line-height:1.05}
+  #targetImg img,#options img.arasaac{width:56px;height:56px;object-fit:contain}
+  #targetWord{font-size:calc(1.9rem*var(--scale));font-weight:800;line-height:1.15}
+  #targetSyl{font-size:calc(1.15rem*var(--scale));color:#7a8b96;letter-spacing:.06em}
+  #targetSyl b{color:#d97c2b;background:#ffe9b8;border-radius:7px;padding:0 .22em}
+  .art{font-size:calc(.95rem*var(--scale));font-weight:800;color:#7a8b96;letter-spacing:.08em}
+  #port{position:absolute;right:2%;bottom:5%;z-index:7;width:118px;min-height:104px;border-radius:20px;color:var(--ink);
+    border:4px dashed #ffd98a;background:rgba(255,248,225,.94);text-align:center;padding:6px 4px;
+    box-shadow:0 0 20px rgba(255,214,120,.45);
+    font-size:calc(1rem*var(--scale));font-weight:800;transition:transform .2s,background .2s}
+  #port .anchor{font-size:40px;line-height:1.05;display:block}
+  #port.over{transform:scale(1.1);background:#fff3cf;border-color:var(--accent)}
+  #port.filled{background:#dff3d9;border-color:var(--good);border-style:solid}
+  #feedback{text-align:center;font-size:calc(1.45rem*var(--scale));font-weight:800;min-height:1.5em;margin:0}
+  #feedback.good{color:#8fe3a0}#feedback.bad{color:#ffb3b3}
+  /* respuestas: fila horizontal siempre, en un carril de mar con deriva en bucle */
+  #options{display:flex;flex-direction:row;flex-wrap:nowrap;gap:36px;justify-content:center;align-items:stretch;
+    padding:14px 24px;border-radius:24px;overflow:hidden;position:relative;
+    background:linear-gradient(#0d2f57,#0a2447);border:3px solid #2c4f7d}
+  #options::before{content:"";position:absolute;left:0;bottom:2px;width:200%;height:22px;opacity:.35;pointer-events:none;
+    background:radial-gradient(circle at 20px -6px,transparent 18px,rgba(190,220,255,.85) 19px,transparent 21px);
+    background-size:52px 22px;animation:drift 7s linear infinite}
+  /* barcos entrando y saliendo: deriva de ida y vuelta dentro del carril + balanceo */
+  .opt{animation:sail 6s ease-in-out infinite alternate;will-change:transform}
+  .opt:nth-child(2){animation-duration:7.2s;animation-delay:-2.4s;animation-direction:alternate-reverse}
+  .opt:nth-child(3){animation-duration:5.6s;animation-delay:-4.1s}
+  .opt:nth-child(4){animation-duration:6.8s;animation-delay:-1.3s;animation-direction:alternate-reverse}
+  @keyframes sail{from{transform:translate(-17px,3px) rotate(-1.1deg)}to{transform:translate(17px,-3px) rotate(1.1deg)}}
+  .opt .boat{display:inline-block;animation:boatSail 4.6s ease-in-out infinite alternate}
+  .opt:nth-child(2) .boat{animation-duration:5.4s;animation-delay:-1.8s;animation-direction:alternate-reverse}
+  .opt:nth-child(3) .boat{animation-duration:4.2s;animation-delay:-3s}
+  .opt:nth-child(4) .boat{animation-duration:5s;animation-delay:-.9s;animation-direction:alternate-reverse}
+  @keyframes boatSail{from{transform:translateX(-18px) rotate(-3deg)}to{transform:translateX(18px) rotate(3deg)}}
+  /* pausa al tocar/arrastrar/enfocar: el barco se queda quieto bajo el dedo */
+  #options.paused .opt,#options.paused .opt .boat,.opt:active,.opt:focus-visible{animation-play-state:paused}
+  .opt.right,.opt.wrong,.opt.picked{animation-play-state:paused}
+  .dragGhost{animation:none!important}
+  /* apoyo de palabra escrita que se retira */
+  .opt{position:relative}
+  .opt .word .key{color:#d97c2b;background:#ffe9b8;border-radius:7px;padding:0 .14em}
+  .opt .word .rest{transition:opacity 1.1s}
+  #options.sup2 .opt:not(.peek) .word .rest{opacity:.13}
+  #options.sup3 .opt .word{display:none}
+  .mini{position:absolute;top:4px;right:4px;width:42px;height:42px;border-radius:50%;z-index:2;
+    border:3px solid #ffd98a;background:#fff8e1;font-size:1.05rem;cursor:pointer;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;touch-action:none}
+  .mini:active{transform:scale(.9)}
+  #targetSpeak{display:none;margin:2px auto 0;width:48px;height:48px;border-radius:50%;
+    border:3px solid #ffd98a;background:#fff8e1;font-size:1.2rem;cursor:pointer;color:var(--ink)}
+  body.sup3 #targetWord,body.sup3 #targetSyl{display:none}
+  body.sup3 #targetSpeak{display:block}
+  .opt{flex:1 1 0;min-width:0;max-width:230px;min-height:118px;background:var(--card);color:var(--ink);border:4px solid #ffd98a;border-radius:22px;
+    padding:8px 4px 10px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+    text-align:center;box-shadow:0 5px 0 #c9a45c,0 0 18px rgba(255,214,120,.35);transition:transform .15s,border-color .15s,opacity .3s}
+  .opt:active{cursor:grabbing}
+  .opt .boat{font-size:34px;line-height:1}
+  .opt .img{font-size:46px;line-height:1.1}
+  .opt .word{font-size:calc(1.45rem*var(--scale));font-weight:800;line-height:1.15}
+  #options.many .opt .word{font-size:calc(1.12rem*var(--scale))}
+  #options.many .opt .img{font-size:38px}
+  .opt.picked{animation:pop .45s}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+  .opt.right{border-color:var(--good);background:#eaf7e6}
+  .opt.wrong{border-color:var(--bad);animation:shake .45s;opacity:.55}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .opt.gone{opacity:.25;pointer-events:none}
+  .dragGhost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%) scale(1.06);
+    filter:drop-shadow(0 10px 12px rgba(47,72,88,.35))}
+  /* resumen */
+  #summary{display:none;text-align:center;background:var(--card);color:var(--ink);border:4px solid #ffd98a;border-radius:26px;padding:18px 14px;box-shadow:0 0 26px rgba(255,214,120,.4)}
+  #summary .big{font-size:64px;line-height:1.1}
+  #summary h2{margin:.1em 0;font-size:calc(1.8rem*var(--scale))}
+  #summaryWords{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+  #summaryWords span{background:#fdf1d7;border:2px solid #f0dcc0;border-radius:14px;padding:4px 12px;
+    font-size:calc(1.15rem*var(--scale));font-weight:700}
+  .bigbtn{background:var(--accent);color:#fff;border:none;border-radius:20px;cursor:pointer;
+    font-size:calc(1.3rem*var(--scale));font-weight:800;padding:14px 30px;box-shadow:0 5px 0 #d97c2b;min-height:60px}
+  .bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d97c2b}
+  /* ajustes */
+  #settingsWrap{display:none;position:fixed;inset:0;background:rgba(3,10,26,.72);z-index:80;
+    align-items:center;justify-content:center;padding:14px}
+  #settings{background:#fffdf7;color:var(--ink);border-radius:26px;max-width:520px;width:100%;max-height:92dvh;overflow:auto;
+    padding:18px;border:4px solid #f0dcc0}
+  #settings h2{margin:0 0 10px;text-align:center;font-size:calc(1.5rem*var(--scale))}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:2px dashed #f3e5cb}
+  .row label{font-weight:700;font-size:calc(1.05rem*var(--scale))}
+  .row select{font-size:calc(1.05rem*var(--scale));padding:10px;border-radius:14px;border:3px solid #bfe0ea;
+    background:#fff;min-height:52px;max-width:56%}
+  .seg{display:flex;gap:6px}
+  .seg button{border:3px solid #bfe0ea;background:#fff;border-radius:14px;padding:9px 12px;cursor:pointer;
+    font-size:calc(1rem*var(--scale));font-weight:700;min-height:52px;color:var(--ink)}
+  .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  #pdfBtn{width:100%;margin-top:14px}
+  #pdfNote{text-align:center;min-height:1.4em;font-weight:700;color:#3e8e4f}
+  #closeSettings{width:100%;margin-top:6px;background:var(--accent2);box-shadow:0 5px 0 #40685a}
+  @media (max-width:560px){
+    #scene{min-height:270px;height:44dvh}
+    #lighthouse{width:62px}
+    #lampGlow{left:calc(2% + 12px);bottom:calc(7% + 58px);width:38px;height:38px}
+    #moon{width:40px;height:40px}
+    #beam{left:34px;bottom:calc(7% + 64px);height:92px}
+    #targetBoat .boat{font-size:44px}#targetImg{font-size:40px}
+    #targetImg img{width:44px;height:44px}
+    #targetWord{font-size:calc(1.5rem*var(--scale))}
+    #port{width:88px;min-height:88px}#port .anchor{font-size:30px}
+    #options{padding:12px 18px;gap:20px}
+    @keyframes sail{from{transform:translate(-9px,2px) rotate(-1deg)}to{transform:translate(9px,-2px) rotate(1deg)}}
+    @keyframes boatSail{from{transform:translateX(-10px) rotate(-3deg)}to{transform:translateX(10px) rotate(3deg)}}
+    .mini{width:38px;height:38px}
+    .opt .img{font-size:36px}.opt .boat{font-size:26px}
+    .opt .word{font-size:calc(1.12rem*var(--scale))}
+    #options.many .opt .word{font-size:calc(.92rem*var(--scale))}
+    #options.many .opt .img{font-size:30px}
+    #options.many img.arasaac{width:40px;height:40px}
+    #instruction{font-size:calc(1.12rem*var(--scale))}
+    h1{font-size:calc(1.1rem*var(--scale))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #beam,#targetBoat,#scene .wave,.dot.now,#scene::before,#scene::after,#lampGlow,
+    .opt,.opt .boat,#options::before{animation:none}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="iconbtn" id="settingsBtn" aria-label="⚙️">⚙️</button>
+    <h1 id="title">Faro de palabras</h1>
+    <button class="iconbtn" id="fsBtn" aria-label="⛶">⛶</button>
+  </header>
+  <div id="meta"><span id="stars">⭐ 0</span><div id="dots" aria-hidden="true"></div><span id="roundLabel"></span></div>
+  <div id="tools">
+    <button class="iconbtn" id="hintBtn" aria-label="💡">💡</button>
+    <button class="iconbtn" id="speakBtn" aria-label="🔊">🔊</button>
+  </div>
+  <p id="instruction"></p>
+  <section id="scene" aria-live="off">
+    <div id="moon" aria-hidden="true"></div>
+    <div id="beam"></div>
+    <div id="lampGlow" aria-hidden="true"></div>
+    <div id="lighthouse"><svg viewBox="0 0 92 150" width="100%" aria-hidden="true">
+      <polygon points="30,150 38,52 54,52 62,150" fill="#ffffff"/>
+      <polygon points="35,84 57,84 59,106 33,106" fill="#e4572e"/>
+      <polygon points="31,128 61,128 62,150 30,150" fill="#e4572e"/>
+      <rect x="34" y="40" width="24" height="14" rx="3" fill="#2f4858"/>
+      <circle cx="46" cy="47" r="7" fill="#fff3b0"/><circle cx="46" cy="47" r="3.5" fill="#ffffff"/>
+      <polygon points="32,40 60,40 46,24" fill="#e4572e"/>
+      <rect x="42" y="118" width="9" height="16" rx="4" fill="#ffd98a"/>
+    </svg></div>
+    <div class="wave" style="bottom:12%"></div>
+    <div class="wave" style="bottom:4%;animation-duration:9s"></div>
+    <div id="fog"></div>
+    <div id="targetBoat">
+      <div class="boat">⛵</div>
+      <div id="targetCard">
+        <div id="targetImg"></div>
+        <div id="targetWord"></div>
+        <div id="targetSyl"></div>
+        <button id="targetSpeak" aria-label="🔊">🔊</button>
+      </div>
+    </div>
+    <div id="port"><span class="anchor">⚓</span><span id="portLabel"></span></div>
+  </section>
+  <p id="feedback" aria-live="polite"></p>
+  <div id="options"></div>
+  <section id="summary">
+    <div class="big">⭐⛵⚓</div>
+    <h2 id="summaryTitle"></h2>
+    <div id="summaryStars" style="font-size:1.6rem"></div>
+    <div id="summaryWords"></div>
+    <button class="bigbtn" id="againBtn"></button>
+  </section>
+</div>
+
+<div id="settingsWrap" role="dialog" aria-modal="true">
+  <div id="settings">
+    <h2 id="settingsTitle">⚙️</h2>
+    <div class="row"><label id="labLang" for="selLang">🌍</label>
+      <select id="selLang">
+        <option value="es">Castellano</option><option value="gl">Galego</option>
+        <option value="en">English</option><option value="ca">Català</option>
+        <option value="eu">Euskara</option><option value="pt">Português</option>
+        <option value="fr">Français</option>
+      </select></div>
+    <div class="row"><label id="labLevel" for="selLevel">🗼</label>
+      <select id="selLevel">
+        <option value="auto">Auto</option><option value="1">1</option>
+        <option value="2">2</option><option value="3">3 🌫️</option>
+      </select></div>
+    <div class="row"><label id="labSupport" for="selSupport">👁️</label>
+      <select id="selSupport">
+        <option value="auto">Auto</option><option value="1">1</option>
+        <option value="2">2</option><option value="3">3 🔊</option>
+      </select></div>
+    <div class="row"><label id="labCase">Aa</label>
+      <div class="seg" id="segCase"><button data-v="normal">Aa</button><button data-v="upper">AA</button></div></div>
+    <div class="row"><label id="labFont">✍️</label>
+      <div class="seg" id="segFont"><button data-v="normal">Aa</button><button data-v="playwrite">Playwrite</button></div></div>
+    <div class="row"><label id="labImg">🖼️</label>
+      <div class="seg" id="segImg"><button data-v="default">😀</button><button data-v="arasaac">ARASAAC</button></div></div>
+    <div class="row"><label id="labVoice">🔊</label>
+      <div class="seg" id="segVoice"><button data-v="on">🔊</button><button data-v="off">🔇</button></div></div>
+    <button class="bigbtn" id="pdfBtn">📄 PDF A4</button>
+    <p id="pdfNote" aria-live="polite"></p>
+    <button class="bigbtn" id="closeSettings">▶️</button>
+  </div>
+</div>
+<script>
+"use strict";
+/* ===== Datos: [palabra, sílabas, imagen, término ARASAAC (castellano, verbos en infinitivo), artículo] ===== */
+const DATA={
+es:[
+["pato","pa-to","🦆","pato","el"],["pala","pa-la","🪏","pala","la"],["palo","pa-lo","🪵","palo","el"],
+["mesa","me-sa","🪑","mesa","la"],["melón","me-lón","🍈","melón","el"],["casa","ca-sa","🏠","casa","la"],
+["cama","ca-ma","🛏️","cama","la"],["gato","ga-to","🐱","gato","el"],["gallo","ga-llo","🐓","gallo","el"],
+["luna","lu-na","🌙","luna","la"],["lupa","lu-pa","🔍","lupa","la"],["toro","to-ro","🐂","toro","el"],
+["tomate","to-ma-te","🍅","tomate","el"],["silla","si-lla","💺","silla","la"],["sirena","si-re-na","🧜","sirena","la"],
+["barco","bar-co","⛵","barco","el"],["ballena","ba-lle-na","🐳","ballena","la"],["zapato","za-pa-to","👟","zapato","el"],
+["piña","pi-ña","🍍","piña","la"],["pino","pi-no","🌲","pino","el"],["mono","mo-no","🐵","mono","el"],
+["moto","mo-to","🏍️","moto","la"],["foca","fo-ca","🦭","foca","la"],["foco","fo-co","🔦","foco","el"],
+["vela","ve-la","🕯️","vela","la"],["vaso","va-so","🥛","vaso","el"],["puente","puen-te","🌉","puente","el"],
+["puerta","puer-ta","🚪","puerta","la"],["pie","pie","🦶","pie","el"],["pelo","pe-lo","💇","pelo","el"],
+["sopa","so-pa","🍲","sopa","la"],["copa","co-pa","🏆","copa","la"],["queso","que-so","🧀","queso","el"],
+["beso","be-so","💋","besar","el"],["ojo","o-jo","👁️","ojo","el"],["rojo","ro-jo","🔴","rojo","el"],
+["mano","ma-no","✋","mano","la"],["piano","pia-no","🎹","piano","el"],["pera","pe-ra","🍐","pera","la"],
+["cera","ce-ra","🕯️","cera","la"],["niño","ni-ño","👦","niño","el"],["niña","ni-ña","👧","niña","la"]],
+gl:[
+["parrulo","pa-rru-lo","🦆","pato","o"],["pataca","pa-ta-ca","🥔","patata","a"],["paxaro","pa-xa-ro","🐦","pájaro","o"],
+["mesa","me-sa","🪑","mesa","a"],["melón","me-lón","🍈","melón","o"],["casa","ca-sa","🏠","casa","a"],
+["cama","ca-ma","🛏️","cama","a"],["gato","ga-to","🐱","gato","o"],["galiña","ga-li-ña","🐔","gallina","a"],
+["lúa","lú-a","🌙","luna","a"],["lupa","lu-pa","🔍","lupa","a"],["touro","tou-ro","🐂","toro","o"],
+["tomate","to-ma-te","🍅","tomate","o"],["cadeira","ca-dei-ra","💺","silla","a"],["serea","se-re-a","🧜","sirena","a"],
+["barco","bar-co","⛵","barco","o"],["balea","ba-le-a","🐳","ballena","a"],["zapato","za-pa-to","👟","zapato","o"],
+["piña","pi-ña","🍍","piña","a"],["piñeiro","pi-ñei-ro","🌲","pino","o"],["mono","mo-no","🐵","mono","o"],
+["moto","mo-to","🏍️","moto","a"],["foca","fo-ca","🦭","foca","a"],["foco","fo-co","🔦","foco","o"],
+["vela","ve-la","🕯️","vela","a"],["vaso","va-so","🥛","vaso","o"],["ponte","pon-te","🌉","puente","a"],
+["porta","por-ta","🚪","puerta","a"],["pé","pé","🦶","pie","o"],["pelo","pe-lo","💇","pelo","o"],
+["pa","pa","🪏","pala","a"],["sopa","so-pa","🍲","sopa","a"],["copa","co-pa","🏆","copa","a"],
+["queixo","quei-xo","🧀","queso","o"],["bico","bi-co","💋","besar","o"],["ollo","o-llo","👁️","ojo","o"],
+["roxo","ro-xo","🔴","rojo","o"],["man","man","✋","mano","a"],["piano","pia-no","🎹","piano","o"],
+["pera","pe-ra","🍐","pera","a"],["cera","ce-ra","🕯️","cera","a"],["neno","ne-no","👦","niño","o"],
+["nena","ne-na","👧","niña","a"]],
+en:[
+["panda","pan-da","🐼","panda","the"],["panther","pan-ther","🐆","pantera","the"],["apple","ap-ple","🍎","manzana","the"],
+["apron","a-pron","👩‍🍳","delantal","the"],["banana","ba-na-na","🍌","plátano","the"],["balloon","ba-lloon","🎈","globo","the"],
+["table","ta-ble","🪑","mesa","the"],["tiger","ti-ger","🐯","tigre","the"],["monkey","mon-key","🐵","mono","the"],
+["money","mon-ey","💰","dinero","the"],["rabbit","rab-bit","🐰","conejo","the"],["rainbow","rain-bow","🌈","arco iris","the"],
+["sunflower","sun-flow-er","🌻","girasol","the"],["Sunday","sun-day","📅","domingo","the"],["pencil","pen-cil","✏️","lápiz","the"],
+["penguin","pen-guin","🐧","pingüino","the"],["doctor","doc-tor","🧑‍⚕️","médico","the"],["dolphin","dol-phin","🐬","delfín","the"],
+["castle","cas-tle","🏰","castillo","the"],["candle","can-dle","🕯️","vela","the"],["window","win-dow","🪟","ventana","the"],
+["winter","win-ter","❄️","invierno","the"],["zebra","ze-bra","🦓","cebra","the"],["lemon","lem-on","🍋","limón","the"],
+["letter","let-ter","✉️","carta","the"],["kitten","kit-ten","🐱","gatito","the"],["kitchen","kitch-en","🍳","cocina","the"],
+["mother","moth-er","👩","madre","the"],["father","fa-ther","👨","padre","the"],["sister","sis-ter","👧","hermana","the"],
+["brother","bro-ther","👦","hermano","the"],["happy","hap-py","😊","feliz","the"],["puppy","pup-py","🐶","cachorro","the"],
+["sunny","sun-ny","☀️","soleado","the"],["funny","fun-ny","😂","divertido","the"],["duck","duck","🦆","pato","the"],
+["bridge","bridge","🌉","puente","the"],["boat","boat","⛵","barco","the"],["foot","foot","🦶","pie","the"]],
+ca:[
+["ànec","à-nec","🦆","pato","l'"],["pala","pa-la","🪏","pala","la"],["pal","pal","🪵","palo","el"],
+["taula","tau-la","🪑","mesa","la"],["taronja","ta-ron-ja","🍊","naranja","la"],["casa","ca-sa","🏠","casa","la"],
+["cama","ca-ma","🛏️","cama","la"],["gall","gall","🐓","gallo","el"],["gallina","ga-lli-na","🐔","gallina","la"],
+["lluna","llu-na","🌙","luna","la"],["lupa","lu-pa","🔍","lupa","la"],["tomàquet","to-mà-quet","🍅","tomate","el"],
+["cadira","ca-di-ra","💺","silla","la"],["sirena","si-re-na","🧜","sirena","la"],["vaixell","vai-xell","⛵","barco","el"],
+["balena","ba-le-na","🐳","ballena","la"],["sabata","sa-ba-ta","👟","zapato","la"],["pinya","pi-nya","🍍","piña","la"],
+["mico","mi-co","🐵","mono","el"],["moto","mo-to","🏍️","moto","la"],["foca","fo-ca","🦭","foca","la"],
+["espelma","es-pel-ma","🕯️","vela","la"],["got","got","🥛","vaso","el"],["pont","pont","🌉","puente","el"],
+["porta","por-ta","🚪","puerta","la"],["peu","peu","🦶","pie","el"],["pèl","pèl","💇","pelo","el"],
+["sopa","so-pa","🍲","sopa","la"],["copa","co-pa","🏆","copa","la"],["formatge","for-mat-ge","🧀","queso","el"],
+["petó","pe-tó","💋","besar","el"],["ull","ull","👁️","ojo","l'"],["vermell","ver-mell","🔴","rojo","el"],
+["mà","mà","✋","mano","la"],["piano","pia-no","🎹","piano","el"],["pera","pe-ra","🍐","pera","la"],
+["cera","ce-ra","🕯️","cera","la"],["nen","nen","👦","niño","el"],["nena","ne-na","👧","niña","la"],
+["gat","gat","🐱","gato","el"],["far","far","🗼","faro","el"]],
+eu:[
+["ahate","a-ha-te","🦆","pato",""],["pala","pa-la","🪏","pala",""],["mahai","ma-hai","🪑","mesa",""],
+["meloi","me-loi","🍈","melón",""],["etxe","e-txe","🏠","casa",""],["ohe","o-he","🛏️","cama",""],
+["katu","ka-tu","🐱","gato",""],["oilo","oi-lo","🐔","gallina",""],["ilargi","i-lar-gi","🌙","luna",""],
+["lupa","lu-pa","🔍","lupa",""],["zezen","ze-zen","🐂","toro",""],["tomate","to-ma-te","🍅","tomate",""],
+["aulki","aul-ki","💺","silla",""],["sirena","si-re-na","🧜","sirena",""],["txalupa","txa-lu-pa","⛵","barco",""],
+["balea","ba-le-a","🐳","ballena",""],["zapata","za-pa-ta","👟","zapato",""],["anana","a-na-na","🍍","piña",""],
+["pinu","pi-nu","🌲","pino",""],["tximino","txi-mi-no","🐵","mono",""],["moto","mo-to","🏍️","moto",""],
+["foka","fo-ka","🦭","foca",""],["foku","fo-ku","🔦","foco",""],["kandela","kan-de-la","🕯️","vela",""],
+["zubi","zu-bi","🌉","puente",""],["ate","a-te","🚪","puerta",""],["oin","oin","🦶","pie",""],
+["ile","i-le","💇","pelo",""],["zopa","zo-pa","🍲","sopa",""],["kopa","ko-pa","🏆","copa",""],
+["gazta","gaz-ta","🧀","queso",""],["musu","mu-su","💋","besar",""],["begi","be-gi","👁️","ojo",""],
+["gorri","go-rri","🔴","rojo",""],["esku","es-ku","✋","mano",""],["piano","pia-no","🎹","piano",""],
+["udare","u-da-re","🍐","pera",""],["argizari","ar-gi-za-ri","🕯️","cera",""],["mutiko","mu-ti-ko","👦","niño",""],
+["neska","nes-ka","👧","niña",""],["itsasargi","i-tsa-sar-gi","🗼","faro",""]],
+pt:[
+["pato","pa-to","🦆","pato","o"],["pá","pá","🪏","pala","a"],["pau","pau","🪵","palo","o"],
+["mesa","me-sa","🪑","mesa","a"],["melão","me-lão","🍈","melón","o"],["casa","ca-sa","🏠","casa","a"],
+["cama","ca-ma","🛏️","cama","a"],["gato","ga-to","🐱","gato","o"],["galo","ga-lo","🐓","gallo","o"],
+["lua","lu-a","🌙","luna","a"],["lupa","lu-pa","🔍","lupa","a"],["touro","tou-ro","🐂","toro","o"],
+["tomate","to-ma-te","🍅","tomate","o"],["cadeira","ca-dei-ra","💺","silla","a"],["sereia","se-rei-a","🧜","sirena","a"],
+["barco","bar-co","⛵","barco","o"],["baleia","ba-lei-a","🐳","ballena","a"],["sapato","sa-pa-to","👟","zapato","o"],
+["ananás","a-na-nás","🍍","piña","o"],["pinheiro","pi-nhei-ro","🌲","pino","o"],["macaco","ma-ca-co","🐵","mono","o"],
+["mota","mo-ta","🏍️","moto","a"],["foca","fo-ca","🦭","foca","a"],["foco","fo-co","🔦","foco","o"],
+["vela","ve-la","🕯️","vela","a"],["copo","co-po","🥛","vaso","o"],["ponte","pon-te","🌉","puente","a"],
+["porta","por-ta","🚪","puerta","a"],["pé","pé","🦶","pie","o"],["pelo","pe-lo","💇","pelo","o"],
+["sopa","so-pa","🍲","sopa","a"],["taça","ta-ça","🏆","copa","a"],["queijo","quei-jo","🧀","queso","o"],
+["beijo","bei-jo","💋","besar","o"],["olho","o-lho","👁️","ojo","o"],["vermelho","ver-me-lho","🔴","rojo","o"],
+["mão","mão","✋","mano","a"],["piano","pia-no","🎹","piano","o"],["pera","pe-ra","🍐","pera","a"],
+["cera","ce-ra","🕯️","cera","a"],["menino","me-ni-no","👦","niño","o"],["menina","me-ni-na","👧","niña","a"]],
+fr:[
+["canard","ca-nard","🦆","pato","le"],["pelle","pel-le","🪏","pala","la"],["bâton","bâ-ton","🪵","palo","le"],
+["table","ta-ble","🪑","mesa","la"],["melon","me-lon","🍈","melón","le"],["maison","mai-son","🏠","casa","la"],
+["chat","chat","🐱","gato","le"],["coq","coq","🐓","gallo","le"],["lune","lu-ne","🌙","luna","la"],
+["loupe","lou-pe","🔍","lupa","la"],["taureau","tau-reau","🐂","toro","le"],["tomate","to-ma-te","🍅","tomate","la"],
+["chaise","chai-se","💺","silla","la"],["sirène","si-rè-ne","🧜","sirena","la"],["bateau","ba-teau","⛵","barco","le"],
+["baleine","ba-lei-ne","🐳","ballena","la"],["chaussure","chaus-sure","👟","zapato","la"],["ananas","a-na-nas","🍍","piña","l'"],
+["singe","sin-ge","🐵","mono","le"],["moto","mo-to","🏍️","moto","la"],["phoque","pho-que","🦭","foca","le"],
+["phare","pha-re","🗼","faro","le"],["bougie","bou-gie","🕯️","vela","la"],["verre","ver-re","🥛","vaso","le"],
+["pont","pont","🌉","puente","le"],["porte","por-te","🚪","puerta","la"],["pied","pied","🦶","pie","le"],
+["poil","poil","💇","pelo","le"],["soupe","sou-pe","🍲","sopa","la"],["coupe","cou-pe","🏆","copa","la"],
+["fromage","fro-ma-ge","🧀","queso","le"],["bisou","bi-sou","💋","besar","le"],["rouge","rou-ge","🔴","rojo","le"],
+["main","main","✋","mano","la"],["piano","pia-no","🎹","piano","le"],["poire","poi-re","🍐","pera","la"],
+["cire","ci-re","🕯️","cera","la"],["garçon","gar-çon","👦","niño","le"],["fille","fil-le","👧","niña","la"],
+["papa","pa-pa","👨","padre","le"],["maman","ma-man","👩","madre","la"]]
+};
+const I18N={
+es:{title:"Faro de palabras",voice:"es-ES",port:"Puerto",round:"Ronda",settings:"Ajustes",lang:"Idioma",level:"Nivel",
+ lvAuto:"Auto: palabra → sílaba → sin palabra 🌫️",lv1:"1 · Inicial · palabra",lv2:"2 · Final · sílaba",lv3:"3 · Niebla · sin palabra 🌫️",
+ support:"Apoyo escrito",supAuto:"Auto: sigue el nivel",sup1:"1 · Palabra completa",sup2:"2 · Solo la sílaba",sup3:"3 · Sin palabra 🔊",iniNW:"¿Qué barco empieza igual que este?",finNW:"¿Qué barco termina igual que este?",levelUp:(n,l)=>`✓ Nivel ${n} · ${l}`,
+ case:"Texto",normal:"Normal",upper:"MAYÚSCULAS",font:"Tipografía",fontNormal:"Normal",img:"Imágenes",imgDef:"Dibujos",voiceLab:"Voz",on:"Sí",off:"No",
+ pdf:"📄 Ficha PDF A4",pdfOk:"✅ PDF descargado",pdfErr:"⚠️ No se pudo crear el PDF",close:"▶️ Seguir jugando",
+ ini:w=>`¿Qué barco empieza como «${w}»?`,fin:w=>`¿Qué barco termina como «${w}»?`,
+ iniSyl:s=>`Empieza por la sílaba ${s}.`,finSyl:s=>`Termina por la sílaba ${s}.`,
+ hintIni:s=>`La luz ilumina la primera sílaba: ${s}.`,hintFin:s=>`La luz ilumina la última sílaba: ${s}.`,
+ praise:["¡Muy bien!","¡Genial!","¡Perfecto!"],retry:"Casi… inténtalo otra vez 🌫️",
+ right:(a,b)=>`${a} y ${b} van al mismo puerto.`,summary:"¡Llegaste al puerto!",again:"⛵ Jugar otra vez",
+ sheetIni:"Pega la palabra que empieza igual",sheetFin:"Pega la palabra que termina igual",cut:"✂️ Recorta y pega",
+ first:"primera",last:"última"},
+gl:{title:"Faro de palabras",voice:"gl-ES",port:"Porto",round:"Rolda",settings:"Axustes",lang:"Idioma",level:"Nivel",
+ lvAuto:"Auto: palabra → sílaba → sen palabra 🌫️",lv1:"1 · Inicial · palabra",lv2:"2 · Final · sílaba",lv3:"3 · Néboa · sen palabra 🌫️",
+ support:"Apoio escrito",supAuto:"Auto: segue o nivel",sup1:"1 · Palabra completa",sup2:"2 · Só a sílaba",sup3:"3 · Sen palabra 🔊",iniNW:"Que barco comeza igual ca este?",finNW:"Que barco remata igual ca este?",levelUp:(n,l)=>`✓ Nivel ${n} · ${l}`,
+ case:"Texto",normal:"Normal",upper:"MAIÚSCULAS",font:"Tipografía",fontNormal:"Normal",img:"Imaxes",imgDef:"Debuxos",voiceLab:"Voz",on:"Si",off:"Non",
+ pdf:"📄 Ficha PDF A4",pdfOk:"✅ PDF descargado",pdfErr:"⚠️ Non se puido crear o PDF",close:"▶️ Seguir xogando",
+ ini:w=>`Que barco comeza como «${w}»?`,fin:w=>`Que barco remata como «${w}»?`,
+ iniSyl:s=>`Comeza pola sílaba ${s}.`,finSyl:s=>`Remata pola sílaba ${s}.`,
+ hintIni:s=>`A luz ilumina a primeira sílaba: ${s}.`,hintFin:s=>`A luz ilumina a última sílaba: ${s}.`,
+ praise:["Parabéns!","Xenial!","Perfecto!"],retry:"Case… inténtao outra vez 🌫️",
+ right:(a,b)=>`${a} e ${b} van ao mesmo porto.`,summary:"Chegaches ao porto!",again:"⛵ Xogar outra vez",
+ sheetIni:"Pega a palabra que comeza igual",sheetFin:"Pega a palabra que remata igual",cut:"✂️ Recorta e pega",
+ first:"primeira",last:"última"},
+en:{title:"Word Lighthouse",voice:"en-GB",port:"Harbour",round:"Round",settings:"Settings",lang:"Language",level:"Level",
+ lvAuto:"Auto: word → syllable → no word 🌫️",lv1:"1 · First · word",lv2:"2 · Last · syllable",lv3:"3 · Fog · no word 🌫️",
+ support:"Written support",supAuto:"Auto: follows level",sup1:"1 · Whole word",sup2:"2 · Syllable only",sup3:"3 · No word 🔊",iniNW:"Which boat starts like this one?",finNW:"Which boat ends like this one?",levelUp:(n,l)=>`✓ Level ${n} · ${l}`,
+ case:"Text",normal:"Normal",upper:"UPPERCASE",font:"Font",fontNormal:"Normal",img:"Pictures",imgDef:"Drawings",voiceLab:"Voice",on:"On",off:"Off",
+ pdf:"📄 A4 PDF worksheet",pdfOk:"✅ PDF downloaded",pdfErr:"⚠️ Could not make the PDF",close:"▶️ Keep playing",
+ ini:w=>`Which boat starts like “${w}”?`,fin:w=>`Which boat ends like “${w}”?`,
+ iniSyl:s=>`It starts with the syllable ${s}.`,finSyl:s=>`It ends with the syllable ${s}.`,
+ hintIni:s=>`The light shines on the first syllable: ${s}.`,hintFin:s=>`The light shines on the last syllable: ${s}.`,
+ praise:["Great job!","Well done!","Perfect!"],retry:"Almost… try again 🌫️",
+ right:(a,b)=>`${a} and ${b} sail to the same harbour.`,summary:"You reached the harbour!",again:"⛵ Play again",
+ sheetIni:"Paste the word that starts the same",sheetFin:"Paste the word that ends the same",cut:"✂️ Cut out and paste",
+ first:"first",last:"last"},
+ca:{title:"Far de paraules",voice:"ca-ES",port:"Port",round:"Ronda",settings:"Ajustos",lang:"Idioma",level:"Nivell",
+ lvAuto:"Auto: paraula → síl·laba → sense paraula 🌫️",lv1:"1 · Inicial · paraula",lv2:"2 · Final · síl·laba",lv3:"3 · Boira · sense paraula 🌫️",
+ support:"Suport escrit",supAuto:"Auto: segueix el nivell",sup1:"1 · Paraula sencera",sup2:"2 · Només la síl·laba",sup3:"3 · Sense paraula 🔊",iniNW:"Quin vaixell comença igual que aquest?",finNW:"Quin vaixell acaba igual que aquest?",levelUp:(n,l)=>`✓ Nivell ${n} · ${l}`,
+ case:"Text",normal:"Normal",upper:"MAJÚSCULES",font:"Tipografia",fontNormal:"Normal",img:"Imatges",imgDef:"Dibuixos",voiceLab:"Veu",on:"Sí",off:"No",
+ pdf:"📄 Fitxa PDF A4",pdfOk:"✅ PDF descarregat",pdfErr:"⚠️ No s'ha pogut crear el PDF",close:"▶️ Continuar jugant",
+ ini:w=>`Quin vaixell comença com «${w}»?`,fin:w=>`Quin vaixell acaba com «${w}»?`,
+ iniSyl:s=>`Comença per la síl·laba ${s}.`,finSyl:s=>`Acaba per la síl·laba ${s}.`,
+ hintIni:s=>`La llum il·lumina la primera síl·laba: ${s}.`,hintFin:s=>`La llum il·lumina l'última síl·laba: ${s}.`,
+ praise:["Molt bé!","Genial!","Perfecte!"],retry:"Gairebé… torna-ho a provar 🌫️",
+ right:(a,b)=>`${a} i ${b} van al mateix port.`,summary:"Has arribat al port!",again:"⛵ Tornar a jugar",
+ sheetIni:"Enganxa la paraula que comença igual",sheetFin:"Enganxa la paraula que acaba igual",cut:"✂️ Retalla i enganxa",
+ first:"primera",last:"última"},
+eu:{title:"Hitzen itsasargia",voice:"eu-ES",port:"Portua",round:"Txanda",settings:"Ezarpenak",lang:"Hizkuntza",level:"Maila",
+ lvAuto:"Auto: hitza → silaba → hitzik gabe 🌫️",lv1:"1 · Hasiera · hitza",lv2:"2 · Amaiera · silaba",lv3:"3 · Lainoa · hitzik gabe 🌫️",
+ support:"Idatzizko laguntza",supAuto:"Auto: mailari jarraitzen dio",sup1:"1 · Hitz osoa",sup2:"2 · Silaba bakarrik",sup3:"3 · Hitzik gabe 🔊",iniNW:"Zein itsasontzi hasten da hau bezala?",finNW:"Zein itsasontzi amaitzen da hau bezala?",levelUp:(n,l)=>`✓ ${n}. maila · ${l}`,
+ case:"Testua",normal:"Normala",upper:"MAIUSKULAK",font:"Tipografia",fontNormal:"Normala",img:"Irudiak",imgDef:"Marrazkiak",voiceLab:"Ahotsa",on:"Bai",off:"Ez",
+ pdf:"📄 A4 PDF fitxa",pdfOk:"✅ PDFa deskargatuta",pdfErr:"⚠️ Ezin izan da PDFa sortu",close:"▶️ Jarraitu jolasten",
+ ini:w=>`Zein itsasontzi hasten da «${w}» bezala?`,fin:w=>`Zein itsasontzi amaitzen da «${w}» bezala?`,
+ iniSyl:s=>`${s} silabarekin hasten da.`,finSyl:s=>`${s} silabarekin amaitzen da.`,
+ hintIni:s=>`Argiak lehen silaba argitzen du: ${s}.`,hintFin:s=>`Argiak azken silaba argitzen du: ${s}.`,
+ praise:["Oso ondo!","Primeran!","Perfektu!"],retry:"Ia… saiatu berriro 🌫️",
+ right:(a,b)=>`${a} eta ${b} portu berera doaz.`,summary:"Portura iritsi zara!",again:"⛵ Jolastu berriro",
+ sheetIni:"Itsatsi berdin hasten den hitza",sheetFin:"Itsatsi berdin amaitzen den hitza",cut:"✂️ Moztu eta itsatsi",
+ first:"lehena",last:"azkena"},
+pt:{title:"Farol de palavras",voice:"pt-PT",port:"Porto",round:"Ronda",settings:"Definições",lang:"Idioma",level:"Nível",
+ lvAuto:"Auto: palavra → sílaba → sem palavra 🌫️",lv1:"1 · Inicial · palavra",lv2:"2 · Final · sílaba",lv3:"3 · Nevoeiro · sem palavra 🌫️",
+ support:"Apoio escrito",supAuto:"Auto: segue o nível",sup1:"1 · Palavra completa",sup2:"2 · Só a sílaba",sup3:"3 · Sem palavra 🔊",iniNW:"Que barco começa igual a este?",finNW:"Que barco termina igual a este?",levelUp:(n,l)=>`✓ Nível ${n} · ${l}`,
+ case:"Texto",normal:"Normal",upper:"MAIÚSCULAS",font:"Tipografia",fontNormal:"Normal",img:"Imagens",imgDef:"Desenhos",voiceLab:"Voz",on:"Sim",off:"Não",
+ pdf:"📄 Ficha PDF A4",pdfOk:"✅ PDF descarregado",pdfErr:"⚠️ Não foi possível criar o PDF",close:"▶️ Continuar a jogar",
+ ini:w=>`Que barco começa como «${w}»?`,fin:w=>`Que barco termina como «${w}»?`,
+ iniSyl:s=>`Começa pela sílaba ${s}.`,finSyl:s=>`Termina pela sílaba ${s}.`,
+ hintIni:s=>`A luz ilumina a primeira sílaba: ${s}.`,hintFin:s=>`A luz ilumina a última sílaba: ${s}.`,
+ praise:["Muito bem!","Genial!","Perfeito!"],retry:"Quase… tenta outra vez 🌫️",
+ right:(a,b)=>`${a} e ${b} vão para o mesmo porto.`,summary:"Chegaste ao porto!",again:"⛵ Jogar outra vez",
+ sheetIni:"Cola a palavra que começa igual",sheetFin:"Cola a palavra que termina igual",cut:"✂️ Recorta e cola",
+ first:"primeira",last:"última"},
+fr:{title:"Phare des mots",voice:"fr-FR",port:"Port",round:"Manche",settings:"Réglages",lang:"Langue",level:"Niveau",
+ lvAuto:"Auto : mot → syllabe → sans mot 🌫️",lv1:"1 · Début · mot",lv2:"2 · Fin · syllabe",lv3:"3 · Brouillard · sans mot 🌫️",
+ support:"Aide écrite",supAuto:"Auto : suit le niveau",sup1:"1 · Mot entier",sup2:"2 · Syllabe seulement",sup3:"3 · Sans mot 🔊",iniNW:"Quel bateau commence comme celui-ci ?",finNW:"Quel bateau se termine comme celui-ci ?",levelUp:(n,l)=>`✓ Niveau ${n} · ${l}`,
+ case:"Texte",normal:"Normal",upper:"MAJUSCULES",font:"Typographie",fontNormal:"Normale",img:"Images",imgDef:"Dessins",voiceLab:"Voix",on:"Oui",off:"Non",
+ pdf:"📄 Fiche PDF A4",pdfOk:"✅ PDF téléchargé",pdfErr:"⚠️ Impossible de créer le PDF",close:"▶️ Continuer à jouer",
+ ini:w=>`Quel bateau commence comme « ${w} » ?`,fin:w=>`Quel bateau se termine comme « ${w} » ?`,
+ iniSyl:s=>`Il commence par la syllabe ${s}.`,finSyl:s=>`Il se termine par la syllabe ${s}.`,
+ hintIni:s=>`La lumière éclaire la première syllabe : ${s}.`,hintFin:s=>`La lumière éclaire la dernière syllabe : ${s}.`,
+ praise:["Bravo !","Super !","Parfait !"],retry:"Presque… essaie encore 🌫️",
+ right:(a,b)=>`${a} et ${b} vont au même port.`,summary:"Tu es arrivé au port !",again:"⛵ Rejouer",
+ sheetIni:"Colle le mot qui commence pareil",sheetFin:"Colle le mot qui se termine pareil",cut:"✂️ Découpe et colle",
+ first:"première",last:"dernière"}
+};
+
+/* ===== Estado (cambiar ajustes nunca borra el progreso) ===== */
+const $=id=>document.getElementById(id);
+const settings={lang:"es",level:"auto",support:"auto",case:"normal",font:"normal",img:"default",voice:"on"};
+const state={round:0,stars:0,attempts:0,solved:false,finished:false,played:[],seed:Math.floor(Math.random()*1e9)};
+let current=null; // {target,correct,options[],mode,fog,support}
+let peekTimer=null;
+const TOTAL=10;
+const T=()=>I18N[settings.lang];
+const fmt=s=>settings.case==="upper"?String(s).toLocaleUpperCase(settings.lang):String(s);
+const syls=item=>item[1].split("-");
+const norm=s=>s.toLocaleLowerCase().replace(/ñ/g,"\uE000").replace(/ç/g,"\uE001").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffled(arr,r){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* Nivel = niebla + modo + apoyo escrito que se retira: 1 palabra completa,
+   2 solo la sílaba clave (la palabra se ve unos segundos y se desvanece),
+   3 sin palabra escrita, solo imagen y audio. En Auto avanza solo. */
+function modeFor(round){
+  let base;
+  if(settings.level==="1")base={mode:"ini",fog:.12,n:3,support:1};
+  else if(settings.level==="2")base={mode:"fin",fog:.4,n:3,support:2};
+  else if(settings.level==="3")base={mode:round%2?"fin":"ini",fog:.82,n:4,support:3};
+  else if(round<4)base={mode:"ini",fog:.12,n:3,support:1};
+  else if(round<7)base={mode:"fin",fog:.42,n:3,support:2};
+  else base={mode:round%2?"fin":"ini",fog:.85,n:4,support:3};
+  if(settings.support!=="auto")base.support=+settings.support; // apoyo manual en ⚙️
+  return base;
+}
+function keySyl(item,mode){const s=syls(item);return norm(mode==="ini"?s[0]:s[s.length-1])}
+function buildRound(round,lang,seedSalt){
+  const pool=DATA[lang],{mode,fog,n,support}=modeFor(round);
+  const r=rng(state.seed+round*7919+(seedSalt||0)+lang.charCodeAt(0)*131+lang.charCodeAt(1)*17);
+  const order=shuffled(pool.map((_,i)=>i),r);
+  for(const ti of order){
+    const target=pool[ti],k=keySyl(target,mode);
+    if(k.length<2)continue; // nunca sílaba de una letra suelta como clave
+    const matches=pool.filter((it,i)=>i!==ti&&keySyl(it,mode)===k);
+    if(!matches.length)continue;
+    const correct=matches[Math.floor(r()*matches.length)];
+    // distractores: en niebla, parecidos (misma letra inicial u otra sílaba compartida) pero sin la clave
+    const others=pool.filter(it=>it!==target&&it!==correct&&keySyl(it,mode)!==k);
+    const similar=others.filter(it=>norm(it[0])[0]===norm(target[0])[0]||
+      syls(it).some(s=>syls(target).map(norm).includes(norm(s))));
+    const rest=others.filter(it=>!similar.includes(it));
+    const distractors=(fog>.7?[...shuffled(similar,r),...shuffled(rest,r)]:shuffled(others,r)).slice(0,n-1);
+    if(distractors.length<n-1)continue;
+    return{target,correct,options:shuffled([correct,...distractors],r),mode,fog,support};
+  }
+  return null;
+}
+/* ===== Voz: cola secuencial, nunca cancel(); el avance espera a que termine ===== */
+let voiceChain=Promise.resolve();
+const RESPELL={be:"bé",ce:"cé",de:"dé",pe:"pé",te:"té",ye:"yé",gue:"gué",xe:"xé",ge:"gué"};
+function spokenSyl(s){const k=norm(s);return RESPELL[k]||s}
+function speak(text){
+  if(settings.voice!=="on"||!("speechSynthesis" in window))return Promise.resolve();
+  voiceChain=voiceChain.then(()=>new Promise(res=>{
+    let done=false;const fin=()=>{if(!done){done=true;res()}};
+    try{
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang=T().voice;u.rate=.92;u.pitch=1.05;
+      const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(settings.lang));
+      if(v)u.voice=v;
+      u.onend=fin;u.onerror=fin;
+      speechSynthesis.speak(u);
+      setTimeout(fin,Math.max(2500,text.length*180)); // red de seguridad, sin cortar la voz
+    }catch(e){fin()}
+  }));
+  return voiceChain;
+}
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+/* ===== ARASAAC: búsqueda siempre en castellano; artículo como texto en el idioma elegido ===== */
+const ARASAAC_IDS={"ballena": 2268, "barco": 6932, "besar": 6062, "cachorro": 34041, "cama": 25900, "carta": 2688, "casa": 6964, "castillo": 5421, "cebra": 2324, "cera": 4951, "cocina": 10752, "conejo": 2351, "copa": 2356, "delantal": 2366, "delfín": 2732, "dinero": 4630, "divertido": 24733, "domingo": 37725, "faro": 4646, "feliz": 9907, "foca": 2397, "foco": 10321, "gallina": 2403, "gallo": 2404, "gatito": 34082, "gato": 7114, "girasol": 11274, "globo": 2408, "hermana": 2422, "hermano": 2423, "invierno": 5493, "limón": 3022, "luna": 2933, "lupa": 9927, "lápiz": 2440, "madre": 31148, "mano": 2928, "manzana": 2462, "melón": 2469, "mesa": 3129, "mono": 2477, "moto": 7166, "médico": 6561, "naranja": 2888, "niña": 27509, "niño": 7176, "ojo": 6573, "padre": 2497, "pala": 2867, "palo": 11322, "panda": 2869, "pantera": 24226, "patata": 2503, "pato": 28479, "pelo": 2851, "pera": 2561, "piano": 2521, "pie": 25327, "pingüino": 3243, "pino": 3216, "piña": 2525, "plátano": 2530, "puente": 6194, "puerta": 3244, "pájaro": 2490, "queso": 2541, "rojo": 2808, "silla": 3155, "sirena": 5589, "soleado": 2796, "sopa": 2573, "tigre": 2590, "tomate": 2594, "toro": 2595, "vaso": 2610, "vela": 6242, "ventana": 2611, "zapato": 32923, "arco iris": 2986};
+const arasaacCache={};
+async function arasaacURL(term){
+  if(ARASAAC_IDS[term])return `https://static.arasaac.org/pictograms/${ARASAAC_IDS[term]}/${ARASAAC_IDS[term]}_500.png`;
+  if(term in arasaacCache)return arasaacCache[term];
+  try{
+    const res=await fetch("https://api.arasaac.org/v1/pictograms/es/search/"+encodeURIComponent(term));
+    const data=await res.json();
+    const id=Array.isArray(data)&&data[0]&&data[0]._id;
+    arasaacCache[term]=id?`https://static.arasaac.org/pictograms/${id}/${id}_500.png`:null;
+  }catch(e){arasaacCache[term]=null}
+  return arasaacCache[term];
+}
+function imgHTML(item){
+  if(settings.img==="arasaac"){
+    const art=item[4]?`<span class="art">${fmt(item[4])}</span> `:"";
+    return `${art}<span class="imgSlot" data-term="${item[3]}" data-emoji="${item[2]}">${item[2]}</span>`;
+  }
+  return item[2];
+}
+async function fillArasaac(root){
+  if(settings.img!=="arasaac")return;
+  for(const slot of root.querySelectorAll(".imgSlot")){
+    const url=await arasaacURL(slot.dataset.term);
+    if(url&&slot.isConnected){const im=new Image();im.className="arasaac";im.alt="";im.onerror=()=>{slot.textContent=slot.dataset.emoji};im.src=url;slot.innerHTML="";slot.appendChild(im)}
+  }
+}
+/* ===== Render ===== */
+function renderChrome(){
+  document.documentElement.lang=settings.lang;
+  document.title=fmt(T().title);
+  $("title").textContent=fmt(T().title);
+  $("portLabel").textContent=fmt(T().port);
+  $("stars").textContent="⭐ "+state.stars;
+  $("roundLabel").textContent=fmt(T().round)+" "+Math.min(state.round+1,TOTAL)+"/"+TOTAL;
+  $("dots").innerHTML=Array.from({length:TOTAL},(_,i)=>
+    `<span class="dot ${i<state.round?"done":i===state.round&&!state.finished?"now":""}"></span>`).join("");
+  $("settingsTitle").textContent="⚙️ "+fmt(T().settings);
+  $("labLang").textContent="🌍 "+fmt(T().lang);
+  $("labLevel").textContent="🗼 "+fmt(T().level);
+  $("labSupport").textContent="👁️ "+fmt(T().support);
+  $("labCase").textContent="Aa "+fmt(T().case);
+  $("labFont").textContent="✍️ "+fmt(T().font);
+  $("labImg").textContent="🖼️ "+fmt(T().img);
+  $("labVoice").textContent="🔊 "+fmt(T().voiceLab);
+  const lv=$("selLevel");
+  lv.options[0].textContent=fmt(T().lvAuto);lv.options[1].textContent=fmt(T().lv1);
+  lv.options[2].textContent=fmt(T().lv2);lv.options[3].textContent=fmt(T().lv3);
+  const sup=$("selSupport");
+  sup.options[0].textContent=fmt(T().supAuto);sup.options[1].textContent=fmt(T().sup1);
+  sup.options[2].textContent=fmt(T().sup2);sup.options[3].textContent=fmt(T().sup3);
+  document.querySelector('#segCase [data-v="normal"]').textContent=fmt(T().normal);
+  document.querySelector('#segCase [data-v="upper"]').textContent=fmt(T().upper);
+  document.querySelector('#segFont [data-v="normal"]').textContent=fmt(T().fontNormal);
+  document.querySelector('#segImg [data-v="default"]').textContent="😀 "+fmt(T().imgDef);
+  document.querySelector('#segVoice [data-v="on"]').textContent="🔊 "+fmt(T().on);
+  document.querySelector('#segVoice [data-v="off"]').textContent="🔇 "+fmt(T().off);
+  $("pdfBtn").textContent=fmt(T().pdf);
+  $("closeSettings").textContent=fmt(T().close);
+  $("againBtn").textContent=fmt(T().again);
+  for(const [id,val] of [["segCase",settings.case],["segFont",settings.font],["segImg",settings.img],["segVoice",settings.voice]])
+    $(id).querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===val));
+  $("selLang").value=settings.lang;$("selLevel").value=settings.level;$("selSupport").value=settings.support;
+  document.body.classList.toggle("playwrite",settings.font==="playwrite");
+}
+function instructionText(){
+  if(current.support===3)return current.mode==="ini"?T().iniNW:T().finNW; // sin palabra escrita
+  const w=fmt(current.target[0]);
+  return current.mode==="ini"?T().ini(w):T().fin(w);
+}
+function wordHTML(item){
+  // nivel 2: sílaba clave destacada; el resto se desvanece tras unos segundos
+  const s=syls(item),keyIdx=current.mode==="ini"?0:s.length-1;
+  if(current.support!==2)return fmt(item[0]);
+  return s.map((x,i)=>i===keyIdx?`<span class="key">${fmt(x)}</span>`:`<span class="rest">${fmt(x)}</span>`).join("");
+}
+function renderRound(keepAttempts){
+  current=buildRound(state.round,settings.lang);
+  if(!keepAttempts)state.attempts=0;
+  state.solved=false;
+  renderChrome();
+  $("summary").style.display="none";
+  $("scene").style.display="";$("options").style.display="";$("tools").style.display="";$("instruction").style.display="";
+  $("feedback").textContent="";$("feedback").className="";
+  $("port").classList.remove("filled","over");
+  const s=syls(current.target),keyIdx=current.mode==="ini"?0:s.length-1;
+  $("instruction").innerHTML=instructionText().replace(/«([^»]+)»/,"«<span class='syl'>$1</span>»");
+  $("targetImg").innerHTML=imgHTML(current.target);
+  $("targetWord").textContent=fmt(current.target[0]);
+  $("targetSyl").innerHTML=s.map((x,i)=>i===keyIdx?`<b>${fmt(x)}</b>`:fmt(x)).join("-");
+  $("fog").style.opacity=current.fog;
+  $("fog").classList.remove("clear");
+  document.body.classList.toggle("sup3",current.support===3);
+  const opts=$("options");
+  opts.classList.toggle("many",current.options.length>3);
+  opts.classList.toggle("sup2",current.support===2);
+  opts.classList.toggle("sup3",current.support===3);
+  opts.classList.remove("paused");
+  const mini=current.support===2?"👁️":"🔊"; // ver de nuevo / oír, sin castigo
+  opts.innerHTML=current.options.map((it,i)=>
+    `<div class="opt peek" role="button" tabindex="0" data-i="${i}" aria-label="${fmt(it[0])}">
+       <button class="mini" data-i="${i}" aria-label="${mini}">${mini}</button>
+       <div class="boat">⛵</div><div class="img">${imgHTML(it)}</div>
+       <div class="word">${wordHTML(it)}</div></div>`).join("");
+  opts.querySelectorAll(".opt").forEach(btn=>attachAnswer(btn));
+  opts.querySelectorAll(".mini").forEach(m=>{
+    const stop=e=>{e.stopPropagation()};
+    m.addEventListener("pointerdown",stop);
+    m.addEventListener("pointerup",stop);
+    m.addEventListener("click",e=>{
+      e.stopPropagation();
+      const it=current.options[+m.dataset.i],card=m.closest(".opt");
+      speak(it[0]); // siempre se puede oír la palabra
+      if(current.support===2){ // y volver a verla unos segundos
+        card.classList.add("peek");
+        clearTimeout(card._peekT);
+        card._peekT=setTimeout(()=>card.classList.remove("peek"),2600);
+      }
+    });
+  });
+  // nivel 2: la palabra completa se ve unos segundos y luego queda solo la sílaba
+  clearTimeout(peekTimer);
+  if(current.support===2)peekTimer=setTimeout(()=>
+    opts.querySelectorAll(".opt").forEach(c=>c.classList.remove("peek")),3400);
+  // avance automático de nivel en Auto: ✓ y resumen breve, sin borrar progreso
+  if(!keepAttempts&&settings.level==="auto"&&settings.support==="auto"&&(state.round===4||state.round===7)){
+    const n=current.support,label=n===2?T().sup2:T().sup3;
+    $("feedback").textContent=fmt(T().levelUp(n,label.replace(/^\d · /,"")));
+    $("feedback").className="good";
+  }
+  fillArasaac(document.body);
+}
+function showSummary(){
+  state.finished=true;renderChrome();
+  $("scene").style.display="none";$("options").style.display="none";
+  $("tools").style.display="none";$("instruction").style.display="none";$("feedback").textContent="";
+  $("summary").style.display="block";
+  $("summaryTitle").textContent=fmt(T().summary);
+  $("summaryStars").textContent="⭐ ".repeat(state.stars)+"☆ ".repeat(TOTAL-state.stars);
+  $("summaryWords").innerHTML=state.played.map(w=>`<span>${fmt(w)}</span>`).join("");
+}
+/* ===== Responder: tocar o arrastrar al puerto/faro ===== */
+let busy=false;
+async function answer(btn){
+  if(busy||state.solved||state.finished)return;
+  const item=current.options[+btn.dataset.i];
+  btn.classList.add("picked");
+  if(item===current.correct){
+    busy=true;state.solved=true;
+    btn.classList.add("right");
+    $("port").classList.add("filled");
+    $("fog").classList.add("clear");
+    if(state.attempts===0)state.stars++; // estrella solo a la primera
+    state.played.push(current.target[0]+" · "+item[0]);
+    const praise=T().praise[state.round%T().praise.length];
+    $("feedback").textContent=fmt(praise)+" ⭐";
+    $("feedback").className="good";
+    renderChrome();
+    await speak(praise+" "+T().right(current.target[0],item[0])); // avance solo tras terminar la voz
+    busy=false;
+    state.round++;
+    if(state.round>=TOTAL){showSummary();speak(T().summary)}
+    else renderRound(false);
+  }else{
+    state.attempts++;
+    btn.classList.add("wrong");
+    $("feedback").textContent=fmt(T().retry);
+    $("feedback").className="bad";
+    speak(T().retry.replace("🌫️",""));
+    setTimeout(()=>btn.classList.remove("wrong","picked"),700);
+  }
+}
+function attachAnswer(btn){
+  let ghost=null,startX=0,startY=0,dragging=false;
+  btn.addEventListener("keydown",e=>{
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();answer(btn)}
+  });
+  btn.addEventListener("pointerdown",e=>{
+    $("options").classList.add("paused"); // los barcos se paran bajo el dedo
+    startX=e.clientX;startY=e.clientY;dragging=false;
+    btn.setPointerCapture&&e.pointerId!==undefined&&btn.setPointerCapture(e.pointerId);
+  });
+  btn.addEventListener("pointermove",e=>{
+    if(e.buttons!==1&&e.pointerType==="mouse")return;
+    if(!dragging&&Math.hypot(e.clientX-startX,e.clientY-startY)>14){
+      dragging=true;
+      ghost=btn.cloneNode(true);ghost.classList.add("dragGhost");ghost.querySelectorAll(".mini").forEach(m=>m.remove());
+      ghost.style.width=btn.offsetWidth+"px";document.body.appendChild(ghost);
+    }
+    if(dragging&&ghost){
+      ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px";
+      const p=$("port").getBoundingClientRect(),l=$("lighthouse").getBoundingClientRect();
+      const over=(e.clientX>p.left&&e.clientX<p.right&&e.clientY>p.top&&e.clientY<p.bottom)||
+                 (e.clientX>l.left&&e.clientX<l.right&&e.clientY>l.top&&e.clientY<l.bottom);
+      $("port").classList.toggle("over",over);
+    }
+  });
+  const end=e=>{
+    $("options").classList.remove("paused");
+    if(dragging){
+      const p=$("port").getBoundingClientRect(),l=$("lighthouse").getBoundingClientRect();
+      const over=(e.clientX>p.left&&e.clientX<p.right&&e.clientY>p.top&&e.clientY<p.bottom)||
+                 (e.clientX>l.left&&e.clientX<l.right&&e.clientY>l.top&&e.clientY<l.bottom);
+      ghost&&ghost.remove();ghost=null;dragging=false;
+      $("port").classList.remove("over");
+      if(over)answer(btn); // si suelta fuera, vuelve sin penalizar
+    }else{
+      answer(btn); // toque
+    }
+  };
+  btn.addEventListener("pointerup",end);
+  btn.addEventListener("pointercancel",()=>{ghost&&ghost.remove();ghost=null;dragging=false;$("port").classList.remove("over");$("options").classList.remove("paused")});
+}
+$("hintBtn").addEventListener("click",()=>{
+  if(!current||state.finished)return;
+  const s=syls(current.target),key=current.mode==="ini"?s[0]:s[s.length-1];
+  $("fog").classList.add("clear");
+  // la pista también devuelve la palabra escrita unos segundos (niveles 2 y 3)
+  const cards=$("options").querySelectorAll(".opt");
+  if(current.support===3)$("options").classList.remove("sup3");
+  cards.forEach(c=>c.classList.add("peek"));
+  setTimeout(()=>{
+    if(!state.solved)$("fog").classList.remove("clear");
+    if(current.support===2)cards.forEach(c=>c.classList.remove("peek"));
+    if(current.support===3)$("options").classList.add("sup3");
+  },2600);
+  const msg=current.mode==="ini"?T().hintIni(spokenSyl(key)):T().hintFin(spokenSyl(key));
+  $("feedback").textContent=fmt(current.mode==="ini"?T().hintIni(key):T().hintFin(key));
+  $("feedback").className="";
+  speak(msg);
+});
+$("speakBtn").addEventListener("click",()=>{
+  if(!current||state.finished)return;
+  const s=syls(current.target),key=current.mode==="ini"?s[0]:s[s.length-1];
+  const q=current.mode==="ini"?T().ini(current.target[0]):T().fin(current.target[0]);
+  const extra=current.mode==="ini"?T().iniSyl(spokenSyl(key)):T().finSyl(spokenSyl(key));
+  speak(q+" "+extra);
+});
+$("targetSpeak").addEventListener("click",()=>{
+  if(!current||state.finished)return;
+  speak(current.target[0]);
+});
+$("againBtn").addEventListener("click",()=>{
+  state.round=0;state.stars=0;state.played=[];state.finished=false;
+  state.seed=Math.floor(Math.random()*1e9);
+  renderRound(false);
+});
+$("fsBtn").addEventListener("click",()=>{
+  if(document.fullscreenElement)document.exitFullscreen();
+  else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+});
+/* ===== Ajustes: no borran progreso ===== */
+let playwriteLoaded=false;
+function loadPlaywrite(){
+  if(playwriteLoaded)return;playwriteLoaded=true;
+  const l=document.createElement("link");l.rel="stylesheet";
+  l.href="https://fonts.googleapis.com/css2?family=Playwrite+ES:wght@400&display=swap";
+  document.head.appendChild(l);
+}
+function applySettings(rerender=true){
+  if(settings.font==="playwrite")loadPlaywrite();
+  renderChrome();
+  if(rerender&&!state.finished)renderRound(true); // misma ronda, estrellas e intentos
+  if(state.finished)showSummary();
+}
+$("settingsBtn").addEventListener("click",()=>{$("settingsWrap").style.display="flex";renderChrome()});
+$("closeSettings").addEventListener("click",()=>{$("settingsWrap").style.display="none"});
+$("settingsWrap").addEventListener("click",e=>{if(e.target.id==="settingsWrap")$("settingsWrap").style.display="none"});
+$("selLang").addEventListener("change",e=>{settings.lang=e.target.value;applySettings()});
+$("selLevel").addEventListener("change",e=>{settings.level=e.target.value;applySettings()});
+$("selSupport").addEventListener("change",e=>{settings.support=e.target.value;applySettings()});
+for(const [id,key] of [["segCase","case"],["segFont","font"],["segImg","img"],["segVoice","voice"]])
+  $(id).addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
+    settings[key]=b.dataset.v;applySettings();
+  });
+
+/* ===== PDF A4: dibujado directamente en canvas A4, descarga directa, anti-blanco ===== */
+function pdfFont(px,weight){
+  const fam=settings.font==="playwrite"?'"Playwrite ES",cursive':
+    '"Segoe UI Rounded","Comic Sans MS","Chalkboard SE",system-ui,sans-serif';
+  return `${weight||700} ${px}px ${fam}`;
+}
+function fitText(ctx,text,maxW,px,weight){
+  let size=px;ctx.font=pdfFont(size,weight);
+  while(ctx.measureText(text).width>maxW&&size>16){size-=2;ctx.font=pdfFont(size,weight)}
+  return size;
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+async function loadImg(url){
+  return new Promise(res=>{
+    const im=new Image();im.crossOrigin="anonymous";
+    im.onload=()=>res(im);im.onerror=()=>res(null);im.src=url;
+    setTimeout(()=>res(null),6000);
+  });
+}
+async function drawItemImage(ctx,item,cx,cy,size){
+  // imágenes un 20% menores que en pantalla (45 -> 36)
+  if(settings.img==="arasaac"){
+    const url=await arasaacURL(item[3]);
+    const im=url?await loadImg(url):null;
+    if(item[4]){ctx.fillStyle="#7a8b96";ctx.font=pdfFont(24,800);ctx.textAlign="center";
+      ctx.fillText(fmt(item[4]).toLocaleUpperCase(settings.lang),cx-size/2-26,cy);}
+    if(im){ctx.drawImage(im,cx-size/2,cy-size/2,size,size);return}
+  }
+  ctx.font=`${size}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(item[2],cx,cy+2);
+}
+async function makePDF(){
+  const note=$("pdfNote");note.textContent="⏳";
+  try{
+    if(settings.font==="playwrite"){
+      loadPlaywrite();
+      await Promise.race([document.fonts.load('400 40px "Playwrite ES"'),
+        new Promise(r=>setTimeout(r,4000))]);
+    }else await document.fonts.ready;
+    const rounds=settings.level==="auto"?[0,1,2,4,5,8]:[0,1,2,3,4,5];
+    const items=[],seen=new Set(),seenC=new Set();
+    for(let i=0;i<rounds.length;i++){
+      let it=null;
+      for(let salt=0;salt<40&&!it;salt++){
+        const cand=buildRound(rounds[i],settings.lang,5000+i*977+salt*131);
+        if(cand&&!seen.has(cand.target[0])&&!seenC.has(cand.correct[0]))it=cand;
+      }
+      if(it){seen.add(it.target[0]);seenC.add(it.correct[0]);items.push(it)}
+    }
+    if(items.length<4)throw new Error("few");
+    const W=1240,H=1754,M=64;
+    const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    const ctx=cv.getContext("2d");
+    ctx.fillStyle="#fdf6e9";ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#bfe6f2";ctx.fillRect(0,H-150,W,150);
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillStyle="#2f4858";
+    const titlePx=settings.font==="playwrite"?44:58; // título menor en Playwrite
+    fitText(ctx,"⛵ "+fmt(T().title),W-2*M,titlePx,800);
+    ctx.fillText("⛵ "+fmt(T().title),W/2,78);
+    const uniform=items.every(it=>it.mode===items[0].mode);
+    const instr=uniform?(items[0].mode==="ini"?T().sheetIni:T().sheetFin):
+      T().sheetIni+" · "+T().sheetFin;
+    ctx.fillStyle="#5b8e7d";fitText(ctx,fmt(instr),W-2*M,36,700);
+    ctx.fillText(fmt(instr),W/2,150);
+    // filas: barco objetivo -> hueco para pegar
+    let y=196;const rowH=168;
+    for(const it of items){
+      ctx.fillStyle="#ffffff";ctx.strokeStyle="#bfe0ea";ctx.lineWidth=4;
+      roundRect(ctx,M,y,W-2*M,rowH-16,24);ctx.fill();ctx.stroke();
+      await drawItemImage(ctx,it.target,M+92,y+(rowH-16)/2+8,64);
+      ctx.fillStyle="#2f4858";ctx.textAlign="left";
+      fitText(ctx,fmt(it.target[0]),360,52,800);
+      ctx.fillText(fmt(it.target[0]),M+150,y+(rowH-16)/2-16);
+      const s=syls(it.target),key=it.mode==="ini"?s[0]:s[s.length-1];
+      ctx.fillStyle="#d97c2b";ctx.font=pdfFont(30,700);
+      ctx.fillText(fmt((it.mode==="ini"?T().first:T().last)+" · "+key),M+152,y+(rowH-16)/2+38);
+      ctx.fillStyle="#5b8e7d";ctx.font=pdfFont(54,800);ctx.textAlign="center";
+      ctx.fillText("➜",W/2+120,y+(rowH-16)/2);
+      ctx.strokeStyle="#f4a259";ctx.lineWidth=4;ctx.setLineDash([14,10]);
+      roundRect(ctx,W-M-380,y+18,380,rowH-52,20);ctx.stroke();ctx.setLineDash([]);
+      y+=rowH;
+    }
+    // recortables abajo
+    y+=14;
+    ctx.strokeStyle="#9db8c4";ctx.lineWidth=3;ctx.setLineDash([16,12]);
+    ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(W-M,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle="#2f4858";ctx.textAlign="left";fitText(ctx,fmt(T().cut),W-2*M,34,800);
+    ctx.fillText(fmt(T().cut),M,y+40);
+    const r=rng(state.seed+4242);
+    const cuts=shuffled(items.map(it=>it.correct),r);
+    const cols=3,cw=(W-2*M-(cols-1)*22)/cols,ch=148;
+    let cy=y+72;
+    for(let i=0;i<cuts.length;i++){
+      const cx=M+(i%cols)*(cw+22),ry=cy+Math.floor(i/cols)*(ch+20);
+      ctx.fillStyle="#ffffff";ctx.strokeStyle="#f0dcc0";ctx.lineWidth=4;ctx.setLineDash([12,8]);
+      roundRect(ctx,cx,ry,cw,ch,20);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+      await drawItemImage(ctx,cuts[i],cx+cw/2,ry+48,56);
+      ctx.fillStyle="#2f4858";ctx.textAlign="center";
+      fitText(ctx,fmt(cuts[i][0]),cw-24,44,800);
+      ctx.fillText(fmt(cuts[i][0]),cx+cw/2,ry+118);
+    }
+    ctx.fillStyle="#7a8b96";ctx.font=pdfFont(26,700);ctx.textAlign="center";
+    ctx.fillText("⛵ "+fmt(T().title)+" · ARASAAC: CC BY-NC-SA",W/2,H-52);
+    // anti-blanco: debe haber contenido real dibujado
+    const px=ctx.getImageData(0,0,W,H).data;let dark=0;
+    for(let i=0;i<px.length;i+=16*4)if(px[i]<200||px[i+1]<200||px[i+2]<200)dark++;
+    if(dark<800)throw new Error("blank");
+    const jpeg=cv.toDataURL("image/jpeg",0.92);
+    const blob=pdfFromJpeg(jpeg,W,H);
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download="faro-de-palabras.pdf";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    note.textContent=fmt(T().pdfOk);
+    window.__lastPDF={w:W,h:H,dark,items:items.map(i=>i.target[0]+"->"+i.correct[0]+":"+i.mode)};
+  }catch(e){
+    note.textContent=fmt(T().pdfErr);
+    window.__lastPDF={error:String(e&&e.message||e)};
+  }
+}
+function pdfFromJpeg(dataUrl,w,h){
+  const bin=atob(dataUrl.split(",")[1]);
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  const enc=new TextEncoder();const parts=[];let len=0;const offsets=[];
+  const push=b=>{parts.push(b);len+=b.length};
+  const pushS=s=>push(enc.encode(s));
+  pushS("%PDF-1.4\n");
+  const obj=(n,body)=>{offsets[n]=len;pushS(n+" 0 obj\n");if(typeof body==="string")pushS(body);else push(body);pushS("\nendobj\n")};
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>`);
+  offsets[4]=len;
+  pushS(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`);
+  push(bytes);pushS("\nendstream\nendobj\n");
+  const content="q 595.28 0 0 841.89 0 0 cm /Im1 Do Q";
+  obj(5,`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const xref=len;
+  let x="xref\n0 6\n0000000000 65535 f \n";
+  for(let i=1;i<=5;i++)x+=String(offsets[i]).padStart(10,"0")+" 00000 n \n";
+  pushS(x+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:"application/pdf"});
+}
+$("pdfBtn").addEventListener("click",makePDF);
+renderRound(false);
+window.__faro={state,settings,buildRound,makePDF,get current(){return current}};
+</script>
+</body>
+</html>
