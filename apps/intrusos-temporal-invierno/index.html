@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intrusos del temporal</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Playwrite+ES:wght@400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#e8f6ff!important;color:#274156;font-family:Fredoka,system-ui,sans-serif}
+body.playwrite,body.playwrite button{font-family:"Playwrite ES",cursive;font-weight:400}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}.snow i{position:absolute;top:-30px;color:#7fc4ea;font-style:normal;animation:fall linear infinite;opacity:.75}
+@keyframes fall{to{transform:translateY(112vh) translateX(-90px) rotate(18deg)}}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;position:relative;z-index:2}
+h1{font-size:clamp(24px,5vw,40px);margin:0}.icon{border:0;border-radius:50%;width:52px;height:52px;font-size:26px;background:#fff;box-shadow:0 3px 10px #0002;cursor:pointer}
+main{max-width:980px;margin:auto;padding:8px 14px 30px;text-align:center;position:relative;z-index:1}
+#q{font-size:clamp(22px,4.5vw,34px);margin:10px}.stars{font-size:24px;letter-spacing:4px;min-height:32px}
+.row{display:flex;flex-direction:row;flex-wrap:nowrap;gap:12px;justify-content:center}
+.card{flex:1 1 0;min-width:0;background:#fff;border:4px solid #cdeffd;border-radius:24px;padding:16px 6px;cursor:pointer;box-shadow:0 5px 14px #0001;transition:.2s;touch-action:none}
+.card:hover{transform:translateY(-4px) scale(1.02)}.card .emo{font-size:clamp(44px,11vw,84px);line-height:1.15;display:block}
+.card img{width:clamp(54px,12vw,92px);height:clamp(54px,12vw,92px);object-fit:contain}
+.card .lab{font-size:clamp(15px,3.4vw,24px);display:block;overflow-wrap:anywhere}
+body.playwrite .card .lab{font-size:clamp(17px,3.8vw,27px);line-height:1.5}
+.card.good{border-color:#58c98a;background:#eafff1;animation:pulse .6s}.card.bad{border-color:#ff9a9a;opacity:.55}
+@keyframes pulse{50%{transform:scale(1.12)}}
+#sack{margin:22px auto 0;width:min(420px,90%);background:#dff3ff;border:4px dashed #63b8e6;border-radius:26px;padding:14px;font-size:clamp(20px,4vw,28px)}
+#msg{min-height:38px;font-size:26px;margin-top:14px}
+dialog{border:0;border-radius:24px;padding:22px;max-width:min(520px,94vw);background:#fff;color:#274156}
+dialog label{display:block;margin:14px 0 6px;font-size:19px}dialog select,dialog button{font:inherit;font-size:18px;padding:10px;border-radius:14px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{border:3px solid #cdeffd;background:#f4fbff;cursor:pointer}.seg button.on{background:#bfe9ff;border-color:#63b8e6}
+.big{background:#58c98a;color:#fff;border:0;padding:14px 26px;border-radius:20px;font-size:24px;cursor:pointer;margin-top:12px}
+@media(max-width:560px){.row{gap:7px}.card{padding:10px 2px;border-width:3px}}
+</style></head><body>
+<div class="snow" id="snow"></div>
+<header><button class="icon" id="gear" aria-label="Configuración">⚙️</button><h1 id="title">🌧️ Intrusos del temporal</h1><button class="icon" id="fs" aria-label="Pantalla completa">⛶</button></header>
+<main><div class="stars" id="stars"></div><div id="q"></div><div class="row" id="row"></div>
+<div id="sack">💧 <span id="sackLab"></span></div><div id="msg"></div><button class="big" id="again" hidden></button></main>
+<dialog id="dlg"><h2>⚙️</h2>
+<label id="lLang"></label><select id="lang"></select>
+<label id="lCase"></label><div class="seg"><button data-case="0" id="cNorm"></button><button data-case="1" id="cUp"></button></div>
+<label id="lFont"></label><div class="seg"><button data-font="0" id="fNorm">Fredoka</button><button data-font="1" id="fPlay" style="font-family:'Playwrite ES'">Playwrite ES</button></div>
+<label id="lImg"></label><div class="seg"><button data-img="0" id="iDef"></button><button data-img="1" id="iAra">ARASAAC</button></div>
+<p><button class="big" id="pdf"></button></p><button class="big" id="close">OK</button></dialog>
+<script>
+const LANGS=[["es","Castellano","es-ES"],["gl","Galego","gl-ES"],["en","English","en-GB"],["ca","Català","ca-ES"],["eu","Euskara","eu-ES"],["pt","Português","pt-PT"],["fr","Français","fr-FR"]];
+const UI={
+es:{t:"Intrusos del temporal",q:"¿Cuál es el intruso?",sack:"Arrastra el intruso al charco",good:"¡Muy bien!",bad:"Prueba otra vez",end:"¡Parabéns! Has encontrado todos los intrusos",again:"Jugar otra vez",lang:"Idioma",case:"Texto",norm:"Normal",up:"MAYÚSCULAS",font:"Tipografía",img:"Imágenes",def:"Por defecto",pdf:"Descargar ficha PDF A4",cut:"Recorta y pega el intruso"},
+gl:{t:"Intrusos do temporal",q:"Cal é o intruso?",sack:"Arrastra o intruso á poza",good:"Parabéns!",bad:"Proba outra vez",end:"Parabéns! Atopaches todos os intrusos",again:"Xogar outra vez",lang:"Idioma",case:"Texto",norm:"Normal",up:"MAIÚSCULAS",font:"Tipografía",img:"Imaxes",def:"Por defecto",pdf:"Descargar ficha PDF A4",cut:"Recorta e pega o intruso"},
+en:{t:"Storm Intruders",q:"Which is the intruder?",sack:"Drag the intruder to the puddle",good:"Well done!",bad:"Try again",end:"Well done! You found every intruder",again:"Play again",lang:"Language",case:"Text",norm:"Normal",up:"UPPERCASE",font:"Font",img:"Images",def:"Default",pdf:"Download A4 PDF worksheet",cut:"Cut out and paste the intruder"},
+ca:{t:"Intrusos del temporal",q:"Quin és l'intrús?",sack:"Arrossega l'intrús al bassal",good:"Molt bé!",bad:"Prova-ho una altra vegada",end:"Molt bé! Has trobat tots els intrusos",again:"Jugar una altra vegada",lang:"Idioma",case:"Text",norm:"Normal",up:"MAJÚSCULES",font:"Tipografia",img:"Imatges",def:"Per defecte",pdf:"Descarregar fitxa PDF A4",cut:"Retalla i enganxa l'intrús"},
+eu:{t:"Ekaitzeko arrotzak",q:"Zein da arrotza?",sack:"Arrastatu arrotza putzura",good:"Oso ondo!",bad:"Saiatu berriro",end:"Oso ondo! Arrotz guztiak aurkitu dituzu",again:"Jolastu berriro",lang:"Hizkuntza",case:"Testua",norm:"Normala",up:"MAIUSKULAK",font:"Tipografia",img:"Irudiak",def:"Lehenetsia",pdf:"Deskargatu A4 PDF fitxa",cut:"Moztu eta itsatsi arrotza"},
+pt:{t:"Intrusos do temporal",q:"Qual é o intruso?",sack:"Arrasta o intruso para a poça",good:"Muito bem!",bad:"Tenta outra vez",end:"Muito bem! Encontraste todos os intrusos",again:"Jogar outra vez",lang:"Idioma",case:"Texto",norm:"Normal",up:"MAIÚSCULAS",font:"Tipografia",img:"Imagens",def:"Predefinidas",pdf:"Descarregar ficha PDF A4",cut:"Recorta e cola o intruso"},
+fr:{t:"Intrus de la tempête",q:"Quel est l'intrus ?",sack:"Glisse l'intrus dans la flaque",good:"Très bien !",bad:"Essaie encore",end:"Très bien ! Tu as trouvé tous les intrus",again:"Rejouer",lang:"Langue",case:"Texte",norm:"Normal",up:"MAJUSCULES",font:"Police",img:"Images",def:"Par défaut",pdf:"Télécharger la fiche PDF A4",cut:"Découpe et colle l'intrus"}};
+// [emoji, término ARASAAC es, nombres es/gl/en/ca/eu/pt/fr]
+const C={
+lluvia:["🌧️","lluvia",["lluvia", "choiva", "rain", "pluja", "euria", "chuva", "pluie"]],
+paraguas:["☂️","paraguas",["paraguas", "paraugas", "umbrella", "paraigua", "aterkia", "guarda-chuva", "parapluie"]],
+botas:["🥾","botas",["botas", "botas", "boots", "botes", "botak", "botas", "bottes"]],
+sombrilla:["🏖️","sombrilla",["sombrilla", "paraugas de praia", "beach umbrella", "para-sol", "eguzkitakoa", "guarda-sol", "parasol"]],
+viento:["🌬️","viento",["viento", "vento", "wind", "vent", "haizea", "vento", "vent"]],
+ola:["🌊","ola",["ola", "onda", "wave", "onada", "uhina", "onda", "vague"]],
+trueno:["⛈️","tormenta",["tormenta", "treboada", "storm", "tempesta", "ekaitza", "tempestade", "orage"]],
+helado:["🍦","helado",["helado", "xeado", "ice cream", "gelat", "izozkia", "gelado", "glace"]],
+chubasquero:["🧥","chubasquero",["chubasquero", "impermeable", "raincoat", "impermeable", "euritakoa", "impermeável", "imperméable"]],
+bufanda:["🧣","bufanda",["bufanda", "bufanda", "scarf", "bufanda", "bufanda", "cachecol", "écharpe"]],
+guantes:["🧤","guantes",["guantes", "luvas", "gloves", "guants", "eskularruak", "luvas", "gants"]],
+banador:["👙","bañador",["bañador", "bañador", "swimsuit", "banyador", "bainujantzia", "fato de banho", "maillot"]],
+faro:["🗼","faro",["faro", "faro", "lighthouse", "far", "itsasargia", "farol", "phare"]],
+barco:["⛵","barco",["barco", "barco", "boat", "vaixell", "itsasontzia", "barco", "bateau"]],
+puerto:["⚓","puerto",["puerto", "porto", "harbour", "port", "portua", "porto", "port"]],
+palmera:["🌴","palmera",["palmera", "palmeira", "palm tree", "palmera", "palmondoa", "palmeira", "palmier"]],
+manta:["🛏️","manta",["manta", "manta", "blanket", "manta", "manta", "manta", "couverture"]],
+chocolate:["☕","chocolate caliente",["chocolate caliente", "chocolate quente", "hot chocolate", "xocolata calenta", "txokolate beroa", "chocolate quente", "chocolat chaud"]],
+chimenea:["🔥","chimenea",["chimenea", "cheminea", "fireplace", "llar de foc", "sua", "lareira", "cheminée"]],
+ventilador:["🌀","ventilador",["ventilador", "ventilador", "fan", "ventilador", "haizagailua", "ventoinha", "ventilateur"]],
+moucho:["🦉","búho",["búho", "moucho", "owl", "mussol", "hontza", "mocho", "hibou"]],
+raposo:["🦊","zorro",["zorro", "raposo", "fox", "guineu", "azeria", "raposa", "renard"]],
+lobo:["🐺","lobo",["lobo", "lobo", "wolf", "llop", "otsoa", "lobo", "loup"]],
+leon:["🦁","león",["león", "león", "lion", "lleó", "lehoia", "leão", "lion"]],
+caldo:["🍲","caldo",["caldo", "caldo", "broth", "brou", "salda", "caldo", "bouillon"]],
+castana:["🌰","castaña",["castaña", "castaña", "chestnut", "castanya", "gaztaina", "castanha", "châtaigne"]],
+mandarina:["🍊","mandarina",["mandarina", "mandarina", "mandarin", "mandarina", "mandarina", "tangerina", "mandarine"]],
+sandia:["🍉","sandía",["sandía", "sandía", "watermelon", "síndria", "sandia", "melancia", "pastèque"]],
+charco:["💧","charco",["charco", "poza", "puddle", "bassal", "putzua", "poça", "flaque"]],
+rio:["🏞️","río",["río", "río", "river", "riu", "ibaia", "rio", "rivière"]],
+seta:["🍄","seta",["seta", "cogomelo", "mushroom", "bolet", "perretxikoa", "cogumelo", "champignon"]],
+cactus:["🌵","cactus",["cactus", "cacto", "cactus", "cactus", "kaktusa", "cacto", "cactus"]]};
+const ROUNDS=[["lluvia","paraguas","botas","sombrilla"],["viento","ola","trueno","helado"],["chubasquero","bufanda","guantes","banador"],["faro","barco","puerto","palmera"],["manta","chocolate","chimenea","ventilador"],["moucho","raposo","lobo","leon"],["caldo","castana","mandarina","sandia"],["charco","rio","seta","cactus"]];
+let S={lang:"es",upper:false,play:false,ara:false},round=0,stars=0,order=[],busy=false,araCache={};
+const $=id=>document.getElementById(id), li=()=>LANGS.findIndex(l=>l[0]===S.lang);
+const tx=s=>S.upper?s.toUpperCase():s, name=k=>tx(C[k][2][li()]);
+let queue=[],speaking=false;
+function speak(text){queue.push(text);pump()}
+function pump(){if(speaking||!queue.length)return;speaking=true;const t=queue.shift();
+ try{const u=new SpeechSynthesisUtterance(t);u.lang=LANGS[li()][2];u.rate=.92;let done=false;
+ const fin=()=>{if(done)return;done=true;speaking=false;pump()};
+ u.onend=()=>setTimeout(fin,Math.max(0,t.length*55-800));u.onerror=fin;speechSynthesis.speak(u);
+ setTimeout(fin,Math.max(2500,t.length*160));}catch(e){speaking=false;pump()}}
+const waitVoice=()=>new Promise(r=>{const c=()=>{if(!speaking&&!queue.length)r();else setTimeout(c,120)};c()});
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+async function araImg(k){if(araCache[k])return araCache[k];
+ try{const r=await fetch("https://api.arasaac.org/v1/pictograms/es/search/"+encodeURIComponent(C[k][1]));
+ const d=await r.json();if(d&&d[0])araCache[k]="https://static.arasaac.org/pictograms/"+d[0]._id+"/"+d[0]._id+"_500.png";}catch(e){}
+ return araCache[k]}
+async function render(){const u=UI[S.lang];document.title=u.t;$("title").textContent="🌧️ "+tx(u.t);$("q").textContent=tx(u.q);
+ $("sackLab").textContent=tx(u.sack);$("stars").textContent="⭐".repeat(stars)+"☆".repeat(8-stars);
+ $("again").textContent=tx(u.again);document.body.classList.toggle("playwrite",S.play);
+ const row=$("row");row.innerHTML="";
+ for(const k of order){const b=document.createElement("button");b.className="card";b.dataset.k=k;b.setAttribute("aria-label",name(k));
+  let visual=`<span class="emo">${C[k][0]}</span>`;
+  if(S.ara){const src=await araImg(k);if(src)visual=`<img src="${src}" alt="">`}
+  b.innerHTML=visual+`<span class="lab">${name(k)}</span>`;
+  b.onclick=()=>answer(k,b);drag(b,k);row.appendChild(b)}}
+function start(){round=0;stars=0;$("again").hidden=true;$("msg").textContent="";next()}
+function next(){order=shuffle(ROUNDS[round]);render()}
+async function answer(k,el){if(busy)return;const u=UI[S.lang],intruder=ROUNDS[round][3];
+ if(k!==intruder){el.classList.add("bad");el.disabled=true;$("msg").textContent=tx(u.bad);speak(u.bad);return}
+ busy=true;el.classList.add("good");stars++;$("msg").textContent=tx(u.good)+" "+name(k);speak(u.good+" "+C[k][2][li()]);
+ await waitVoice();await new Promise(r=>setTimeout(r,350));busy=false;round++;
+ if(round>=8){$("row").innerHTML="";$("q").textContent=tx(u.end);$("stars").textContent="⭐".repeat(8);
+  $("again").hidden=false;speak(u.end)}else next()}
+function drag(el,k){let sx,sy,moved;
+ el.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;moved=false;el.setPointerCapture(e.pointerId)});
+ el.addEventListener("pointermove",e=>{if(sx===undefined)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.hypot(dx,dy)>8)moved=true;if(moved){el.style.transform=`translate(${dx}px,${dy}px) scale(1.05)`;el.style.zIndex=5}});
+ el.addEventListener("pointerup",e=>{el.style.transform="";el.style.zIndex="";if(!moved)return;
+  const r=$("sack").getBoundingClientRect();
+  if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)answer(k,el);sx=undefined})}
+function syncDlg(){const u=UI[S.lang];$("lLang").textContent=u.lang;$("lCase").textContent=u.case;$("cNorm").textContent=u.norm;
+ $("cUp").textContent=u.up;$("lFont").textContent=u.font;$("lImg").textContent=u.img;$("iDef").textContent=u.def;$("pdf").textContent=u.pdf;
+ document.querySelectorAll("[data-case]").forEach(b=>b.classList.toggle("on",(+b.dataset.case===1)===S.upper));
+ document.querySelectorAll("[data-font]").forEach(b=>b.classList.toggle("on",(+b.dataset.font===1)===S.play));
+ document.querySelectorAll("[data-img]").forEach(b=>b.classList.toggle("on",(+b.dataset.img===1)===S.ara))}
+LANGS.forEach(l=>{const o=document.createElement("option");o.value=l[0];o.textContent=l[1];$("lang").appendChild(o)});
+$("lang").onchange=e=>{S.lang=e.target.value;syncDlg();render()};
+document.querySelectorAll("[data-case]").forEach(b=>b.onclick=()=>{S.upper=b.dataset.case==="1";syncDlg();render()});
+document.querySelectorAll("[data-font]").forEach(b=>b.onclick=async()=>{S.play=b.dataset.font==="1";
+ if(S.play)try{await document.fonts.load('400 40px "Playwrite ES"',"Intrusos áéíóú ñ")}catch(e){}syncDlg();render()});
+document.querySelectorAll("[data-img]").forEach(b=>b.onclick=()=>{S.ara=b.dataset.img==="1";syncDlg();render()});
+$("gear").onclick=()=>{syncDlg();$("dlg").showModal()};$("close").onclick=()=>$("dlg").close();
+$("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$("again").onclick=start;
+for(let i=0;i<42;i++){const s=document.createElement("i");s.textContent="💧";s.style.left=Math.random()*100+"%";
+ s.style.fontSize=10+Math.random()*18+"px";s.style.animationDuration=2.2+Math.random()*2.5+"s";s.style.animationDelay=-Math.random()*8+"s";$("snow").appendChild(s)}
+async function makePDF(){const u=UI[S.lang];try{await document.fonts.ready;
+ if(S.play)await document.fonts.load('400 40px "Playwrite ES"',"Intrusos")}catch(e){}
+ const cv=document.createElement("canvas");cv.width=1240;cv.height=1754;const x=cv.getContext("2d");
+ x.fillStyle="#e8f6ff";x.fillRect(0,0,1240,1754);x.fillStyle="#274156";x.textAlign="center";
+ const fam=S.play?"'Playwrite ES'":"Fredoka";
+ x.font=`${S.play?44:52}px ${fam}`;x.fillText(tx(u.t),620,90);
+ x.font=`${S.play?34:38}px ${fam}`;x.fillText(tx(u.q),620,150);
+ ROUNDS.forEach((r,i)=>{const y=210+i*145;shuffle(r).forEach((k,j)=>{const cx=110+j*270;
+   x.fillStyle="#fff";x.strokeStyle="#9fd8f5";x.lineWidth=5;
+   x.beginPath();x.roundRect(cx,y,240,125,24);x.fill();x.stroke();
+   x.fillStyle="#274156";x.font="54px serif";x.fillText(C[k][0],cx+120,y+62);
+   let fs=S.play?27:29;x.font=`${fs}px ${fam}`;while(x.measureText(name(k)).width>225&&fs>15){fs--;x.font=`${fs}px ${fam}`}x.fillText(name(k),cx+120,y+108)})});
+ x.font=`${S.play?32:36}px ${fam}`;x.fillText("✂ "+tx(u.cut),620,1420);
+ x.setLineDash([12,10]);x.beginPath();x.moveTo(60,1450);x.lineTo(1180,1450);x.stroke();x.setLineDash([]);
+ ROUNDS.forEach((r,i)=>{const cx=80+(i%4)*280,cy=1490+((i/4)|0)*115;
+  x.fillStyle="#fff";x.strokeStyle="#f49ac1";x.beginPath();x.roundRect(cx,cy,250,95,18);x.fill();x.stroke();
+  x.fillStyle="#274156";let fs2=S.play?28:30;x.font=`${fs2}px ${fam}`;while(x.measureText(name(r[3])).width>235&&fs2>15){fs2--;x.font=`${fs2}px ${fam}`}x.fillText(name(r[3]),cx+125,cy+58)});
+ x.font="22px Fredoka";x.fillText("ARASAAC · CC BY-NC-SA",620,1725);
+ // anti-blank
+ const d=x.getImageData(0,0,1240,1754).data;let ink=0;for(let i=0;i<d.length;i+=400)if(d[i]<200)ink++;
+ if(ink<50){alert("PDF error");return}
+ const jpg=cv.toDataURL("image/jpeg",.92).split(",")[1],bin=atob(jpg),bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ const head=new TextEncoder().encode(`%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</Im 4 0 R>>>>/Contents 5 0 R>>endobj\n4 0 obj<</Type/XObject/Subtype/Image/Width 1240/Height 1754/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${bytes.length}>>stream\n`);
+ const mid=new TextEncoder().encode(`\nendstream endobj\n5 0 obj<</Length 44>>stream\nq 595 0 0 842 0 0 cm /Im Do Q\nendstream endobj\ntrailer<</Root 1 0 R>>\n%%EOF`);
+ const blob=new Blob([head,bytes,mid],{type:"application/pdf"}),a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download="intrusos-temporal-invierno.pdf";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$("pdf").onclick=makePDF;
+start();
+</script></body></html>

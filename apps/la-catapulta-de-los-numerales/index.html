@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>La catapulta de los numerales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Playwrite+ES:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf3e3; --ink:#4a3b5c; --card:#fffdf7; --accent:#e8836b; --accent2:#5aa9a0;
+  --cardinal:#f6c177; --cardinal-d:#c97b2d; --ordinal:#9ccfd8; --ordinal-d:#3d7e8c;
+  --fs:1; --ls:0em;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Baloo 2",system-ui,sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,#fdf6e9 0%,#fdeeda 55%,#f7e8cf 100%);
+  min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden;
+  font-size:calc(18px*var(--fs));letter-spacing:var(--ls);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+body.playwrite{font-family:"Playwrite ES",cursive;font-size:calc(19.5px*var(--fs))}
+body.upper .u,body.upper button,body.upper h1,body.upper h2,body.upper label,body.upper .lbl{text-transform:uppercase}
+body.hc{--ink:#241533;--card:#ffffff;--cardinal:#f2a541;--ordinal:#6fb7c9}
+body.hc .target,body.hc #phraseCard{border-width:4px;border-color:#241533}
+body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;min-height:44px;min-width:44px}
+button:focus-visible,[tabindex]:focus-visible{outline:4px solid #7c5cbf;outline-offset:2px;border-radius:14px}
+.scan-focus{outline:5px solid #7c5cbf!important;outline-offset:3px}
+
+/* ---------- top bar ---------- */
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 2px;gap:8px}
+.iconBtn{width:52px;height:52px;border-radius:50%;background:var(--card);box-shadow:0 3px 0 rgba(74,59,92,.18);
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;transition:transform .15s}
+.iconBtn:active{transform:scale(.92)}
+.iconBtn svg{width:28px;height:28px}
+#progress{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05em}
+#dots{display:flex;gap:5px}
+.dot{width:13px;height:13px;border-radius:50%;background:#e7d8bd;border:2px solid #d9c69c}
+.dot.done{background:#7fb069;border-color:#5d8a4c}
+.dot.miss{background:#f2c14e;border-color:#d9a441}
+
+/* ---------- targets ---------- */
+#targets{display:flex;flex-direction:row;gap:14px;padding:8px 16px 4px;max-width:980px;width:100%;margin:0 auto}
+.target{flex:1 1 0;border-radius:26px;padding:12px 10px 14px;text-align:center;position:relative;
+  border:4px solid transparent;box-shadow:0 6px 0 rgba(74,59,92,.16);transition:transform .15s,box-shadow .15s;min-height:150px}
+.target:active{transform:scale(.97)}
+#targetC{background:linear-gradient(180deg,#fde8c8,#fbd9a0);border-color:var(--cardinal)}
+#targetO{background:linear-gradient(180deg,#dff2f5,#bfe6ec);border-color:var(--ordinal)}
+.target .pic{height:74px;display:flex;align-items:center;justify-content:center}
+.target .pic svg{height:74px;width:auto;max-width:100%}
+.target .pic img{height:72px;width:72px;object-fit:contain}
+.target h2{margin:2px 0 0;font-size:1.45em;line-height:1.05;letter-spacing:.02em;white-space:nowrap}
+#targetC h2{color:var(--cardinal-d)} #targetO h2{color:var(--ordinal-d)}
+.target .q{font-weight:700;opacity:.85;font-size:.98em;line-height:1.15}
+.target.hot{transform:scale(1.04);box-shadow:0 0 0 5px #7c5cbf,0 8px 0 rgba(74,59,92,.2)}
+.target.good{animation:pulseGood .6s ease}
+.target.bad{animation:shake .45s ease}
+@keyframes pulseGood{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.stars{position:absolute;top:6px;right:12px;font-size:1.1em;color:#e9a13b;letter-spacing:2px;min-height:1em}
+
+/* ---------- feedback line ---------- */
+#feedback{min-height:2.5em;display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:2px 18px;font-weight:800;font-size:1.12em;line-height:1.25;max-width:860px;margin:0 auto;width:100%}
+#feedback .ok{color:#4c7a3f} #feedback .try{color:#b05c3b}
+
+/* ---------- stage ---------- */
+#stage{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  max-width:980px;width:100%;margin:0 auto;padding:0 12px;min-height:300px}
+#scenery{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:0}
+#scenery svg{position:absolute;bottom:0;left:0;width:100%;height:100%}
+#phraseWrap{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:-32px}
+#support{min-height:58px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;max-width:92vw}
+#support .supIcon{width:50px;height:50px}
+#support .supIcon svg{width:100%;height:100%}
+#support img.supIcon{object-fit:contain}
+#support .posDot{width:44px;height:44px;border-radius:50%;background:#efe3cb;border:3px solid #dcc79e;
+  display:flex;align-items:center;justify-content:center;opacity:.55}
+#support .posDot svg{width:32px;height:32px}
+#support .posDot.here{opacity:1;background:#fff3d6;border-color:#e9a13b;transform:scale(1.18);box-shadow:0 0 0 4px rgba(233,161,59,.35)}
+#support .posDot img{width:34px;height:34px;object-fit:contain}
+#hintQ{font-weight:800;color:#8a6d3b;font-size:1.02em;min-height:1.2em;text-align:center}
+#phraseCard{background:var(--card);border:4px solid var(--accent);border-radius:22px;
+  padding:12px 30px;font-size:1.9em;font-weight:800;line-height:1.15;text-align:center;
+  box-shadow:0 6px 0 rgba(74,59,92,.18);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  max-width:92vw;white-space:nowrap;position:relative;z-index:4}
+#phraseCard:active{cursor:grabbing}
+#phraseCard.pulse{animation:cardPulse .5s ease}
+@keyframes cardPulse{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+#phraseCard .spk{display:inline-flex;vertical-align:-6px;margin-right:8px}
+#phraseCard .spk svg{width:34px;height:34px}
+#catapultRow{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;width:100%}
+#catapult{width:min(340px,62vw);height:auto;display:block}
+/* arm rests folded back; on answering it unfolds upright, launching the phrase */
+#arm{transform-origin:170px 128px;transform:rotate(-54deg);
+  transition:transform 1s cubic-bezier(.45,.05,.3,1)}
+#catapult.launch #arm{transform:rotate(0deg)}
+#catapult.reload #arm{transition:transform 1s ease-in-out;transform:rotate(-54deg)}
+#helper{position:absolute;right:2%;bottom:8px;z-index:5;width:96px;height:96px;border-radius:50%;
+  background:var(--card);box-shadow:0 5px 0 rgba(74,59,92,.2);display:flex;align-items:center;justify-content:center;
+  animation:bob 2.6s ease-in-out infinite}
+#helper svg{width:78px;height:78px}
+#helper:active{transform:scale(.93)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#listenBtn{position:absolute;left:2%;bottom:22px;z-index:5;width:72px;height:72px;border-radius:50%;
+  background:#7fb069;box-shadow:0 5px 0 rgba(74,59,92,.25);display:flex;align-items:center;justify-content:center}
+#listenBtn svg{width:38px;height:38px}
+#listenBtn:active{transform:scale(.93)}
+#listenBtn:disabled,#helper:disabled{opacity:.45;animation:none}
+.flyClone{position:fixed;z-index:60;pointer-events:none;background:var(--card);border:4px solid var(--accent);
+  border-radius:18px;padding:8px 22px;font-weight:800;font-size:1.5em;white-space:nowrap;box-shadow:0 8px 18px rgba(74,59,92,.3)}
+.confetti{position:fixed;z-index:59;pointer-events:none;width:12px;height:12px;border-radius:3px}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;background:rgba(74,59,92,.45);z-index:80;display:none;align-items:center;justify-content:center;padding:14px}
+.overlay.open{display:flex}
+.panel{background:#fffaf0;border-radius:28px;max-width:640px;width:100%;max-height:92dvh;overflow-y:auto;
+  padding:20px 22px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.panel h2{margin:0 0 12px;font-size:1.5em;text-align:center}
+.setRow{margin:14px 0}
+.setRow>.lbl{font-weight:800;display:block;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 auto;padding:10px 12px;border-radius:16px;background:#f3e7cf;font-weight:800;border:3px solid transparent;line-height:1.15}
+.seg button[aria-pressed="true"]{background:#ffe1b8;border-color:var(--accent)}
+select{font:inherit;font-weight:700;padding:10px 14px;border-radius:16px;border:3px solid #e7d8bd;background:#fff;width:100%;min-height:52px}
+input[type=range]{width:100%;height:44px;accent-color:var(--accent)}
+textarea{font:inherit;width:100%;border-radius:16px;border:3px solid #e7d8bd;padding:10px 12px;min-height:84px;background:#fff}
+.bigBtn{display:block;width:100%;padding:14px;border-radius:20px;background:#7fb069;color:#fff;font-weight:800;
+  font-size:1.15em;box-shadow:0 5px 0 rgba(74,59,92,.3);margin-top:14px;text-align:center}
+.bigBtn.alt{background:var(--accent2)}
+.bigBtn:active{transform:scale(.98)}
+#cheat{display:none;background:#fdf1da;border:3px dashed #e0b978;border-radius:18px;padding:12px 16px;margin-top:10px;line-height:1.5}
+#cheat.open{display:block}
+#summaryList{list-style:none;margin:10px 0;padding:0}
+#summaryList li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:14px;background:#fdf1da;margin:6px 0;font-weight:700}
+#summaryList .tagC{color:var(--cardinal-d)} #summaryList .tagO{color:var(--ordinal-d)}
+#scoreLine{text-align:center;font-size:1.35em;font-weight:800}
+#toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(20px);background:#4a3b5c;color:#fff;padding:12px 22px;border-radius:18px;
+  font-weight:800;z-index:100;opacity:0;pointer-events:none;transition:all .3s;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:560px){
+  .target{min-height:132px;padding:8px 6px 10px}
+  .target .pic{height:58px}.target .pic svg{height:58px}.target .pic img{height:56px;width:56px}
+  .target h2{font-size:1.12em}body.upper .target h2{font-size:.98em}.target .q{font-size:.88em}
+  #phraseCard{font-size:1.55em;padding:10px 20px}
+  #helper{width:78px;height:78px}#helper svg{width:62px;height:62px}
+  #listenBtn{width:60px;height:60px;bottom:16px}
+  #support .supIcon{width:40px;height:40px}
+  #support .posDot{width:36px;height:36px}
+}
+@media (min-width:900px){
+  .target{min-height:196px}.target .pic{height:96px}.target .pic svg{height:96px}.target .pic img{height:94px;width:94px}
+  .target h2{font-size:1.8em}
+  #catapult{width:min(460px,52vw)}
+  #phraseCard{font-size:2.3em}
+  #support .supIcon{width:62px;height:62px}
+  #support .posDot{width:54px;height:54px}
+  #helper{width:116px;height:116px}#helper svg{width:94px;height:94px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <button class="iconBtn" id="settingsBtn" aria-label="Ajustes">
+    <svg viewBox="0 0 24 24" fill="#8f7cc0"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3H9.1l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L4.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h5.8l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4z"/><circle cx="12" cy="12" r="3.4" fill="#fdf6e9"/></svg>
+  </button>
+  <div id="progress"><span id="progText" class="u">1 / 8</span><div id="dots" aria-hidden="true"></div></div>
+  <button class="iconBtn" id="fsBtn" aria-label="Pantalla completa">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#4a3b5c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</header>
+
+<main id="targets">
+  <button class="target" id="targetC" data-type="c">
+    <span class="stars" id="starsC"></span>
+    <span class="pic" id="picC"></span>
+    <h2 id="labelC">Cardinales</h2>
+    <div class="q" id="qC">¿Cuántos hay?</div>
+  </button>
+  <button class="target" id="targetO" data-type="o">
+    <span class="stars" id="starsO"></span>
+    <span class="pic" id="picO"></span>
+    <h2 id="labelO">Ordinales</h2>
+    <div class="q" id="qO">¿Qué lugar ocupa?</div>
+  </button>
+</main>
+
+<div id="feedback" aria-live="polite"></div>
+
+<section id="stage">
+  <div id="scenery" aria-hidden="true"></div>
+  <div id="phraseWrap">
+    <div id="support" aria-hidden="true"></div>
+    <div id="hintQ" class="u"></div>
+    <div id="phraseCard" tabindex="0" role="button" aria-label=""></div>
+  </div>
+  <div id="catapultRow">
+    <svg id="catapult" viewBox="0 0 340 215" aria-hidden="true">
+      <ellipse cx="170" cy="202" rx="128" ry="10" fill="rgba(74,59,92,.14)"/>
+      <g id="arm">
+        <rect x="160" y="34" width="20" height="104" rx="9" fill="#c98d5e"/>
+        <path d="M138 40 Q170 8 202 40 Q196 62 170 62 Q144 62 138 40Z" fill="#a9713f"/>
+        <path d="M146 40 Q170 20 194 40 Q188 54 170 54 Q152 54 146 40Z" fill="#8a5a30"/>
+      </g>
+      <path d="M96 196 L170 118 L244 196 L222 196 L170 142 L118 196Z" fill="#d9a066"/>
+      <rect x="72" y="188" width="196" height="17" rx="8" fill="#b57e4a"/>
+      <circle cx="170" cy="128" r="14" fill="#8a5a30"/><circle cx="170" cy="128" r="6" fill="#e8c39a"/>
+      <circle cx="104" cy="196" r="17" fill="#8a5a30"/><circle cx="104" cy="196" r="7" fill="#e8c39a"/>
+      <circle cx="236" cy="196" r="17" fill="#8a5a30"/><circle cx="236" cy="196" r="7" fill="#e8c39a"/>
+      <path d="M104 196 L236 196" stroke="#8a5a30" stroke-width="5"/>
+      <circle cx="262" cy="172" r="15" fill="#e8836b"/><circle cx="82" cy="176" r="12" fill="#5aa9a0"/>
+      <circle cx="286" cy="188" r="10" fill="#f2c14e"/>
+    </svg>
+  </div>
+  <button id="listenBtn" aria-label="Escuchar">
+    <svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9v6h4l6 5V4L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <button id="helper" aria-label="Ayuda"></button>
+</section>
+
+<!-- settings -->
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true">
+  <div class="panel">
+    <h2 id="setTitle">⚙ Ajustes</h2>
+    <div class="setRow"><span class="lbl" id="lblLang">Idioma</span>
+      <select id="selLang">
+        <option value="es">Castellano</option><option value="gl">Galego</option>
+        <option value="en">English</option><option value="ca">Català</option>
+        <option value="eu">Euskara</option><option value="pt">Português</option>
+        <option value="fr">Français</option>
+      </select></div>
+    <div class="setRow"><span class="lbl" id="lblLevel">Nivel</span><div class="seg" id="segLevel"></div></div>
+    <div class="setRow"><span class="lbl" id="lblCase">Texto</span><div class="seg" id="segCase"></div></div>
+    <div class="setRow"><span class="lbl" id="lblFont">Letra</span><div class="seg" id="segFont"></div></div>
+    <div class="setRow"><span class="lbl" id="lblImages">Imágenes</span><div class="seg" id="segImages"></div></div>
+    <div class="setRow"><span class="lbl" id="lblFeedback">Respuesta</span><div class="seg" id="segFeedback"></div></div>
+    <div class="setRow"><span class="lbl" id="lblChar">Ayudante</span><div class="seg" id="segChar"></div></div>
+    <div class="setRow"><span class="lbl" id="lblScene">Escenario</span><div class="seg" id="segScene"></div></div>
+    <div class="setRow"><span class="lbl" id="lblFontSize">Tamaño de letra</span>
+      <input type="range" id="rngFontSize" min="85" max="135" value="100"></div>
+    <div class="setRow"><span class="lbl" id="lblSpacing">Espaciado</span>
+      <input type="range" id="rngSpacing" min="0" max="12" value="0"></div>
+    <div class="setRow"><span class="lbl" id="lblVoiceSpeed">Velocidad de la voz</span>
+      <input type="range" id="rngVoice" min="60" max="120" value="92"></div>
+    <div class="setRow"><div class="seg" id="segA11y"></div></div>
+    <div class="setRow"><span class="lbl" id="lblCustom">Vocabulario del docente</span>
+      <textarea id="txtCustom" placeholder="cuatro sillas | cardinal&#10;la cuarta silla | ordinal"></textarea>
+      <div class="seg" style="margin-top:8px">
+        <button id="btnCustomApply"></button><button id="btnCustomClear"></button>
+      </div></div>
+    <button class="bigBtn alt" id="btnCheat"></button>
+    <div id="cheat"></div>
+    <button class="bigBtn" id="btnPdf"></button>
+    <button class="bigBtn alt" id="btnCloseSettings"></button>
+  </div>
+</div>
+
+<!-- summary -->
+<div class="overlay" id="summaryOverlay" role="dialog" aria-modal="true">
+  <div class="panel">
+    <h2 id="sumTitle">🏆</h2>
+    <div id="scoreLine"></div>
+    <ul id="summaryList"></ul>
+    <button class="bigBtn" id="btnAgain"></button>
+    <button class="bigBtn alt" id="btnPdf2"></button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+<div class="sr" id="srLive" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+var NOUNS=[
+ {icon:"chair", ar:"silla",  es:["silla","sillas","f"],   gl:["cadeira","cadeiras","f"], en:["chair","chairs","f"], ca:["cadira","cadires","f"], eu:["aulki","aulkiak","f"], pt:["cadeira","cadeiras","f"], fr:["chaise","chaises","f"]},
+ {icon:"book",  ar:"libro",  es:["libro","libros","m"],   gl:["libro","libros","m"],     en:["book","books","m"],   ca:["llibre","llibres","m"], eu:["liburu","liburuak","m"], pt:["livro","livros","m"], fr:["livre","livres","m"]},
+ {icon:"apple", ar:"manzana",es:["manzana","manzanas","f"],gl:["mazá","mazás","f"],      en:["apple","apples","f"], ca:["poma","pomes","f"],     eu:["sagar","sagarrak","f"],  pt:["maçã","maçãs","f"],   fr:["pomme","pommes","f"]},
+ {icon:"pencil",ar:"lápiz",  es:["lápiz","lápices","m"],  gl:["lapis","lapis","m"],      en:["pencil","pencils","m"],ca:["llapis","llapis","m"], eu:["arkatz","arkatzak","m"], pt:["lápis","lápis","m"],  fr:["crayon","crayons","m"]},
+ {icon:"ball",  ar:"pelota", es:["pelota","pelotas","f"], gl:["bóla","bólas","f"],       en:["ball","balls","f"],   ca:["pilota","pilotes","f"], eu:["baloi","baloiak","f"],   pt:["bola","bolas","f"],   fr:["balle","balles","f"]},
+ {icon:"flower",ar:"flor",   es:["flor","flores","f"],    gl:["flor","flores","f"],      en:["flower","flowers","f"],ca:["flor","flors","f"],    eu:["lore","loreak","f"],     pt:["flor","flores","f"],  fr:["fleur","fleurs","f"]},
+ {icon:"star",  ar:"estrella",es:["estrella","estrellas","f"],gl:["estrela","estrelas","f"],en:["star","stars","f"], ca:["estrella","estrelles","f"],eu:["izar","izarrak","f"],pt:["estrela","estrelas","f"],fr:["étoile","étoiles","f"]},
+ {icon:"fish",  ar:"pez",    es:["pez","peces","m"],      gl:["peixe","peixes","m"],     en:["fish","fish","m"],    ca:["peix","peixos","m"],    eu:["arrain","arrainak","m"], pt:["peixe","peixes","m"], fr:["poisson","poissons","m"]},
+ {icon:"car",   ar:"coche",  es:["coche","coches","m"],   gl:["coche","coches","m"],     en:["car","cars","m"],     ca:["cotxe","cotxes","m"],   eu:["auto","autoak","m"],     pt:["carro","carros","m"], fr:["voiture","voitures","f"]},
+ {icon:"dog",   ar:"perro",  es:["perro","perros","m"],   gl:["can","cans","m"],         en:["dog","dogs","m"],     ca:["gos","gossos","m"],     eu:["txakur","txakurrak","m"],pt:["cão","cães","m"],     fr:["chien","chiens","m"]}
+];
+/* cardinal [m,f] 1..12 ; ordinal [m,f] 1..12 */
+var NUM={
+ es:{c:[["uno","una"],["dos","dos"],["tres","tres"],["cuatro","cuatro"],["cinco","cinco"],["seis","seis"],["siete","siete"],["ocho","ocho"],["nueve","nueve"],["diez","diez"],["once","once"],["doce","doce"]],
+     o:[["primer","primera"],["segundo","segunda"],["tercer","tercera"],["cuarto","cuarta"],["quinto","quinta"],["sexto","sexta"],["séptimo","séptima"],["octavo","octava"],["noveno","novena"],["décimo","décima"],["undécimo","undécima"],["duodécimo","duodécima"]]},
+ gl:{c:[["un","unha"],["dous","dúas"],["tres","tres"],["catro","catro"],["cinco","cinco"],["seis","seis"],["sete","sete"],["oito","oito"],["nove","nove"],["dez","dez"],["once","once"],["doce","doce"]],
+     o:[["primeiro","primeira"],["segundo","segunda"],["terceiro","terceira"],["cuarto","cuarta"],["quinto","quinta"],["sexto","sexta"],["sétimo","sétima"],["oitavo","oitava"],["noveno","novena"],["décimo","décima"],["undécimo","undécima"],["duodécimo","duodécima"]]},
+ en:{c:[["one","one"],["two","two"],["three","three"],["four","four"],["five","five"],["six","six"],["seven","seven"],["eight","eight"],["nine","nine"],["ten","ten"],["eleven","eleven"],["twelve","twelve"]],
+     o:[["first","first"],["second","second"],["third","third"],["fourth","fourth"],["fifth","fifth"],["sixth","sixth"],["seventh","seventh"],["eighth","eighth"],["ninth","ninth"],["tenth","tenth"],["eleventh","eleventh"],["twelfth","twelfth"]]},
+ ca:{c:[["un","una"],["dos","dues"],["tres","tres"],["quatre","quatre"],["cinc","cinc"],["sis","sis"],["set","set"],["vuit","vuit"],["nou","nou"],["deu","deu"],["onze","onze"],["dotze","dotze"]],
+     o:[["primer","primera"],["segon","segona"],["tercer","tercera"],["quart","quarta"],["cinquè","cinquena"],["sisè","sisena"],["setè","setena"],["vuitè","vuitena"],["novè","novena"],["desè","desena"],["onzè","onzena"],["dotzè","dotzena"]]},
+ eu:{c:[["bat","bat"],["bi","bi"],["hiru","hiru"],["lau","lau"],["bost","bost"],["sei","sei"],["zazpi","zazpi"],["zortzi","zortzi"],["bederatzi","bederatzi"],["hamar","hamar"],["hamaika","hamaika"],["hamabi","hamabi"]],
+     o:[["lehenengo","lehenengo"],["bigarren","bigarren"],["hirugarren","hirugarren"],["laugarren","laugarren"],["bosgarren","bosgarren"],["seigarren","seigarren"],["zazpigarren","zazpigarren"],["zortzigarren","zortzigarren"],["bederatzigarren","bederatzigarren"],["hamargarren","hamargarren"],["hamaikagarren","hamaikagarren"],["hamabigarren","hamabigarren"]]},
+ pt:{c:[["um","uma"],["dois","duas"],["três","três"],["quatro","quatro"],["cinco","cinco"],["seis","seis"],["sete","sete"],["oito","oito"],["nove","nove"],["dez","dez"],["onze","onze"],["doze","doze"]],
+     o:[["primeiro","primeira"],["segundo","segunda"],["terceiro","terceira"],["quarto","quarta"],["quinto","quinta"],["sexto","sexta"],["sétimo","sétima"],["oitavo","oitava"],["nono","nona"],["décimo","décima"],["décimo primeiro","décima primeira"],["décimo segundo","décima segunda"]]},
+ fr:{c:[["un","une"],["deux","deux"],["trois","trois"],["quatre","quatre"],["cinq","cinq"],["six","six"],["sept","sept"],["huit","huit"],["neuf","neuf"],["dix","dix"],["onze","onze"],["douze","douze"]],
+     o:[["premier","première"],["deuxième","deuxième"],["troisième","troisième"],["quatrième","quatrième"],["cinquième","cinquième"],["sixième","sixième"],["septième","septième"],["huitième","huitième"],["neuvième","neuvième"],["dixième","dixième"],["onzième","onzième"],["douzième","douzième"]]}
+};
+var HOW={es:["cuántos","cuántas"],gl:["cantos","cantas"],en:["how many","how many"],ca:["quants","quantes"],eu:["zenbat","zenbat"],pt:["quantos","quantas"],fr:["combien de","combien de"]};
+var ART={es:["el","la"],gl:["o","a"],en:["the","the"],ca:["el","la"],eu:["",""],pt:["o","a"],fr:["le","la"]};
+
+var UI={
+ es:{title:"La catapulta de los numerales",card:"Cardinales",ord:"Ordinales",qC:"¿Cuántos hay?",qO:"¿Qué lugar ocupa?",
+  listen:"Escuchar la frase",helper:"Ayudante: pista",settings:"Ajustes",fs:"Pantalla completa",
+  hint:"Pregúntate: ¿dice cuántos hay o qué lugar ocupa?",
+  wrong:"Casi. Escucha otra vez: ¿dice cuántos hay o qué lugar ocupa?",
+  explainC:"¡Muy bien! «{num}» dice {how} {nounPl} hay. Es un numeral cardinal.",
+  explainO:"¡Muy bien! «{num}» dice qué lugar ocupa {nounDef}. Es un numeral ordinal.",
+  genericC:"¡Muy bien! Es un numeral cardinal: dice cuántos hay.",
+  genericO:"¡Muy bien! Es un numeral ordinal: dice qué lugar ocupa.",
+  level:"Nivel",levels:["1 · Frase, imagen y pista","2 · Solo la frase","3 · Numerales poco frecuentes","4 · Solo con la voz"],
+  lang:"Idioma",text:"Texto",normal:"Normal",upper:"MAYÚSCULAS",font:"Letra",fontN:"Redonda",images:"Imágenes",
+  imgD:"Dibujos",imgA:"ARASAAC",feedback:"Respuesta",fbV:"Voz",fbT:"Texto",fbB:"Voz y texto",
+  char:"Ayudante",chars:["Búho","Zorro","Gato"],scene:"Escenario",scenes:["Prado","Castillo","Playa"],
+  fontSize:"Tamaño de letra",spacing:"Espaciado entre letras",voiceSpeed:"Velocidad de la voz",
+  contrast:"Contraste alto",motion:"Menos movimiento",scanning:"Barrido (interruptor)",
+  custom:"Vocabulario del docente (una frase por línea)",apply:"Usar mi vocabulario",clear:"Volver al de la app",
+  cheat:"Ver la chuleta",pdf:"Descargar ficha PDF A4",close:"Cerrar",again:"Jugar otra vez",
+  summary:"¡Muy bien!",hits:"Aciertos",misses:"Fallos",name:"Nombre",
+  pdfInstr:"Recorta las frases de abajo y pégalas en su objetivo.",
+  cut:"✂ Recorta por la línea de puntos",customOk:"Vocabulario aplicado",customBad:"Escribe al menos 4 frases con | cardinal u | ordinal",
+  voiceOnly:"Escucha",cheatC:"dice cuántos hay",cheatO:"dice qué lugar ocupa"},
+ gl:{title:"A catapulta dos numerais",card:"Cardinais",ord:"Ordinais",qC:"Cantos hai?",qO:"Que lugar ocupa?",
+  listen:"Escoitar a frase",helper:"Axudante: pista",settings:"Axustes",fs:"Pantalla completa",
+  hint:"Pregúntate: di cantos hai ou que lugar ocupa?",
+  wrong:"Case. Escoita outra vez: di cantos hai ou que lugar ocupa?",
+  explainC:"Parabéns! «{num}» di {how} {nounPl} hai. É un numeral cardinal.",
+  explainO:"Parabéns! «{num}» di que lugar ocupa {nounDef}. É un numeral ordinal.",
+  genericC:"Parabéns! É un numeral cardinal: di cantos hai.",
+  genericO:"Parabéns! É un numeral ordinal: di que lugar ocupa.",
+  level:"Nivel",levels:["1 · Frase, imaxe e pista","2 · Só a frase","3 · Numerais pouco frecuentes","4 · Só coa voz"],
+  lang:"Idioma",text:"Texto",normal:"Normal",upper:"MAIÚSCULAS",font:"Letra",fontN:"Redonda",images:"Imaxes",
+  imgD:"Debuxos",imgA:"ARASAAC",feedback:"Resposta",fbV:"Voz",fbT:"Texto",fbB:"Voz e texto",
+  char:"Axudante",chars:["Moucho","Raposo","Gato"],scene:"Escenario",scenes:["Prado","Castelo","Praia"],
+  fontSize:"Tamaño da letra",spacing:"Espazado entre letras",voiceSpeed:"Velocidade da voz",
+  contrast:"Contraste alto",motion:"Menos movemento",scanning:"Varrido (interruptor)",
+  custom:"Vocabulario do docente (unha frase por liña)",apply:"Usar o meu vocabulario",clear:"Volver ao da app",
+  cheat:"Ver a chuleta",pdf:"Descargar ficha PDF A4",close:"Pechar",again:"Xogar outra vez",
+  summary:"Parabéns!",hits:"Acertos",misses:"Fallos",name:"Nome",
+  pdfInstr:"Recorta as frases de abaixo e pégaas no seu obxectivo.",
+  cut:"✂ Recorta pola liña de puntos",customOk:"Vocabulario aplicado",customBad:"Escribe polo menos 4 frases con | cardinal ou | ordinal",
+  voiceOnly:"Escoita",cheatC:"di cantos hai",cheatO:"di que lugar ocupa"},
+ en:{title:"The number catapult",card:"Cardinals",ord:"Ordinals",qC:"How many are there?",qO:"Which place is it in?",
+  listen:"Listen to the phrase",helper:"Helper: hint",settings:"Settings",fs:"Full screen",
+  hint:"Ask yourself: does it say how many there are, or which place it is in?",
+  wrong:"Nearly. Listen again: does it say how many there are, or which place it is in?",
+  explainC:"Well done! “{num}” tells {how} {nounPl} there are. It is a cardinal number.",
+  explainO:"Well done! “{num}” tells which place {nounDef} is in. It is an ordinal number.",
+  genericC:"Well done! It is a cardinal number: it says how many there are.",
+  genericO:"Well done! It is an ordinal number: it says which place it is in.",
+  level:"Level",levels:["1 · Phrase, picture and hint","2 · Phrase only","3 · Less common numbers","4 · Voice only"],
+  lang:"Language",text:"Text",normal:"Normal",upper:"UPPERCASE",font:"Font",fontN:"Round",images:"Pictures",
+  imgD:"Drawings",imgA:"ARASAAC",feedback:"Feedback",fbV:"Voice",fbT:"Text",fbB:"Voice and text",
+  char:"Helper",chars:["Owl","Fox","Cat"],scene:"Scenery",scenes:["Meadow","Castle","Beach"],
+  fontSize:"Font size",spacing:"Letter spacing",voiceSpeed:"Voice speed",
+  contrast:"High contrast",motion:"Reduce motion",scanning:"Switch scanning",
+  custom:"Teacher vocabulary (one phrase per line)",apply:"Use my vocabulary",clear:"Back to app vocabulary",
+  cheat:"See the cheat sheet",pdf:"Download A4 PDF worksheet",close:"Close",again:"Play again",
+  summary:"Well done!",hits:"Correct",misses:"Misses",name:"Name",
+  pdfInstr:"Cut out the phrases below and stick them on their target.",
+  cut:"✂ Cut along the dotted line",customOk:"Vocabulary applied",customBad:"Write at least 4 phrases with | cardinal or | ordinal",
+  voiceOnly:"Listen",cheatC:"says how many there are",cheatO:"says which place it is in"},
+ ca:{title:"La catapulta dels numerals",card:"Cardinals",ord:"Ordinals",qC:"Quants n'hi ha?",qO:"Quin lloc ocupa?",
+  listen:"Escoltar la frase",helper:"Ajudant: pista",settings:"Ajustos",fs:"Pantalla completa",
+  hint:"Pregunta't: diu quants n'hi ha o quin lloc ocupa?",
+  wrong:"Gairebé. Escolta una altra vegada: diu quants n'hi ha o quin lloc ocupa?",
+  explainC:"Molt bé! «{num}» diu {how} {nounPl} hi ha. És un numeral cardinal.",
+  explainO:"Molt bé! «{num}» diu quin lloc ocupa {nounDef}. És un numeral ordinal.",
+  genericC:"Molt bé! És un numeral cardinal: diu quants n'hi ha.",
+  genericO:"Molt bé! És un numeral ordinal: diu quin lloc ocupa.",
+  level:"Nivell",levels:["1 · Frase, imatge i pista","2 · Només la frase","3 · Numerals poc freqüents","4 · Només amb la veu"],
+  lang:"Idioma",text:"Text",normal:"Normal",upper:"MAJÚSCULES",font:"Lletra",fontN:"Rodona",images:"Imatges",
+  imgD:"Dibuixos",imgA:"ARASAAC",feedback:"Resposta",fbV:"Veu",fbT:"Text",fbB:"Veu i text",
+  char:"Ajudant",chars:["Mussol","Guineu","Gat"],scene:"Escenari",scenes:["Prat","Castell","Platja"],
+  fontSize:"Mida de la lletra",spacing:"Espaiat entre lletres",voiceSpeed:"Velocitat de la veu",
+  contrast:"Contrast alt",motion:"Menys moviment",scanning:"Escombratge (interruptor)",
+  custom:"Vocabulari del docent (una frase per línia)",apply:"Fer servir el meu vocabulari",clear:"Tornar al de l'app",
+  cheat:"Veure la xuleta",pdf:"Descarregar fitxa PDF A4",close:"Tancar",again:"Jugar una altra vegada",
+  summary:"Molt bé!",hits:"Encerts",misses:"Errors",name:"Nom",
+  pdfInstr:"Retalla les frases de sota i enganxa-les al seu objectiu.",
+  cut:"✂ Retalla per la línia de punts",customOk:"Vocabulari aplicat",customBad:"Escriu almenys 4 frases amb | cardinal o | ordinal",
+  voiceOnly:"Escolta",cheatC:"diu quants n'hi ha",cheatO:"diu quin lloc ocupa"},
+ eu:{title:"Zenbakien katapulta",card:"Kardinalak",ord:"Ordinalak",qC:"Zenbat daude?",qO:"Zer leku du?",
+  listen:"Esaldia entzun",helper:"Laguntzailea: pista",settings:"Ezarpenak",fs:"Pantaila osoa",
+  hint:"Galdetu zeure buruari: zenbat dauden esaten du, ala zer leku duen?",
+  wrong:"Ia. Entzun berriro: zenbat dauden esaten du, ala zer leku duen?",
+  explainC:"Oso ondo! «{num}» {how} {noun} dauden esaten du. Zenbaki kardinala da.",
+  explainO:"Oso ondo! «{num}» {nounErg} zer leku duen esaten du. Zenbaki ordinala da.",
+  genericC:"Oso ondo! Zenbaki kardinala da: zenbat dauden esaten du.",
+  genericO:"Oso ondo! Zenbaki ordinala da: zer leku duen esaten du.",
+  level:"Maila",levels:["1 · Esaldia, irudia eta pista","2 · Esaldia bakarrik","3 · Zenbaki ezohikoak","4 · Ahotsarekin bakarrik"],
+  lang:"Hizkuntza",text:"Testua",normal:"Normala",upper:"MAIUSKULAK",font:"Letra",fontN:"Biribila",images:"Irudiak",
+  imgD:"Marrazkiak",imgA:"ARASAAC",feedback:"Erantzuna",fbV:"Ahotsa",fbT:"Testua",fbB:"Ahotsa eta testua",
+  char:"Laguntzailea",chars:["Hontza","Azeria","Katua"],scene:"Agertokia",scenes:["Belardia","Gaztelua","Hondartza"],
+  fontSize:"Letraren tamaina",spacing:"Letren arteko tartea",voiceSpeed:"Ahotsaren abiadura",
+  contrast:"Kontraste handia",motion:"Mugimendu gutxiago",scanning:"Ekorketa (etengailua)",
+  custom:"Irakaslearen hiztegia (esaldi bat lerroko)",apply:"Nire hiztegia erabili",clear:"Appeko hiztegira itzuli",
+  cheat:"Txuleta ikusi",pdf:"A4 PDF fitxa deskargatu",close:"Itxi",again:"Berriro jokatu",
+  summary:"Oso ondo!",hits:"Asmatuak",misses:"Hutsak",name:"Izena",
+  pdfInstr:"Moztu beheko esaldiak eta itsatsi beren helburuan.",
+  cut:"✂ Moztu puntu-lerrotik",customOk:"Hiztegia aplikatuta",customBad:"Idatzi gutxienez 4 esaldi | cardinal edo | ordinalekin",
+  voiceOnly:"Entzun",cheatC:"zenbat dauden esaten du",cheatO:"zer leku duen esaten du"},
+ pt:{title:"A catapulta dos numerais",card:"Cardinais",ord:"Ordinais",qC:"Quantos há?",qO:"Que lugar ocupa?",
+  listen:"Ouvir a frase",helper:"Ajudante: pista",settings:"Definições",fs:"Ecrã inteiro",
+  hint:"Pergunta a ti mesmo: diz quantos há ou que lugar ocupa?",
+  wrong:"Quase. Ouve outra vez: diz quantos há ou que lugar ocupa?",
+  explainC:"Muito bem! «{num}» diz {how} {nounPl} há. É um numeral cardinal.",
+  explainO:"Muito bem! «{num}» diz que lugar {nounDef} ocupa. É um numeral ordinal.",
+  genericC:"Muito bem! É um numeral cardinal: diz quantos há.",
+  genericO:"Muito bem! É um numeral ordinal: diz que lugar ocupa.",
+  level:"Nível",levels:["1 · Frase, imagem e pista","2 · Só a frase","3 · Numerais pouco frequentes","4 · Só com a voz"],
+  lang:"Idioma",text:"Texto",normal:"Normal",upper:"MAIÚSCULAS",font:"Letra",fontN:"Redonda",images:"Imagens",
+  imgD:"Desenhos",imgA:"ARASAAC",feedback:"Resposta",fbV:"Voz",fbT:"Texto",fbB:"Voz e texto",
+  char:"Ajudante",chars:["Mocho","Raposa","Gato"],scene:"Cenário",scenes:["Prado","Castelo","Praia"],
+  fontSize:"Tamanho da letra",spacing:"Espaçamento entre letras",voiceSpeed:"Velocidade da voz",
+  contrast:"Contraste alto",motion:"Menos movimento",scanning:"Varrimento (interruptor)",
+  custom:"Vocabulário do professor (uma frase por linha)",apply:"Usar o meu vocabulário",clear:"Voltar ao da app",
+  cheat:"Ver a cábula",pdf:"Descarregar ficha PDF A4",close:"Fechar",again:"Jogar outra vez",
+  summary:"Muito bem!",hits:"Acertos",misses:"Falhas",name:"Nome",
+  pdfInstr:"Recorta as frases de baixo e cola-as no seu objetivo.",
+  cut:"✂ Recorta pela linha de pontos",customOk:"Vocabulário aplicado",customBad:"Escreve pelo menos 4 frases com | cardinal ou | ordinal",
+  voiceOnly:"Ouve",cheatC:"diz quantos há",cheatO:"diz que lugar ocupa"},
+ fr:{title:"La catapulte des nombres",card:"Cardinaux",ord:"Ordinaux",qC:"Combien y en a-t-il ?",qO:"Quelle place occupe-t-il ?",
+  listen:"Écouter la phrase",helper:"Aide : indice",settings:"Réglages",fs:"Plein écran",
+  hint:"Demande-toi : dit-il combien il y en a, ou quelle place il occupe ?",
+  wrong:"Presque. Écoute encore : dit-il combien il y en a, ou quelle place il occupe ?",
+  explainC:"Très bien ! « {num} » dit combien il y a de {nounPl}. C'est un nombre cardinal.",
+  explainO:"Très bien ! « {num} » dit quelle place occupe {nounDef}. C'est un nombre ordinal.",
+  genericC:"Très bien ! C'est un nombre cardinal : il dit combien il y en a.",
+  genericO:"Très bien ! C'est un nombre ordinal : il dit quelle place il occupe.",
+  level:"Niveau",levels:["1 · Phrase, image et indice","2 · La phrase seulement","3 · Nombres peu fréquents","4 · Avec la voix seulement"],
+  lang:"Langue",text:"Texte",normal:"Normal",upper:"MAJUSCULES",font:"Lettre",fontN:"Ronde",images:"Images",
+  imgD:"Dessins",imgA:"ARASAAC",feedback:"Réponse",fbV:"Voix",fbT:"Texte",fbB:"Voix et texte",
+  char:"Aide",chars:["Chouette","Renard","Chat"],scene:"Décor",scenes:["Pré","Château","Plage"],
+  fontSize:"Taille des lettres",spacing:"Espacement des lettres",voiceSpeed:"Vitesse de la voix",
+  contrast:"Contraste élevé",motion:"Moins de mouvement",scanning:"Balayage (contacteur)",
+  custom:"Vocabulaire de l'enseignant (une phrase par ligne)",apply:"Utiliser mon vocabulaire",clear:"Revenir à celui de l'app",
+  cheat:"Voir l'antisèche",pdf:"Télécharger la fiche PDF A4",close:"Fermer",again:"Rejouer",
+  summary:"Très bien !",hits:"Réussites",misses:"Erreurs",name:"Nom",
+  pdfInstr:"Découpe les phrases ci-dessous et colle-les sur leur cible.",
+  cut:"✂ Découpe sur la ligne de points",customOk:"Vocabulaire appliqué",customBad:"Écris au moins 4 phrases avec | cardinal ou | ordinal",
+  voiceOnly:"Écoute",cheatC:"dit combien il y en a",cheatO:"dit quelle place il occupe"}
+};
+var LANGTAG={es:"es-ES",gl:"gl-ES",en:"en-GB",ca:"ca-ES",eu:"eu-ES",pt:"pt-PT",fr:"fr-FR"};
+
+/* ================= state ================= */
+var S={lang:"es",level:1,upper:false,playwrite:false,arasaac:false,feedback:"voice",
+  char:"owl",scene:"meadow",fontSize:100,spacing:0,voiceRate:0.92,
+  contrast:false,reduceMotion:false,scanning:false,custom:null};
+var items=[],idx=0,hits=0,misses=0,records=[],locked=false,interacted=false,missCounted=false;
+var stars={c:0,o:0};
+function $(id){return document.getElementById(id)}
+function ui(){return UI[S.lang]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
+
+/* ================= item generation ================= */
+function makeItem(type,n,noun){
+  var lang=S.lang,g=noun[lang][2]==="f"?1:0;
+  var numWord=(type==="c"?NUM[lang].c:NUM[lang].o)[n-1][g];
+  var sing=noun[lang][0],plur=noun[lang][1],phrase,nounDef;
+  if(lang==="eu"){
+    phrase=type==="c"?numWord+" "+sing:numWord+" "+sing+"a";
+    nounDef=sing+"ak";
+  }else{
+    var art=ART[lang][g];
+    nounDef=art+" "+sing;
+    phrase=type==="c"?numWord+" "+plur:art+" "+numWord+" "+sing;
+  }
+  return{type:type,n:n,noun:noun,icon:noun.icon,ar:noun.ar,phrase:phrase,numWord:numWord,
+    nounSing:sing,nounPl:plur,nounDef:nounDef,nounErg:sing+"ak",
+    how:HOW[lang][g],custom:false};
+}
+function genItems(keepTypes){
+  if(S.custom&&S.custom.length>=4){
+    var pool=shuffle(S.custom),out=[];
+    for(var i=0;i<8;i++){var c=pool[i%pool.length];
+      out.push({type:c.type,n:0,icon:"star",ar:"estrella",phrase:c.phrase,numWord:"",custom:true});}
+    return shuffle(out);
+  }
+  var types=keepTypes||shuffle(["c","c","c","c","o","o","o","o"]);
+  var nouns=shuffle(NOUNS),res=[],used={};
+  types.forEach(function(type,i){
+    var n;
+    if(S.level===3){n=7+Math.floor(Math.random()*6)}
+    else if(type==="c"){n=2+Math.floor(Math.random()*5)}
+    else{n=1+Math.floor(Math.random()*6)}
+    var noun=nouns[i%nouns.length],key=type+n+noun.icon,tries=0;
+    while(used[key]&&tries<12){n=S.level===3?7+Math.floor(Math.random()*6):(type==="c"?2+Math.floor(Math.random()*5):1+Math.floor(Math.random()*6));key=type+n+noun.icon;tries++}
+    used[key]=1;res.push(makeItem(type,n,noun));
+  });
+  return res;
+}
+function explain(item){
+  var u=ui();
+  if(item.custom)return item.type==="c"?u.genericC:u.genericO;
+  var tpl=item.type==="c"?u.explainC:u.explainO;
+  return tpl.replace("{num}",item.numWord).replace("{how}",item.how)
+    .replace("{nounPl}",item.nounPl).replace("{nounDef}",item.nounDef)
+    .replace("{nounErg}",item.nounErg).replace("{noun}",item.nounSing);
+}
+
+/* ================= drawings ================= */
+function iconSVG(icon){
+  var s={
+   chair:'<svg viewBox="0 0 64 64"><rect x="16" y="6" width="8" height="30" rx="4" fill="#c98d5e"/><rect x="40" y="6" width="8" height="30" rx="4" fill="#c98d5e"/><rect x="14" y="16" width="36" height="8" rx="4" fill="#e0aa72"/><rect x="12" y="34" width="40" height="9" rx="4" fill="#a9713f"/><rect x="16" y="43" width="7" height="16" rx="3" fill="#8a5a30"/><rect x="41" y="43" width="7" height="16" rx="3" fill="#8a5a30"/></svg>',
+   book:'<svg viewBox="0 0 64 64"><path d="M14 10h30a6 6 0 0 1 6 6v38H20a6 6 0 0 1-6-6z" fill="#5aa9a0"/><path d="M14 48a6 6 0 0 1 6-6h30v12H20a6 6 0 0 1-6-6z" fill="#fdf6e9"/><rect x="22" y="20" width="20" height="5" rx="2.5" fill="#fdf6e9"/><rect x="22" y="29" width="14" height="5" rx="2.5" fill="#bfe6ec"/></svg>',
+   apple:'<svg viewBox="0 0 64 64"><path d="M32 20c-3-6 2-12 9-12 1 7-4 12-9 12z" fill="#7fb069"/><path d="M32 22c2-4 6-6 11-5 8 2 12 9 10 18-2 11-9 21-15 21-2 0-4-1-6-1s-4 1-6 1c-6 0-13-10-15-21-2-9 2-16 10-18 5-1 9 1 11 5z" fill="#e8836b"/><ellipse cx="22" cy="34" rx="4" ry="7" fill="#f4a58e"/></svg>',
+   pencil:'<svg viewBox="0 0 64 64"><path d="M42 6l16 16-30 30H12V36z" fill="#f2c14e"/><path d="M42 6l16 16-7 7L35 13z" fill="#e8836b"/><path d="M12 52l4-12 12 12z" fill="#f7e3c3"/><path d="M12 52l2-6 6 6z" fill="#4a3b5c"/></svg>',
+   ball:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="#e8836b"/><path d="M10 22a25 25 0 0 1 44 0c-7 5-14 7-22 7S17 27 10 22z" fill="#fdf6e9"/><path d="M10 44a25 25 0 0 0 44 0c-7-5-14-7-22-7s-15 2-22 7z" fill="#5aa9a0"/></svg>',
+   flower:'<svg viewBox="0 0 64 64"><path d="M32 34v24" stroke="#7fb069" stroke-width="5" stroke-linecap="round"/><path d="M32 48c-8 0-12-4-13-10 7 0 12 3 13 10z" fill="#7fb069"/><g fill="#f2a7c3"><circle cx="32" cy="12" r="9"/><circle cx="18" cy="22" r="9"/><circle cx="46" cy="22" r="9"/><circle cx="23" cy="34" r="9"/><circle cx="41" cy="34" r="9"/></g><circle cx="32" cy="24" r="8" fill="#f2c14e"/></svg>',
+   star:'<svg viewBox="0 0 64 64"><path d="M32 5l8 17 18 2-13 13 3 18-16-9-16 9 3-18L6 24l18-2z" fill="#f2c14e" stroke="#d9a441" stroke-width="3" stroke-linejoin="round"/></svg>',
+   fish:'<svg viewBox="0 0 64 64"><path d="M6 32c8-12 20-18 32-18 8 0 14 4 20 10-4 2-6 5-6 8s2 6 6 8c-6 6-12 10-20 10C26 50 14 44 6 32z" fill="#5aa9a0"/><path d="M52 24l8-10v36l-8-10z" fill="#3d7e8c" transform="translate(-6 0)"/><circle cx="20" cy="28" r="4" fill="#fff"/><circle cx="20" cy="28" r="2" fill="#4a3b5c"/></svg>',
+   car:'<svg viewBox="0 0 64 64"><path d="M10 40l6-16a6 6 0 0 1 6-4h20a6 6 0 0 1 6 4l6 16z" fill="#9ccfd8"/><rect x="6" y="38" width="52" height="12" rx="6" fill="#e8836b"/><circle cx="18" cy="50" r="7" fill="#4a3b5c"/><circle cx="46" cy="50" r="7" fill="#4a3b5c"/><circle cx="18" cy="50" r="3" fill="#fdf6e9"/><circle cx="46" cy="50" r="3" fill="#fdf6e9"/><rect x="24" y="25" width="16" height="10" rx="3" fill="#fdf6e9"/></svg>',
+   dog:'<svg viewBox="0 0 64 64"><ellipse cx="14" cy="26" rx="8" ry="15" fill="#a9713f"/><ellipse cx="50" cy="26" rx="8" ry="15" fill="#a9713f"/><circle cx="32" cy="32" r="21" fill="#e0aa72"/><ellipse cx="32" cy="42" rx="10" ry="8" fill="#fdf6e9"/><circle cx="24" cy="28" r="3.4" fill="#4a3b5c"/><circle cx="40" cy="28" r="3.4" fill="#4a3b5c"/><ellipse cx="32" cy="39" rx="4.5" ry="3.4" fill="#4a3b5c"/><path d="M32 43v4M32 47c-2 3-6 3-8 1M32 47c2 3 6 3 8 1" stroke="#4a3b5c" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>'
+  };
+  return s[icon]||s.star;
+}
+function podiumSVG(){
+  return '<svg viewBox="0 0 140 84"><rect x="8" y="46" width="38" height="32" rx="5" fill="#c9d6df"/><rect x="51" y="26" width="38" height="52" rx="5" fill="#f2c14e"/><rect x="94" y="56" width="38" height="22" rx="5" fill="#e8b08a"/>'+
+  '<text x="27" y="70" font-size="24" font-weight="800" fill="#5b7183" text-anchor="middle" font-family="inherit">2</text>'+
+  '<text x="70" y="62" font-size="28" font-weight="800" fill="#8a5a1d" text-anchor="middle" font-family="inherit">1</text>'+
+  '<text x="113" y="74" font-size="20" font-weight="800" fill="#96603a" text-anchor="middle" font-family="inherit">3</text>'+
+  '<path d="M70 2l3.4 7 7.6.8-5.6 5.2 1.5 7.5L70 19l-6.9 3.5 1.5-7.5L59 9.8l7.6-.8z" fill="#e8836b"/></svg>';
+}
+function countingSVG(){
+  return '<svg viewBox="0 0 140 84"><g>'+[0,1,2,3].map(function(i){
+    var x=4+i*34;return '<g transform="translate('+x+',12) scale(.5)">'+iconSVG("apple").replace(/<svg[^>]*>|<\/svg>/g,"")+'</g><text x="'+(x+16)+'" y="66" font-size="17" font-weight="800" fill="#c97b2d" text-anchor="middle" font-family="inherit">'+(i+1)+'</text>';
+  }).join("")+'</g></svg>';
+}
+function charSVG(c){
+  if(c==="fox")return '<svg viewBox="0 0 80 80"><path d="M14 8l16 12M66 8L50 20" stroke="#e8836b" stroke-width="12" stroke-linecap="round"/><circle cx="40" cy="44" r="28" fill="#f0997a"/><path d="M16 52c6 14 14 20 24 20s18-6 24-20c-8 4-16 6-24 6s-16-2-24-6z" fill="#fdf6e9"/><circle cx="29" cy="40" r="4" fill="#4a3b5c"/><circle cx="51" cy="40" r="4" fill="#4a3b5c"/><ellipse cx="40" cy="56" rx="5" ry="4" fill="#4a3b5c"/></svg>';
+  if(c==="cat")return '<svg viewBox="0 0 80 80"><path d="M16 26L12 6l20 12M64 26l4-20-20 12" fill="#9ccfd8"/><circle cx="40" cy="44" r="28" fill="#bfe6ec"/><circle cx="29" cy="42" r="4" fill="#4a3b5c"/><circle cx="51" cy="42" r="4" fill="#4a3b5c"/><path d="M36 54h8l-4 5z" fill="#e8836b"/><path d="M10 50h16M54 50h16M13 60l14-4M67 60l-14-4" stroke="#7aa7b3" stroke-width="3" stroke-linecap="round"/></svg>';
+  return '<svg viewBox="0 0 80 80"><ellipse cx="40" cy="42" rx="27" ry="31" fill="#b8a6d9"/><ellipse cx="40" cy="54" rx="16" ry="17" fill="#e9e2f7"/><circle cx="29" cy="34" r="10" fill="#fff"/><circle cx="51" cy="34" r="10" fill="#fff"/><circle cx="29" cy="35" r="4.6" fill="#4a3b5c"/><circle cx="51" cy="35" r="4.6" fill="#4a3b5c"/><path d="M34 46h12l-6 7z" fill="#f2a541"/><path d="M18 16l8 7M62 16l-8 7" stroke="#8f7cc0" stroke-width="6" stroke-linecap="round"/></svg>';
+}
+function scenerySVG(){
+  if(S.scene==="castle")return '<svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMax slice"><path d="M0 420V330Q250 280 500 325T1000 320V420Z" fill="#cfe3c0"/><g fill="#e3d5f2"><rect x="30" y="150" width="70" height="190"/><rect x="900" y="150" width="70" height="190"/><rect x="18" y="128" width="94" height="30"/><rect x="888" y="128" width="94" height="30"/></g><path d="M65 128l26-44 26 44zM935 128l26-44 26 44z" fill="#e8836b" transform="translate(-26 0)"/><circle cx="150" cy="70" r="34" fill="#fbd9a0"/><ellipse cx="820" cy="60" rx="70" ry="22" fill="#ffffff" opacity=".8"/><ellipse cx="240" cy="52" rx="56" ry="18" fill="#ffffff" opacity=".8"/></svg>';
+  if(S.scene==="beach")return '<svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMax slice"><path d="M0 420V300Q300 262 560 298T1000 292V420Z" fill="#f7e3b8"/><path d="M0 420V368Q320 336 620 364T1000 358V420Z" fill="#bfe6ec"/><circle cx="880" cy="66" r="38" fill="#fbd9a0"/><ellipse cx="180" cy="58" rx="66" ry="20" fill="#ffffff" opacity=".85"/><path d="M60 330l34-58 34 58z" fill="#f2a7c3"/><path d="M94 272v66" stroke="#a9713f" stroke-width="6"/></svg>';
+  return '<svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMax slice"><path d="M0 420V322Q260 268 520 318T1000 308V420Z" fill="#cfe3c0"/><path d="M0 420V368Q340 330 660 362T1000 356V420Z" fill="#b7d8a4"/><circle cx="120" cy="64" r="34" fill="#fbd9a0"/><ellipse cx="800" cy="56" rx="72" ry="22" fill="#ffffff" opacity=".85"/><ellipse cx="430" cy="42" rx="52" ry="16" fill="#ffffff" opacity=".8"/><g fill="#f2a7c3"><circle cx="150" cy="360" r="7"/><circle cx="850" cy="372" r="7"/><circle cx="730" cy="344" r="6"/></g><g fill="#f2c14e"><circle cx="220" cy="384" r="6"/><circle cx="910" cy="342" r="6"/></g></svg>';
+}
+
+/* ================= ARASAAC ================= */
+var arCache={};
+function arasaacURL(term){
+  if(arCache[term])return arCache[term];
+  arCache[term]=fetch("https://api.arasaac.org/v1/pictograms/es/search/"+encodeURIComponent(term))
+    .then(function(r){return r.json()})
+    .then(function(j){if(j&&j[0]&&j[0]._id)return "https://static.arasaac.org/pictograms/"+j[0]._id+"/"+j[0]._id+"_300.png";return null})
+    .catch(function(){return null});
+  return arCache[term];
+}
+function setTargetPics(){
+  if(S.arasaac){
+    $("picC").innerHTML=countingSVG();$("picO").innerHTML=podiumSVG();
+    arasaacURL("contar").then(function(u){if(u&&S.arasaac)$("picC").innerHTML='<img src="'+u+'" alt="">'});
+    arasaacURL("podio").then(function(u){if(u&&S.arasaac)$("picO").innerHTML='<img src="'+u+'" alt="">'});
+  }else{$("picC").innerHTML=countingSVG();$("picO").innerHTML=podiumSVG()}
+}
+
+/* ================= speech ================= */
+function pickVoice(helper){
+  if(!("speechSynthesis" in window))return null;
+  var vs=speechSynthesis.getVoices(),tag=LANGTAG[S.lang],pre=tag.split("-")[0];
+  var match=vs.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(pre)===0});
+  if(!match.length)return null;
+  if(helper&&match.length>1)return match[1];
+  return match[0];
+}
+function speak(text,helper){
+  return new Promise(function(resolve){
+    if(!("speechSynthesis" in window)||!text){setTimeout(resolve,600);return}
+    var done=false;
+    function fin(){if(!done){done=true;resolve()}}
+    try{
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang=LANGTAG[S.lang];u.rate=S.voiceRate;u.pitch=helper?1.45:1.0;
+      var v=pickVoice(helper);if(v)u.voice=v;
+      var started=false;
+      u.onstart=function(){started=true};
+      u.onend=fin;u.onerror=fin;
+      speechSynthesis.speak(u);
+      /* safety net only: never cut speech to advance */
+      var poll=setInterval(function(){
+        if(done){clearInterval(poll);return}
+        if(started&&!speechSynthesis.speaking&&!speechSynthesis.pending){clearInterval(poll);fin()}
+      },400);
+      setTimeout(function(){clearInterval(poll);fin()},Math.max(5000,text.length*140/S.voiceRate+3000));
+    }catch(e){fin()}
+  });
+}
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+
+/* ================= rendering ================= */
+function fmt(t){return S.upper?t.toUpperCase():t}
+function renderStatic(){
+  var u=ui();document.documentElement.lang=S.lang;document.title=u.title;
+  $("labelC").textContent=u.card;$("labelO").textContent=u.ord;
+  $("qC").textContent=u.qC;$("qO").textContent=u.qO;
+  $("listenBtn").setAttribute("aria-label",u.listen);
+  $("helper").setAttribute("aria-label",u.helper);
+  $("helper").innerHTML=charSVG(S.char);
+  $("settingsBtn").setAttribute("aria-label",u.settings);
+  $("fsBtn").setAttribute("aria-label",u.fs);
+  $("scenery").innerHTML=scenerySVG();
+  setTargetPics();renderSettings();renderProgress();
+}
+function renderProgress(){
+  $("progText").textContent=Math.min(idx+1,8)+" / 8";
+  var d="";for(var i=0;i<8;i++){var cls="dot";
+    if(records[i])cls+=records[i].missed?" miss":" done";
+    d+='<span class="'+cls+'"></span>'}
+  $("dots").innerHTML=d;
+  $("starsC").textContent="★".repeat(Math.min(stars.c,4));
+  $("starsO").textContent="★".repeat(Math.min(stars.o,4));
+}
+function renderRound(autoSpeak){
+  var item=items[idx];if(!item)return;
+  missCounted=false;locked=false;
+  $("feedback").innerHTML="";
+  /* every phrase starts with the catapult folded */
+  $("catapult").classList.remove("launch","reload");
+  var card=$("phraseCard");
+  card.style.transform="";card.style.visibility="visible";
+  if(S.level===4&&!item.custom){
+    card.innerHTML='<span class="spk"><svg viewBox="0 0 24 24" fill="#e8836b"><path d="M4 9v6h4l6 5V4L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="#e8836b" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span>'+fmt(ui().voiceOnly);
+  }else{
+    card.textContent=fmt(item.phrase);
+  }
+  card.setAttribute("aria-label",item.phrase);
+  fitCard();
+  /* support */
+  var sup=$("support"),hint=$("hintQ");sup.innerHTML="";hint.textContent="";
+  if(S.level===1&&!item.custom){
+    hint.textContent=item.type==="c"?ui().qC:ui().qO;
+    if(item.type==="c"){
+      for(var i=0;i<item.n;i++)sup.innerHTML+='<span class="supIcon" data-i="'+i+'">'+iconSVG(item.icon)+'</span>';
+    }else{
+      for(var j=1;j<=6;j++)sup.innerHTML+='<span class="posDot'+(j===item.n?" here":"")+'" data-i="'+j+'">'+iconSVG(item.icon)+'</span>';
+    }
+    if(S.arasaac){
+      arasaacURL(item.ar).then(function(u){
+        if(!u||!S.arasaac||items[idx]!==item)return;
+        sup.querySelectorAll(".supIcon,.posDot").forEach(function(el){
+          el.innerHTML='<img class="supIcon" src="'+u+'" alt="">';
+        });
+      });
+    }
+  }
+  $("listenBtn").disabled=false;$("helper").disabled=false;
+  renderProgress();
+  if(autoSpeak&&S.level===4&&interacted)speak(item.phrase,false);
+}
+function fitCard(){
+  var card=$("phraseCard");card.style.fontSize="";
+  var max=window.innerWidth*0.92,guard=0;
+  while(card.scrollWidth>max&&guard<14){
+    var cur=parseFloat(getComputedStyle(card).fontSize);
+    card.style.fontSize=(cur*0.92)+"px";guard++;
+  }
+}
+
+/* ================= gameplay ================= */
+function setLocked(v){
+  locked=v;$("listenBtn").disabled=v;$("helper").disabled=v;
+}
+function feedback(text,ok){
+  var mode=S.feedback;
+  if(mode==="text"||mode==="both")
+    $("feedback").innerHTML='<span class="'+(ok?"ok":"try")+'">'+fmt(text)+'</span>';
+  else $("feedback").innerHTML='<span class="'+(ok?"ok":"try")+'">'+(ok?"★ ★ ★":"💪")+'</span>';
+  $("srLive").textContent=text;
+  if(mode==="text")return new Promise(function(r){setTimeout(r,1900)});
+  return speak(text,false);
+}
+function launch(item,targetEl){
+  return new Promise(function(resolve){
+    var card=$("phraseCard"),cat=$("catapult");
+    if(S.reduceMotion||window.matchMedia("(prefers-reduced-motion: reduce)").matches){resolve();return}
+    /* always launch from the catapult, even if the card was dragged to the target */
+    card.style.transform="";
+    var cr=card.getBoundingClientRect(),tr=targetEl.getBoundingClientRect();
+    var clone=document.createElement("div");clone.className="flyClone";
+    clone.textContent=fmt(item.phrase);
+    clone.style.left=cr.left+"px";clone.style.top=cr.top+"px";
+    clone.style.fontFamily=getComputedStyle(card).fontFamily;
+    document.body.appendChild(clone);
+    card.style.visibility="hidden";
+    /* the folded arm unfolds slowly (1s in CSS) and carries the phrase up */
+    cat.classList.remove("reload");void cat.offsetWidth;cat.classList.add("launch");
+    var dx=(tr.left+tr.width/2)-(cr.left+cr.width/2);
+    var dy=(tr.top+tr.height/2)-(cr.top+cr.height/2);
+    var anim=clone.animate([
+      {transform:"translate(0,0) rotate(0deg) scale(1)",opacity:1,offset:0},
+      {transform:"translate("+(dx*0.04)+"px,-20px) rotate(2.5deg) scale(1)",opacity:1,offset:.3},
+      {transform:"translate("+(dx*0.18)+"px,"+(dy*0.2-58)+"px) rotate(-3deg) scale(.96)",opacity:1,offset:.55},
+      {transform:"translate("+(dx*0.62)+"px,"+(dy-118)+"px) rotate(-6deg) scale(.82)",opacity:1,offset:.8},
+      {transform:"translate("+dx+"px,"+dy+"px) rotate(0deg) scale(.55)",opacity:.15,offset:1}
+    ],{duration:1600,easing:"ease-in-out"});
+    var finished=false;
+    function done(){
+      if(finished)return;finished=true;
+      if(clone.parentNode)clone.remove();
+      confetti(tr);
+      /* gently fold back down, ready for the next phrase */
+      cat.classList.remove("launch");cat.classList.add("reload");
+      resolve();
+    }
+    anim.onfinish=done;
+    setTimeout(done,2000);
+  });
+}
+function confetti(rect){
+  if(S.reduceMotion)return;
+  var colors=["#f2c14e","#e8836b","#5aa9a0","#9ccfd8","#f2a7c3"];
+  for(var i=0;i<16;i++){
+    var c=document.createElement("div");c.className="confetti";
+    c.style.background=colors[i%colors.length];
+    c.style.left=(rect.left+rect.width/2)+"px";c.style.top=(rect.top+rect.height/2)+"px";
+    document.body.appendChild(c);
+    var ang=Math.random()*Math.PI*2,dist=60+Math.random()*110;
+    c.animate([
+      {transform:"translate(0,0) rotate(0deg)",opacity:1},
+      {transform:"translate("+(Math.cos(ang)*dist)+"px,"+(Math.sin(ang)*dist+70)+"px) rotate("+(Math.random()*540-270)+"deg)",opacity:0}
+    ],{duration:850+Math.random()*350,easing:"ease-out"}).onfinish=(function(el){return function(){el.remove()}})(c);
+  }
+}
+function answer(type){
+  if(locked)return;
+  var item=items[idx];if(!item)return;
+  interacted=true;
+  var targetEl=type==="c"?$("targetC"):$("targetO");
+  if(type===item.type){
+    setLocked(true);hits++;stars[type]++;
+    records[idx]={phrase:item.phrase,type:item.type,missed:missCounted};
+    targetEl.classList.add("good");
+    launch(item,targetEl).then(function(){
+      return feedback(explain(item),true);
+    }).then(function(){
+      targetEl.classList.remove("good");
+      idx++;
+      if(idx>=8){renderProgress();showSummary()}
+      else renderRound(true);
+    });
+  }else{
+    if(!missCounted){misses++;missCounted=true}
+    setLocked(true);
+    targetEl.classList.add("bad");
+    var card=$("phraseCard");card.style.transform="";
+    feedback(ui().wrong,false).then(function(){
+      targetEl.classList.remove("bad");setLocked(false);
+      if(S.level===4)speak(item.phrase,false);
+    });
+  }
+}
+function showSummary(){
+  var u=ui();
+  $("sumTitle").textContent="🏆 "+u.summary;
+  $("scoreLine").textContent="★ "+u.hits+": "+hits+" / 8 · "+u.misses+": "+misses;
+  $("summaryList").innerHTML=records.map(function(r){
+    return "<li><span>"+fmt(r.phrase)+(r.missed?" 💪":"")+'</span><span class="'+(r.type==="c"?"tagC":"tagO")+'">'+
+      fmt(r.type==="c"?u.card:u.ord)+"</span></li>";
+  }).join("");
+  $("btnAgain").textContent=u.again;$("btnPdf2").textContent=u.pdf;
+  $("summaryOverlay").classList.add("open");
+  speak(u.summary+" "+u.hits+": "+hits+".",false);
+}
+function newGame(){
+  items=genItems();idx=0;hits=0;misses=0;records=[];stars={c:0,o:0};
+  $("summaryOverlay").classList.remove("open");
+  renderRound(true);
+}
+/* keep progress when language/level changes */
+function rebuildKeepingProgress(){
+  var types=items.map(function(it){return it.type});
+  var fresh=genItems(types.length===8?types:null);
+  for(var i=idx;i<8;i++)items[i]=fresh[i];
+  if(idx<8)renderRound(false);
+}
+
+/* ================= settings ================= */
+function seg(el,options,current,onPick){
+  el.innerHTML="";
+  options.forEach(function(o){
+    var b=document.createElement("button");b.textContent=o.label;
+    b.setAttribute("aria-pressed",String(o.value===current));
+    b.onclick=function(){interacted=true;onPick(o.value);renderSettings()};
+    el.appendChild(b);
+  });
+}
+function renderSettings(){
+  var u=ui();
+  $("setTitle").textContent="⚙ "+u.settings;
+  $("lblLang").textContent=u.lang;$("selLang").value=S.lang;
+  $("lblLevel").textContent=u.level;
+  seg($("segLevel"),u.levels.map(function(l,i){return{label:l,value:i+1}}),S.level,
+    function(v){S.level=v;rebuildKeepingProgress()});
+  $("lblCase").textContent=u.text;
+  seg($("segCase"),[{label:u.normal,value:false},{label:u.upper,value:true}],S.upper,
+    function(v){S.upper=v;applyLook();if(idx<8)renderRound(false)});
+  $("lblFont").textContent=u.font;
+  seg($("segFont"),[{label:u.fontN,value:false},{label:"Playwrite ES",value:true}],S.playwrite,
+    function(v){S.playwrite=v;applyLook();if(idx<8)renderRound(false)});
+  $("lblImages").textContent=u.images;
+  seg($("segImages"),[{label:u.imgD,value:false},{label:u.imgA,value:true}],S.arasaac,
+    function(v){S.arasaac=v;setTargetPics();if(idx<8)renderRound(false)});
+  $("lblFeedback").textContent=u.feedback;
+  seg($("segFeedback"),[{label:u.fbV,value:"voice"},{label:u.fbT,value:"text"},{label:u.fbB,value:"both"}],S.feedback,
+    function(v){S.feedback=v});
+  $("lblChar").textContent=u.char;
+  seg($("segChar"),u.chars.map(function(l,i){return{label:l,value:["owl","fox","cat"][i]}}),S.char,
+    function(v){S.char=v;$("helper").innerHTML=charSVG(v)});
+  $("lblScene").textContent=u.scene;
+  seg($("segScene"),u.scenes.map(function(l,i){return{label:l,value:["meadow","castle","beach"][i]}}),S.scene,
+    function(v){S.scene=v;$("scenery").innerHTML=scenerySVG()});
+  $("lblFontSize").textContent=u.fontSize;
+  $("lblSpacing").textContent=u.spacing;
+  $("lblVoiceSpeed").textContent=u.voiceSpeed;
+  seg($("segA11y"),[
+    {label:(S.contrast?"✓ ":"")+u.contrast,value:"contrast"},
+    {label:(S.reduceMotion?"✓ ":"")+u.motion,value:"motion"},
+    {label:(S.scanning?"✓ ":"")+u.scanning,value:"scanning"}
+  ],"__none",function(v){
+    if(v==="contrast")S.contrast=!S.contrast;
+    if(v==="motion")S.reduceMotion=!S.reduceMotion;
+    if(v==="scanning"){S.scanning=!S.scanning;toggleScanning()}
+    applyLook();
+  });
+  $("lblCustom").textContent=u.custom;
+  $("btnCustomApply").textContent=u.apply;
+  $("btnCustomClear").textContent=u.clear;
+  $("btnCheat").textContent="💡 "+u.cheat;
+  $("btnPdf").textContent="🖨 "+u.pdf;
+  $("btnCloseSettings").textContent=u.close;
+  /* cheat sheet */
+  var exC=makeItem("c",4,NOUNS[0]),exO=makeItem("o",4,NOUNS[0]);
+  $("cheat").innerHTML="<strong>"+fmt(u.card)+"</strong>: "+fmt(exC.phrase)+" → "+fmt(u.cheatC)+
+    " ("+fmt(u.qC)+")<br><strong>"+fmt(u.ord)+"</strong>: "+fmt(exO.phrase)+" → "+fmt(u.cheatO)+
+    " ("+fmt(u.qO)+")";
+}
+function applyLook(){
+  document.body.classList.toggle("upper",S.upper);
+  document.body.classList.toggle("playwrite",S.playwrite);
+  document.body.classList.toggle("hc",S.contrast);
+  document.body.classList.toggle("rm",S.reduceMotion);
+  document.documentElement.style.setProperty("--fs",S.fontSize/100);
+  document.documentElement.style.setProperty("--ls",(S.spacing/100)+"em");
+  fitCard();
+}
+
+/* ================= scanning ================= */
+var scanTimer=null,scanIdx=0;
+function scanTargets(){return[$("targetC"),$("targetO"),$("listenBtn"),$("helper")]}
+function toggleScanning(){
+  clearInterval(scanTimer);
+  scanTargets().forEach(function(el){el.classList.remove("scan-focus")});
+  if(!S.scanning)return;
+  scanIdx=0;
+  scanTimer=setInterval(function(){
+    var els=scanTargets();
+    els.forEach(function(el){el.classList.remove("scan-focus")});
+    if(!$("settingsOverlay").classList.contains("open")&&!$("summaryOverlay").classList.contains("open"))
+      els[scanIdx%els.length].classList.add("scan-focus");
+    scanIdx++;
+  },1600);
+}
+
+/* ================= PDF ================= */
+var EMOJI={chair:"🪑",book:"📚",apple:"🍎",pencil:"✏️",ball:"⚽",flower:"🌸",star:"⭐",fish:"🐟",car:"🚗",dog:"🐶"};
+function loadImg(src){
+  return new Promise(function(res){
+    var im=new Image();im.crossOrigin="anonymous";
+    im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=src;
+  });
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function fitFont(ctx,text,maxW,base,family){
+  var size=base;ctx.font="700 "+size+"px "+family;
+  while(ctx.measureText(text).width>maxW&&size>18){size-=2;ctx.font="700 "+size+"px "+family}
+  return size;
+}
+function makePDF(){
+  var u=ui();
+  var pool=(items.length===8?items:genItems()).slice();
+  var cards=shuffle(pool);
+  var family=S.playwrite?'"Playwrite ES", cursive':'"Baloo 2", sans-serif';
+  var fontReady=S.playwrite&&document.fonts?
+    document.fonts.load('40px "Playwrite ES"').catch(function(){}):Promise.resolve();
+  var imgJobs={};
+  if(S.arasaac){
+    pool.forEach(function(it){imgJobs[it.ar]=arasaacURL(it.ar).then(function(url){return url?loadImg(url):null})});
+    imgJobs["contar"]=arasaacURL("contar").then(function(url){return url?loadImg(url):null});
+    imgJobs["podio"]=arasaacURL("podio").then(function(url){return url?loadImg(url):null});
+  }
+  var keys=Object.keys(imgJobs);
+  Promise.all([fontReady].concat(keys.map(function(k){return imgJobs[k]}))).then(function(results){
+    var imgs={};keys.forEach(function(k,i){imgs[k]=results[i+1]});
+    var W=1240,H=1754,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    var ctx=cv.getContext("2d");
+    ctx.fillStyle="#fffaf0";ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#4a3b5c";ctx.textAlign="left";ctx.textBaseline="middle";
+    /* name line */
+    ctx.font="700 30px "+family;
+    ctx.fillText(fmt(u.name)+": ______________________",70,58);
+    /* title */
+    ctx.textAlign="center";
+    fitFont(ctx,fmt(u.title),W-160,52,family);
+    ctx.fillText(fmt(u.title),W/2,122);
+    ctx.font="700 31px "+family;ctx.fillStyle="#8a6d3b";
+    fitFont(ctx,fmt(u.pdfInstr),W-160,31,family);
+    ctx.fillText(fmt(u.pdfInstr),W/2,172);
+    /* target boxes with guide slots exactly cut-out size */
+    var slotW=490,slotH=128,boxY=212,boxH=150+4*slotH+3*14+26,boxW=slotW+44;
+    var boxes=[{x:62,type:"c",label:u.card,q:u.qC,fill:"#fde8c8",edge:"#e0a458",ink:"#c97b2d",ar:"contar",emoji:"🍎🍎🍎"},
+               {x:W-62-boxW,type:"o",label:u.ord,q:u.qO,fill:"#dff2f5",edge:"#6fb7c9",ink:"#3d7e8c",ar:"podio",emoji:"🏆"}];
+    boxes.forEach(function(b){
+      ctx.fillStyle=b.fill;ctx.strokeStyle=b.edge;ctx.lineWidth=5;
+      roundRect(ctx,b.x,boxY,boxW,boxH,30);ctx.fill();ctx.stroke();
+      /* target image 20% smaller (64 instead of 80) */
+      if(S.arasaac&&imgs[b.ar])ctx.drawImage(imgs[b.ar],b.x+boxW/2-32,boxY+14,64,64);
+      else{ctx.font="52px sans-serif";ctx.fillText(b.emoji,b.x+boxW/2,boxY+48)}
+      ctx.fillStyle=b.ink;
+      fitFont(ctx,fmt(b.label),boxW-40,46,family);
+      ctx.fillText(fmt(b.label),b.x+boxW/2,boxY+108);
+      ctx.font="700 29px "+family;ctx.fillStyle="#4a3b5c";
+      ctx.fillText(fmt(b.q),b.x+boxW/2,boxY+140);
+      for(var i=0;i<4;i++){
+        var sy=boxY+162+i*(slotH+14);
+        ctx.strokeStyle="#b9a888";ctx.lineWidth=3;ctx.setLineDash([10,8]);
+        roundRect(ctx,b.x+22,sy,slotW,slotH,20);ctx.stroke();ctx.setLineDash([]);
+      }
+    });
+    /* cut-outs */
+    var cutY=boxY+boxH+64;
+    ctx.fillStyle="#4a3b5c";ctx.textAlign="left";
+    ctx.font="700 32px "+family;
+    ctx.fillText(fmt(u.cut),70,cutY-34);
+    ctx.strokeStyle="#b9a888";ctx.lineWidth=3;ctx.setLineDash([12,9]);
+    ctx.beginPath();ctx.moveTo(62,cutY-8);ctx.lineTo(W-62,cutY-8);ctx.stroke();ctx.setLineDash([]);
+    cards.forEach(function(it,i){
+      var col=i%2,row=Math.floor(i/2);
+      var x=84+col*582,y=cutY+16+row*(slotH+18);
+      ctx.fillStyle="#ffffff";ctx.strokeStyle="#e8836b";ctx.lineWidth=4;ctx.setLineDash([11,8]);
+      roundRect(ctx,x,y,slotW,slotH,20);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+      /* noun image 20% smaller (45 instead of 56) */
+      if(S.arasaac&&imgs[it.ar])ctx.drawImage(imgs[it.ar],x+18,y+slotH/2-23,45,45);
+      else{ctx.font="38px sans-serif";ctx.textAlign="center";ctx.fillText(EMOJI[it.icon]||"⭐",x+42,y+slotH/2+2)}
+      ctx.fillStyle="#4a3b5c";ctx.textAlign="center";
+      var text=fmt(it.phrase);
+      fitFont(ctx,text,slotW-110,40,family);
+      ctx.fillText(text,x+slotW/2+34,y+slotH/2+2);
+    });
+    if(S.arasaac){
+      ctx.font="24px sans-serif";ctx.fillStyle="#8a7a5c";ctx.textAlign="center";
+      ctx.fillText("Pictogramas: ARASAAC · Sergio Palao · CC BY-NC-SA",W/2,H-44);
+    }
+    /* anti-blank check */
+    var sample=ctx.getImageData(0,0,W,H).data,seen={},count=0;
+    for(var p=0;p<sample.length;p+=4000){var k=sample[p]+","+sample[p+1]+","+sample[p+2];if(!seen[k]){seen[k]=1;count++}}
+    if(count<6){toast("PDF ⚠");return}
+    downloadPDF(cv);
+  }).catch(function(){toast("PDF ⚠")});
+}
+function downloadPDF(cv){
+  var dataUrl=cv.toDataURL("image/jpeg",0.92);
+  var b64=dataUrl.split(",")[1],bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  var enc=new TextEncoder(),parts=[],offset=0,offsets=[];
+  function push(x){var b=typeof x==="string"?enc.encode(x):x;parts.push(b);offset+=b.length}
+  function obj(n,body){offsets[n]=offset;push(n+" 0 obj\n");push(body);push("\nendobj\n")}
+  push("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>");
+  offsets[4]=offset;
+  push("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+cv.width+" /Height "+cv.height+
+       " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bytes.length+" >>\nstream\n");
+  push(bytes);push("\nendstream\nendobj\n");
+  var content="q 595.28 0 0 841.89 0 0 cm /Im1 Do Q";
+  obj(5,"<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+  var xref=offset;
+  push("xref\n0 6\n0000000000 65535 f \n");
+  for(var n=1;n<=5;n++)push(String(offsets[n]).padStart(10,"0")+" 00000 n \n");
+  push("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+  var blob=new Blob(parts,{type:"application/pdf"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="catapulta-de-los-numerales.pdf";
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);
+}
+
+/* ================= events ================= */
+$("targetC").addEventListener("click",function(){answer("c")});
+$("targetO").addEventListener("click",function(){answer("o")});
+$("listenBtn").addEventListener("click",function(){
+  if(locked||!items[idx])return;interacted=true;speak(items[idx].phrase,false);
+});
+$("helper").addEventListener("click",function(){
+  if(locked)return;interacted=true;
+  var h=$("helper");h.style.transform="scale(1.12)";
+  setTimeout(function(){h.style.transform=""},260);
+  speak(ui().hint,true);
+  if(S.feedback!=="voice")$("feedback").innerHTML='<span class="try">'+fmt(ui().hint)+'</span>';
+});
+$("settingsBtn").addEventListener("click",function(){renderSettings();$("settingsOverlay").classList.add("open")});
+$("btnCloseSettings").addEventListener("click",function(){$("settingsOverlay").classList.remove("open")});
+$("settingsOverlay").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
+$("fsBtn").addEventListener("click",function(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+});
+$("selLang").addEventListener("change",function(){S.lang=this.value;renderStatic();rebuildKeepingProgress()});
+$("rngFontSize").addEventListener("input",function(){S.fontSize=+this.value;applyLook()});
+$("rngSpacing").addEventListener("input",function(){S.spacing=+this.value;applyLook()});
+$("rngVoice").addEventListener("input",function(){S.voiceRate=this.value/100});
+$("btnCheat").addEventListener("click",function(){$("cheat").classList.toggle("open")});
+$("btnPdf").addEventListener("click",makePDF);
+$("btnPdf2").addEventListener("click",makePDF);
+$("btnAgain").addEventListener("click",newGame);
+$("btnCustomApply").addEventListener("click",function(){
+  var lines=$("txtCustom").value.split("\n"),parsed=[];
+  lines.forEach(function(l){
+    var parts=l.split("|");if(parts.length<2)return;
+    var phrase=parts[0].trim(),kind=parts[1].trim().toLowerCase();
+    if(!phrase)return;
+    if(kind.indexOf("ord")===0||kind==="o")parsed.push({phrase:phrase,type:"o"});
+    else if(kind.indexOf("card")===0||kind==="c"||kind.indexOf("kard")===0)parsed.push({phrase:phrase,type:"c"});
+  });
+  if(parsed.length<4){toast(ui().customBad);return}
+  S.custom=parsed;toast(ui().customOk);newGame();
+});
+$("btnCustomClear").addEventListener("click",function(){
+  S.custom=null;$("txtCustom").value="";newGame();
+});
+
+/* drag the phrase card */
+(function(){
+  var card=$("phraseCard"),dragging=false,sx=0,sy=0,moved=false;
+  card.addEventListener("pointerdown",function(e){
+    if(locked)return;dragging=true;moved=false;sx=e.clientX;sy=e.clientY;
+    card.setPointerCapture(e.pointerId);
+  });
+  card.addEventListener("pointermove",function(e){
+    if(!dragging)return;
+    var dx=e.clientX-sx,dy=e.clientY-sy;
+    if(Math.abs(dx)+Math.abs(dy)>8)moved=true;
+    card.style.transform="translate("+dx+"px,"+dy+"px) scale(1.04)";
+    var hot=targetAt(e.clientX,e.clientY);
+    $("targetC").classList.toggle("hot",hot==="c");
+    $("targetO").classList.toggle("hot",hot==="o");
+  });
+  function end(e){
+    if(!dragging)return;dragging=false;
+    $("targetC").classList.remove("hot");$("targetO").classList.remove("hot");
+    var hot=targetAt(e.clientX,e.clientY);
+    if(moved&&hot){answer(hot);if(locked===false)card.style.transform=""}
+    else{
+      card.style.transform="";
+      if(!moved&&!locked){ /* tap card = listen + pulse */
+        interacted=true;card.classList.remove("pulse");void card.offsetWidth;card.classList.add("pulse");
+        if(items[idx])speak(items[idx].phrase,false);
+      }
+    }
+  }
+  card.addEventListener("pointerup",end);
+  card.addEventListener("pointercancel",function(){dragging=false;card.style.transform=""});
+  function targetAt(x,y){
+    var rC=$("targetC").getBoundingClientRect(),rO=$("targetO").getBoundingClientRect();
+    if(x>=rC.left&&x<=rC.right&&y>=rC.top&&y<=rC.bottom)return"c";
+    if(x>=rO.left&&x<=rO.right&&y>=rO.top&&y<=rO.bottom)return"o";
+    return null;
+  }
+})();
+
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){$("settingsOverlay").classList.remove("open");return}
+  if($("settingsOverlay").classList.contains("open"))return;
+  if(S.scanning&&(e.key===" "||e.key==="Enter")){
+    var el=document.querySelector(".scan-focus");
+    if(el){e.preventDefault();el.click()}return;
+  }
+  if(e.key==="ArrowLeft"||e.key==="1")answer("c");
+  else if(e.key==="ArrowRight"||e.key==="2")answer("o");
+  else if(e.key.toLowerCase()==="h")$("helper").click();
+  else if(e.key.toLowerCase()==="l")$("listenBtn").click();
+});
+window.addEventListener("resize",fitCard);
+
+/* ================= init ================= */
+applyLook();
+renderStatic();
+newGame();
+</script>
+</body>
+</html>
