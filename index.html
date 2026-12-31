@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" id="themeColor" content="#f2f7fc" />
+<script>(function(){var t=null;try{t=localStorage.getItem("apps-educativas-theme");}catch(e){}
+if(t!=="dark"&&t!=="light"){t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}
+document.documentElement.setAttribute("data-theme",t);})();</script>
+<link rel="icon" href="data:," />
+<title>Apps Educativas: 105 apps gratis para primaria, TEA e CAA</title>
+<meta name="description" content="Apps Educativas: 105 apps gratis para primaria, TEA e CAA. Accede como convidado/a, sen contrasinal." />
+<style>
+:root{--bg:#f2f7fc;--ink:#1e3a56;--muted:#5b748c;--line:#dbe6f0;
+--accent:#2f7fc4;--accent-dark:#256ca8;--accent-hover:#256ca8;--accent-soft:#e3f0fb;--accent-ink:#256ca8;
+--free-bg:#e2f4e6;--free:#146c43;--guest-bg:#fdf0ee;--guest:#a93428;--rate-bg:#e8eff7;
+--surface:#fff;--surface-2:#e6eef7;--sticky:rgba(242,247,252,.96);--nav:rgba(255,255,255,.97);
+--placeholder:#8aa2b8;--subchip:#f4faf5;--tag-bg:#fff3c4;--tag-ink:#7a5b00;--empty:#9db2c4;
+--splash-bg:radial-gradient(circle at 50% 42%,#fff 0,#eaf4fd 48%,#d9ebfa 100%);color-scheme:light}
+html[data-theme="dark"]{--bg:#0f1b29;--ink:#eef6fd;--muted:#b6c9da;--line:#2e465e;
+--accent:#2f7fc4;--accent-dark:#5aa9e6;--accent-hover:#256ca8;--accent-soft:#1e3d5c;--accent-ink:#8ec9f5;
+--free-bg:#173d2a;--free:#7fe0aa;--guest-bg:#4a2420;--guest:#ffb4a6;--rate-bg:#243a50;
+--surface:#1a2c40;--surface-2:#243a50;--sticky:rgba(15,27,41,.96);--nav:rgba(20,34,50,.97);
+--placeholder:#93a9bd;--subchip:#18302a;--tag-bg:#4a3d12;--tag-ink:#ffe08a;--empty:#7e96ab;
+--splash-bg:radial-gradient(circle at 50% 42%,#1d344c 0,#14273c 48%,#0f1b29 100%);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif;font-size:16.5px;line-height:1.45;
+padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+button{font:inherit}
+.brandbar{background:var(--bg)}
+.brand-in{max-width:1120px;margin:0 auto;padding:14px 20px 2px;display:flex;align-items:center;gap:14px}
+.brand{display:inline-flex;align-items:center;gap:11px;font-weight:700;font-size:1.25rem;color:var(--ink);text-decoration:none;white-space:nowrap}
+.logo{flex:none;width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#bfe0f7,#e3f0fb);
+box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(47,127,196,.25);display:flex;align-items:center;justify-content:center}
+.lang{margin-left:auto;display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;font-size:.9rem;font-weight:700;color:var(--muted);padding:6px 16px;min-height:38px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.theme-toggle{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;
+background:var(--surface);color:var(--ink);font-size:1.15rem;line-height:1;cursor:pointer;
+display:flex;align-items:center;justify-content:center}
+.theme-toggle:hover{background:var(--accent-soft)}
+.theme-toggle:active{transform:scale(.94)}
+.stickybar{position:sticky;top:0;z-index:50;background:var(--sticky);backdrop-filter:blur(8px);padding:10px 0 8px}
+.search{position:relative}
+.search>svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);pointer-events:none}
+.search input{width:100%;min-height:54px;padding:12px 52px 12px 50px;font:inherit;font-size:1.05rem;color:var(--ink);
+background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:0 2px 10px rgba(35,64,94,.10);outline:none;appearance:none;-webkit-appearance:none}
+.search input::placeholder{color:var(--placeholder)}
+.search>svg{stroke:var(--placeholder)}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search input::-webkit-search-cancel-button{display:none}
+.clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:1px solid var(--line);
+border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer;display:none;align-items:center;justify-content:center}
+.search.has-text .clear{display:flex}
+.chips{display:flex;gap:9px;overflow-x:auto;padding:13px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips.sub{padding-top:7px}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:9px 18px;border:1px solid var(--line);
+border-radius:999px;background:var(--surface);color:var(--ink);font-size:.97rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.chip:hover{background:var(--accent-soft)}
+.chip .n{font-size:.76rem;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 7px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip[aria-pressed="true"] .n{background:rgba(255,255,255,.25);color:#fff;border-color:transparent}
+.chips.sub .chip{min-height:40px;padding:7px 15px;font-size:.9rem;background:var(--subchip)}
+.chips.sub .chip[aria-pressed="true"]{background:var(--free);border-color:var(--free);color:#fff}
+.chip.is-empty{color:var(--empty)}
+.guest-strip{margin:8px auto 0;max-width:1120px;padding:0 20px}
+.guest-strip span{display:block;background:var(--guest-bg);color:var(--guest);text-align:center;font-weight:700;
+padding:8px 16px;font-size:.95rem;border-radius:999px}
+main{padding-bottom:10px}
+#catalogo{scroll-margin-top:190px}
+.shelf{padding-top:36px;scroll-margin-top:200px}
+.shelf-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.shelf-head h2{font-size:clamp(1.45rem,3.4vw,1.9rem);line-height:1.2;margin:0;letter-spacing:-.01em}
+.shelf-count{color:var(--muted);font-weight:700;white-space:nowrap}
+.shelf-tools{margin-left:auto;display:flex;align-items:center;gap:8px}
+.arrow{width:44px;height:44px;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);cursor:pointer;font-size:1.25rem;line-height:1;flex:none}
+.arrow:hover{background:var(--accent-soft)}
+.see-all{border:0;background:none;color:var(--accent);font-weight:700;cursor:pointer;min-height:44px;padding:8px 6px;white-space:nowrap}
+.row{display:flex;gap:16px;overflow-x:auto;padding:6px 2px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.row::-webkit-scrollbar{display:none}
+.subgroup{margin-bottom:28px}
+.subhead{font-size:1.08rem;color:var(--muted);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:18px 14px}
+.status{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:20px 0 0}
+.count{color:var(--muted);font-weight:700;margin:0}
+.active-filter{margin:0 0 0 auto;color:var(--muted)}
+.active-filter strong{color:var(--ink)}
+.active-filter button{border:1px solid var(--line);background:var(--surface);font-weight:700;color:var(--ink);border-radius:999px;padding:7px 16px;margin-left:8px;cursor:pointer;min-height:40px}
+.app{position:relative;background:none;border:0;padding:0;display:flex;flex-direction:column;gap:7px;
+color:var(--ink);text-align:left;cursor:pointer;min-width:0}
+.row .app{flex:0 0 112px;scroll-snap-align:start}
+.app:active .icon{transform:scale(.96)}
+.icon{position:relative;flex:none;width:84px;height:84px;border-radius:26%;display:flex;align-items:center;justify-content:center;
+font-size:2.3rem;line-height:1;overflow:hidden;isolation:isolate;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -7px 12px rgba(30,58,86,.14),0 6px 12px rgba(35,64,94,.20);
+transition:transform .16s ease}
+.icon::before{content:"";position:absolute;inset:0;z-index:-1;
+background:radial-gradient(circle at 22% 14%,rgba(255,255,255,.95),rgba(255,255,255,0) 46%),
+radial-gradient(circle at 86% 92%,rgba(255,255,255,.45),rgba(255,255,255,0) 52%)}
+.icon::after{content:"";position:absolute;width:64%;height:64%;right:-28%;top:-30%;border-radius:50%;
+border:7px solid rgba(255,255,255,.35);z-index:-1}
+.icon .glyph{filter:drop-shadow(0 4px 5px rgba(30,58,86,.35));transform:translateY(-2%)}
+.tone-0 .icon{background:linear-gradient(150deg,#ffe9a8,#ffc98a)}
+.tone-1 .icon{background:linear-gradient(150deg,#b9ecc6,#7fd8a4)}
+.tone-2 .icon{background:linear-gradient(150deg,#a8dcff,#6fb7f2)}
+.tone-3 .icon{background:linear-gradient(150deg,#ffc2d4,#ff93b3)}
+.tone-4 .icon{background:linear-gradient(150deg,#d9c8ff,#ab8df5)}
+.tone-5 .icon{background:linear-gradient(150deg,#ffd3ae,#ffab73)}
+.badge-new{position:absolute;top:6px;left:6px;z-index:2;background:var(--guest);color:#fff;
+font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;box-shadow:0 3px 7px rgba(169,52,40,.35)}
+.app h3{margin:3px 0 0;font-size:.97rem;line-height:1.3;overflow-wrap:break-word;font-weight:700;
+display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rate{display:inline-flex;align-items:center;gap:4px;background:var(--rate-bg);color:var(--ink);
+font-weight:700;font-size:.85rem;padding:2px 8px;border-radius:8px}
+.rate .star{color:#e8a200;font-size:.95em}
+.free{color:var(--free);background:var(--free-bg);font-weight:700;font-size:.75rem;padding:3px 8px;border-radius:8px}
+.tag{font-size:.75rem;font-weight:700;color:var(--tag-ink);background:var(--tag-bg);padding:3px 8px;border-radius:8px}
+.catline{margin:0;font-size:.88rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cols{display:flex;gap:34px;overflow-x:auto;padding:6px 2px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.cols::-webkit-scrollbar{display:none}
+.col{flex:0 0 min(430px,86vw);display:flex;flex-direction:column;gap:24px;scroll-snap-align:start}
+.app-row{flex-direction:row;align-items:center;gap:18px;width:100%}
+.app-row .icon{width:92px;height:92px;aspect-ratio:auto;border-radius:24px;font-size:2.9rem}
+.app-row .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.app-row h3{min-height:0;-webkit-line-clamp:1}
+.app-row .badge-new{position:static;box-shadow:none}
+.list{display:flex;flex-direction:column;gap:24px;max-width:680px}
+.empty{text-align:center;padding:64px 20px;color:var(--muted)}
+.empty h2{color:var(--ink);font-size:1.4rem;margin:0 0 8px}
+.empty button{margin-top:16px;min-height:48px;padding:10px 26px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+footer{margin-top:44px;padding:24px 20px 8px;text-align:center;color:var(--muted);font-size:.92rem}
+footer p{margin:0 0 5px}
+footer strong{color:var(--guest)}
+footer .fine{font-size:.8rem;color:var(--placeholder)}
+.detail{position:fixed;inset:0;z-index:80;background:rgba(30,58,86,.45);display:flex;align-items:flex-end;justify-content:center}
+.detail-sheet{background:var(--surface);width:100%;max-width:640px;max-height:94dvh;overflow-y:auto;border-radius:30px 30px 0 0;
+padding:14px 26px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+box-shadow:0 -12px 44px rgba(30,58,86,.35)}
+.detail-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.back{width:46px;height:46px;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);font-size:1.3rem;cursor:pointer;line-height:1}
+.detail-free{color:var(--free);background:var(--free-bg);font-weight:700;padding:6px 16px;border-radius:999px}
+.detail-head{display:flex;gap:18px;align-items:center}
+.detail-head .icon{width:66px;height:66px;border-radius:17px;font-size:2.2rem}
+.detail-head h2{margin:0;font-size:clamp(1.5rem,5vw,2rem);line-height:1.2}
+.detail-cat{margin:6px 0 0;color:var(--muted);font-weight:700}
+.detail-stats{display:flex;margin:26px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{flex:1;text-align:center;padding:14px 6px;min-width:0}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat b{display:block;font-size:1.18rem;overflow-wrap:break-word}
+.stat span{color:var(--muted);font-size:.85rem}
+.stat .star{color:#e8a200}
+.detail-desc{font-size:1.12rem;margin:22px 0 6px}
+.detail-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.play{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;margin-top:26px;
+background:var(--accent);color:#fff;font-weight:700;font-size:1.15rem;text-decoration:none;border-radius:999px;
+box-shadow:0 10px 24px rgba(47,127,196,.38)}
+.play:hover{background:var(--accent-hover)}
+.play:active{transform:scale(.985)}
+.detail-guest{text-align:center;color:var(--guest);font-weight:700;margin:13px 0 0}
+.open-fallback{margin-top:16px;background:var(--accent-soft);border-radius:18px;padding:14px 16px;text-align:center}
+.open-fallback p{margin:0 0 10px;font-weight:700;font-size:.95rem}
+.open-fallback .urlrow{display:flex;gap:8px;flex-wrap:wrap}
+.open-fallback input{flex:1 1 160px;min-width:0;border:1px solid var(--line);border-radius:999px;
+padding:10px 14px;font:inherit;font-size:.85rem;color:var(--muted);background:var(--surface)}
+.copy-btn{flex:none;border:0;border-radius:999px;background:var(--accent);color:#fff;
+font-weight:700;padding:10px 18px;cursor:pointer;min-height:44px}
+.copy-btn:hover{background:var(--accent-hover)}
+.detail-related{margin-top:30px}
+.detail-related h3{margin:0 0 14px;font-size:1.2rem}
+.detail-related .row{padding-bottom:6px}
+.detail-related .row .app{flex-basis:92px}
+.detail-related .icon{width:59px;height:59px;font-size:1.6rem}
+.detail-related .app h3{font-size:.9rem}
+@media(min-width:761px){
+ .detail{align-items:center;padding:26px}
+ .detail-sheet{border-radius:30px;max-height:92dvh}
+}
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(760px,100%);z-index:60;
+display:flex;background:var(--nav);backdrop-filter:blur(8px);border-top:1px solid var(--line);
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.bottomnav button{flex:1 1 0;min-width:0;border:0;background:none;cursor:pointer;color:var(--muted);
+font-size:.8rem;font-weight:700;padding:9px 2px 8px;min-height:64px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bottomnav button .bn-ic{display:flex;align-items:center;justify-content:center;width:56px;max-width:100%;height:32px;border-radius:999px}
+.bottomnav button>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bottomnav button[aria-current="page"]{color:var(--accent-ink)}
+.bottomnav button[aria-current="page"] .bn-ic{background:var(--accent-soft)}
+@media(max-width:760px){
+ .wrap{padding:0 16px}
+ .brand-in{padding:12px 16px 0;gap:10px}
+ .brand{font-size:1.05rem;gap:8px}
+ .logo{width:36px;height:36px;border-radius:11px}
+ .lang button{padding:5px 10px;font-size:.83rem;min-height:36px}
+ .brand-in{flex-wrap:wrap}
+ .theme-toggle{order:2;margin-left:auto;width:40px;height:40px}
+ .lang{order:3;margin-left:auto}
+ .guest-strip{padding:0 16px}
+ .row{gap:12px}
+ .row .app{flex-basis:92px}
+ .icon{width:69px;height:69px;font-size:1.9rem}
+ .app h3{font-size:.92rem}
+ .app-row .icon{width:78px;height:78px;font-size:2.5rem}
+ .arrow{display:none}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+ .detail-head .icon{width:52px;height:52px;border-radius:14px;font-size:1.75rem}
+ .detail-sheet{padding-left:20px;padding-right:20px}
+}
+
+/* ===== Splash: paquete de regalo ===== */
+@property --hole{syntax:'<length-percentage>';initial-value:0%;inherits:false}
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;
+text-align:center;padding:24px;cursor:pointer;overflow:hidden;--hole:-3%;
+background:var(--splash-bg);
+-webkit-mask-image:radial-gradient(circle at 50% 46%,transparent var(--hole),#000 calc(var(--hole) + 3%));
+mask-image:radial-gradient(circle at 50% 46%,transparent var(--hole),#000 calc(var(--hole) + 3%));
+transition:--hole .7s ease-in,opacity .35s ease .45s}
+#splash.leaving{--hole:125%;opacity:0;pointer-events:none}
+#splash.fast{transition:--hole .3s ease-in,opacity .25s ease .12s}
+#splash:focus-visible{outline:none}
+.gift{width:min(240px,60vw);height:auto;overflow:visible;transform-origin:50% 92%;
+animation:giftWiggle .58s ease both}
+@keyframes giftWiggle{0%{transform:rotate(0)}20%{transform:rotate(-3deg)}38%{transform:rotate(3deg)}
+54%{transform:rotate(-2deg) translateY(-5px) scale(1.03)}68%{transform:translateY(3px) scale(.96,1.02)}
+84%{transform:translateY(-2px) scale(1.02)}100%{transform:none}}
+.gift-lid{transform-box:fill-box;transform-origin:50% 80%;animation:lidPop .8s cubic-bezier(.2,.7,.3,1) .52s both}
+@keyframes lidPop{0%{transform:none;opacity:1}38%{transform:translate(-14px,-74px) rotate(-16deg);opacity:1}
+72%{transform:translate(-52px,-98px) rotate(-34deg);opacity:.92}
+100%{transform:translate(-88px,-66px) rotate(-50deg);opacity:0}}
+.gift-glow{transform-box:fill-box;transform-origin:center;opacity:0;animation:glowOut .65s ease .52s both}
+@keyframes glowOut{0%{opacity:0;transform:scale(.35)}55%{opacity:.95}100%{opacity:.75;transform:scale(1.35)}}
+.gift-sparks path{transform-box:fill-box;transform-origin:center;opacity:0;animation:sparkPop .7s ease .58s both}
+.gift-sparks path:nth-child(2){animation-delay:.68s}
+.gift-sparks path:nth-child(3){animation-delay:.78s}
+@keyframes sparkPop{0%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:1;transform:scale(1.25) rotate(35deg)}
+100%{opacity:0;transform:scale(.6) translateY(-16px) rotate(70deg)}}
+.splash-title{margin:14px 0 0;font-size:clamp(2.1rem,7.5vw,3.3rem);font-weight:700;letter-spacing:-.02em;line-height:1.1;
+color:var(--ink);animation:splashRise .6s cubic-bezier(.2,.8,.3,1.15) .6s both}
+.splash-sub{margin:14px 0 0;background:var(--free-bg);color:var(--free);font-weight:700;font-size:1.02rem;
+padding:8px 20px;border-radius:999px;animation:splashRise .6s cubic-bezier(.2,.8,.3,1.15) .76s both}
+@keyframes splashRise{from{opacity:0;transform:translateY(30px) scale(.86)}to{opacity:1;transform:none}}
+.splash-skip{position:absolute;left:0;right:0;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+margin:0;color:var(--muted);font-size:.92rem;animation:splashFade .5s ease 1s both}
+@keyframes splashFade{from{opacity:0}to{opacity:1}}
+#glitter{position:fixed;inset:0;z-index:201;pointer-events:none;overflow:hidden}
+#glitter span{position:absolute;left:50%;top:46%;will-change:transform,opacity}
+#glitter .dot{border-radius:50%}
+#glitter .star{clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+body.gift-in .brandbar,body.gift-in main{animation:giftReveal .75s ease both}
+@keyframes giftReveal{from{opacity:.35;transform:scale(.965)}to{opacity:1;transform:none}}
+#splash.reduced .gift,#splash.reduced .gift-lid,#splash.reduced .gift-glow,#splash.reduced .gift-sparks path,
+#splash.reduced .splash-title,#splash.reduced .splash-sub,#splash.reduced .splash-skip{animation:none}
+#splash.reduced .splash-title,#splash.reduced .splash-sub,#splash.reduced .splash-skip{opacity:1;transform:none}
+#splash.reduced{transition:opacity .3s ease;-webkit-mask-image:none;mask-image:none}
+@media(prefers-reduced-motion:reduce){
+ #splash .gift,#splash .gift-lid,#splash .gift-glow,#splash .gift-sparks path,
+ #splash .splash-title,#splash .splash-sub,#splash .splash-skip,body.gift-in .brandbar,body.gift-in main{animation:none}
+ #splash .splash-title,#splash .splash-sub,#splash .splash-skip{opacity:1;transform:none}
+ #splash{transition:opacity .3s ease;-webkit-mask-image:none;mask-image:none}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .icon,.play{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="splash" role="dialog" aria-label="Apps Educativas. 105 apps gratis, entra como convidado. Toca para saltar." tabindex="0">
+  <svg class="gift" viewBox="0 0 220 220" aria-hidden="true">
+    <defs>
+      <linearGradient id="boxGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#93cdf5"/><stop offset="1" stop-color="#5ea9dd"/>
+      </linearGradient>
+      <linearGradient id="lidGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7dbde9"/><stop offset="1" stop-color="#4f97cf"/>
+      </linearGradient>
+      <radialGradient id="glowGrad">
+        <stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/>
+        <stop offset=".6" stop-color="#f6c453" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#f6c453" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="110" cy="204" rx="62" ry="10" fill="#b9d6ee" opacity=".75"/>
+    <ellipse class="gift-glow" cx="110" cy="94" rx="66" ry="26" fill="url(#glowGrad)"/>
+    <rect x="48" y="104" width="124" height="94" rx="12" fill="url(#boxGrad)"/>
+    <g fill="#ffffff" opacity=".35">
+      <circle cx="70" cy="132" r="5"/><circle cx="86" cy="162" r="4"/><circle cx="66" cy="182" r="4"/>
+      <circle cx="150" cy="132" r="5"/><circle cx="138" cy="166" r="4"/><circle cx="156" cy="184" r="4"/>
+    </g>
+    <rect x="48" y="104" width="124" height="15" rx="7" fill="#3f7fb3" opacity=".55"/>
+    <rect x="101" y="104" width="18" height="94" fill="#f28b82"/>
+    <g class="gift-sparks" fill="#f6c453">
+      <path transform="translate(38 74)" d="M0-15 3.6-3.6 15 0 3.6 3.6 0 15-3.6 3.6-15 0-3.6-3.6Z"/>
+      <path transform="translate(184 56)" d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3Z"/>
+      <path transform="translate(172 104)" d="M0-10 2.5-2.5 10 0 2.5 2.5 0 10-2.5 2.5-10 0-2.5-2.5Z"/>
+    </g>
+    <g class="gift-lid">
+      <ellipse cx="85" cy="60" rx="27" ry="15" transform="rotate(-24 85 60)" fill="#f7aca4" stroke="#e56b60" stroke-width="5"/>
+      <ellipse cx="135" cy="60" rx="27" ry="15" transform="rotate(24 135 60)" fill="#f7aca4" stroke="#e56b60" stroke-width="5"/>
+      <rect x="36" y="76" width="148" height="38" rx="12" fill="url(#lidGrad)"/>
+      <rect x="101" y="76" width="18" height="38" fill="#f28b82"/>
+      <circle cx="110" cy="66" r="11" fill="#e56b60"/>
+    </g>
+  </svg>
+  <p class="splash-title">Apps Educativas</p>
+  <p class="splash-sub">105 apps gratis &middot; entra como convidado</p>
+  <p class="splash-skip">Toca para saltar</p>
+</div>
+<div id="glitter" aria-hidden="true"></div>
+<noscript><style>#splash,#glitter{display:none}</style></noscript>
+<script>
+(function(){
+  var splash=document.getElementById("splash"),layer=document.getElementById("glitter");
+  if(!splash)return;
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var done=false,timers=[];
+  document.documentElement.style.overflow="hidden";
+  if(reduced)splash.classList.add("reduced");
+  try{splash.focus({preventScroll:true});}catch(e){splash.focus();}
+  function later(fn,ms){timers.push(setTimeout(fn,ms));}
+  function burst(count,power){
+    if(reduced||!layer)return;
+    var colors=["#f6c453","#f7a8b8","#7db8e8","#8fd6b4","#c3aef0","#f28b82"];
+    var reach=Math.min(window.innerWidth,window.innerHeight)*power;
+    for(var i=0;i<count;i++){
+      var s=document.createElement("span"),star=Math.random()<.38,size=star?10+Math.random()*12:4+Math.random()*7;
+      s.className=star?"star":"dot";
+      s.style.width=size+"px";s.style.height=size+"px";
+      s.style.background=colors[i%colors.length];
+      layer.appendChild(s);
+      var a=Math.random()*Math.PI*2,d=70+Math.random()*reach;
+      var dx=Math.cos(a)*d,dy=Math.sin(a)*d*.82,rot=(Math.random()*540-270);
+      var anim=s.animate([
+        {transform:"translate(-50%,-50%) scale(.4) rotate(0deg)",opacity:1},
+        {transform:"translate(calc(-50% + "+(dx*.72)+"px),calc(-50% + "+(dy*.72-46)+"px)) scale(1) rotate("+(rot*.6)+"deg)",opacity:1,offset:.55},
+        {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+(dy+110)+"px)) scale(.55) rotate("+rot+"deg)",opacity:0}
+      ],{duration:950+Math.random()*600,delay:Math.random()*170,easing:"cubic-bezier(.17,.67,.35,1)",fill:"both"});
+      (function(el,an){an.onfinish=function(){el.remove();};})(s,anim);
+    }
+  }
+  function cleanup(){
+    if(splash.parentNode)splash.remove();
+    if(layer&&layer.parentNode)layer.remove();
+    document.documentElement.style.overflow="";
+  }
+  function reveal(fast){
+    if(done)return;done=true;
+    timers.forEach(clearTimeout);
+    if(fast){burst(46,.34);splash.classList.add("fast");}
+    document.body.classList.add("gift-in");
+    splash.classList.add("leaving");
+    setTimeout(cleanup,reduced?380:(fast?620:980));
+  }
+  splash.addEventListener("pointerdown",function(){reveal(true);});
+  splash.addEventListener("keydown",function(){reveal(true);});
+  if(reduced){later(function(){reveal(false);},700);}
+  else{
+    later(function(){burst(85,.46);},540);
+    later(function(){burst(40,.4);},1300);
+    later(function(){reveal(false);},1370);
+  }
+})();
+</script>
+<div class="brandbar">
+  <div class="brand-in">
+    <a class="brand" href="#" id="brandHome">
+      <span class="logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17c0 .8.9 1.3 1.6.9l13-8.5c.6-.4.6-1.4 0-1.8l-13-8.5C6.9 2.2 6 2.7 6 3.5Z" fill="#2f7fc4"/></svg>
+      </span>
+      Apps Educativas
+    </a>
+    <div class="lang" role="group" id="langGroup" aria-label="Idioma / Lingua">
+      <button type="button" id="langGl" aria-pressed="true">Galego</button>
+      <button type="button" id="langEs" aria-pressed="false">Castellano</button>
+    </div>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Activar modo escuro" title="Activar modo escuro">🌙</button>
+  </div>
+</div>
+<div class="stickybar">
+  <div class="wrap">
+    <div class="search" id="searchBox">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8aa2b8" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="search" type="search" inputmode="search" autocomplete="off" />
+      <button class="clear" id="clearBtn" type="button">✕</button>
+    </div>
+    <nav class="chips" id="catChips" aria-label="Categorías"></nav>
+    <nav class="chips sub" id="subChips" aria-label="Submenús" hidden></nav>
+  </div>
+</div>
+<p class="guest-strip"><span id="guestStrip"></span></p>
+<main class="wrap">
+  <div class="status">
+    <p class="count" id="count" aria-live="polite"></p>
+    <p class="active-filter" id="activeFilter" hidden><span id="activePre"></span> <strong id="activeLabel"></strong>
+      <button type="button" id="clearFilter"></button></p>
+  </div>
+  <div id="catalogo"></div>
+</main>
+<footer>
+  <p id="footLine"></p>
+  <p><strong id="footGuest"></strong></p>
+  <p class="fine" id="footFine"></p>
+</footer>
+<div class="detail" id="detail" hidden>
+  <div class="detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="detail-top">
+      <button class="back" type="button" id="detailBack">←</button>
+      <span class="detail-free" id="detailFree"></span>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+<nav class="bottomnav" id="bottomNav" aria-label="Apps Educativas">
+  <button type="button" id="bnHome" aria-current="page">
+    <span class="bn-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg></span>
+    <span id="bnHomeLabel"></span>
+  </button>
+  <button type="button" id="bnTop">
+    <span class="bn-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.4 4.2 1.1 6L12 16.9l-5.4 2.9 1.1-6L3.3 9.6l6-.9Z"/></svg></span>
+    <span id="bnTopLabel"></span>
+  </button>
+  <button type="button" id="bnNew">
+    <span class="bn-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 16.5l.8 2.2 2.2.8-2.2.8L19 22.5l-.8-2.2-2.2-.8 2.2-.8Z"/></svg></span>
+    <span id="bnNewLabel"></span>
+  </button>
+  <button type="button" id="bnPdf">
+    <span class="bn-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7Z"/><path d="M14 3v4h4"/></svg></span>
+    <span id="bnPdfLabel"></span>
+  </button>
+  <button type="button" id="bnSearch">
+    <span class="bn-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>
+    <span id="bnSearchLabel"></span>
+  </button>
+</nav>
+
+<script>
+var DATA = {"menu": [{"cat": "bienvenida", "subs": []}, {"cat": "lecto-escritura", "subs": ["abecedario", "comprension", "cuentos", "frases", "lecto-consoantes", "lecto-global", "lecto-vocales", "lse", "pragmatica"]}, {"cat": "matematicas", "subs": ["calculo", "decimales", "divisibilidad", "estadistica", "fracciones", "geometria", "medidas", "numeracion", "enteros", "problemas", "redondeo"]}, {"cat": "lengua", "subs": ["gramatica", "ortografia"]}, {"cat": "galega", "subs": ["gramatica", "letras-galegas", "ortografia", "vocabulario"]}, {"cat": "cs-cn", "subs": ["ccnn", "ccss"]}, {"cat": "vocabulario", "subs": ["bisilabas", "bits", "campos-semanticos", "crucigramas", "onomatopeyas", "letra-inicial"]}, {"cat": "conceptos", "subs": []}, {"cat": "razonamiento", "subs": ["absurdos", "acciones", "clasifica", "deduccion", "inferencias", "intrusos", "parejas-logicas", "visual"]}, {"cat": "habilidades-sociales", "subs": []}, {"cat": "tea", "subs": []}, {"cat": "funciones-ejecutivas", "subs": ["atencion", "memory", "secuencias"]}, {"cat": "discriminacion-auditiva", "subs": []}, {"cat": "alumnado-extranjero", "subs": []}, {"cat": "creaciones", "subs": []}], "apps": [{"cat": "bienvenida", "sub": "", "title": "El panel de la semana", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15992/mod_resource/content/1/el-panel-de-la-semana.html", "icon": "📅", "pdf": true, "new": true, "gl": "Panel TEACCH da semana: días con cor fixa, onte, hoxe e mañá, con voz e PDF.", "es": "Panel TEACCH de la semana: días con color fijo, ayer, hoy y mañana, con voz y PDF."}, {"cat": "bienvenida", "sub": "", "title": "El panel del año", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15993/mod_resource/content/1/el-panel-del-ano.html", "icon": "🗓️", "pdf": true, "new": true, "gl": "Os meses do ano coa cor de cada estación e preguntas sinxelas, con voz e PDF.", "es": "Los meses del año con el color de cada estación y preguntas sencillas, con voz y PDF."}, {"cat": "cs-cn", "sub": "ccnn", "title": "El casco del cerebro", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15987/mod_resource/content/1/el-casco-del-cerebro.html", "icon": "🧠", "pdf": true, "new": true, "gl": "Os ósos do cranio sobre unha imaxe real, tocando cada parte, con voz e PDF.", "es": "Los huesos del cráneo sobre una imagen real, tocando cada parte, con voz y PDF."}, {"cat": "cs-cn", "sub": "ccnn", "title": "La bomba del corazón", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15988/mod_resource/content/1/la-bomba-del-corazon.html", "icon": "❤️", "pdf": true, "new": true, "gl": "Viaxa cunha pinga de sangue polas partes do corazón, con voz e PDF.", "es": "Viaja con una gota de sangre por las partes del corazón, con voz y PDF."}, {"cat": "cs-cn", "sub": "ccnn", "title": "Viaje al centro de la Tierra", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15989/mod_resource/content/1/viaje-al-centro-de-la-tierra.html", "icon": "🌍", "pdf": true, "new": true, "gl": "Baixa en cápsula polas capas da Terra ata o núcleo, con voz e PDF.", "es": "Baja en cápsula por las capas de la Tierra hasta el núcleo, con voz y PDF."}, {"cat": "cs-cn", "sub": "ccnn", "title": "El viaje de la gotita", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15990/mod_resource/content/1/el-viaje-de-la-gotita.html", "icon": "💧", "pdf": true, "new": true, "gl": "Segue o ciclo da auga cunha gotita: nube, chuvia, río e mar, con voz e PDF.", "es": "Sigue el ciclo del agua con una gotita: nube, lluvia, río y mar, con voz y PDF."}, {"cat": "cs-cn", "sub": "ccnn", "title": "La cocina de la planta", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15991/mod_resource/content/1/la-cocina-de-la-planta.html", "icon": "🌱", "pdf": true, "new": true, "gl": "Como a planta fai o seu alimento: raíz, folla e savia, con voz e PDF.", "es": "Cómo la planta hace su alimento: raíz, hoja y savia, con voz y PDF."}, {"cat": "lengua", "sub": "gramatica", "title": "La catapulta de los numerales", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15472/mod_resource/content/1/la-catapulta-de-los-numerales.html", "icon": "🎯", "pdf": true, "new": false, "gl": "Lanza frases coa catapulta aos determinantes numerais cardinais e ordinais, con voz e ficha PDF.", "es": "Lanza frases con la catapulta a los determinantes numerales cardinales y ordinales, con voz y ficha PDF."}, {"cat": "cs-cn", "sub": "ccnn", "title": "La granja de los comederos", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15984/mod_resource/content/1/la-granja-de-los-comederos.html", "icon": "🐄", "pdf": true, "new": false, "gl": "Alimenta cada animal no comedeiro carnívoro, herbívoro ou omnívoro, con voz e ficha PDF.", "es": "Alimenta cada animal en el comedero carnívoro, herbívoro u omnívoro, con voz y ficha PDF."}, {"cat": "lengua", "sub": "gramatica", "title": "El tren de los adverbios", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15977/mod_resource/content/5/el-tren-de-los-adverbios.html", "icon": "🚉", "pdf": true, "new": false, "gl": "Clasifica adverbios de lugar e tempo nas estacións do tren, con voz e ficha PDF.", "es": "Clasifica adverbios de lugar y tiempo en las estaciones del tren, con voz y ficha PDF."}, {"cat": "lecto-escritura", "sub": "lecto-consoantes", "title": "Tren de sílabas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15976/mod_resource/content/1/tren-de-silabas.html", "icon": "🚂", "pdf": true, "new": false, "gl": "Engancha os vagóns de sílabas na orde correcta para formar palabras, con voz e ficha PDF.", "es": "Engancha los vagones de sílabas en el orden correcto para formar palabras, con voz y ficha PDF."}, {"cat": "lecto-escritura", "sub": "lecto-consoantes", "title": "Faro de palabras", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15975/mod_resource/content/1/faro-de-palabras.html", "icon": "⛵", "pdf": true, "new": false, "gl": "Guía os barcos pola sílaba inicial ou final co feixe do faro, con voz e ficha PDF.", "es": "Guía los barcos por la sílaba inicial o final con el haz del faro, con voz y ficha PDF."}, {"cat": "lecto-escritura", "sub": "cuentos", "title": "Teatro de sombras", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15974/mod_resource/content/1/teatro-de-sombras.html", "icon": "🎭", "pdf": true, "new": false, "gl": "Crea escenas con sombras de animais, guión con pictogramas e voz, e ficha PDF.", "es": "Crea escenas con sombras de animales, guion con pictogramas y voz, y ficha PDF."}, {"cat": "cs-cn", "sub": "ccnn", "title": "Identifica el aparato urinario", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15969/mod_resource/content/1/identifica-el-aparato-urinario.html", "icon": "💧", "pdf": true, "new": false, "gl": "Identifica o aparato urinario coa frecha móbil, por idades, con voz e ficha PDF.", "es": "Identifica el aparato urinario con la flecha móvil, por edades, con voz y ficha PDF."}, {"cat": "cs-cn", "sub": "ccnn", "title": "Identifica el aparato digestivo", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15968/mod_resource/content/1/identifica-el-aparato-digestivo.html", "icon": "🍽️", "pdf": true, "gl": "Identifica o aparato dixestivo coa frecha móbil, por idades, con voz e ficha PDF.", "es": "Identifica el aparato digestivo con la flecha móvil, por edades, con voz y ficha PDF."}, {"cat": "cs-cn", "sub": "ccnn", "title": "Identifica el aparato respiratorio", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15967/mod_resource/content/1/identifica-el-aparato-respiratorio.html", "icon": "🫁", "pdf": true, "gl": "Identifica o aparato respiratorio coa frecha móbil, por idades, con voz e ficha PDF.", "es": "Identifica el aparato respiratorio con la flecha móvil, por edades, con voz y ficha PDF."}, {"cat": "cs-cn", "sub": "ccnn", "title": "Identifica los músculos", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15966/mod_resource/content/1/identifica-los-musculos.html", "icon": "💪", "pdf": true, "new": false, "gl": "Identifica os músculos coa frecha móbil, por idades, con voz e ficha PDF.", "es": "Identifica los músculos con la flecha móvil, por edades, con voz y ficha PDF."}, {"cat": "cs-cn", "sub": "ccnn", "title": "Identifica los huesos", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15965/mod_resource/content/1/identifica-los-huesos.html", "icon": "🦴", "pdf": true, "new": false, "gl": "Identifica os ósos do esqueleto coa frecha, por idades, con voz e ficha PDF.", "es": "Identifica los huesos del esqueleto con la flecha, por edades, con voz y ficha PDF."}, {"cat": "lengua", "sub": "gramatica", "title": "La cocina de las frases", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15972/mod_resource/content/2/la-cocina-de-las-frases.html", "icon": "🍲", "pdf": true, "new": false, "gl": "Clasifica suxeito e predicado nas olas da cociña, tocando ou arrastrando, con voz e ficha PDF.", "es": "Clasifica sujeto y predicado en las ollas de la cocina, tocando o arrastrando, con voz y ficha PDF."}, {"cat": "lengua", "sub": "gramatica", "title": "Termómetro de antónimos", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15971/mod_resource/content/1/termometro-de-antonimos.html", "icon": "🌡️", "pdf": true, "new": false, "gl": "Busca o contrario no termómetro tocando ou arrastrando, con voz, pictogramas e ficha PDF.", "es": "Busca el contrario en el termómetro tocando o arrastrando, con voz, pictogramas y ficha PDF."}, {"cat": "lengua", "sub": "gramatica", "title": "Cartero de Artículos", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15970/mod_resource/content/1/cartero-de-articulos.html", "icon": "📮", "pdf": true, "new": false, "gl": "Clasifica cartas nos buzóns de artigos determinados e indeterminados, con voz e pictogramas.", "es": "Clasifica cartas en los buzones de artículos determinados e indeterminados, con voz y pictogramas."}, {"cat": "razonamiento", "sub": "intrusos", "title": "Intrusos del temporal", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15964/mod_resource/content/1/intrusos-temporal-invierno.html", "icon": "🌧️", "pdf": true, "new": false, "gl": "Atopa o intruso do temporal galego: choiva, vento, paraugas e botas, con voz.", "es": "Encuentra el intruso del temporal gallego: lluvia, viento, paraguas y botas, con voz."}, {"cat": "razonamiento", "sub": "intrusos", "title": "Intrusos navideños", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15963/mod_resource/content/1/intrusos-navidenos.html", "icon": "🎄", "pdf": true, "new": false, "gl": "Atopa o intruso entre árbore, reno, agasallos e neve, con voz e pictogramas.", "es": "Encuentra el intruso entre árbol, reno, regalos y nieve, con voz y pictogramas."}, {"cat": "discriminacion-auditiva", "sub": "", "title": "Grúa del Puerto: P o T", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15953/mod_resource/content/1/grua-del-puerto-p-o-t.html", "icon": "🏗️", "pdf": true, "new": false, "gl": "Carga cada caixa no barco da P ou da T segundo o son inicial, con voz e pictogramas.", "es": "Carga cada caja en el barco de la P o de la T según el sonido inicial, con voz y pictogramas."}, {"cat": "funciones-ejecutivas", "sub": "secuencias", "title": "Ordena la Secuencia", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15952/mod_resource/content/1/ordena-la-secuencia.html", "icon": "🔢", "pdf": true, "new": false, "gl": "Ordena rutinas de catro pasos tocando ou arrastrando, con voz, pictogramas e ficha PDF.", "es": "Ordena rutinas de cuatro pasos tocando o arrastrando, con voz, pictogramas y ficha PDF."}, {"cat": "bienvenida", "sub": "", "title": "Calendario de Navidad", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7938&redirect=1", "icon": "📅", "pdf": true, "new": false, "gl": "Calendario de Nadal e xaneiro con pictogramas: colexio, casa, vacacións e días especiais. Editable e imprimible.", "es": "Calendario de Navidad y enero con pictogramas: colegio, casa, vacaciones y días especiales. Editable e imprimible."}, {"cat": "lecto-escritura", "sub": "abecedario", "title": "Traza el Abecedario", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7934&redirect=1", "icon": "✏️", "pdf": true, "new": false, "gl": "Traza letras maiúsculas, minúsculas e números do 0 ao 9, con guía Montessori e ficha PDF.", "es": "Traza letras mayúsculas, minúsculas y números del 0 al 9, con guía Montessori y ficha PDF."}, {"cat": "lecto-escritura", "sub": "abecedario", "title": "Letras espello", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7705&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Recoñece as letras que se confunden coa súa imaxe espello: b/d, p/q e máis.", "es": "Reconoce las letras que se confunden con su imagen espejo: b/d, p/q y más."}, {"cat": "lecto-escritura", "sub": "comprension", "title": "COMPRENDO!", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7765&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Comprensión lectora con preguntas curtas sobre textos sinxelos, paso a paso.", "es": "Comprensión lectora con preguntas cortas sobre textos sencillos, paso a paso."}, {"cat": "lecto-escritura", "sub": "comprension", "title": "Fichas de lectura.", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7763&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Fichas curtas de lectura para practicar e comprender textos breves.", "es": "Fichas cortas de lectura para practicar y comprender textos breves."}, {"cat": "lecto-escritura", "sub": "comprension", "title": "FLUIDEZ", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7764&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Practica a lectura fluida con palabras e frases, ao teu ritmo.", "es": "Practica la lectura fluida con palabras y frases, a tu ritmo."}, {"cat": "lecto-escritura", "sub": "cuentos", "title": "Robot cuentacuentos", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15973/mod_resource/content/1/robot-cuentacuentos.html", "icon": "🤖", "pdf": true, "new": false, "gl": "Crea un conto elixindo personaxe, lugar, problema e solución, con voz, preguntas e cómic PDF.", "es": "Crea un cuento eligiendo personaje, lugar, problema y solución, con voz, preguntas y cómic PDF."}, {"cat": "lecto-escritura", "sub": "cuentos", "title": "CREA TU PROPIA HISTORIA", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7768&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Inventa a túa propia historia elixindo personaxes, lugares e accións.", "es": "Inventa tu propia historia eligiendo personajes, lugares y acciones."}, {"cat": "lecto-escritura", "sub": "cuentos", "title": "Crea contos grafismo e pictogramas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7857&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Crea contos con grafismo e pictogramas, paso a paso.", "es": "Crea cuentos con grafismo y pictogramas, paso a paso."}, {"cat": "lecto-escritura", "sub": "frases", "title": "Frases con Pictogramas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7932&redirect=1", "icon": "💬", "pdf": true, "new": false, "gl": "Forma a frase completa que describe cada tira de pictogramas ARASAAC.", "es": "Forma la frase completa que describe cada tira de pictogramas ARASAAC."}, {"cat": "lecto-escritura", "sub": "frases", "title": "Carta de Navidad con Pictogramas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7939&redirect=1", "icon": "✉️", "pdf": true, "new": false, "gl": "Escribe a carta a Papá Noel ou aos Reis Magos con pictogramas ARASAAC e descárgaa en PDF.", "es": "Escribe tu carta a Papá Noel o a los Reyes Magos con pictogramas ARASAAC y descárgala en PDF."}, {"cat": "lecto-escritura", "sub": "frases", "title": "PICTOFRASE", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7678&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Constrúe frases sinxelas apoiándote en pictogramas.", "es": "Construye frases sencillas apoyándote en pictogramas."}, {"cat": "lecto-escritura", "sub": "lecto-consoantes", "title": "Sílabas inversas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15940/mod_resource/content/1/silabas-inversas.html", "icon": "🔁", "pdf": true, "new": false, "gl": "Nove actividades de sílabas inversas en galego e castelán, con voz, pictogramas e ficha PDF.", "es": "Nueve actividades de sílabas inversas en castellano y gallego, con voz, pictogramas y ficha PDF."}, {"cat": "lecto-escritura", "sub": "lecto-consoantes", "title": "Aventura de Sílabas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7931&redirect=1", "icon": "🐸", "pdf": true, "new": false, "gl": "Practica pa, pe, pi, po, pu saltando de pedra en pedra.", "es": "Practica pa, pe, pi, po, pu saltando de piedra en piedra."}, {"cat": "lecto-escritura", "sub": "lecto-consoantes", "title": "SILABARIO INTERACTIVO", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7691&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Silabario interactivo para ler sílabas e palabras con apoio visual e sonoro.", "es": "Silabario interactivo para leer sílabas y palabras con apoyo visual y sonoro."}, {"cat": "lecto-escritura", "sub": "lecto-consoantes", "title": "LABORATORIO DE SÍLABAS", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7685&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Experimenta coas sílabas para formar e ler palabras novas.", "es": "Experimenta con las sílabas para formar y leer palabras nuevas."}, {"cat": "lecto-escritura", "sub": "lecto-consoantes", "title": "GRAFISMOS FONÉTICOS", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7682&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Une sons e trazos para reforzar a conciencia fonolóxica e o grafismo.", "es": "Une sonidos y trazos para reforzar la conciencia fonológica y el grafismo."}, {"cat": "lecto-escritura", "sub": "lecto-global", "title": "LectoPicto", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7677&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Le palabras e frases con apoio de pictogramas.", "es": "Lee palabras y frases con apoyo de pictogramas."}, {"cat": "lecto-escritura", "sub": "lecto-global", "title": "LECTO PALABRAS GLOBAL", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7699&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Lectura global de palabras frecuentes con imaxes de apoio.", "es": "Lectura global de palabras frecuentes con imágenes de apoyo."}, {"cat": "lecto-escritura", "sub": "lse", "title": "TRADUCTOR DACTILOLÓXICO LSE", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7684&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Traduce palabras ao alfabeto dactilolóxico da lingua de signos española.", "es": "Traduce palabras al alfabeto dactilológico de la lengua de signos española."}, {"cat": "lecto-escritura", "sub": "pragmatica", "title": "DESCRIBE1", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7776&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Aprende a describir persoas, animais e obxectos con pistas guiadas.", "es": "Aprende a describir personas, animales y objetos con pistas guiadas."}, {"cat": "lecto-escritura", "sub": "pragmatica", "title": "Aprende a describir 2", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7775&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Segunda parte para describir con máis detalle e vocabulario novo.", "es": "Segunda parte para describir con más detalle y vocabulario nuevo."}, {"cat": "matematicas", "sub": "calculo", "title": "Sumas TouchMath", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7777&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Sumas co método TouchMath: conta os puntos de cada número.", "es": "Sumas con el método TouchMath: cuenta los puntos de cada número."}, {"cat": "matematicas", "sub": "calculo", "title": "SUMAR", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7791&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Practica sumas sinxelas con apoio visual, paso a paso.", "es": "Practica sumas sencillas con apoyo visual, paso a paso."}, {"cat": "matematicas", "sub": "calculo", "title": "Sumar agrupando llevadas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7795&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Suma agrupando decenas para entender as levadas sen memorizar.", "es": "Suma agrupando decenas para entender las llevadas sin memorizar."}, {"cat": "matematicas", "sub": "calculo", "title": "Restas agrupando llevadas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7794&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Resta agrupando e desagrupando decenas para entender as levadas.", "es": "Resta agrupando y desagrupando decenas para entender las llevadas."}, {"cat": "matematicas", "sub": "calculo", "title": "SALTOS NA RESTA NUMÉRICA", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7749&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Resta dando saltos na recta numérica, cara atrás e con apoio visual.", "es": "Resta dando saltos en la recta numérica, hacia atrás y con apoyo visual."}, {"cat": "matematicas", "sub": "calculo", "title": "Multiplicaciones", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7787&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Practica multiplicacións con apoio visual e retos graduados.", "es": "Practica multiplicaciones con apoyo visual y retos graduados."}, {"cat": "matematicas", "sub": "calculo", "title": "DIVISIONES", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7786&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Practica divisións paso a paso, con apoio visual e exemplos.", "es": "Practica divisiones paso a paso, con apoyo visual y ejemplos."}, {"cat": "matematicas", "sub": "calculo", "title": "Tablas de multiplicar con regletas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7850&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Aprende as táboas de multiplicar manipulando regletas de cores.", "es": "Aprende las tablas de multiplicar manipulando regletas de colores."}, {"cat": "matematicas", "sub": "calculo", "title": "Retumba la jungla", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7892&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Xogo de cálculo mental na xungla: resolve operacións e fai retumbar os tambores.", "es": "Juego de cálculo mental en la jungla: resuelve operaciones y haz retumbar los tambores."}, {"cat": "matematicas", "sub": "divisibilidad", "title": "MCM PARARA BUSES", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7778&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Calcula o mínimo común múltiplo coa chegada dos autobuses á parada.", "es": "Calcula el mínimo común múltiplo con la llegada de los autobuses a la parada."}, {"cat": "matematicas", "sub": "divisibilidad", "title": "Bus a la granja MCD", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7779&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Calcula o máximo común divisor repartindo pasaxeiros camiño da granxa.", "es": "Calcula el máximo común divisor repartiendo pasajeros camino de la granja."}, {"cat": "matematicas", "sub": "divisibilidad", "title": "Múltiplos Aplasta Toupas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7802&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Aplasta as toupas cos múltiplos correctos e evita os demais.", "es": "Aplasta los topos con los múltiplos correctos y evita los demás."}, {"cat": "matematicas", "sub": "divisibilidad", "title": "Árbol de Factores Primos", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7840&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Descompón números en factores primos coa árbore de factores.", "es": "Descompone números en factores primos con el árbol de factores."}, {"cat": "matematicas", "sub": "divisibilidad", "title": "Rana Primos y Compuestos", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7848&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Axuda á ra a saltar só sobre números primos ou compostos.", "es": "Ayuda a la rana a saltar solo sobre números primos o compuestos."}, {"cat": "matematicas", "sub": "divisibilidad", "title": "Descomposición Factores Primos Cuisenaire", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7849&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Descompón en factores primos coas regletas Cuisenaire de cores.", "es": "Descompone en factores primos con las regletas Cuisenaire de colores."}, {"cat": "matematicas", "sub": "estadistica", "title": "Gráfica de Barras", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7926&redirect=1", "icon": "📊", "pdf": true, "new": false, "gl": "Aprende a ler gráficas de barras xogando con datos de cores.", "es": "Aprende a leer gráficas de barras jugando con datos de colores."}, {"cat": "matematicas", "sub": "geometria", "title": "Geometría Mágica", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7784&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Descubre figuras xeométricas, lados e vértices dun xeito máxico e visual.", "es": "Descubre figuras geométricas, lados y vértices de forma mágica y visual."}, {"cat": "matematicas", "sub": "numeracion", "title": "Perlas Montessori 1-10", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15937/mod_resource/content/1/perlas-montessori-1-10.html", "icon": "📿", "pdf": true, "new": false, "gl": "Conta perlas Montessori do 1 ao 10 tocando e arrastrando, con voz e ficha PDF.", "es": "Cuenta perlas Montessori del 1 al 10 tocando y arrastrando, con voz y ficha PDF."}, {"cat": "matematicas", "sub": "numeracion", "title": "Anterior y Posterior", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7928&redirect=1", "icon": "🔢", "pdf": true, "new": false, "gl": "Completa o número anterior e o posterior ata o 10.", "es": "Completa el número anterior y el posterior hasta el 10."}, {"cat": "matematicas", "sub": "numeracion", "title": "Muchos Pocos", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7927&redirect=1", "icon": "🍎", "pdf": true, "new": false, "gl": "Distingue onde hai moitos e onde hai poucos: concepto básico de cantidade.", "es": "Distingue dónde hay muchos y dónde hay pocos: concepto básico de cantidad."}, {"cat": "matematicas", "sub": "numeracion", "title": "Iniciación numeración ata 100", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7734&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Iniciación á numeración ata o 100 con apoio visual e manipulativo.", "es": "Iniciación a la numeración hasta el 100 con apoyo visual y manipulativo."}, {"cat": "matematicas", "sub": "enteros", "title": "RECTA ENTEROS", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7858&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Sitúa números enteiros positivos e negativos na recta numérica.", "es": "Sitúa números enteros positivos y negativos en la recta numérica."}, {"cat": "matematicas", "sub": "enteros", "title": "ASCENSOR DE ENTEROS", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7859&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Sobe e baixa no ascensor para sumar e restar números enteiros.", "es": "Sube y baja en el ascensor para sumar y restar números enteros."}, {"cat": "matematicas", "sub": "problemas", "title": "PROBLEMAS ADAPTADOS", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7681&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Problemas matemáticos adaptados, con apoio visual e pasos guiados.", "es": "Problemas matemáticos adaptados, con apoyo visual y pasos guiados."}, {"cat": "lengua", "sub": "gramatica", "title": "Palabras compuestas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15941/mod_resource/content/1/palabras-compuestas.html", "icon": "🧱", "pdf": true, "new": false, "gl": "Une dúas palabras para formar palabras compostas, con voz, pictogramas e ficha PDF.", "es": "Une dos palabras para formar palabras compuestas, con voz, pictogramas y ficha PDF."}, {"cat": "lengua", "sub": "gramatica", "title": "Concordancia de Adjetivos", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7930&redirect=1", "icon": "🐶", "pdf": true, "new": false, "gl": "Elixe o adxectivo que concorda en xénero e número con cada nome.", "es": "Elige el adjetivo que concuerda en género y número con cada nombre."}, {"cat": "lengua", "sub": "gramatica", "title": "Penaltís género", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7913&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Marca gol clasificando nomes en masculino ou feminino.", "es": "Marca gol clasificando nombres en masculino o femenino."}, {"cat": "lengua", "sub": "gramatica", "title": "Tiros libres singular plural", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7915&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Encesta clasificando palabras en singular ou plural.", "es": "Encesta clasificando palabras en singular o plural."}, {"cat": "lengua", "sub": "ortografia", "title": "Karts silabas tónicas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7914&redirect=1", "icon": "🧮", "pdf": false, "new": false, "gl": "Corre en kart e atopa a sílaba tónica de cada palabra.", "es": "Corre en kart y encuentra la sílaba tónica de cada palabra."}, {"cat": "lengua", "sub": "ortografia", "title": "Sílaba Tónica", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7793&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Identifica a sílaba tónica e clasifica as palabras segundo o acento.", "es": "Identifica la sílaba tónica y clasifica las palabras según el acento."}, {"cat": "galega", "sub": "ortografia", "title": "AVENTURAS DA TIL", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7773&redirect=1", "icon": "📚", "pdf": false, "new": false, "gl": "Aventura en galego para aprender cando levan til as palabras.", "es": "Aventura en gallego para aprender cuándo llevan tilde las palabras."}, {"cat": "galega", "sub": "vocabulario", "title": "A Carreira dos Camelos: Nadal e Reis", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7941&redirect=1", "icon": "🐪", "pdf": true, "new": false, "gl": "Preguntas de Nadal e Reis: os camelos avanzan con cada acerto.", "es": "Preguntas de Navidad y Reyes: los camellos avanzan con cada acierto."}, {"cat": "cs-cn", "sub": "ccnn", "title": "Planetas del Sistema Solar", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7945&redirect=1", "icon": "🪐", "pdf": true, "new": false, "gl": "Recoñece os oito planetas polo seu aspecto e a súa orde desde o Sol.", "es": "Reconoce los ocho planetas por su aspecto y su orden desde el Sol."}, {"cat": "cs-cn", "sub": "ccss", "title": "Las 12 uvas de Nochevieja 2026", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7940&redirect=1", "icon": "🍇", "pdf": true, "new": false, "gl": "Atrapa coa boca as doce uvas das badaladas esquivando obstáculos.", "es": "Atrapa con la boca las doce uvas de las campanadas esquivando obstáculos."}, {"cat": "vocabulario", "sub": "bisilabas", "title": "Palabras bisílabas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15942/mod_resource/content/1/palabras-bisilabas.html", "icon": "👏", "pdf": true, "new": false, "gl": "Trece actividades: escoita a palabra bisílaba e elixe entre dúas opcións, con voz e pictogramas.", "es": "Trece actividades: escucha la palabra bisílaba y elige entre dos opciones, con voz y pictogramas."}, {"cat": "vocabulario", "sub": "bits", "title": "Instrumentos Musicales", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7937&redirect=1", "icon": "🎺", "pdf": true, "new": false, "gl": "Recoñece cada instrumento musical polo seu nome e a súa imaxe.", "es": "Reconoce cada instrumento musical por su nombre y su imagen."}, {"cat": "vocabulario", "sub": "campos-semanticos", "title": "Antónimos", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7933&redirect=1", "icon": "⇄", "pdf": true, "new": false, "gl": "Elixe o contrario de cada palabra, con pictogramas ARASAAC, voz e ficha PDF.", "es": "Elige el contrario de cada palabra, con pictogramas ARASAAC, voz y ficha PDF."}, {"cat": "vocabulario", "sub": "letra-inicial", "title": "Letra Inicial", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7929&redirect=1", "icon": "🔤", "pdf": true, "new": false, "gl": "Elixe a letra inicial de cada palabra: primeiro paso para ler e escribir.", "es": "Elige la letra inicial de cada palabra: primer paso para leer y escribir."}, {"cat": "conceptos", "sub": "", "title": "Conceptos Básicos", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7772&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Conceptos básicos de tamaño, posición, cantidade e orientación espacial.", "es": "Conceptos básicos de tamaño, posición, cantidad y orientación espacial."}, {"cat": "razonamiento", "sub": "clasifica", "title": "Bolas de neve", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7944&redirect=1", "icon": "❄️", "pdf": true, "new": false, "gl": "Clasifica xoguetes por cores lanzando bolas de neve a dous bonecos.", "es": "Clasifica juguetes por colores lanzando bolas de nieve a dos muñecos."}, {"cat": "razonamiento", "sub": "clasifica", "title": "O taller do Apalpador", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7943&redirect=1", "icon": "🎁", "pdf": true, "new": false, "gl": "Un brazo robótico clasifica agasallos por tamaño, cor e destinatario.", "es": "Un brazo robótico clasifica regalos por tamaño, color y destinatario."}, {"cat": "razonamiento", "sub": "parejas-logicas", "title": "Parejas Lógicas", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7942&redirect=1", "icon": "🧩", "pdf": true, "new": false, "gl": "Relaciona cada obxecto coa súa función: a chave abre, a culler serve para comer.", "es": "Relaciona cada objeto con su función: la llave abre, la cuchara sirve para comer."}, {"cat": "razonamiento", "sub": "visual", "title": "Laberintos Educativos", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7946&redirect=1", "icon": "🌀", "pdf": true, "new": false, "gl": "Labirintos en tons pastel con personaxe e destino elixibles e tres niveis.", "es": "Laberintos en tonos pastel con personaje y destino elegibles y tres niveles."}, {"cat": "habilidades-sociales", "sub": "", "title": "Emociones y Reacciones", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7936&redirect=1", "icon": "😊", "pdf": true, "new": false, "gl": "Recoñece a emoción que sente cada personaxe en distintas situacións.", "es": "Reconoce la emoción que siente cada personaje en distintas situaciones."}, {"cat": "habilidades-sociales", "sub": "", "title": "Ni una más", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7751&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Actividade de igualdade e prevención da violencia de xénero.", "es": "Actividad de igualdad y prevención de la violencia de género."}, {"cat": "habilidades-sociales", "sub": "", "title": "Manufesto 25N", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7792&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Manifesto do 25N contra a violencia machista, para traballar na aula.", "es": "Manifiesto del 25N contra la violencia machista, para trabajar en el aula."}, {"cat": "habilidades-sociales", "sub": "", "title": "Misión Control Emocional", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7695&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Misión para recoñecer, regular e expresar as emocións con calma.", "es": "Misión para reconocer, regular y expresar las emociones con calma."}, {"cat": "habilidades-sociales", "sub": "", "title": "SOCIOGRAMA", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7771&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Crea o sociograma da aula e visualiza as relacións do grupo.", "es": "Crea el sociograma del aula y visualiza las relaciones del grupo."}, {"cat": "habilidades-sociales", "sub": "", "title": "SocioGrafo Web Pro", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7679&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Grafos sociais da aula para analizar relacións e convivencia.", "es": "Grafos sociales del aula para analizar relaciones y convivencia."}, {"cat": "habilidades-sociales", "sub": "", "title": "Día Internacional de las Personas con Discapacidad", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7867&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Actividade polo Día Internacional das Persoas con Discapacidade.", "es": "Actividad por el Día Internacional de las Personas con Discapacidad."}, {"cat": "tea", "sub": "", "title": "CREADOR DE LLAVEROS DE RUTINAS", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7680&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Crea chaveiros visuais de rutinas con pictogramas para o día a día.", "es": "Crea llaveros visuales de rutinas con pictogramas para el día a día."}, {"cat": "funciones-ejecutivas", "sub": "memory", "title": "ATOPA PARELLA TEMÁTICO", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7686&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Memory temático: atopa as parellas iguais e adestra a memoria visual.", "es": "Memory temático: encuentra las parejas iguales y entrena la memoria visual."}, {"cat": "funciones-ejecutivas", "sub": "memory", "title": "MEMORIA VIVA", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7766&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Xogos de memoria visual e atención con imaxes vivas e claras.", "es": "Juegos de memoria visual y atención con imágenes vivas y claras."}, {"cat": "discriminacion-auditiva", "sub": "", "title": "Discriminación de consonantes", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/pluginfile.php/15936/mod_resource/content/1/discriminacion-consonantes.html", "icon": "🔡", "pdf": true, "new": false, "gl": "Vinte e tres contrastes de consoantes nunha soa app, con voz e ficha PDF.", "es": "Veintitrés contrastes de consonantes en una sola app, con voz y ficha PDF."}, {"cat": "discriminacion-auditiva", "sub": "", "title": "Pares mínimos: escucha y señala", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7935&redirect=1", "icon": "👂", "pdf": true, "new": false, "gl": "Escoita e sinala pares mínimos: discriminación auditiva con voz e tarxetas PDF.", "es": "Escucha y señala pares mínimos: discriminación auditiva con voz y tarjetas PDF."}, {"cat": "creaciones", "sub": "", "title": "XILOMAKER", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7676&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Crea as túas propias melodías co xilófono virtual.", "es": "Crea tus propias melodías con el xilófono virtual."}, {"cat": "creaciones", "sub": "", "title": "XILÓFONO", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7683&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Toca o xilófono virtual e segue cancións sinxelas paso a paso.", "es": "Toca el xilófono virtual y sigue canciones sencillas paso a paso."}, {"cat": "creaciones", "sub": "", "title": "Pictokaraoke", "href": "https://centros.edu.xunta.gal/ceipnovomesoiro/aulavirtual/mod/resource/view.php?id=7757&redirect=1", "icon": "🌈", "pdf": false, "new": false, "gl": "Karaoke con pictogramas para cantar seguindo a letra con apoio visual.", "es": "Karaoke con pictogramas para cantar siguiendo la letra con apoyo visual."}]};
+var CATS = {
+ "bienvenida":{gl:"Benvida",es:"Bienvenida"},
+ "lecto-escritura":{gl:"Lectoescritura",es:"Lectoescritura"},
+ "matematicas":{gl:"Matemáticas",es:"Matemáticas"},
+ "lengua":{gl:"Castelán",es:"Lengua"},
+ "galega":{gl:"Galego",es:"Gallego"},
+ "cs-cn":{gl:"Ciencias",es:"Ciencias"},
+ "vocabulario":{gl:"Vocabulario",es:"Vocabulario"},
+ "conceptos":{gl:"Conceptos",es:"Conceptos"},
+ "razonamiento":{gl:"Razoamento",es:"Razonamiento"},
+ "habilidades-sociales":{gl:"Habilidades sociais",es:"Habilidades sociales"},
+ "tea":{gl:"TEA",es:"TEA"},
+ "funciones-ejecutivas":{gl:"Funcións executivas",es:"Funciones ejecutivas"},
+ "discriminacion-auditiva":{gl:"Discriminación auditiva",es:"Discriminación auditiva"},
+ "alumnado-extranjero":{gl:"Alumnado estranxeiro",es:"Alumnado extranjero"},
+ "creaciones":{gl:"Creacións",es:"Creaciones"}
+};
+var SUBS = {
+ "abecedario":{gl:"Abecedario",es:"Abecedario"},
+ "comprension":{gl:"Comprensión",es:"Comprensión"},
+ "cuentos":{gl:"Contos",es:"Cuentos"},
+ "frases":{gl:"Frases",es:"Frases"},
+ "lecto-consoantes":{gl:"Lecto consoantes",es:"Lecto consonantes"},
+ "lecto-global":{gl:"Lecto global",es:"Lecto global"},
+ "lecto-vocales":{gl:"Lecto vogais",es:"Lecto vocales"},
+ "lse":{gl:"LSE",es:"LSE"},
+ "pragmatica":{gl:"Pragmática",es:"Pragmática"},
+ "calculo":{gl:"Cálculo",es:"Cálculo"},
+ "decimales":{gl:"Decimais",es:"Decimales"},
+ "divisibilidad":{gl:"Divisibilidade",es:"Divisibilidad"},
+ "estadistica":{gl:"Estatística",es:"Estadística"},
+ "fracciones":{gl:"Fraccións",es:"Fracciones"},
+ "geometria":{gl:"Xeometría",es:"Geometría"},
+ "medidas":{gl:"Medidas",es:"Medidas"},
+ "numeracion":{gl:"Numeración",es:"Numeración"},
+ "enteros":{gl:"Enteiros",es:"Enteros"},
+ "problemas":{gl:"Problemas",es:"Problemas"},
+ "redondeo":{gl:"Redondeo",es:"Redondeo"},
+ "gramatica":{gl:"Gramática",es:"Gramática"},
+ "ortografia":{gl:"Ortografía",es:"Ortografía"},
+ "letras-galegas":{gl:"Letras Galegas",es:"Letras Gallegas"},
+ "vocabulario":{gl:"Vocabulario",es:"Vocabulario"},
+ "ccnn":{gl:"Ciencias da natureza",es:"Ciencias de la naturaleza"},
+ "ccss":{gl:"Ciencias sociais",es:"Ciencias sociales"},
+ "bisilabas":{gl:"Bisílabas",es:"Bisílabas"},
+ "bits":{gl:"Bits",es:"Bits"},
+ "campos-semanticos":{gl:"Campos semánticos",es:"Campos semánticos"},
+ "crucigramas":{gl:"Crucigramas",es:"Crucigramas"},
+ "onomatopeyas":{gl:"Onomatopeas",es:"Onomatopeyas"},
+ "letra-inicial":{gl:"Letra inicial",es:"Letra inicial"},
+ "absurdos":{gl:"Absurdos",es:"Absurdos"},
+ "acciones":{gl:"Accións",es:"Acciones"},
+ "clasifica":{gl:"Clasifica",es:"Clasifica"},
+ "deduccion":{gl:"Dedución",es:"Deducción"},
+ "inferencias":{gl:"Inferencias",es:"Inferencias"},
+ "intrusos":{gl:"Intrusos",es:"Intrusos"},
+ "parejas-logicas":{gl:"Parellas lóxicas",es:"Parejas lógicas"},
+ "visual":{gl:"Visual",es:"Visual"},
+ "atencion":{gl:"Atención",es:"Atención"},
+ "memory":{gl:"Memoria",es:"Memoria"},
+ "secuencias":{gl:"Secuencias",es:"Secuencias"}
+};
+var T = {
+ gl:{
+  title:"Apps Educativas: 105 apps gratis para primaria, TEA e CAA",
+  meta:"Apps Educativas: 105 apps gratis para primaria, TEA e CAA. Accede como convidado/a, sen contrasinal.",
+  nav:"Clasificación das apps", menu:"Menú ☰", submenus:"Submenús de ",
+  hero:"Aprender xogando, gratis.",
+  sub:"105 apps para primaria, TEA e CAA, con voz e pictogramas ARASAAC.",
+  price:"0 € · Gratis",
+  guest:"Accede como convidado/a, sen contrasinal",
+  search:"Busca unha app: sílabas, planetas, Nadal…", searchLabel:"Buscar unha app", clearSearch:"Borrar a busca",
+  showing:"Amosando:", all:"Ver todas ✕",
+  countAll:"105 apps, todas gratis", countOf:function(n){return n+" de 105 apps, todas gratis";},
+  app1:"1 app", apps:function(n){return n+" apps";},
+  open:"Abrir", openLabel:function(t){return "Abrir gratis: "+t;},
+  free:"0 € · Gratis", pdf:"Ficha PDF", isNew:"Novo",
+  emptyTitle:"Non hai apps aquí", emptySearch:"Proba con outra palabra ou mira todas as apps.",
+  emptyCat:"Aínda non hai apps nesta carpeta. Proba con outra do menú.",
+  foot:"Apps Educativas · 105 apps gratis para primaria, TEA e CAA."
+ },
+ es:{
+  title:"Apps Educativas: 105 apps gratis para primaria, TEA y CAA",
+  meta:"Apps Educativas: 105 apps gratis para primaria, TEA y CAA. Accede como invitado/a, sin contraseña.",
+  nav:"Clasificación de las apps", menu:"Menú ☰", submenus:"Submenús de ",
+  hero:"Aprender jugando, gratis.",
+  sub:"105 apps para primaria, TEA y CAA, con voz y pictogramas ARASAAC.",
+  price:"0 € · Gratis",
+  guest:"Accede como invitado/a, sin contraseña",
+  search:"Busca una app: sílabas, planetas, Navidad…", searchLabel:"Buscar una app", clearSearch:"Borrar búsqueda",
+  showing:"Mostrando:", all:"Ver todas ✕",
+  countAll:"105 apps, todas gratis", countOf:function(n){return n+" de 105 apps, todas gratis";},
+  app1:"1 app", apps:function(n){return n+" apps";},
+  open:"Abrir", openLabel:function(t){return "Abrir gratis: "+t;},
+  free:"0 € · Gratis", pdf:"Ficha PDF", isNew:"Nuevo",
+  emptyTitle:"No hay apps aquí", emptySearch:"Prueba con otra palabra o mira todas las apps.",
+  emptyCat:"Todavía no hay apps en esta carpeta. Prueba con otra del menú.",
+  foot:"Apps Educativas · 105 apps gratis para primaria, TEA y CAA."
+ }
+};
+var X = {
+ gl:{all:"Todas", seeAll:"Ver todas ›", results:"Resultados da busca",
+     guestShort:"Convidado/a", freeWord:"GRATIS",
+     home:"Inicio", news:"Novidades", withPdf:"Ficha PDF", searchNav:"Buscar",
+     seeNews:"Ver as novidades", cats:"Categorías", subs:"Submenús de ",
+     prev:"Anterior", next:"Seguinte", reco:"Recomendado para ti", top:"Mellor valoradas", latest:"Últimas apps", topShort:"Valoradas", latestShort:"Últimas", play:"Xogar como convidado/a", back:"Volver", ratings:"valoracións", priceStat:"Prezo", freeStat:"0 €", related:"Tamén che pode gustar", fine:"Puntuacións de mostra, só para o escaparate.",
+     copy:"Copiar a ligazón", linkLabel:"Ligazón da app", copied:"Copiada ✓", noOpen:"Non se abriu? Copia a ligazón e pégaa no teu navegador. Entra como convidado/a, sen contrasinal."},
+ es:{all:"Todas", seeAll:"Ver todas ›", results:"Resultados de la búsqueda",
+     guestShort:"Invitado/a", freeWord:"GRATIS",
+     home:"Inicio", news:"Novedades", withPdf:"Ficha PDF", searchNav:"Buscar",
+     seeNews:"Ver las novedades", cats:"Categorías", subs:"Submenús de ",
+     prev:"Anterior", next:"Siguiente", reco:"Recomendado para ti", top:"Mejor valoradas", latest:"Últimas apps", topShort:"Valoradas", latestShort:"Últimas", play:"Jugar como invitado/a", back:"Volver", ratings:"valoraciones", priceStat:"Precio", freeStat:"0 €", related:"También te puede gustar", fine:"Puntuaciones de muestra, solo para el escaparate.",
+     copy:"Copiar el enlace", linkLabel:"Enlace de la app", copied:"Copiado ✓", noOpen:"¿No se abrió? Copia el enlace y pégalo en tu navegador. Entra como invitado/a, sin contraseña."}
+};
+(function(){
+ var lang="gl", state={cat:"",sub:"",flag:""};
+ var main=document.getElementById("catalogo");
+ var catChips=document.getElementById("catChips"), subChips=document.getElementById("subChips");
+ var searchInput=document.getElementById("search"), searchBox=document.getElementById("searchBox");
+ var detail=document.getElementById("detail"), detailBody=document.getElementById("detailBody");
+ var lastFocus=null;
+ function t(){return T[lang];}
+ function x(){return X[lang];}
+ function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+ function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+ function catName(c){return CATS[c][lang];}
+ function subName(s){return SUBS[s][lang];}
+ function countCat(c){return DATA.apps.filter(function(a){return a.cat===c;}).length;}
+ function countSub(c,s){return DATA.apps.filter(function(a){return a.cat===c&&a.sub===s;}).length;}
+ function query(){return searchInput.value.trim();}
+ function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}return h;}
+ function rating(a){return 4.3+(hash(a.title)%8)/10;}
+ function ratingTxt(a){return rating(a).toFixed(1).replace(".",",");}
+ function reviews(a){return String(40+(hash(a.title+"r")%860));}
+ function tone(a){return hash(a.title)%6;}
+ function byTitle(list){
+   return list.map(function(name){
+     return DATA.apps.filter(function(a){return a.title===name;})[0];
+   }).filter(Boolean);
+ }
+ function shuffled(list){
+   var copy=list.slice();
+   for(var i=copy.length-1;i>0;i--){
+     var j=Math.floor(Math.random()*(i+1));
+     var tmp=copy[i]; copy[i]=copy[j]; copy[j]=tmp;
+   }
+   return copy;
+ }
+ var RECO=shuffled(DATA.apps).slice(0,12);
+ var LATEST=byTitle(["La catapulta de los numerales","La granja de los comederos","El tren de los adverbios",
+   "Tren de sílabas","Faro de palabras","Teatro de sombras",
+   "Robot cuentacuentos","La cocina de las frases","Termómetro de antónimos",
+   "Cartero de Artículos","Intrusos del temporal","Intrusos navideños"]);
+ function topRated(){
+   return DATA.apps.slice().sort(function(a,b){
+     return rating(b)-rating(a)||hash(a.title)-hash(b.title);
+   }).slice(0,18);
+ }
+ function matches(a){
+   if(state.cat&&a.cat!==state.cat)return false;
+   if(state.sub&&a.sub!==state.sub)return false;
+   if(state.flag==="new"&&!a["new"])return false;
+   if(state.flag==="pdf"&&!a.pdf)return false;
+   var q=norm(query());
+   if(!q)return true;
+   var hay=norm(a.title+" "+a.gl+" "+a.es+" "+CATS[a.cat].gl+" "+CATS[a.cat].es+
+     (a.sub?" "+SUBS[a.sub].gl+" "+SUBS[a.sub].es:""));
+   return hay.indexOf(q)!==-1;
+ }
+ function iconHtml(a){
+   return '<span class="icon" aria-hidden="true"><span class="glyph">'+a.icon+'</span></span>';
+ }
+ function rateHtml(a){
+   return '<span class="rate">'+ratingTxt(a)+' <span class="star" aria-hidden="true">★</span></span>';
+ }
+ function card(a){
+   return '<button type="button" class="app tone-'+tone(a)+'" data-title="'+esc(a.title)+'" aria-label="'+esc(a.title)+' · '+ratingTxt(a)+' ★">'+
+     (a["new"]?'<span class="badge-new">'+t().isNew+'</span>':'')+
+     iconHtml(a)+'<h3>'+esc(a.title)+'</h3>'+
+     '<span class="meta">'+rateHtml(a)+'<span class="free">'+x().freeWord+'</span></span></button>';
+ }
+ function cardRow(a){
+   return '<button type="button" class="app app-row tone-'+tone(a)+'" data-title="'+esc(a.title)+'" aria-label="'+esc(a.title)+' · '+ratingTxt(a)+' ★">'+
+     iconHtml(a)+
+     '<span class="mid"><h3>'+esc(a.title)+'</h3>'+
+     '<span class="catline">'+esc(a.sub?subName(a.sub):catName(a.cat))+'</span>'+
+     '<span class="meta">'+rateHtml(a)+'<span class="free">'+x().freeWord+'</span>'+
+     (a["new"]?'<span class="badge-new">'+t().isNew+'</span>':'')+'</span></span></button>';
+ }
+ function chip(label,n,pressed,attrs,empty){
+   return '<button type="button" class="chip'+(empty?" is-empty":"")+'" aria-pressed="'+(pressed?"true":"false")+'" '+attrs+'>'+
+     esc(label)+'<span class="n">'+n+'</span></button>';
+ }
+ function renderChips(){
+   var html=chip(x().all,DATA.apps.length,!state.cat,'data-cat="" data-sub=""',false);
+   DATA.menu.forEach(function(m){
+     html+=chip(catName(m.cat),countCat(m.cat),state.cat===m.cat,
+       'data-cat="'+m.cat+'" data-sub=""',countCat(m.cat)===0);
+   });
+   catChips.innerHTML=html;
+   catChips.setAttribute("aria-label",x().cats);
+   var menuItem=null;
+   DATA.menu.forEach(function(m){if(m.cat===state.cat)menuItem=m;});
+   if(menuItem&&menuItem.subs.length){
+     var sh=chip(x().all,countCat(state.cat),!state.sub,'data-cat="'+state.cat+'" data-sub=""',false);
+     menuItem.subs.forEach(function(s){
+       sh+=chip(subName(s),countSub(state.cat,s),state.sub===s,
+         'data-cat="'+state.cat+'" data-sub="'+s+'"',countSub(state.cat,s)===0);
+     });
+     subChips.innerHTML=sh;
+     subChips.hidden=false;
+     subChips.setAttribute("aria-label",x().subs+catName(state.cat));
+   }else{
+     subChips.innerHTML=""; subChips.hidden=true;
+   }
+   Array.prototype.forEach.call(document.querySelectorAll("#catChips .chip,#subChips .chip"),function(btn){
+     btn.addEventListener("click",function(){
+       state.cat=btn.getAttribute("data-cat"); state.sub=btn.getAttribute("data-sub");
+       state.flag=""; searchInput.value="";
+       renderChips(); renderCatalog();
+       main.scrollIntoView({behavior:"smooth",block:"start"});
+     });
+   });
+ }
+ function shelf(id,title,inner,tools){
+   return '<section class="shelf" id="'+id+'" aria-label="'+esc(title)+'">'+
+     '<div class="shelf-head"><h2>'+esc(title)+'</h2>'+
+     (tools?'<span class="shelf-tools">'+tools+'</span>':'')+'</div>'+inner+'</section>';
+ }
+ function arrows(id,label){
+   return '<button type="button" class="arrow" data-dir="-1" data-row="'+id+'" aria-label="'+esc(x().prev+": "+label)+'">‹</button>'+
+     '<button type="button" class="arrow" data-dir="1" data-row="'+id+'" aria-label="'+esc(x().next+": "+label)+'">›</button>';
+ }
+ function renderCatalog(){
+   searchBox.classList.toggle("has-text",searchInput.value.length>0);
+   var visible=DATA.apps.filter(matches);
+   var html="";
+   if(!visible.length){
+     html='<div class="empty"><h2>'+t().emptyTitle+'</h2><p>'+
+       (query()?t().emptySearch:t().emptyCat)+'</p>'+
+       '<button type="button" id="resetBtn">'+t().all.replace(" ✕","")+'</button></div>';
+   }else if(query()){
+     html=shelf("sec-results",x().results,
+       '<div class="list">'+visible.map(cardRow).join("")+'</div>',"");
+   }else if(state.cat){
+     var m=null;
+     DATA.menu.forEach(function(mm){if(mm.cat===state.cat)m=mm;});
+     var inner="";
+     var direct=visible.filter(function(a){return !a.sub;});
+     if(direct.length)inner+='<div class="grid">'+direct.map(card).join("")+'</div>';
+     m.subs.forEach(function(s){
+       var inSub=visible.filter(function(a){return a.sub===s;});
+       if(!inSub.length)return;
+       inner+='<div class="subgroup"><h3 class="subhead">'+esc(subName(s))+' · '+
+         (inSub.length===1?t().app1:t().apps(inSub.length))+'</h3>'+
+         '<div class="grid">'+inSub.map(card).join("")+'</div></div>';
+     });
+     html=shelf("sec-cat",catName(m.cat),inner,
+       '<span class="shelf-count">'+(visible.length===1?t().app1:t().apps(visible.length))+'</span>');
+   }else if(state.flag){
+     html=shelf("sec-flag",state.flag==="new"?x().latest:x().withPdf,
+       '<div class="grid">'+visible.map(card).join("")+'</div>',
+       '<span class="shelf-count">'+(visible.length===1?t().app1:t().apps(visible.length))+'</span>');
+   }else{
+     html+=shelf("sec-reco",x().reco,
+       '<div class="row" id="row-reco">'+RECO.map(card).join("")+'</div>',
+       arrows("row-reco",x().reco));
+     var top=topRated(), cols="";
+     for(var i=0;i<top.length;i+=3){
+       cols+='<div class="col">'+top.slice(i,i+3).map(cardRow).join("")+'</div>';
+     }
+     html+=shelf("sec-top",x().top,
+       '<div class="cols" id="row-top">'+cols+'</div>',arrows("row-top",x().top));
+     html+=shelf("sec-latest",x().latest,
+       '<div class="row" id="row-latest">'+LATEST.map(card).join("")+'</div>',
+       arrows("row-latest",x().latest));
+     DATA.menu.forEach(function(m){
+       var inCat=visible.filter(function(a){return a.cat===m.cat;});
+       if(!inCat.length)return;
+       html+=shelf("sec-"+m.cat,catName(m.cat),
+         '<div class="row" id="row-'+m.cat+'">'+inCat.map(card).join("")+'</div>',
+         arrows("row-"+m.cat,catName(m.cat))+
+         '<button type="button" class="see-all" data-cat="'+m.cat+'">'+x().seeAll+'</button>');
+     });
+   }
+   main.innerHTML=html;
+   bindCards(main);
+   var rb=document.getElementById("resetBtn");
+   if(rb)rb.addEventListener("click",function(){resetAll(false);});
+   Array.prototype.forEach.call(main.querySelectorAll(".see-all"),function(btn){
+     btn.addEventListener("click",function(){
+       state.cat=btn.getAttribute("data-cat"); state.sub=""; state.flag="";
+       renderChips(); renderCatalog();
+       main.scrollIntoView({behavior:"smooth",block:"start"});
+     });
+   });
+   Array.prototype.forEach.call(main.querySelectorAll(".arrow"),function(btn){
+     var row=document.getElementById(btn.getAttribute("data-row"));
+     if(row&&row.scrollWidth<=row.clientWidth+4)btn.hidden=true;
+     btn.addEventListener("click",function(){
+       if(row)row.scrollBy({left:Number(btn.getAttribute("data-dir"))*row.clientWidth*0.8,behavior:"smooth"});
+     });
+   });
+   document.getElementById("count").textContent=
+     visible.length===DATA.apps.length?t().countAll:t().countOf(visible.length);
+   var parts=[];
+   if(state.cat)parts.push(catName(state.cat)+(state.sub?" › "+subName(state.sub):""));
+   if(state.flag)parts.push(state.flag==="new"?x().latest:x().withPdf);
+   document.getElementById("activeFilter").hidden=!parts.length;
+   if(parts.length)document.getElementById("activeLabel").textContent=parts.join(" · ");
+   setNav();
+ }
+ function setNav(){
+   document.getElementById("bnHome").setAttribute("aria-current",
+     (!state.flag&&!state.cat&&!query())?"page":"false");
+   document.getElementById("bnNew").setAttribute("aria-current",state.flag==="new"?"page":"false");
+   document.getElementById("bnPdf").setAttribute("aria-current",state.flag==="pdf"?"page":"false");
+ }
+ function bindCards(scope){
+   Array.prototype.forEach.call(scope.querySelectorAll(".app[data-title]"),function(btn){
+     btn.addEventListener("click",function(){
+       var a=DATA.apps.filter(function(v){return v.title===btn.getAttribute("data-title");})[0];
+       if(a)openDetail(a,btn);
+     });
+   });
+ }
+ function wirePlay(a){
+   var play=detailBody.querySelector(".play");
+   var fb=detailBody.querySelector(".open-fallback");
+   var copyBtn=detailBody.querySelector(".copy-btn");
+   var urlInput=fb?fb.querySelector("input"):null;
+   /* Portable: native anchor navigation. */
+   if(copyBtn)copyBtn.addEventListener("click",function(){
+     function done(){
+       copyBtn.textContent=x().copied;
+       setTimeout(function(){copyBtn.textContent=x().copy;},2200);
+     }
+     function fallback(){
+       if(urlInput){urlInput.focus();urlInput.select();}
+       try{if(document.execCommand("copy"))done();}catch(err){}
+     }
+     if(navigator.clipboard&&navigator.clipboard.writeText){
+       navigator.clipboard.writeText(a.href).then(done,fallback);
+     }else fallback();
+   });
+ }
+ function openDetail(a,fromBtn){
+   lastFocus=fromBtn||document.activeElement;
+   var related=DATA.apps.filter(function(v){return v.cat===a.cat&&v.title!==a.title;}).slice(0,8);
+   detailBody.innerHTML=
+     '<div class="detail-head tone-'+tone(a)+'">'+iconHtml(a)+
+     '<div><h2 id="detailTitle">'+esc(a.title)+'</h2>'+
+     '<p class="detail-cat">'+esc(catName(a.cat)+(a.sub?" › "+subName(a.sub):""))+'</p></div></div>'+
+     '<div class="detail-stats">'+
+     '<div class="stat"><b>'+ratingTxt(a)+' <span class="star" aria-hidden="true">★</span></b><span>'+reviews(a)+' '+x().ratings+'</span></div>'+
+     '<div class="stat"><b>'+x().freeStat+'</b><span>'+x().priceStat+'</span></div>'+
+     '<div class="stat"><b>'+(a.pdf?t().pdf:"—")+'</b><span>'+(a["new"]?t().isNew:x().freeWord)+'</span></div>'+
+     '</div>'+
+     '<p class="detail-desc">'+esc(a[lang])+'</p>'+
+     '<div class="detail-tags"><span class="free">'+x().freeWord+'</span>'+
+     (a.pdf?'<span class="tag">'+t().pdf+'</span>':'')+
+     (a["new"]?'<span class="tag">'+t().isNew+'</span>':'')+'</div>'+
+     '<a class="play" href="'+esc(a.href)+'">▶ '+x().play+'</a>'+
+     '<p class="detail-guest">'+t().guest+'</p>'+
+     '<div class="open-fallback" hidden><p>'+x().noOpen+'</p><div class="urlrow">'+
+     '<input readonly value="'+esc(a.href)+'" aria-label="'+esc(x().linkLabel)+'">'+
+     '<button type="button" class="copy-btn">'+x().copy+'</button></div></div>'+
+     (related.length?'<div class="detail-related"><h3>'+x().related+'</h3>'+
+       '<div class="row">'+related.map(card).join("")+'</div></div>':"");
+   document.getElementById("detailFree").textContent=t().free;
+   document.getElementById("detailBack").setAttribute("aria-label",x().back);
+   bindCards(detailBody);
+   wirePlay(a);
+   detail.hidden=false;
+   document.body.style.overflow="hidden";
+   detail.querySelector(".detail-sheet").scrollTop=0;
+   document.getElementById("detailBack").focus();
+ }
+ function closeDetail(){
+   detail.hidden=true;
+   document.body.style.overflow="";
+   if(lastFocus&&lastFocus.focus)lastFocus.focus();
+ }
+ function theme(){return document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";}
+ function paintTheme(){
+   var dark=theme()==="dark",btn=document.getElementById("themeToggle");
+   btn.textContent=dark?"\u2600\uFE0F":"\uD83C\uDF19";
+   btn.setAttribute("aria-pressed",dark?"true":"false");
+   var label=lang==="gl"?(dark?"Activar modo claro":"Activar modo escuro"):(dark?"Activar modo claro":"Activar modo oscuro");
+   btn.setAttribute("aria-label",label); btn.title=label;
+   var tc=document.getElementById("themeColor"); if(tc)tc.setAttribute("content",dark?"#0f1b29":"#f2f7fc");
+ }
+ function setTheme(t,save){
+   document.documentElement.setAttribute("data-theme",t);
+   if(save){try{localStorage.setItem("apps-educativas-theme",t);}catch(e){}}
+   paintTheme();
+ }
+ function renderStatic(){
+   document.documentElement.lang=lang;
+   document.title=t().title;
+   document.querySelector('meta[name="description"]').setAttribute("content",t().meta);
+   document.getElementById("guestStrip").textContent=t().guest;
+   searchInput.placeholder=t().search;
+   searchInput.setAttribute("aria-label",t().searchLabel);
+   document.getElementById("clearBtn").setAttribute("aria-label",t().clearSearch);
+   document.getElementById("activePre").textContent=t().showing;
+   document.getElementById("clearFilter").textContent=t().all;
+   document.getElementById("footLine").textContent=t().foot;
+   document.getElementById("footGuest").textContent=t().guest;
+   document.getElementById("footFine").textContent=x().fine;
+   document.getElementById("bnHomeLabel").textContent=x().home;
+   document.getElementById("bnTopLabel").textContent=x().topShort;
+   document.getElementById("bnNewLabel").textContent=x().latestShort;
+   document.getElementById("bnPdfLabel").textContent=x().withPdf;
+   document.getElementById("bnSearchLabel").textContent=x().searchNav;
+   document.getElementById("langGl").setAttribute("aria-pressed",lang==="gl"?"true":"false");
+   document.getElementById("langEs").setAttribute("aria-pressed",lang==="es"?"true":"false");
+   paintTheme();
+ }
+ function setLang(l){lang=l;renderStatic();renderChips();renderCatalog();if(!detail.hidden)closeDetail();}
+ function resetAll(toTop){
+   searchInput.value=""; state={cat:"",sub:"",flag:""};
+   renderChips(); renderCatalog();
+   if(toTop)window.scrollTo({top:0,behavior:"smooth"});
+ }
+ function setFlag(f){
+   searchInput.value=""; state={cat:"",sub:"",flag:f};
+   renderChips(); renderCatalog();
+   main.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ function goSection(id){
+   if(state.cat||state.flag||query())resetAll(false);
+   setTimeout(function(){
+     var el=document.getElementById(id);
+     if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+   },60);
+ }
+ document.getElementById("langGl").addEventListener("click",function(){setLang("gl");});
+ document.getElementById("langEs").addEventListener("click",function(){setLang("es");});
+ document.getElementById("themeToggle").addEventListener("click",function(){setTheme(theme()==="dark"?"light":"dark",true);});
+ if(window.matchMedia){var mq=matchMedia("(prefers-color-scheme: dark)");
+   var onSys=function(e){var saved=null;try{saved=localStorage.getItem("apps-educativas-theme");}catch(err){}
+     if(saved!=="dark"&&saved!=="light")setTheme(e.matches?"dark":"light",false);};
+   if(mq.addEventListener)mq.addEventListener("change",onSys); else if(mq.addListener)mq.addListener(onSys);}
+ document.getElementById("clearFilter").addEventListener("click",function(){resetAll(false);});
+ document.getElementById("brandHome").addEventListener("click",function(e){
+   e.preventDefault(); resetAll(true);
+ });
+ document.getElementById("bnHome").addEventListener("click",function(){resetAll(true);});
+ document.getElementById("bnTop").addEventListener("click",function(){goSection("sec-top");});
+ document.getElementById("bnNew").addEventListener("click",function(){goSection("sec-latest");});
+ document.getElementById("bnPdf").addEventListener("click",function(){setFlag("pdf");});
+ document.getElementById("bnSearch").addEventListener("click",function(){
+   window.scrollTo({top:0,behavior:"smooth"});
+   setTimeout(function(){searchInput.focus();},350);
+ });
+ document.getElementById("detailBack").addEventListener("click",closeDetail);
+ detail.addEventListener("click",function(e){if(e.target===detail)closeDetail();});
+ document.addEventListener("keydown",function(e){
+   if(e.key==="Escape"&&!detail.hidden)closeDetail();
+ });
+ searchInput.addEventListener("input",renderCatalog);
+ document.getElementById("clearBtn").addEventListener("click",function(){
+   searchInput.value=""; renderCatalog(); searchInput.focus();
+ });
+ renderStatic(); renderChips(); renderCatalog();
+})();
+
+</script>
+</body>
+</html>
